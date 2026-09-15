@@ -1,0 +1,19 @@
+# Playtest the revised Curios core-loop prototype
+
+Status: ready-for-human
+
+Question: Do attack, defense, unused income, and growth create interesting decisions without making turns cumbersome?
+
+The runnable, self-contained experiment is [curios.v2.prototype.html](../../../prototypes/curios/curios.v2.prototype.html). Its independent repository is `prototypes/curios/` within this project, branch `prototype/core-loop-v2`. The broad parent repository was not used for capture. Version 1 remains directly runnable alongside it and in commit `3f4c2dd` on `prototype/core-loop`.
+
+Read [CURRENT-RULES.md](../../../prototypes/curios/CURRENT-RULES.md) for consolidated decisions and assumptions, and [FINDINGS-v2.md](../../../prototypes/curios/FINDINGS-v2.md) for observations and remaining questions. [RETURN-HANDOFF.md](../../../prototypes/curios/RETURN-HANDOFF.md) links the experiment back to the design sources.
+
+Verdict: the revised loop is implemented, all eight walkthroughs executed through real browser controls, and a complete controlled run reached victory. Desktop and narrow-screen layouts were inspected. Human enjoyment, ease of understanding, and balance remain unvalidated.
+
+## Comments
+
+- 2026-09-15: Version 2 implements the user-approved redesign, including exponential all-different, separate defensive combinations, growth revival, stored Trick charges, lasting bonus dice, and unused income. Preserved v1 unchanged. Provisional choices are labelled rather than silently treated as approved rules.
+- Version 2 capture: commit `0ab3a0b` on `prototype/core-loop-v2` in `prototypes/curios/`. The nested worktree was clean after capture. All eight walkthroughs and a 14-turn controlled run were exercised in the browser; the original v1 HTML remains identical to `3f4c2dd`.
+
+- 2026-09-14: Seven guided walkthroughs and random free play implemented. The key interpretation to settle is whether a full-pool singles prediction should also double damage when the player resolves other group types. Current behavior permits that and is labelled provisional. Preserve the explicitly accepted guaranteed singles route while discussing its boundary.
+- Local capture: commit `3f4c2dd` on `prototype/core-loop` in the independent prototype repository. Working tree was clean after capture.

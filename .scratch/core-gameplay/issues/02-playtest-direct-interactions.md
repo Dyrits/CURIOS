@@ -1,0 +1,19 @@
+# Playtest direct attacks, Break targeting, and growth interruptions
+
+Status: ready-for-human
+
+Question: Can desktop and future phone players select combinations, target attacks/Breaks, and understand grouped bonuses and growth without a full-turn attack queue?
+
+Artifact: [curios.v3.prototype.html](../../../prototypes/curios/curios.v3.prototype.html).
+
+Source branch: `prototype/interaction-v3`, capture commit `c45448c`, in the independent `prototypes/curios/` repository. [Findings and verification limits](../../../prototypes/curios/FINDINGS-v3.md).
+
+Design source: [post-v2 interview](../playtest-review-v3.md), especially UX rounds 1–7. The user explicitly requested the prototype and an agent playtest after approving the interaction model. This issue tracks a design experiment, not a production implementation.
+
+## Scope
+
+One illustrated meadow encounter; immediate drag/button actions; selection and damage previews; composite groups; growth revival; finishing Overflow; basic sacrifice and temporary-die decay. Desktop and portrait layouts, guided controlled scenarios, and random free play. No production framework, remote publication, shops, or reward catalogue.
+
+## Comments
+
+- 2026-09-16: Implemented the self-contained experiment. Controlled model walkthroughs and five seeded encounters completed. Desktop rendering and pair selection inspected in Arc; concurrent browser activity prevented an attributable complete browser playthrough. Final portrait changes and real touch behavior remain to validate. Full evidence and provisional rules are in FINDINGS-v3.md. Earlier v1/v2 artifacts remain unchanged.
