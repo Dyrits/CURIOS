@@ -1,0 +1,29 @@
+# Curios gameplay prototypes
+
+## v3 — direct interaction experiment
+
+Open **[curios.v3.prototype.html](curios.v3.prototype.html)** for the current desktop/portrait interaction experiment: immediate attacks, drag-to-Break, grouped bonuses, growth interruption, and finishing Overflow in an illustrated meadow. No install or server is needed. Use **New encounter** for random free play or the five walkthroughs under **Field notes**.
+
+Captured on `prototype/interaction-v3`. Read [FINDINGS-v3.md](FINDINGS-v3.md) for controlled playtest results, explicit assumptions, and the limits of browser verification. This is a scoped one-encounter experiment, not a replacement full-game rules specification.
+
+## v2 — historical core-loop experiment
+
+Open **[curios.v2.prototype.html](curios.v2.prototype.html)** in a browser by double-clicking it. On macOS, from the project root:
+
+```sh
+open prototypes/curios/curios.v2.prototype.html
+```
+
+No install, server, network, or saved state. Each HTML file is a complete shareable artifact. The directory has its own Git repository; version 2 is captured on `prototype/core-loop-v2`.
+
+Choose an opponent, inspect its Attack or Guard intent, then roll. Select dice for rerolls, Tricks, attack combinations, or defensive combinations. Unused dice earn escalating income. Reorder attacks and inspect the full calculation before committing.
+
+Full-pool offense earns Upgrade, Revive, or Recharge before damage. Revived dice roll once and may extend an existing attack. Resolve the turn, then choose a die to exhaust or sacrifice if an attack gets through. Shops offer permanent dice, upgrades, Charms, Echo, and the bank. Two regular opponents lead to the boss.
+
+For repeatable experiments, select one of eight walkthrough tabs and press its numbered steps in order. Step 1 restarts the experiment. Free play remains available between steps. Some steps explicitly replace state with a comparison fixture. Controlled faces and health tuning are below the walkthroughs. For revival, the growth panel also offers an optional controlled face.
+
+The first inline script contains the portable, DOM-free model. The second is the throwaway presentation and scenario fixtures. Random rolls and shop draws are supplied to the model as action data. No test suite or production architecture is included, following the prototype skill.
+
+Read [CURRENT-RULES.md](CURRENT-RULES.md) for the consolidated current decisions and explicitly labelled assumptions; [FINDINGS-v2.md](FINDINGS-v2.md) for observed behavior and verification; [RETURN-HANDOFF.md](RETURN-HANDOFF.md) for continuation pointers.
+
+Version 1 is preserved unchanged as [curios.prototype.html](curios.prototype.html), with its original [FINDINGS.md](FINDINGS.md), and in commit `3f4c2dd` on `prototype/core-loop`. Its prediction, locking, d4, single-damage, and one-face-income rules are historical. No remote publication.

@@ -2,6 +2,19 @@
 
 Status: interviewing. These notes distinguish approved design changes from remaining proposals. None of the changes below has been implemented. `prototypes/curios/CURRENT-RULES.md` continues to describe the runnable v2 experiment; the source glossary reflects settled new terminology.
 
+## UX prototype playtest feedback — 2026-09-16
+
+User-confirmed corrections and preferences from hands-on v3 play:
+
+1. Selecting dice that contain multiple exact subsets capable of breaking different enemy intents should enable every corresponding Break button. Activating one Break consumes only its matching subset from the selection.
+2. A Break returns its matching dice to the pool and should immediately reroll them together with its newly awarded breaking die. It spends no ordinary reroll. Other already rolled dice do not join this roll.
+3. Break does not fill the Growth counter. Growth remains tied to dice committed to attacks; using every die to Break a Guard grants no Growth.
+4. Dice retain their current board order by default. Sorting is a deliberate button action rather than an automatic reaction to every roll or state change.
+5. Four dice showing the same face may be divided into two same-valued pairs and played together. This qualifies as the two-pair composite pattern when its bonus is owned. A full house still requires the pair and triple to have different values.
+6. Guarded health damage must be conspicuous. Show the predicted health damage near the opponent, including `0` with a Guard cue when all selected groups will be absorbed; retain the explanatory calculation below the selection.
+
+The user reports that targeting is clear and already likes the joyful visual direction, while observing that the prototype still reads more like a dashboard than a finished game. Initial Break availability may be easy, but this is acceptable for a first opponent. Balance is not rejected by this playtest. These are qualitative reactions, not final art direction or balance approval.
+
 ## Approved round 1
 
 The user accepted all six recommendations in the first round.

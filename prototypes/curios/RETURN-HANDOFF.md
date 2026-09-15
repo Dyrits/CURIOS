@@ -1,0 +1,25 @@
+# Return handoff: Curios gameplay experiment v2
+
+The revised prototype is implemented at `prototypes/curios/curios.v2.prototype.html` inside the project, in its independent local repository on branch `prototype/core-loop-v2`. Open the HTML directly; see [README.md](README.md). No installation or remote publication is needed. Keep prototype work in this project, as the user explicitly requested.
+
+Eight walkthroughs and a three-opponent free-play run cover the revised rules. [CURRENT-RULES.md](CURRENT-RULES.md) is the consolidated current reference; it separates assumptions from user decisions. [FINDINGS-v2.md](FINDINGS-v2.md) records observed arithmetic, the complete controlled run, browser verification, and remaining human playtest questions. Enjoyment and balance remain unresolved.
+
+Version 1 is preserved unchanged in `curios.prototype.html`, with its original findings and commit `3f4c2dd` on `prototype/core-loop`. Its predictions, locking, single damage, and one-face payouts are historical. The chronological review contains superseded alternatives; use CURRENT-RULES.md when implementing further prototype changes.
+
+Original references:
+
+- Original scope: `/Volumes/APFS-G-DRIVE/Codelab/Roll'em/.scratch/core-gameplay/spec.md`
+- User's design revisions: `/Volumes/APFS-G-DRIVE/Codelab/Roll'em/.scratch/core-gameplay/playtest-review.md`
+- Domain glossary: `/Volumes/APFS-G-DRIVE/Codelab/Roll'em/CONTEXT.md`
+- Original handoff: [HANDOFF.md](../../HANDOFF.md)
+- Playtest issue and capture pointer: `/Volumes/APFS-G-DRIVE/Codelab/Roll'em/.scratch/core-gameplay/issues/01-playtest-core-loop.md`
+
+Next session: play the revised loop with the human, especially exponential all-different at different pool sizes, defense rewards, growth revival, and unused income. Record reactions and explicit decisions. Only proceed to production specification when the human is ready. Do not branch, stage, or commit at the source folder's inherited `/Volumes/APFS-G-DRIVE/Codelab` Git boundary; capture prototype work in the nested repository.
+
+Suggested skills:
+
+- `prototype` (`/Users/dyrits/.agents/skills/prototype/SKILL.md`), logic branch, for further gameplay experiments.
+- `domain-modeling` if playtesting changes canonical terminology; keep numerical findings out of the glossary.
+- `handoff` (`/Users/dyrits/.agents/skills/handoff/SKILL.md`) for a subsequent context transfer.
+
+Verification: all eight walkthroughs ran through actual browser controls without page exceptions; a complete controlled browser run reached victory; desktop and mobile screenshots were inspected. See FINDINGS-v2.md for limits. No formal tests were added. The prototype stays throwaway; future production work should absorb only validated decisions.
