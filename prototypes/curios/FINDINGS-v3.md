@@ -98,5 +98,6 @@ The user found targeting clear and liked the visual direction despite its dashbo
 - Break now rerolls its returned matching dice and new breaking die immediately. It consumes no ordinary reroll and includes no unrelated rolled dice.
 - Dice keep acquisition order until the player presses Sort dice. The button can restore natural order; rerolls do not silently rearrange the board.
 - Four equal dice can be partitioned into two equal-valued pairs and receive an owned two-pair composite bonus.
+- When one selection can be interpreted as different combinations, such as Straight or All-different, the prototype now requires an explicit choice in Possibilities. It no longer auto-picks the higher preview or marks both interpretations active.
 
 Guard feedback was too easy to miss below the board. The revised selection shows predicted health damage prominently near Mossback, including `0 · guarded damage`, while preserving the detailed explanation. The prototype's Growth accounting remains attack-only: a Break by itself cannot earn Growth.

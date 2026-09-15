@@ -12,6 +12,7 @@ User-confirmed corrections and preferences from hands-on v3 play:
 4. Dice retain their current board order by default. Sorting is a deliberate button action rather than an automatic reaction to every roll or state change.
 5. Four dice showing the same face may be divided into two same-valued pairs and played together. This qualifies as the two-pair composite pattern when its bonus is owned. A full house still requires the pair and triple to have different values.
 6. Guarded health damage must be conspicuous. Show the predicted health damage near the opponent, including `0` with a Guard cue when all selected groups will be absorbed; retain the explanatory calculation below the selection.
+7. The same dice may satisfy more than one combination definition, such as a full-pool 1–2–3–4 being both Straight and All-different. These are alternative interpretations, not simultaneous overlapping resolutions. The player must explicitly choose which combination to play; no damage, progression, streak, or perks from the unchosen interpretation apply.
 
 The user reports that targeting is clear and already likes the joyful visual direction, while observing that the prototype still reads more like a dashboard than a finished game. Initial Break availability may be easy, but this is acceptable for a first opponent. Balance is not rejected by this playtest. These are qualitative reactions, not final art direction or balance approval.
 
