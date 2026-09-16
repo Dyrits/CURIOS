@@ -78,7 +78,7 @@ These five runs check whether this limited experiment reaches endings. They are 
 
 ## Assumptions and omissions
 
-Enemy HP, scripted combinations, growth fixtures, exact Three-of-a-kind shields, composite +8/+12, and Overflow level size 40 are proposals. The revised experiment adds an enemy die on turns 3, 5, 7, … and restarts a two-step Guard + Attacks → all Attack pattern. All enemy dice are divided as evenly as possible into matching groups of 2–5; above ten dice, extra actions appear. This is provisional deterministic pressure, not the full enemy-generation design.
+Enemy HP, scripted combinations, growth fixtures, exact Three-of-a-kind shields, composite +8/+12, and Overflow level size 40 are proposals. The revised experiment adds an enemy die every turn starting on turn 2. Each increase restarts the pattern at Guard + Attacks, so the all-Attack step is no longer reached. All enemy dice are divided as evenly as possible into matching groups of 2–5; above ten dice, extra actions appear. This is provisional deterministic pressure, not the full enemy-generation design.
 
 Guard cancels a group's damage but not its perk (unsettled interaction). Composite bonus damage attaches to the final group and is cancelled if that group is Guarded. Growth requires at least one attack despite excess advance credit. Revival that cannot extend a group remains spent. All-different still requires the complete usable turn pool, not just leftover dice. Exhausted dice cannot be sacrificed. These assumptions appear in the artifact.
 
@@ -113,3 +113,7 @@ Controlled Node VM checks of the actual inline model: both scripts parse; matchi
 Five seeded Break-only stalling runs used the LCG above: roll unrolled dice; Break the first matching Attack; otherwise reroll all ready dice while attacks remain, then end turn; sacrifice the first eligible permanent die, discarding its last two faces. No attacks, Guard Breaks, or growth. Seeds 1–5 lost on turns 8, 8, 8, 7, 8 with 40, 47, 40, 30, 40 coins respectively. This demonstrates pressure against one simple policy, not an exploit-proof economy or balance validation. Earlier encounter results predate this tuning. Browser/touch behavior was not revalidated in this revision.
 
 Next playtest: deliberately stall for income, then compare with trying to win quickly. Check whether turn-3/5 pressure is readable and exact-triple protection remains useful.
+
+### Follow-up: every-turn escalation
+
+The user requested a faster cadence: gain one die every turn, starting on turn 2. The earlier two-turn observations above are historical. Turn 2 now has five enemy dice, turn 3 six, and turn 8 eleven (three intents). The existing restart-on-gain rule means every turn uses Guard + Attacks. Updated the countdown and field notes. Controlled model transitions through turn 10 confirm one added die per turn and matching recipes using the full enemy pool; both inline scripts parse. This revision has not been browser-playtested or balance-validated.
