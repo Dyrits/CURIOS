@@ -42,8 +42,8 @@ Evaluated the artifact's actual first inline script in Node's `vm` with `structu
 | Break pair 2–2 | Matching attack cancelled; dice #1/#2 unrolled; new d12 #7; growth target 6 → 7 |
 | Controlled Break roll | Returned dice and d12 roll twos; other rolled faces remain; both normal rerolls preserved |
 | Attack after Break | Triple is consumed by remaining Guard; following pair deals 12, leaving 98 HP and one shield |
-| Two pairs together | Guard cancels first pair; second deals 32 + 8 composite bonus, leaving 70 HP; two shields |
-| Same pairs separately | No composite bonus; opponent ends at 78 HP; two shields |
+| Two pairs together | Guard cancels first pair; second deals 32 + 8 composite bonus, leaving 70 HP; no shields |
+| Same pairs separately | No composite bonus; opponent ends at 78 HP; no shields |
 | Early growth | Charm credit + double-credit die makes a pair satisfy 3 required credits; attack pauses before damage |
 | Growth revival | Controlled revived two extends pair to triple; 18 damage resolves once, leaving 92 HP; only triple progresses |
 | Finishing revival | Pair of twos kills 8-HP target; fives trigger growth; revived five makes a triple; 45 Overflow |
@@ -78,7 +78,7 @@ These five runs check whether this limited experiment reaches endings. They are 
 
 ## Assumptions and omissions
 
-Enemy HP, scripted combinations, growth fixtures, paired shields, composite +8/+12, and Overflow level size 40 are proposals. Scripted enemy dice count increases and restarts the pattern every sixth turn, but added dice do not yet change recipes; this does not validate escalation pressure or the unresolved enemy-generation design.
+Enemy HP, scripted combinations, growth fixtures, exact Three-of-a-kind shields, composite +8/+12, and Overflow level size 40 are proposals. The revised experiment adds an enemy die on turns 3, 5, 7, … and restarts a two-step Guard + Attacks → all Attack pattern. All enemy dice are divided as evenly as possible into matching groups of 2–5; above ten dice, extra actions appear. This is provisional deterministic pressure, not the full enemy-generation design.
 
 Guard cancels a group's damage but not its perk (unsettled interaction). Composite bonus damage attaches to the final group and is cancelled if that group is Guarded. Growth requires at least one attack despite excess advance credit. Revival that cannot extend a group remains spent. All-different still requires the complete usable turn pool, not just leftover dice. Exhausted dice cannot be sacrificed. These assumptions appear in the artifact.
 
@@ -100,5 +100,16 @@ The user found targeting clear and liked the visual direction despite its dashbo
 - Four equal dice can be partitioned into two equal-valued pairs and receive an owned two-pair composite bonus.
 - When one selection can be interpreted as different combinations, such as Straight or All-different, the prototype now requires an explicit choice in Possibilities. It no longer auto-picks the higher preview or marks both interpretations active.
 - Fixed final-turn income: Collect rewards now pays the same flat experimental unused-dice income as an ordinary turn end. The minimal killing-turn fixture leaves two permanent dice ready and now awards two coins; a newly created breaking die remains ineligible on its arrival turn.
+- Soft Landing now grants one shield only for exactly Three of a kind (including a full-house triple); pairs, larger matches, two-pair plays, straights, and All-different grant none.
 
 Guard feedback was too easy to miss below the board. The revised selection shows predicted health damage prominently near Mossback, including `0 · guarded damage`, while preserving the detailed explanation. The prototype's Growth accounting remains attack-only: a Break by itself cannot earn Growth.
+
+## Faster escalation experiment — 2026-09-16
+
+The previous escalation changed the enemy count but never its recipes. Mossback now gains a die after every two completed turns: turn 3 has pair Guard + triple Attack; turn 5 has triple Guard + triple Attack; turn 7 has triple Guard + four-of-a-kind Attack. Intervening turns use all Attack intents. Each increase restarts the pattern. At eleven dice it uses three actions; redistribution can shorten individual matches while increasing threats. The countdown and field notes explain this experimental replacement for the earlier six-turn rule. Production tuning remains undecided.
+
+Controlled Node VM checks of the actual inline model: both scripts parse; matching groups of sizes 2/3/4/5 grant 0/1/0/0 shields; a full house grants one. Forced-survival transitions through turn 17 confirmed cadence, pattern restarts, legal d6 faces, and intent allocations summing to the enemy pool. Turn 3 rejects a pair Break and accepts a triple, rerolling its dice and new d12 while preserving both ordinary rerolls. No permanent test suite was added.
+
+Five seeded Break-only stalling runs used the LCG above: roll unrolled dice; Break the first matching Attack; otherwise reroll all ready dice while attacks remain, then end turn; sacrifice the first eligible permanent die, discarding its last two faces. No attacks, Guard Breaks, or growth. Seeds 1–5 lost on turns 8, 8, 8, 7, 8 with 40, 47, 40, 30, 40 coins respectively. This demonstrates pressure against one simple policy, not an exploit-proof economy or balance validation. Earlier encounter results predate this tuning. Browser/touch behavior was not revalidated in this revision.
+
+Next playtest: deliberately stall for income, then compare with trying to win quickly. Check whether turn-3/5 pressure is readable and exact-triple protection remains useful.
