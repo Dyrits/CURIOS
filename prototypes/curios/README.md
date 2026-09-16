@@ -1,8 +1,14 @@
 # Curios gameplay prototypes
 
+## v4 — playable meadow adventure
+
+Open [curios.v4.prototype.html](curios.v4.prototype.html): five encounters, a boss, opponent-specific Overflow prizes, shops, bank, stackable Charms, and shaped dice with visible power and income. No installation, server, network, or saves. Field notes contains five resettable guided experiments.
+
+Captured on `prototype/adventure-v4`. Read [FINDINGS-v4.md](FINDINGS-v4.md) for the current rules, tuning, checks, and remaining concerns. V3 is preserved below as a historical experiment.
+
 ## v3 — direct interaction experiment
 
-Open **[curios.v3.prototype.html](curios.v3.prototype.html)** for the current desktop/portrait interaction experiment: immediate attacks, drag-to-Break, grouped bonuses, growth interruption, and finishing Overflow in an illustrated meadow. No install or server is needed. Use **New encounter** for random free play or the five walkthroughs under **Field notes**.
+Open **[curios.v3.prototype.html](curios.v3.prototype.html)** for the historical desktop/portrait interaction experiment: immediate attacks, drag-to-Break, grouped bonuses, growth interruption, and finishing Overflow in an illustrated meadow. No install or server is needed. Use **New encounter** for random free play or the five walkthroughs under **Field notes**.
 
 Captured on `prototype/interaction-v3`. Read [FINDINGS-v3.md](FINDINGS-v3.md) for controlled playtest results, explicit assumptions, and the limits of browser verification. This is a scoped one-encounter experiment, not a replacement full-game rules specification.
 

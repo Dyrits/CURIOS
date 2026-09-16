@@ -1,6 +1,6 @@
 # Post-v2 design interview
 
-Status: interviewing. These notes distinguish approved design changes from remaining proposals. None of the changes below has been implemented. `prototypes/curios/CURRENT-RULES.md` continues to describe the runnable v2 experiment; the source glossary reflects settled new terminology.
+Status: interviewing. The v3 prototype is concluded; current findings are in `prototypes/curios/FINDINGS-v3.md`. These notes retain historical rounds, with later decisions superseding earlier ones. `prototypes/curios/CURRENT-RULES.md` describes the historical v2 experiment. The next playable milestone is being defined in `first-playable-interview.md`; no production implementation has begun.
 
 ## UX prototype playtest feedback — 2026-09-16
 

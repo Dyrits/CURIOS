@@ -27,7 +27,7 @@ A property attached to an entire die, with an active or passive effect. A die ca
 A property attached to an individual face of a die. Each face can carry up to two face traits; only retained faces keep their traits when a die is downgraded.
 
 **Echo**:
-A Trick that temporarily replaces the numerical value on the target die's currently showing physical face with a copied value for the rest of the encounter, without copying traits. Other physical faces remain unchanged, so the die may acquire repeated values.
+A Trick that temporarily replaces the numerical value on the target die's currently showing physical face with a copied value for the rest of the encounter, without copying traits; other physical faces remain unchanged, so the die may acquire repeated values. The source may be a spent die with a visible value, while the target must be ready or the newly revived die awaiting attack extension; committed attack dice remain fixed.
 
 **Hex**:
 A harmful effect imposed by an opponent or another source.
@@ -76,10 +76,10 @@ The order in which the player executes scoring groups, each resolving immediatel
 Dice whose faces and offensive allocations are fixed for resolution. A die revived through growth may extend an existing group without releasing those commitments.
 
 **Growth**:
-A once-per-turn reward earned by filling the turn's growth counter through dice committed to attacks and applicable bonus credit, offering a permanent-die upgrade, revival, or a stored Trick charge. Without bonuses, all usable dice must be committed; the qualifying attack pauses before resolution for the growth choice.
+A once-per-turn reward for using the turn's dice in attacks or Breaks, including applicable bonus credit, offering a permanent-die upgrade, revival, or a stored Trick charge. Newly earned breaking dice join the usable pool and its growth target; a qualifying attack pauses before damage for the growth choice.
 
 **Revival**:
-Restoration of an exhausted permanent die through growth, without an additional downgrade. The die rolls once and may join the pending committed attack before it resolves, including during the finishing phase, but cannot reroll, block, or mitigate that turn.
+Restoration of an exhausted permanent die through Growth, without an additional downgrade. During a pending attack it rolls once and may join that attack, including during the finishing phase; after Break it returns only for the next turn, with no immediate roll, play, or income.
 
 **Bonus**:
 An obtainable benefit that contributes to the player's combination-building strategy. Special-pattern bonuses enhance ordinary group resolutions, and the same groups can trigger multiple acquired bonuses.
@@ -112,10 +112,10 @@ A die's numerical face value multiplied by its die power, used when summing its 
 Protection granted by a power that absorbs one incoming attack per shield. Shields stack and unused shields expire at turn's end unless an effect specifies otherwise.
 
 **Break**:
-Cancellation of one opponent action by matching that action's full printed dice faces, regardless of die power. It deals no damage; the player's matching dice return to the pool to roll with the breaking-die reward.
+Cancellation of one opponent action by matching that action's full printed dice faces, regardless of die power. It deals no damage and spends the matching dice for the turn, contributing to Growth but earning no unused-dice income; only the new breaking die rolls immediately.
 
 **Breaking die**:
-A temporary reward die obtained through a Break, starting at d12 and available to roll in the turn it is earned. Each independently decays at turn's end through d10, d8, d6, and d4 before dismissal, carries its current size between encounters, and cannot be sacrificed.
+A temporary reward die obtained through a Break, starting at d12, rolled immediately, and eligible for unused income on its arrival turn. Each independently decays at turn's end through d10, d8, d6, and d4 before dismissal, carries its current size between encounters, and can be sacrificed by destroying it outright.
 
 **Permanent die**:
 A Curio retained across encounters with its individual face set, upgrades, and properties. Sacrifice can exhaust and downgrade it or permanently remove it at d4.
@@ -124,13 +124,13 @@ A Curio retained across encounters with its individual face set, upgrades, and p
 A permanent die unavailable for play until revived or restored after the encounter. Its current face set, size, and individual properties remain attached to it.
 
 **Sacrifice**:
-The loss of a die's availability immediately before an otherwise lethal attack group lands, cancelling that group's damage. A player's permanent die exhausts and downgrades, or is removed at d4; special opponents with sacrifice abilities retain their pre-hit health, and breaking dice are ineligible.
+The loss of a die's availability immediately before an otherwise lethal attack group lands, cancelling that group's damage. A permanent die exhausts and downgrades or is removed at d4; a breaking die is destroyed outright, while special opponents with sacrifice abilities retain their pre-hit health.
 
 **Defeat**:
 The player's loss when an incoming hit is neither cancelled nor absorbed and no eligible die can be sacrificed. Having no usable dice does not itself cause defeat.
 
 **Guard**:
-An opponent's defensive action that blocks one incoming attack, represented by a dice combination that can be cancelled through a Break.
+An opponent's defensive action that cancels one incoming scoring group's damage while allowing its combination perks to activate, represented by a dice combination that can be cancelled through a Break.
 
 **Intent**:
 An opponent's announced action category, currently Attack or Guard. Its displayed dice combinations show the actions the player can Break.
@@ -139,7 +139,7 @@ An opponent's announced action category, currently Attack or Guard. Its displaye
 An opponent-specific sequence of intent and combination steps, including weighted random steps. Its dice-count-dependent version restarts when the available dice count changes; failed steps otherwise advance the sequence.
 
 **Escalation**:
-An opponent's scheduled gain of a standard d6 at the start of turns 6, 12, 18, and so on, before that turn's actions are generated and revealed.
+An opponent's scheduled gain of a standard d6 before that turn's actions are generated and revealed. The cadence varies by opponent and is shown before combat.
 
 **Stunned**:
 An opponent condition that causes its next scheduled action to be skipped, rather than postponed.
@@ -160,14 +160,17 @@ A place between opponents where the player spends money on randomized offers, in
 A shop service holding money separately from carried funds, with free access to deposits and withdrawals at every shop between encounters. Each victory adds interest directly to the bank balance: one dollar per complete five dollars deposited for a regular opponent, or two per complete five for a boss.
 
 **Money**:
-Currency earned by leaving usable permanent or bonus dice unused, with increasing payouts for consecutive unused turns and counters resetting between encounters. The printed face one does not itself grant money.
+Currency earned through victory bounties and leaving eligible dice unused, with increasing payouts for consecutive unused turns and counters resetting between encounters. The printed face one does not itself grant money.
+
+**Victory bounty**:
+A guaranteed coin reward for defeating an opponent, shown before choosing the encounter and awarded independently of Overflow and unused-die income.
 
 
 **Dice pool**:
 The player's collection of Curios, including permanent dice and temporary breaking dice.
 
 **Overflow**:
-Excess damage from the killing attack and subsequent attacks during the finishing phase. Overflow fills a run-wide reward meter that gains levels and grants rewards.
+Excess damage from the killing attack and subsequent attacks during the finishing phase, used to unlock an opponent-specific reward whose requirement and reward are visible before combat. Overflow resets between encounters rather than accumulating across the run.
 
 **Finishing phase**:
 The period after an opponent is defeated when remaining rolled dice can be used for further attacks to earn Overflow before collecting rewards. Enemy intents, ordinary rolls, and Breaks are unavailable; growth revival may still roll a die into the pending attack.
