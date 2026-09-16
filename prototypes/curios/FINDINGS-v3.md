@@ -2,6 +2,8 @@
 
 Prepared 2026-09-16. Branch: `prototype/interaction-v3` in this nested repository.
 
+Prototype concluded after human playtesting. Final tuning: Mossback has 512 HP and gains one die every two completed turns (turns 3, 5, 7, …). Break spends matching dice, which contribute Growth but earn no income; only the new d12 rolls. Soft Landing grants a shield only for exactly Three of a kind. Sort dice and Natural order are separate controls. Later revisions below supersede earlier observations and assumptions.
+
 ## Question and artifact
 
 Can selecting combinations and dragging directly to an opponent or its intent make immediate combat understandable, including grouped bonuses, growth interruptions, and finishing damage?
@@ -78,7 +80,7 @@ These five runs check whether this limited experiment reaches endings. They are 
 
 ## Assumptions and omissions
 
-Enemy HP, scripted combinations, growth fixtures, exact Three-of-a-kind shields, composite +8/+12, and Overflow level size 40 are proposals. The revised experiment adds an enemy die every turn starting on turn 2. Each increase restarts the pattern at Guard + Attacks, so the all-Attack step is no longer reached. All enemy dice are divided as evenly as possible into matching groups of 2–5; above ten dice, extra actions appear. This is provisional deterministic pressure, not the full enemy-generation design.
+Enemy HP, scripted combinations, growth fixtures, exact Three-of-a-kind shields, composite +8/+12, and Overflow level size 40 are prototype tuning. The final experiment adds an enemy die on turns 3, 5, 7, … . Each increase restarts the pattern at Guard + Attacks; intervening turns use all Attack intents. All enemy dice are divided as evenly as possible into matching groups of 2–5; above ten dice, extra actions appear. This is provisional deterministic pressure, not the full enemy-generation design.
 
 Guard cancels a group's damage but not its perk (unsettled interaction). Composite bonus damage attaches to the final group and is cancelled if that group is Guarded. Growth requires at least one attack despite excess advance credit. Revival that cannot extend a group remains spent. All-different still requires the complete usable turn pool, not just leftover dice. Exhausted dice cannot be sacrificed. These assumptions appear in the artifact.
 
@@ -125,3 +127,7 @@ Human playtesting identified the self-reinforcing return-and-reroll loop as the 
 The user clarified that Growth rewards using dice, including Break. Spent Break dice contribute their normal credit, including double-credit traits. The new d12 also joins the target. Growth can trigger after either action, once per turn; Break-triggered Growth has no pending damage. Upgrade and charge resume play; revival rolls a die back into the ready pool because there is no pending attack to extend. Attack-triggered revival retains its existing extension behavior. These rules supersede all earlier returned-dice and attack-only Growth descriptions in this record.
 
 Controlled inline-model checks passed: matching subset only is spent, unrelated dice retain faces, the d12 rolls, ordinary rerolls remain at two, reused spent dice are rejected, and the opening Break contributes 2/7 Growth. Ending or collecting awards four untouched permanent dice and excludes both spent dice and the new d12. Turn advancement clears expenditure and decays the d12. The revised guided triple still grants a shield through Guard. Mixed attack/Break expenditure triggers Growth; a bonus-credit Break fixture supports charge, upgrade, and revival without damage. Both scripts parse. No browser playthrough or balance claim is made for this revision.
+
+### Final human feedback and prototype closeout
+
+The user reported that balance felt much better for a basic opponent after the Break revision and 512-HP tuning, then requested +1 enemy die every two turns as the final change. This supersedes the every-turn experiment. The label reads `X enemy dice (+1/2 turns)`. Controlled transitions through turn 17 confirmed the final cadence, signature alternation/restarts, correct gain messages, and full-pool intent allocation; both inline scripts parse. The user's favorable feedback preceded this last cadence change, so it is not a claim that the final tuning received another human playthrough. The prototype is concluded at the user's request; existing browser/touch verification limits remain recorded above.

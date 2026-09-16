@@ -2,6 +2,8 @@
 
 Status: ready-for-human
 
+Outcome: Prototype concluded at the user's request after human playtesting; remaining browser/touch verification limits are documented in FINDINGS-v3.md.
+
 Question: Can desktop and future phone players select combinations, target attacks/Breaks, and understand grouped bonuses and growth without a full-turn attack queue?
 
 Artifact: [curios.v3.prototype.html](../../../prototypes/curios/curios.v3.prototype.html).
@@ -24,3 +26,4 @@ One illustrated meadow encounter; immediate drag/button actions; selection and d
 - 2026-09-16: Added enemy dice on turns 3, 5, 7, … with evolving matching recipes and extra actions at larger pools. Inline model checks passed; five simple Break-only stalling runs lost on turns 7–8. Balance and revised browser behavior still need human playtesting. Capture remains on the nested `prototype/interaction-v3` branch; the root repository mirrors the artifact for GitHub.
 - 2026-09-16: Follow-up tuning accelerates enemy die gain to every turn starting on turn 2. Each gain restarts Guard + Attacks. Updated countdown and notes; checked model transitions through turn 10. Earlier stalling results apply only to the two-turn version.
 - 2026-09-16: Break now spends matching dice for the turn and rolls only the awarded d12. Spent dice earn no income. User correction explicitly includes Break expenditure in Growth; either action can trigger it, with the new d12 included in the target. Updated walkthrough and copy; controlled checks cover subset spending, reuse rejection, income, reset, combined Growth, and all Break-triggered growth choices. Browser playtesting remains pending.
+- 2026-09-16: User found balance much improved for a basic opponent with 512 HP and requested a final +1 die every two turns (turns 3, 5, 7, …). Restored the two-step signature between gains, updated the compact label, and verified transitions through turn 17. Prototype work is concluded; no production implementation is authorized by this closeout.
