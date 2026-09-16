@@ -7,8 +7,8 @@ Status: interviewing. These notes distinguish approved design changes from remai
 User-confirmed corrections and preferences from hands-on v3 play:
 
 1. Selecting dice that contain multiple exact subsets capable of breaking different enemy intents should enable every corresponding Break button. Activating one Break consumes only its matching subset from the selection.
-2. A Break returns its matching dice to the pool and should immediately reroll them together with its newly awarded breaking die. It spends no ordinary reroll. Other already rolled dice do not join this roll.
-3. Break does not fill the Growth counter. Growth remains tied to dice committed to attacks; using every die to Break a Guard grants no Growth.
+2. Updated after income-stalling playtests: Break spends its matching subset for the turn. These dice cannot be reused or earn income. Only the newly awarded breaking d12 rolls immediately, without spending an ordinary reroll; other dice keep their faces. Arrival-turn income exclusion and decay remain unchanged.
+3. Updated by explicit user correction: Growth rewards using dice during the turn, whether for attacks or Breaks. Both contribute their normal credit. The new breaking die joins the target, and either action can trigger Growth once per turn. Break-triggered Growth has no pending attack; revival returns a rolled, ready die, while charge and upgrade resume play.
 4. Dice retain their current board order by default. Sorting is a deliberate button action rather than an automatic reaction to every roll or state change.
 5. Four dice showing the same face may be divided into two same-valued pairs and played together. This qualifies as the two-pair composite pattern when its bonus is owned. A full house still requires the pair and triple to have different values.
 6. Guarded health damage must be conspicuous. Show the predicted health damage near the opponent, including `0` with a Guard cue when all selected groups will be absorbed; retain the explanatory calculation below the selection.

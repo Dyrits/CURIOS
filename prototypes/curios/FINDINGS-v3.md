@@ -17,7 +17,7 @@ The visual experiment is an illustrated meadow with a small plant opponent, shad
 - Matching groups, straights, full-pool all-different, and simultaneous two-pair/full-house actions. A multi-group selection is supported for those two composite patterns, not arbitrary partitions into many groups.
 - Individual and grouped damage previews show base, progression, streak, composite bonus, and shields. The selected action also states what Guard blocks and what reaches health.
 - Drag selected dice onto the opponent to attack; onto an exact matching intent to Break. Attack and per-intent Break buttons provide alternatives. Group order can be reversed before a combined action.
-- Immediate attacks; Break cancellation, returned dice, and a new d12; free rolling of unrolled dice; two ordinary selected rerolls.
+- Immediate attacks; Break cancellation spends matching dice and rolls a new d12; free rolling of unrolled dice; two ordinary selected rerolls. Both attack and Break expenditure count toward Growth.
 - Once-per-turn growth pauses committed damage. Experimental Charm credit and a double-credit die trait demonstrate early growth. Upgrade, charge, and revival are selectable; revival may extend a pending group before it resolves.
 - Killing damage disables intents and enables finishing attacks. Ordinary rolls and Breaks stop; growth revival can still roll. Overflow counts finishing damage.
 - Incoming hits consume shields, then ask for sacrifices individually. A permanent die downgrades with two chosen discarded faces; d4 sacrifice removes it. Breaking dice cannot be sacrificed and decay at turn end.
@@ -117,3 +117,11 @@ Next playtest: deliberately stall for income, then compare with trying to win qu
 ### Follow-up: every-turn escalation
 
 The user requested a faster cadence: gain one die every turn, starting on turn 2. The earlier two-turn observations above are historical. Turn 2 now has five enemy dice, turn 3 six, and turn 8 eleven (three intents). The existing restart-on-gain rule means every turn uses Guard + Attacks. Updated the countdown and field notes. Controlled model transitions through turn 10 confirm one added die per turn and matching recipes using the full enemy pool; both inline scripts parse. This revision has not been browser-playtested or balance-validated.
+
+### Follow-up: Break spends dice and contributes to Growth
+
+Human playtesting identified the self-reinforcing return-and-reroll loop as the income-stalling incentive. Break now spends only the matching subset for the current turn. Those dice cannot attack, reroll, Break again, or earn unused income; they remain eligible for the existing sacrifice rules. Only the newly awarded d12 rolls immediately, without costing an ordinary reroll. Its arrival-turn income exclusion and decay remain unchanged. All surviving spent dice become unrolled next turn.
+
+The user clarified that Growth rewards using dice, including Break. Spent Break dice contribute their normal credit, including double-credit traits. The new d12 also joins the target. Growth can trigger after either action, once per turn; Break-triggered Growth has no pending damage. Upgrade and charge resume play; revival rolls a die back into the ready pool because there is no pending attack to extend. Attack-triggered revival retains its existing extension behavior. These rules supersede all earlier returned-dice and attack-only Growth descriptions in this record.
+
+Controlled inline-model checks passed: matching subset only is spent, unrelated dice retain faces, the d12 rolls, ordinary rerolls remain at two, reused spent dice are rejected, and the opening Break contributes 2/7 Growth. Ending or collecting awards four untouched permanent dice and excludes both spent dice and the new d12. Turn advancement clears expenditure and decays the d12. The revised guided triple still grants a shield through Guard. Mixed attack/Break expenditure triggers Growth; a bonus-credit Break fixture supports charge, upgrade, and revival without damage. Both scripts parse. No browser playthrough or balance claim is made for this revision.
