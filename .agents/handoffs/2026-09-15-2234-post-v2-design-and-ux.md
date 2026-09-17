@@ -4,7 +4,7 @@ Prepared 2026-09-15. **Start here for current work.** This session tested the ex
 
 ## User's requested next direction
 
-The user asked when UX/UI design will be discussed and requested three handoffs under this project's `docs/agents/handoffs/`. The first two preserve the former root handoff's separate historical sections; this third document continues the current session. Root [HANDOFF.md](../../../HANDOFF.md) is now an index.
+The user asked when UX/UI design will be discussed and requested three handoffs under this project's `.agents/handoffs/`. The first two preserve the former root handoff's separate historical sections; this third document continues the current session. The former root handoff index has been removed; handoffs now live in `.agents/handoffs/`.
 
 **Recommended next session: begin UX/interaction design.** Discuss how the player reads intents, performs Breaks, rolls returned/new dice, assembles ordered combinations, inspects damage and perks, and understands sacrifice and Overflow. Resolve mechanics that block those interactions, then make the proposed experience concrete in a prototype when requested. The user has not requested a production implementation or approved a final consolidated rules review.
 
@@ -12,14 +12,14 @@ All work stays inside the existing project, including handoffs and prototypes. T
 
 ## Read in this order
 
-1. Project [AGENTS.md](../../../AGENTS.md), [CLAUDE.md](../../../CLAUDE.md), and applicable session instructions.
-2. [Post-v2 interview record](../../../.scratch/core-gameplay/playtest-review-v3.md), especially **Approved round 11** and **Next decision frontier**. This is the primary source for current gameplay decisions. It includes superseded alternatives and explicitly unapproved recommendations; latest user decisions take precedence.
-3. [CONTEXT.md](../../../CONTEXT.md), the updated glossary. It describes the new terminology, not the executable v2 model.
-4. [Independent agent playtest](../../../prototypes/curios/PLAYTEST-2026-09-15.md), for fresh model evidence and its limitations.
-5. For running or comparing the existing artifact, [prototype README](../../../prototypes/curios/README.md), [v2 rules](../../../prototypes/curios/CURRENT-RULES.md), and [v2 findings](../../../prototypes/curios/FINDINGS-v2.md). **CURRENT-RULES.md still documents implemented v2 behavior, not the latest interview decisions.**
-6. For earlier rationale only, [original interview](../../../.scratch/core-gameplay/playtest-review.md), [original scope](../../../.scratch/core-gameplay/spec.md), and the two historical handoffs: [original brief](01-original-prototype-brief.md), [v2 delivery](02-v2-prototype-delivery.md).
+1. Project [AGENTS.md](../../AGENTS.md), [CLAUDE.md](../../CLAUDE.md), and applicable session instructions.
+2. [Post-v2 interview record](../../backlog/core-gameplay/playtest-review-v3.md), especially **Approved round 11** and **Next decision frontier**. This is the primary source for current gameplay decisions. It includes superseded alternatives and explicitly unapproved recommendations; latest user decisions take precedence.
+3. [CONTEXT.md](../../CONTEXT.md), the updated glossary. It describes the new terminology, not the executable v2 model.
+4. [Independent agent playtest](../../prototypes/curios/PLAYTEST-2026-09-15.md), for fresh model evidence and its limitations.
+5. For running or comparing the existing artifact, [prototype README](../../prototypes/curios/README.md), [v2 rules](../../prototypes/curios/CURRENT-RULES.md), and [v2 findings](../../prototypes/curios/FINDINGS-v2.md). **CURRENT-RULES.md still documents implemented v2 behavior, not the latest interview decisions.**
+6. For earlier rationale only, [original interview](../../backlog/core-gameplay/playtest-review.md), [original scope](../../backlog/core-gameplay/specifications.md), and the two historical handoffs: [original brief](2026-09-15-2234-original-prototype-brief.md), [v2 delivery](2026-09-15-2234-v2-prototype-delivery.md).
 
-Consult [domain-document conventions](../domain.md) for glossary work and [local tracker conventions](../issue-tracker.md) for issue updates. The existing [playtest issue](../../../.scratch/core-gameplay/issues/01-playtest-core-loop.md) still concerns v2; no post-v2 production tickets have been created.
+Consult [domain-document conventions](../../documentation/agents/domain.md) for glossary work and [local tracker conventions](../../documentation/agents/issue-tracker.md) for issue updates. The existing [playtest issue](../../backlog/core-gameplay/issues/01-playtest-core-loop.md) still concerns v2; no post-v2 production tickets have been created.
 
 ## What was done
 

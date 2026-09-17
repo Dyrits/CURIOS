@@ -128,7 +128,7 @@ Next UX decisions: sorting and die identity; selecting versus allocating combina
 2. A change in available enemy dice count RESTARTS the signature pattern, rather than continuing at the same position. The user gives a splitting-slime analogy as intent; no external-game factual assertion is needed to implement this rule. Already announced actions remain committed under the earlier accepted rule; the next generation uses the restarted pattern, and escalation before generation can restart immediately.
 3. A failed intended combination can still produce an action: if the actual rolled dice form a valid combination, the opponent uses the "highest possible" one. This supersedes the strict rule that a failed attempt always yields no action or cannot reuse its assigned dice. Only a failure with no valid fallback is an opening. The ranking of "highest," tie-breaking, and treatment of already-used dice remain unresolved.
 4. Unused enemy dice do nothing by default; special opponent abilities can give them a use.
-5. The user asks through ask-matt when UX/UI design will be discussed, and explicitly requests handoff files in `docs/agents/handoffs/`: split the old root HANDOFF.md into its two historical documents and add a third for this session.
+5. The user asks through ask-matt when UX/UI design will be discussed, and explicitly requests handoff files in `.agents/handoffs/`: split the old root HANDOFF.md into its two historical documents and add a third for this session.
 
 ### Workflow recommendation, not a new implementation request
 

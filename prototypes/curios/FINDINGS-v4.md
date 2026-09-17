@@ -6,7 +6,7 @@ Prepared 2026-09-17. Capture branch: `prototype/adventure-v4`. Throwaway prototy
 
 Does a six-encounter adventure, with revealed opponent prizes and shops, make acquiring and developing dice satisfying?
 
-Open [curios.v4.prototype.html](curios.v4.prototype.html). It is one offline HTML file, with in-memory state, no dependencies, no network, and no saves. V3 remains unchanged. The approved interview is in `.scratch/core-gameplay/first-playable-interview.md` in the parent repository.
+Open [curios.v4.prototype.html](curios.v4.prototype.html). It is one offline HTML file, with in-memory state, no dependencies, no network, and no saves. V3 remains unchanged. The approved interview is in `backlog/core-gameplay/first-playable-interview.md` in the parent repository.
 
 The prototype skill shaped the portable reducer, single-file delivery, visible state, and five guided experiments. The frontend-design skill shaped the illustrated parchment-and-meadow presentation. The user's request for game-like visuals overrides the logic skill's default restraint on animation. Dice are shaded SVG polyhedral projections, not simulated physical objects.
 
@@ -19,7 +19,7 @@ The prototype skill shaped the portable reducer, single-file delivery, visible s
 - Once-per-turn Growth: upgrade, charge, or revive. Attack revival can extend a pending group; Break revival waits until next turn without rolling, acting, or earning income. Nudge/Echo can modify the revived die without altering committed dice.
 - Exact triples alone grant Soft Landing shields. Guard blocks one group's damage and attached bonus, not its non-damage perks. Composite bonus attaches to the final group.
 - Six additive Charm stacks, Nudge and purchasable Echo, retained/discarded physical faces, face-restoration choice, universal Trick charges. Echo changes the current physical face until encounter end.
-- Guaranteed victory bounty plus one revealed opponent-specific Overflow threshold/prize. Finishing disallows ordinary rolls and Break. No global Overflow levels.
+- Guaranteed victory bounty plus one revealed opponent-specific Overflow threshold/prize. Finishing allows remaining rerolls on ready dice, but no fresh ordinary rolls or Break. No global Overflow levels.
 - Three shop offers, purchased slots stay empty, remaining-slot refresh costs 2/3/4… per visit, separate four-coin upgrades, and bank deposits/withdrawals. Interest is floor(bank/5), doubled at boss victory, before any subsequent shop deposit.
 - Increasing consecutive-unused income, reset by spending and between encounters. Patient Patron adds one coin per copy to each eligible die.
 - Five deterministic walkthroughs: Break/Growth, finishing/reward/shop, deferred revival, temporary/permanent sacrifice, and shop/bank/refresh.
@@ -70,5 +70,7 @@ Later attempts to reconnect for revised browser walkthroughs failed with `cgWind
 **Other risks:** increasing income, additive charms, and cheap upgrades can compound early success; exhaustion can conversely make recovery abrupt with only four starting dice. Larger pools may overload the helper and obscure the reason one action is preferable. Suggestion variants are bounded; manual selection supports more alternatives but not arbitrary multi-group partitions. The bank has no liquidity pressure until the next shop, so its meaningful trade-off is investment versus purchases, not access to deposited money during combat.
 
 ## Verdict and next observation
+
+Later playtest revision: added Reroll all and allowed both reroll controls during finishing, using the remaining turn allowance without reactivating spent dice. Controlled execution of the actual handlers after a killing hit confirmed both buttons consume one reroll, preserve spent dice, and reject exhausted allowance. Fresh ordinary rolls and Break remain rejected. Both scripts parse; browser interaction remains unverified. The user also reports that consistent Breaks are difficult, providing human evidence against treating their strong payoff alone as a balance defect; leave tuning unchanged.
 
 The scoped model supports the agreed adventure transitions and latest revisions. It does not establish six-stage balance, long-run strategic variety, or touch usability. Continue the user's free play before expanding production scope. Most useful next evidence: whether Break feels mandatory, whether a temporary die is normally spent then sacrificed, and whether purchasing an upgrade versus a Charm leads to noticeably different next encounters. Keep tuning unchanged until those observations or the user's remaining remarks give a concrete reason to change it.

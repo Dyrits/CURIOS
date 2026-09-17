@@ -53,4 +53,4 @@ No extra growth is earned from extension. A revived die may be chosen to absorb 
 - Enemy HP, intent scripts, starting $8, new die price $8, upgrade price $4, Echo price $6, and all Charm effects are provisional. They are not claims of balance. The two opponent choices have different intent orders and HP, with no extra victory payout for the harder choice.
 - No saves, backend, production architecture, destructive attacks beyond bonus sacrifice, or new Hex system. Three-encounter free play and controlled walkthroughs are the experiment.
 
-Sources: [design interview](../../.scratch/core-gameplay/playtest-review.md), [glossary](../../CONTEXT.md), and [original scope](../../.scratch/core-gameplay/spec.md). The original scope's d4s, prediction, locking, single damage, and one-face payouts are superseded here.
+Sources: [design interview](../../backlog/core-gameplay/playtest-review.md), [glossary](../../CONTEXT.md), and [original scope](../../backlog/core-gameplay/specifications.md). The original scope's d4s, prediction, locking, single damage, and one-face payouts are superseded here.

@@ -1,21 +1,19 @@
-> Historical handoff 1 of 3. This preserves the original prototype brief; its rules and branch references describe an earlier experiment. For continuation, start with [handoff 03](03-post-v2-design-and-ux.md). Relative Markdown links have been adjusted for this directory.
-
 # Curios gameplay prototype handoff
 
 ## Mission
 
 Continue with the prototype in `prototypes/curios/` to answer: **Does the agreed core loop create enjoyable, understandable choices between scoring groups, sequencing, predictions, and economic investment?**
 
-The revised prototype is built; see [the return handoff](../../../prototypes/curios/RETURN-HANDOFF.md), [current rules](../../../prototypes/curios/CURRENT-RULES.md), and [v2 findings](../../../prototypes/curios/FINDINGS-v2.md). On 2026-09-14 the user requested moving this handoff and the prototype into the current project. That request supersedes the original requirement to work outside this folder. The remaining sections preserve the original experiment's design brief; its predictions, locking, single damage, and one-face income were replaced during the subsequent interview.
+The revised prototype is built; see [the return handoff](../../prototypes/curios/RETURN-HANDOFF.md), [current rules](../../prototypes/curios/CURRENT-RULES.md), and [v2 findings](../../prototypes/curios/FINDINGS-v2.md). On 2026-09-14 the user requested moving this handoff and the prototype into the current project. That request supersedes the original requirement to work outside this folder. The remaining sections preserve the original experiment's design brief; its predictions, locking, single damage, and one-face income were replaced during the subsequent interview.
 
 ## Source documents — read before building
 
 Original project: `/Volumes/APFS-G-DRIVE/Codelab/Roll'em` (the directory still uses the old working title).
 
-- [Design draft and approved first playable scope](/Volumes/APFS-G-DRIVE/Codelab/Roll'em/.scratch/core-gameplay/spec.md): primary reference for scoring, progression, inventory, encounters, economy, predictions, and the approved scope. Read the entire file, including unresolved items and the scope at the end.
+- [Design draft and approved first playable scope](/Volumes/APFS-G-DRIVE/Codelab/Roll'em/backlog/core-gameplay/specifications.md): primary reference for scoring, progression, inventory, encounters, economy, predictions, and the approved scope. Read the entire file, including unresolved items and the scope at the end.
 - [Domain glossary](/Volumes/APFS-G-DRIVE/Codelab/Roll'em/CONTEXT.md): canonical vocabulary and additional agreed behavior, including the turn's optional rerolls and defeat when all dice are locked. Read alongside the draft, which is not yet a complete implementation specification.
 - [Agent instructions](/Volumes/APFS-G-DRIVE/Codelab/Roll'em/AGENTS.md) and [Claude instructions](/Volumes/APFS-G-DRIVE/Codelab/Roll'em/CLAUDE.md).
-- [Local issue tracker conventions](/Volumes/APFS-G-DRIVE/Codelab/Roll'em/docs/agents/issue-tracker.md) and [domain-document rules](/Volumes/APFS-G-DRIVE/Codelab/Roll'em/docs/agents/domain.md).
+- [Local issue tracker conventions](/Volumes/APFS-G-DRIVE/Codelab/Roll'em/documentation/agents/issue-tracker.md) and [domain-document rules](/Volumes/APFS-G-DRIVE/Codelab/Roll'em/documentation/agents/domain.md).
 
 Use these references rather than reconstructing the rules from this handoff. The draft is a living record; sections about general future possibilities may be narrower in the approved first playable scope. In particular, read the approved scope when deciding which candidate effects belong in the prototype.
 

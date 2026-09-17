@@ -6,6 +6,7 @@ Sources: [v3 interview](playtest-review-v3.md), [prototype findings](../../proto
 
 ## Current agreed scope
 
+- Finishing permits spending the turn's remaining rerolls on ready dice, through Reroll selected or Reroll all. It does not reset the reroll allowance or return spent dice; fresh ordinary rolls and Break remain unavailable. This later playtest revision supersedes the earlier blanket finishing-roll restriction.
 - A game-like adventure prototype in one illustrated biome: five regular encounters then a boss, along a sequential path marked with six die faces. Two opponent choices at each regular stage, and a shop after each regular encounter.
 - Start with four d6s, Nudge, and Soft Landing. Use the current direct-action combat, immediate resolution, ordered Guard, dice-based survival, sacrifice, upgrades, and temporary breaking-die decay.
 - Break spends its matching subset for the turn, earning Growth credit but no unused income. Only the new d12 rolls immediately and joins the Growth target. Per the September 17 revision, that new die earns income on arrival if unused, and an available breaking die may be sacrificed by destroying it outright, even after spending it.

@@ -8,11 +8,11 @@ Version 1 is preserved unchanged in `curios.prototype.html`, with its original f
 
 Original references:
 
-- Original scope: `/Volumes/APFS-G-DRIVE/Codelab/Roll'em/.scratch/core-gameplay/spec.md`
-- User's design revisions: `/Volumes/APFS-G-DRIVE/Codelab/Roll'em/.scratch/core-gameplay/playtest-review.md`
+- Original scope: `/Volumes/APFS-G-DRIVE/Codelab/Roll'em/backlog/core-gameplay/specifications.md`
+- User's design revisions: `/Volumes/APFS-G-DRIVE/Codelab/Roll'em/backlog/core-gameplay/playtest-review.md`
 - Domain glossary: `/Volumes/APFS-G-DRIVE/Codelab/Roll'em/CONTEXT.md`
-- Original handoff: [HANDOFF.md](../../HANDOFF.md)
-- Playtest issue and capture pointer: `/Volumes/APFS-G-DRIVE/Codelab/Roll'em/.scratch/core-gameplay/issues/01-playtest-core-loop.md`
+- Original handoff: [original prototype brief](../../.agents/handoffs/2026-09-15-2234-original-prototype-brief.md)
+- Playtest issue and capture pointer: `/Volumes/APFS-G-DRIVE/Codelab/Roll'em/backlog/core-gameplay/issues/01-playtest-core-loop.md`
 
 Next session: play the revised loop with the human, especially exponential all-different at different pool sizes, defense rewards, growth revival, and unused income. Record reactions and explicit decisions. Only proceed to production specification when the human is ready. Do not branch, stage, or commit at the source folder's inherited `/Volumes/APFS-G-DRIVE/Codelab` Git boundary; capture prototype work in the nested repository.
 

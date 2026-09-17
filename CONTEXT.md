@@ -14,11 +14,14 @@ _Avoid_: Relic, Artifact.
 **Charm stack**:
 A collection of copies of the same Charm occupying one of the 12 Charm inventory slots. The Charm's effect rules determine how additional copies change its effect.
 
-**Trick**:
-An ability the player deliberately activates, with one base use per encounter and additional stored charges obtainable through growth. The player has four Trick slots.
+**Charm fusion**:
+Consumption of two identical Common Charms to create the Uncommon Charm specified by a fixed, revealed recipe in a shop. Only selected Charm types have recipes; fusion is distinct from keeping copies stacked.
 
-**Trick charge**:
-A universal stored extra use, spendable on any owned Trick and carried between encounters until consumed. Normal encounter uses are consumed first; charges do not change the Trick's permitted activation phase.
+**Trick**:
+An ability the player deliberately activates, with four available Trick slots. Each of the four Tricks has an independent activation price of free, then 2, 4, 6… coins, starting over each encounter or when that Trick is reset.
+
+**Trick reset**:
+An immediate reset of a Trick's escalating activation price to free, after which its price sequence begins again. It is not a stored charge and does not alter permitted targets or activation phases.
 
 **Die trait**:
 A property attached to an entire die, with an active or passive effect. A die can carry up to two whole-die traits, separately from its face traits.
@@ -27,7 +30,7 @@ A property attached to an entire die, with an active or passive effect. A die ca
 A property attached to an individual face of a die. Each face can carry up to two face traits; only retained faces keep their traits when a die is downgraded.
 
 **Echo**:
-A Trick that temporarily replaces the numerical value on the target die's currently showing physical face with a copied value for the rest of the encounter, without copying traits; other physical faces remain unchanged, so the die may acquire repeated values. The source may be a spent die with a visible value, while the target must be ready or the newly revived die awaiting attack extension; committed attack dice remain fixed.
+A Trick that temporarily replaces the numerical value on the target die's currently showing physical face with a copied value for the rest of the encounter, without copying traits; other physical faces remain unchanged, so the die may acquire repeated values. The source may be a permanent or breaking die, including a spent die with a visible value; the target must be a ready permanent die or the newly revived permanent die awaiting attack extension, and committed attack dice remain fixed.
 
 **Hex**:
 A harmful effect imposed by an opponent or another source.
@@ -73,13 +76,14 @@ A dice pattern, such as a full house, whose additional reward is unlocked throug
 The order in which the player executes scoring groups, each resolving immediately. Each die belongs to at most one selected group, and dice may be left unused.
 
 **Committed dice**:
-Dice whose faces and offensive allocations are fixed for resolution. A die revived through growth may extend an existing group without releasing those commitments.
+Dice whose faces and offensive allocations are fixed for resolution. A die revived through Momentum may extend an existing group without releasing those commitments.
 
-**Growth**:
-A once-per-turn reward for using the turn's dice in attacks or Breaks, including applicable bonus credit, offering a permanent-die upgrade, revival, or a stored Trick charge. Newly earned breaking dice join the usable pool and its growth target; a qualifying attack pauses before damage for the growth choice.
+**Momentum**:
+A once-per-turn reward for using the turn's dice in attacks or Breaks, including applicable bonus credit, offering a permanent-die upgrade, revival, or an immediate reset of one chosen owned Trick. Newly earned breaking dice join the usable pool and its Momentum target; a qualifying attack pauses before damage for the Momentum choice.
+_Avoid_: Growth.
 
 **Revival**:
-Restoration of an exhausted permanent die through Growth, without an additional downgrade. During a pending attack it rolls once and may join that attack, including during the finishing phase; after Break it returns only for the next turn, with no immediate roll, play, or income.
+Restoration of an exhausted permanent die through Momentum, without an additional downgrade. During a pending attack it rolls once and may join that attack, including during the finishing phase; after Break it returns only for the next turn, with no immediate roll, play, or income.
 
 **Bonus**:
 An obtainable benefit that contributes to the player's combination-building strategy. Special-pattern bonuses enhance ordinary group resolutions, and the same groups can trigger multiple acquired bonuses.
@@ -106,16 +110,19 @@ The collection of equally likely printed faces on a die. Its size determines whe
 A die's intrinsic offensive face-value multiplier: 0 for a d4, 1 for a d6, 2 for a d8, 3 for a d10, and 4 for a d12. Zero power removes the die's own powered contribution without preventing combination participation or group bonuses; power does not multiply defensive contributions.
 
 **Effective value**:
-A die's numerical face value multiplied by its die power, used when summing its contribution to outgoing damage.
+A die's numerical face value multiplied by its die power, before individual die or face damage bonuses and modifiers. Its matching value remains separate from its damage contribution.
 
 **Block**:
 Protection granted by a power that absorbs one incoming attack per shield. Shields stack and unused shields expire at turn's end unless an effect specifies otherwise.
 
+**Aegis**:
+Persistent protection that absorbs one incoming hit per unit and survives turn and encounter endings until consumed. Ordinary expiring shields are consumed before Aegis.
+
 **Break**:
-Cancellation of one opponent action by matching that action's full printed dice faces, regardless of die power. It deals no damage and spends the matching dice for the turn, contributing to Growth but earning no unused-dice income; only the new breaking die rolls immediately.
+Cancellation of one opponent action by matching that action's full printed dice faces, regardless of die power. It deals no damage and spends the matching dice for the turn, contributing to Momentum but earning no unused-dice income; only the new breaking die rolls immediately.
 
 **Breaking die**:
-A temporary reward die obtained through a Break, starting at d12, rolled immediately, and eligible for unused income on its arrival turn. Each independently decays at turn's end through d10, d8, d6, and d4 before dismissal, carries its current size between encounters, and can be sacrificed by destroying it outright.
+A temporary reward die obtained through a Break, starting at d12, rolled immediately, earning income if unused even on arrival, and independently decaying through d10, d8, d6, and d4 before dismissal while retaining its size between encounters. It can be sacrificed outright and enhanced by Charms, but cannot carry traits or be targeted by Tricks; it may supply Echo's source value without being changed.
 
 **Permanent die**:
 A Curio retained across encounters with its individual face set, upgrades, and properties. Sacrifice can exhaust and downgrade it or permanently remove it at d4.
@@ -156,9 +163,6 @@ A confrontation with an opponent whose announced action follows the player's tur
 **Shop**:
 A place between opponents where the player spends money on randomized offers, including individual die upgrades, Charms, and Tricks.
 
-**Bank**:
-A shop service holding money separately from carried funds, with free access to deposits and withdrawals at every shop between encounters. Each victory adds interest directly to the bank balance: one dollar per complete five dollars deposited for a regular opponent, or two per complete five for a boss.
-
 **Money**:
 Currency earned through victory bounties and leaving eligible dice unused, with increasing payouts for consecutive unused turns and counters resetting between encounters. The printed face one does not itself grant money.
 
@@ -173,7 +177,7 @@ The player's collection of Curios, including permanent dice and temporary breaki
 Excess damage from the killing attack and subsequent attacks during the finishing phase, used to unlock an opponent-specific reward whose requirement and reward are visible before combat. Overflow resets between encounters rather than accumulating across the run.
 
 **Finishing phase**:
-The period after an opponent is defeated when remaining rolled dice can be used for further attacks to earn Overflow before collecting rewards. Enemy intents, ordinary rolls, and Breaks are unavailable; growth revival may still roll a die into the pending attack.
+The period after an opponent is defeated when remaining ready dice can be rerolled using the turn's unused rerolls and used for further attacks to earn Overflow before collecting rewards. Enemy intents, fresh ordinary rolls, and Breaks are unavailable; Momentum revival may still roll a die into the pending attack.
 
 **Streak**:
 A sequence of resolutions of the same combination type, advancing once per scoring group even within a turn. Unused singles do not themselves interrupt it, but a turn with no scoring groups breaks it.
