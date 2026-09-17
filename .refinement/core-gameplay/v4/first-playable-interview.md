@@ -2,7 +2,7 @@
 
 Status: confirmed; V4 prototype authorized and implemented on `prototype/adventure-v4`. Builds on the concluded v3 experiment and its human feedback. This document records the agreed prototype scope and historical interview rounds; it is not a production spec. Later rounds and playtest revisions supersede earlier alternatives.
 
-Sources: [v3 interview](playtest-review-v3.md), [prototype findings](FINDINGS-v3.md), and the root glossary. The earlier spec's first-playable scope is historical input to this interview, not automatically the scope of the next build.
+Sources: [v3 interview](../v3/playtest-review.md), [prototype findings](../v3/FINDINGS.md), and the root glossary. The earlier spec's first-playable scope is historical input to this interview, not automatically the scope of the next build.
 
 ## Current agreed scope
 
@@ -175,4 +175,4 @@ No ADR proposed: these are currently reversible gameplay and scope decisions. Th
 
 ## September 17 — V4 playtest revision
 
-The user reports that balance feels good so far; retain the current V4 tuning while collecting further remarks. Newly created breaking dice now earn unused income on their arrival turn. Available breaking dice can also be sacrificed instead of permanent dice, destroying them immediately with no downgrade or exhaustion. This supersedes every arrival-income exclusion above; spent Break inputs still earn no income. See [V4 findings](FINDINGS-v4.md) for implementation, verification limits, and design concerns.
+The user reports that balance feels good so far; retain the current V4 tuning while collecting further remarks. Newly created breaking dice now earn unused income on their arrival turn. Available breaking dice can also be sacrificed instead of permanent dice, destroying them immediately with no downgrade or exhaustion. This supersedes every arrival-income exclusion above; spent Break inputs still earn no income. See [V4 findings](FINDINGS.md) for implementation, verification limits, and design concerns.

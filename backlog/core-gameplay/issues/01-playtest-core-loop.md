@@ -7,7 +7,7 @@ Question: Do attack, defense, unused income, and growth create interesting decis
 
 The runnable, self-contained experiment is [curios.v2.prototype.html](../../../prototypes/curios/curios.v2.prototype.html). Version 1 remains directly runnable alongside it. Both were captured in the nested `prototypes/curios/` repository, which was removed on 2026-09-18; the artifacts are preserved in this repository's history from `afb5831` onward and its per-version commit hashes no longer resolve.
 
-Read [CURRENT-RULES.md](../../../.refinement/core-gameplay/CURRENT-RULES.md) for consolidated decisions and assumptions, and [FINDINGS-v2.md](../../../.refinement/core-gameplay/FINDINGS-v2.md) for observations and remaining questions. [RETURN-HANDOFF.md](../../../.agents/handoffs/2026-09-15-2234-v2-return-handoff.md) links the experiment back to the design sources.
+Read [CURRENT-RULES.md](../../../.refinement/core-gameplay/v2/CURRENT-RULES.md) for consolidated decisions and assumptions, and [FINDINGS.md](../../../.refinement/core-gameplay/v2/FINDINGS.md) for observations and remaining questions. [RETURN-HANDOFF.md](../../../.agents/handoffs/2026-09-15-2234-v2-return-handoff.md) links the experiment back to the design sources.
 
 Verdict: the revised loop is implemented, all eight walkthroughs executed through real browser controls, and a complete controlled run reached victory. Desktop and narrow-screen layouts were inspected. Human enjoyment, ease of understanding, and balance remain unvalidated.
 

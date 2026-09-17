@@ -4,13 +4,13 @@
 
 Open [curios.v4.prototype.html](curios.v4.prototype.html): five encounters, a boss, opponent-specific Overflow prizes, shops, bank, stackable Charms, and shaped dice with visible power and income. No installation, server, network, or saves. Field notes contains five resettable guided experiments.
 
-Captured on `prototype/adventure-v4`. Read [FINDINGS-v4.md](../../.refinement/core-gameplay/FINDINGS-v4.md) for the current rules, tuning, checks, and remaining concerns. V3 is preserved below as a historical experiment.
+Captured on `prototype/adventure-v4`. Read [FINDINGS.md](../../.refinement/core-gameplay/v4/FINDINGS.md) for the current rules, tuning, checks, and remaining concerns. V3 is preserved below as a historical experiment.
 
 ## v3 — direct interaction experiment
 
 Open **[curios.v3.prototype.html](curios.v3.prototype.html)** for the historical desktop/portrait interaction experiment: immediate attacks, drag-to-Break, grouped bonuses, growth interruption, and finishing Overflow in an illustrated meadow. No install or server is needed. Use **New encounter** for random free play or the five walkthroughs under **Field notes**.
 
-Captured on `prototype/interaction-v3`. Read [FINDINGS-v3.md](../../.refinement/core-gameplay/FINDINGS-v3.md) for controlled playtest results, explicit assumptions, and the limits of browser verification. This is a scoped one-encounter experiment, not a replacement full-game rules specification.
+Captured on `prototype/interaction-v3`. Read [FINDINGS.md](../../.refinement/core-gameplay/v3/FINDINGS.md) for controlled playtest results, explicit assumptions, and the limits of browser verification. This is a scoped one-encounter experiment, not a replacement full-game rules specification.
 
 ## v2 — historical core-loop experiment
 
@@ -30,8 +30,8 @@ For repeatable experiments, select one of eight walkthrough tabs and press its n
 
 The first inline script contains the portable, DOM-free model. The second is the throwaway presentation and scenario fixtures. Random rolls and shop draws are supplied to the model as action data. No test suite or production architecture is included, following the prototype skill.
 
-Read [CURRENT-RULES.md](../../.refinement/core-gameplay/CURRENT-RULES.md) for the consolidated current decisions and explicitly labelled assumptions; [FINDINGS-v2.md](../../.refinement/core-gameplay/FINDINGS-v2.md) for observed behavior and verification; [RETURN-HANDOFF.md](../../.agents/handoffs/2026-09-15-2234-v2-return-handoff.md) for continuation pointers.
+Read [CURRENT-RULES.md](../../.refinement/core-gameplay/v2/CURRENT-RULES.md) for the consolidated current decisions and explicitly labelled assumptions; [FINDINGS.md](../../.refinement/core-gameplay/v2/FINDINGS.md) for observed behavior and verification; [RETURN-HANDOFF.md](../../.agents/handoffs/2026-09-15-2234-v2-return-handoff.md) for continuation pointers.
 
-Version 1 is preserved unchanged as [curios.prototype.html](curios.prototype.html), with its original [FINDINGS.md](../../.refinement/core-gameplay/FINDINGS.md). Its prediction, locking, d4, single-damage, and one-face-income rules are historical.
+Version 1 is preserved unchanged as [curios.prototype.html](curios.prototype.html), with its original [FINDINGS.md](../../.refinement/core-gameplay/v1/FINDINGS.md). Its prediction, locking, d4, single-damage, and one-face-income rules are historical.
 
-Rules, findings, and playtest notes for every version live in [`.refinement/core-gameplay/`](../../.refinement/core-gameplay/); only the runnable artifacts stay here.
+Rules, findings, and playtest notes for every version live in [`.refinement/core-gameplay/`](../../.refinement/core-gameplay); only the runnable artifacts stay here.

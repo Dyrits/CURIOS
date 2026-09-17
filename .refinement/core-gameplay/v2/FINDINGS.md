@@ -2,7 +2,7 @@
 
 Date: 2026-09-15. Verdict: revised loop implemented and exercised; human playtesting is still required to assess enjoyment, legibility, and balance.
 
-Open [curios.v2.prototype.html](../../prototypes/curios/curios.v2.prototype.html). The single-file, in-memory experiment answers: do attack, defense, unused income, and growth create meaningful choices without making turns cumbersome? [CURRENT-RULES.md](CURRENT-RULES.md) distinguishes agreed rules from prototype assumptions and numerical tuning. Version 1 remains unchanged beside it.
+Open [curios.v2.prototype.html](../../../prototypes/curios/curios.v2.prototype.html). The single-file, in-memory experiment answers: do attack, defense, unused income, and growth create meaningful choices without making turns cumbersome? [CURRENT-RULES.md](CURRENT-RULES.md) distinguishes agreed rules from prototype assumptions and numerical tuning. Version 1 remains unchanged beside it.
 
 ## Controlled observations
 
@@ -48,7 +48,7 @@ It ended with all-different progression 14 and bank balance $11. Permanent dice 
 
 ## Remaining playtest questions
 
-Follow-up: [independent agent playtest, 2026-09-15](PLAYTEST-2026-09-15.md) adds 90 seeded model runs and controlled growth/defensive-economy probes. These are fresh simulations, not an additional browser or human playtest; methodology and limitations are included.
+Follow-up: [independent agent playtest, 2026-09-15](2026-09-15-PLAYTEST.md) adds 90 seeded model runs and controlled growth/defensive-economy probes. These are fresh simulations, not an additional browser or human playtest; methodology and limitations are included.
 
 1. Does exponential all-different dominate once the pool shrinks? Compare random small-pool and larger-pool runs with pair-oriented Charms and defensive rewards.
 2. Are three commitment steps (allocation, growth, optional revival extension) understandable, or does the extra choice interrupt play too often?

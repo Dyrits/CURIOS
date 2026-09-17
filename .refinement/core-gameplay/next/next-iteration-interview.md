@@ -2,7 +2,7 @@
 
 Status: interviewing. No next-prototype implementation scope approved yet.
 
-Sources: [V4 agreed scope](first-playable-interview.md), [V4 findings](FINDINGS-v4.md), current V4 artifact, and subsequent human playtest feedback. The old `specifications.md` is historical and still points to V2; it must not be treated as the current adventure specification.
+Sources: [V4 agreed scope](../v4/first-playable-interview.md), [V4 findings](../v4/FINDINGS.md), current V4 artifact, and subsequent human playtest feedback. The old [`backlog/core-gameplay/specification.md`](../../../backlog/core-gameplay/specification.md) is historical and still points to V2; it must not be treated as the current adventure specification.
 
 ## Settled baseline
 
@@ -120,7 +120,7 @@ The user's inline comments remain verbatim in the catalogue. Do not overwrite th
 
 1. The price sequence is free, 2, 4, 6, 8… within an encounter. There is no alternative universal-charge payment. Momentum's former charge reward becomes a Trick price reset, returning the sequence to free, then 2, 4, etc. A reset is not a stored charge. Whether the reward resets one chosen Trick or all owned Tricks remains to clarify, as does whether all four Tricks use this model or only a subset.
 2. Fusion results may also appear as ordinary Uncommon shop offers. Two identical eligible Commons are consumed with no additional fee; only selected types have revealed recipes.
-3. The user explicitly requests rewriting `next-catalogue-draft.md` in place, removing inline comments and incorporating them. This supersedes the earlier plan to leave that file annotated and create a separate revision. Round 5 retains the feedback ledger. New replacement effects must remain labeled proposals, not inferred approvals.
+3. The user explicitly requests rewriting [`next-catalogue-draft.md`](next-catalogue-draft.md) in place, removing inline comments and incorporating them. This supersedes the earlier plan to leave that file annotated and create a separate revision. Round 5 retains the feedback ledger. New replacement effects must remain labeled proposals, not inferred approvals.
 
 The clean catalogue revision is now written in place with 76 entries and Retained/Revised/New labels. Confirmed numerical revisions, Momentum/Aegis, no bank, permanent-only Trick targets, and the price-reset model are incorporated. Former charge-granting effects are explicitly marked Revised rather than silently converted into approved reset effects. New recipes, duplicate-offer assistance, and rule-changing replacement effects remain proposals. V4 has not been modified during this catalogue rewrite.
 

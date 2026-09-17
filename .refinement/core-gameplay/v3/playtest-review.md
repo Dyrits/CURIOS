@@ -1,6 +1,6 @@
 # Post-v2 design interview
 
-Status: interviewing. The v3 prototype is concluded; current findings are in [`.refinement/core-gameplay/FINDINGS-v3.md`](FINDINGS-v3.md). These notes retain historical rounds, with later decisions superseding earlier ones. [`.refinement/core-gameplay/CURRENT-RULES.md`](CURRENT-RULES.md) describes the historical v2 experiment. The next playable milestone is being defined in `first-playable-interview.md`; no production implementation has begun.
+Status: interviewing. The v3 prototype is concluded; current findings are in [`.refinement/core-gameplay/v3/FINDINGS.md`](FINDINGS.md). These notes retain historical rounds, with later decisions superseding earlier ones. [`.refinement/core-gameplay/v2/CURRENT-RULES.md`](../v2/CURRENT-RULES.md) describes the historical v2 experiment. The next playable milestone is being defined in [`first-playable-interview.md`](../v4/first-playable-interview.md); no production implementation has begun.
 
 ## UX prototype playtest feedback — 2026-09-16
 
@@ -15,7 +15,7 @@ User-confirmed corrections and preferences from hands-on v3 play:
 7. The same dice may satisfy more than one combination definition, such as a full-pool 1–2–3–4 being both Straight and All-different. These are alternative interpretations, not simultaneous overlapping resolutions. The player must explicitly choose which combination to play; no damage, progression, streak, or perks from the unchosen interpretation apply.
 8. Collecting rewards after a finishing phase still awards the turn's unused-dice income. Eligible dice left unused on the killing turn must not lose their payout merely because victory replaces the ordinary End turn action. Newly created breaking dice retain their existing first-turn income exclusion.
 9. Prototype tuning correction: Soft Landing grants one shield only for exactly Three of a kind, including a full-house triple. Pairs and larger matching groups do not activate it.
-10. Final tuning after human playtesting: Mossback has 512 HP and gains one die every two turns, starting on turn 3. This supersedes the intervening every-turn experiment. Added dice enlarge Break matches and eventually add actions; each increase restarts Guard + Attacks, with all Attack intents on intervening turns. The user reported much better balance for a basic opponent before this final cadence change and requested prototype closeout. See [FINDINGS-v3.md](FINDINGS-v3.md) for verification and historical observations; this is not production balance validation.
+10. Final tuning after human playtesting: Mossback has 512 HP and gains one die every two turns, starting on turn 3. This supersedes the intervening every-turn experiment. Added dice enlarge Break matches and eventually add actions; each increase restarts Guard + Attacks, with all Attack intents on intervening turns. The user reported much better balance for a basic opponent before this final cadence change and requested prototype closeout. See [FINDINGS.md](FINDINGS.md) for verification and historical observations; this is not production balance validation.
 
 The user reports that targeting is clear and already likes the joyful visual direction, while observing that the prototype still reads more like a dashboard than a finished game. Initial Break availability may be easy, but this is acceptable for a first opponent. Balance is not rejected by this playtest. These are qualitative reactions, not final art direction or balance approval.
 
@@ -295,4 +295,4 @@ Reward catalogue research follows these foundations; no reward or escalation num
 
 Dependent rounds: per-volley sacrifice count/timing, partial-match defense bonus and Mirror reward, custom-face upgrade/Trick behavior, die-enhancement vocabulary and effects, synergistic reward experiments, and visible anti-stalling pressure.
 
-No gameplay changes are authorized by merely collecting these alternatives. Record settled terminology in [`CONTEXT.md`](../../CONTEXT.md) as decisions crystallize; keep behavior and tuning here and in the rules document when approved.
+No gameplay changes are authorized by merely collecting these alternatives. Record settled terminology in [`CONTEXT.md`](../../../CONTEXT.md) as decisions crystallize; keep behavior and tuning here and in the rules document when approved.

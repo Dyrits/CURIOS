@@ -6,7 +6,7 @@
 
 Continue with the prototype in `prototypes/curios/` to answer: **Does the agreed core loop create enjoyable, understandable choices between scoring groups, sequencing, predictions, and economic investment?**
 
-The revised prototype is built; see [the return handoff](2026-09-15-2234-v2-return-handoff.md), [current rules](../../.refinement/core-gameplay/CURRENT-RULES.md), and [v2 findings](../../.refinement/core-gameplay/FINDINGS-v2.md). On 2026-09-14 the user requested moving this handoff and the prototype into the current project. That request supersedes the original requirement to work outside this folder. The remaining sections preserve the original experiment's design brief; its predictions, locking, single damage, and one-face income were replaced during the subsequent interview.
+The revised prototype is built; see [the return handoff](2026-09-15-2234-v2-return-handoff.md), [current rules](../../.refinement/core-gameplay/v2/CURRENT-RULES.md), and [v2 findings](../../.refinement/core-gameplay/v2/FINDINGS.md). On 2026-09-14 the user requested moving this handoff and the prototype into the current project. That request supersedes the original requirement to work outside this folder. The remaining sections preserve the original experiment's design brief; its predictions, locking, single damage, and one-face income were replaced during the subsequent interview.
 
 ## Source documents — read before building
 

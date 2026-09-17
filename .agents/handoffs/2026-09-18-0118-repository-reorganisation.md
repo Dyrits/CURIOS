@@ -11,7 +11,7 @@
 **Documents sorted** into the three roles the agent skills expect:
 
 - `backlog/core-gameplay/` — the published tracker record: `specification.md` (renamed from `specifications.md`) and `issues/01`–`03`.
-- `.refinement/core-gameplay/` — working material: the four interviews and reviews, `next-catalogue-draft.md`, `CURRENT-RULES.md`, all four `FINDINGS*.md`, and `PLAYTEST-2026-09-15.md`.
+- [`.refinement/core-gameplay/`](../../.refinement/core-gameplay) — working material, in one folder per iteration (`v1`, `v2`, `v3`, `v4`, `next`). Each folder holds the interview that designed that version and the evidence it produced; [its README](../../.refinement/core-gameplay/README.md) indexes them.
 - `prototypes/curios/` — runnable artifacts only: the four `.html` files and `README.md`.
 - `.agents/handoffs/` — gained the v2 return handoff, renamed to the dated convention.
 
@@ -21,7 +21,7 @@ Every cross-reference was rewritten and all Markdown links in the repository now
 
 ## What to know before continuing
 
-There is still no authoritative next-iteration specification. [`backlog/core-gameplay/specification.md`](../../backlog/core-gameplay/specification.md) documents V2 and is historical; [`.refinement/core-gameplay/next-iteration-interview.md`](../../.refinement/core-gameplay/next-iteration-interview.md) holds the current decision ledger and `next-catalogue-draft.md` the unapproved catalogue. Consolidation into `.refinement/core-gameplay/specification.md` remains the open task.
+There is still no authoritative next-iteration specification. [`backlog/core-gameplay/specification.md`](../../backlog/core-gameplay/specification.md) documents V2 and is historical; [`.refinement/core-gameplay/next/next-iteration-interview.md`](../../.refinement/core-gameplay/next/next-iteration-interview.md) holds the current decision ledger and `next-catalogue-draft.md` the unapproved catalogue. Consolidation into `.refinement/core-gameplay/specification.md` remains the open task.
 
 Drafting now happens in `.refinement/`; writing to `backlog/` requires an explicit request to publish.
 
