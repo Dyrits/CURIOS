@@ -2,7 +2,7 @@
 
 Status: interviewing. No next-prototype implementation scope approved yet.
 
-Sources: [V4 agreed scope](../v4/first-playable-interview.md), [V4 findings](../v4/FINDINGS.md), current V4 artifact, and subsequent human playtest feedback. The old [`backlog/core-gameplay/specification.md`](../../../backlog/core-gameplay/specification.md) is historical and still points to V2; it must not be treated as the current adventure specification.
+Sources: [V4 agreed scope](../v4/first-playable-interview.md), [V4 findings](../v4/FINDINGS.md), current V4 artifact, and subsequent human playtest feedback. [`backlog/core-gameplay/specification.md`](../../../backlog/core-gameplay/specification.md) was rewritten on 2026-09-18 from the decisions in this ledger and carries the settled rules; the individual catalogue effects remain under review and are not settled there.
 
 ## Settled baseline
 

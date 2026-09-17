@@ -18,7 +18,7 @@ Read in order:
 4. [CONTEXT.md](../../CONTEXT.md): glossary reflects the next design, not necessarily executable V4 behavior.
 5. When comparing or modifying V4, read [FINDINGS.md](../../.refinement/core-gameplay/v4/FINDINGS.md), [V4 interview](../../.refinement/core-gameplay/v4/first-playable-interview.md), and [playtest issue 03](../../backlog/core-gameplay/issues/03-playtest-adventure-v4.md).
 
-The old [`backlog/core-gameplay/specification.md`](../../backlog/core-gameplay/specification.md) and [`.refinement/core-gameplay/v2/CURRENT-RULES.md`](../../.refinement/core-gameplay/v2/CURRENT-RULES.md) are historical, not current specifications. Consolidation into an authoritative next-iteration spec is still pending.
+[`.refinement/core-gameplay/v2/CURRENT-RULES.md`](../../.refinement/core-gameplay/v2/CURRENT-RULES.md) is historical, not a current specification. **Update 2026-09-18:** the consolidation this section called pending is done — [`backlog/core-gameplay/specification.md`](../../backlog/core-gameplay/specification.md) was rewritten from the settled decisions and is no longer the V2-era document described below.
 
 ## Exact unanswered questions
 
@@ -27,7 +27,7 @@ The last assistant message asked:
 1. Does Momentum reset **one chosen Trick** or **all owned Tricks**? Recommendation: one chosen Trick.
 2. Should **all four Tricks** use free → 2 → 4 → 6… pricing? Recommendation: yes.
 
-Neither has been answered. The user instead requested this handoff. The clean catalogue explicitly treats those scopes as proposals; do not turn them into settled facts. Its price counters are proposed as independent per Trick.
+**Update 2026-09-18: both were answered in approved round 9** — Momentum resets one chosen owned Trick, all four Tricks use the free → 2 → 4 → 6… sequence, and each keeps an independent counter. Round 10 then moved Conductor to F12 and rejected Recast. The rest of this section is the state as of 2026-09-17. The clean catalogue explicitly treats those scopes as proposals; do not turn them into settled facts. Its price counters are proposed as independent per Trick.
 
 The user's latest settled correction is that Momentum's former charge reward becomes an immediate Trick-price reset, not a stored charge or alternative payment currency. Fusion outcomes can also appear normally in shops. For complete rules and numerical changes, use the linked decision ledger rather than reconstructing them from this handoff.
 
@@ -85,4 +85,4 @@ Load these through the session's skill mechanism (read each full `SKILL.md` if n
 
 ## Next completion checkpoint
 
-Resolve the two unanswered Trick questions, review Revised/New catalogue entries and consequential interactions, then consolidate the next specification with approved decisions separated from tuning proposals. Only start the next prototype after the user confirms the shared scope. Do not replay earlier interview questions already settled in the decision ledger.
+The two Trick questions and the specification consolidation are both done (see the updates above). What remains: review the Revised and New catalogue entries and their consequential interactions, settle the open interactions listed in the specification, and fill the empty D12 whole-die trait and T04 Trick slots. Only start the next prototype after the user confirms the shared scope. Do not replay earlier interview questions already settled in the decision ledger.

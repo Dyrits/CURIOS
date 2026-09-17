@@ -21,7 +21,7 @@ Every cross-reference was rewritten and all Markdown links in the repository now
 
 ## What to know before continuing
 
-There is still no authoritative next-iteration specification. [`backlog/core-gameplay/specification.md`](../../backlog/core-gameplay/specification.md) documents V2 and is historical; [`.refinement/core-gameplay/next/next-iteration-interview.md`](../../.refinement/core-gameplay/next/next-iteration-interview.md) holds the current decision ledger and `next-catalogue-draft.md` the unapproved catalogue. Consolidation into `.refinement/core-gameplay/specification.md` remains the open task.
+[`backlog/core-gameplay/specification.md`](../../backlog/core-gameplay/specification.md) was rewritten later the same day and now carries the settled rules through next-iteration round 10, marking V4 tuning and open questions separately. [`.refinement/core-gameplay/next/next-iteration-interview.md`](../../.refinement/core-gameplay/next/next-iteration-interview.md) remains the decision ledger and `next-catalogue-draft.md` the catalogue still under review.
 
 Drafting now happens in `.refinement/`; writing to `backlog/` requires an explicit request to publish.
 

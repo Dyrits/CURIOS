@@ -30,4 +30,4 @@ One folder per iteration. Each holds the interview that designed that version an
 - [next-iteration-interview.md](next/next-iteration-interview.md) — the current decision ledger and open frontier. Start here.
 - [next-catalogue-draft.md](next/next-catalogue-draft.md) — 48 Charms, 12 die traits, 12 face traits, 4 Tricks. Retained entries are reviewed; Revised and New entries are proposals.
 
-There is no `specification.md` here yet. Consolidating the `next` ledger into one is the open task; [`backlog/core-gameplay/specification.md`](../../backlog/core-gameplay/specification.md) still describes v2 and is historical.
+The settled decisions from every folder above are consolidated in [`backlog/core-gameplay/specification.md`](../../backlog/core-gameplay/specification.md), rewritten on 2026-09-18. Read it for what is decided; read these folders for how and why. The catalogue's individual effects are still under review and are not settled there.
