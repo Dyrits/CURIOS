@@ -1,5 +1,7 @@
 # Curios post-v2 design and UX continuation
 
+> **Paths changed on 2026-09-18.** Working notes moved to `.refinement/core-gameplay/`, the nested `prototypes/curios` Git repository was removed, and the triage labels were replaced. Links below were updated and resolve; statements about repository structure, branches, and commit hashes are historical. See [the reorganisation handoff](2026-09-18-0118-repository-reorganisation.md).
+
 Prepared 2026-09-15. **Start here for current work.** This session tested the existing model and conducted a substantial rules interview. The playable artifact is still v2; the newly agreed design has not been implemented.
 
 ## User's requested next direction
@@ -16,7 +18,7 @@ All work stays inside the existing project, including handoffs and prototypes. T
 2. [Post-v2 interview record](../../.refinement/core-gameplay/playtest-review-v3.md), especially **Approved round 11** and **Next decision frontier**. This is the primary source for current gameplay decisions. It includes superseded alternatives and explicitly unapproved recommendations; latest user decisions take precedence.
 3. [CONTEXT.md](../../CONTEXT.md), the updated glossary. It describes the new terminology, not the executable v2 model.
 4. [Independent agent playtest](../../.refinement/core-gameplay/PLAYTEST-2026-09-15.md), for fresh model evidence and its limitations.
-5. For running or comparing the existing artifact, [prototype README](../../prototypes/curios/README.md), [v2 rules](../../.refinement/core-gameplay/CURRENT-RULES.md), and [v2 findings](../../.refinement/core-gameplay/FINDINGS-v2.md). **CURRENT-RULES.md still documents implemented v2 behavior, not the latest interview decisions.**
+5. For running or comparing the existing artifact, [prototype README](../../prototypes/curios/README.md), [v2 rules](../../.refinement/core-gameplay/CURRENT-RULES.md), and [v2 findings](../../.refinement/core-gameplay/FINDINGS-v2.md). **[CURRENT-RULES.md](../../.refinement/core-gameplay/CURRENT-RULES.md) still documents implemented v2 behavior, not the latest interview decisions.**
 6. For earlier rationale only, [original interview](../../.refinement/core-gameplay/playtest-review.md), [original scope](../../backlog/core-gameplay/specification.md), and the two historical handoffs: [original brief](2026-09-15-2234-original-prototype-brief.md), [v2 delivery](2026-09-15-2234-v2-prototype-delivery.md).
 
 Consult [domain-document conventions](../../documentation/agents/domain.md) for glossary work and [local tracker conventions](../../documentation/agents/issue-tracker.md) for issue updates. The existing [playtest issue](../../backlog/core-gameplay/issues/01-playtest-core-loop.md) still concerns v2; no post-v2 production tickets have been created.
@@ -48,7 +50,7 @@ Keep unspecified reward effects, opponent tables, health values, prices, and Ove
 
 The user wants powerful synergies and enjoyable combinations. Balatro/Joker-inspired reward research was requested earlier but a concrete researched catalogue was deferred and has **not** been produced. Future trait-copy Tricks, damage-over-time saves, and other delayed effects were mentioned as possibilities. Devil pacts from 666 are explicitly **2.0.0, outside 1.0.0**; persistent currency/bonuses between runs are deferred from the next prototype.
 
-## Workflow recommendation from ask-matt
+## Workflow recommendation from ask-someone-else
 
 UX can start now. Use the prototype detour to answer questions that benefit from seeing or interacting with the game:
 - **Logic/interaction question:** use the prototype skill's logic branch for a playable, self-contained experiment with visible state and guided scenarios.
@@ -67,7 +69,7 @@ The independent prototype repository is `prototypes/curios/`. At handoff verific
 - Current nested changes from this session: modified `FINDINGS-v2.md`; untracked `PLAYTEST-2026-09-15.md`.
 - v1 and v2 HTML files remain unchanged.
 
-Outside the nested repository, this session updated `CONTEXT.md`, added the post-v2 interview record, and reorganized handoffs. These changes are uncommitted. Recheck status when continuing.
+Outside the nested repository, this session updated [`CONTEXT.md`](../../CONTEXT.md), added the post-v2 interview record, and reorganized handoffs. These changes are uncommitted. Recheck status when continuing.
 
 Open the existing runnable prototype from the project root:
 
@@ -81,10 +83,10 @@ The ad hoc model harness was stored in OS temporary storage; its path and reprod
 
 Call the Skill tool if available; otherwise read the named SKILL.md before use.
 
-- **ask-matt** — `/Users/dyrits/.agents/skills/ask-matt/SKILL.md`: route the next design/prototype phase.
-- **grill-with-docs** — `/Users/dyrits/.agents/skills/grill-with-docs/SKILL.md`: focused UX questions or remaining gameplay decisions; invokes grilling and domain-modeling.
-- **domain-modeling** — `/Users/dyrits/.agents/skills/domain-modeling/SKILL.md`: update settled terms while keeping behavior in the interview/rules documents.
-- **prototype** — `/Users/dyrits/.agents/skills/prototype/SKILL.md`: choose LOGIC.md for behavior/interaction, UI.md for comparative layouts.
-- **frontend-design** — `/Users/dyrits/.agents/skills/frontend-design/SKILL.md`: when creating interface/visual variants.
-- **research** — `/Users/dyrits/.agents/skills/research/SKILL.md`: when the user resumes the deferred reward-inspiration research.
-- **handoff** — `/Users/dyrits/.agents/skills/handoff/SKILL.md`: future transfers stay in the user-requested handoff directory.
+- **ask-someone-else** — `/Users/dyrits/.claude/skills/ask-someone-else/SKILL.md`: route the next design/prototype phase.
+- **grill-with-documentation** — `/Users/dyrits/.claude/skills/grill-with-documentation/SKILL.md`: focused UX questions or remaining gameplay decisions; invokes grilling and domain-modeling.
+- **domain-modeling** — `/Users/dyrits/.claude/skills/domain-modeling/SKILL.md`: update settled terms while keeping behavior in the interview/rules documents.
+- **prototype** — `/Users/dyrits/.claude/skills/prototype/SKILL.md`: choose LOGIC.md for behavior/interaction, UI.md for comparative layouts.
+- **frontend-design** — `/Users/dyrits/.claude/skills/frontend-design/SKILL.md`: when creating interface/visual variants.
+- **research** — `/Users/dyrits/.claude/skills/research/SKILL.md`: when the user resumes the deferred reward-inspiration research.
+- **hand-off** — `/Users/dyrits/.claude/skills/hand-off/SKILL.md`: future transfers stay in the user-requested handoff directory.

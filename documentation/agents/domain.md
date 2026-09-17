@@ -4,7 +4,7 @@ How the workflow skills should consume this repository's domain documentation wh
 
 ## Before exploring, read these
 
-- **`CONTEXT.md`** at the repository root, or
+- **[`CONTEXT.md`](../../CONTEXT.md)** at the repository root, or
 - **`CONTEXT-MAP.md`** at the repository root if it exists: it points at one `CONTEXT.md` per context. Read each one relevant to the topic.
 - **`documentation/architecture-decision-record/`**: read architecture decision records that touch the area you're about to work in. In multi-context repositories, also check `src/<context>/documentation/architecture-decision-record/` for context-scoped decisions.
 
@@ -40,7 +40,7 @@ Multi-context repository (presence of `CONTEXT-MAP.md` at the root):
 
 ## Use the glossary's vocabulary
 
-When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `CONTEXT.md`. Don't drift to synonyms the glossary explicitly avoids.
+When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in [`CONTEXT.md`](../../CONTEXT.md). Don't drift to synonyms the glossary explicitly avoids.
 
 If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
 

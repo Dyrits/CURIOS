@@ -17,11 +17,11 @@
 
 Every cross-reference was rewritten and all Markdown links in the repository now resolve.
 
-**Agent-skill configuration refreshed** to the current skill generation. `documentation/agents/triage-labels.md` was replaced by `triage-roles.md`; the five old labels are gone. The three issues moved from `Status: ready-for-human` to `Category: enhancement` + `Status: ready`. The new role set has no human/agent split, so that distinction is no longer recorded. `issue-tracker.md` was regenerated from the local-Markdown template with the refinement workspace section appended, and `domain.md` now points at `documentation/architecture-decision-record/`. `CLAUDE.md` is canonical; `AGENTS.md` is a pointer to it.
+**Agent-skill configuration refreshed** to the current skill generation. `documentation/agents/triage-labels.md` was replaced by `triage-roles.md`; the five old labels are gone. The three issues moved from `Status: ready-for-human` to `Category: enhancement` + `Status: ready`. The new role set has no human/agent split, so that distinction is no longer recorded. `issue-tracker.md` was regenerated from the local-Markdown template with the refinement workspace section appended, and `domain.md` now points at `documentation/architecture-decision-record/`. [`CLAUDE.md`](../../CLAUDE.md) is canonical; [`AGENTS.md`](../../AGENTS.md) is a pointer to it.
 
 ## What to know before continuing
 
-There is still no authoritative next-iteration specification. `backlog/core-gameplay/specification.md` documents V2 and is historical; `.refinement/core-gameplay/next-iteration-interview.md` holds the current decision ledger and `next-catalogue-draft.md` the unapproved catalogue. Consolidation into `.refinement/core-gameplay/specification.md` remains the open task.
+There is still no authoritative next-iteration specification. [`backlog/core-gameplay/specification.md`](../../backlog/core-gameplay/specification.md) documents V2 and is historical; [`.refinement/core-gameplay/next-iteration-interview.md`](../../.refinement/core-gameplay/next-iteration-interview.md) holds the current decision ledger and `next-catalogue-draft.md` the unapproved catalogue. Consolidation into `.refinement/core-gameplay/specification.md` remains the open task.
 
 Drafting now happens in `.refinement/`; writing to `backlog/` requires an explicit request to publish.
 

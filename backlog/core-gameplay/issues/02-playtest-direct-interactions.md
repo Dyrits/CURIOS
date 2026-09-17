@@ -3,7 +3,7 @@
 Category: enhancement
 Status: ready
 
-Outcome: Prototype concluded at the user's request after human playtesting; remaining browser/touch verification limits are documented in FINDINGS-v3.md.
+Outcome: Prototype concluded at the user's request after human playtesting; remaining browser/touch verification limits are documented in [FINDINGS-v3.md](../../../.refinement/core-gameplay/FINDINGS-v3.md).
 
 Question: Can desktop and future phone players select combinations, target attacks/Breaks, and understand grouped bonuses and growth without a full-turn attack queue?
 
@@ -19,7 +19,7 @@ One illustrated meadow encounter; immediate drag/button actions; selection and d
 
 ## Comments
 
-- 2026-09-16: Implemented the self-contained experiment. Controlled model walkthroughs and five seeded encounters completed. Desktop rendering and pair selection inspected in Arc; concurrent browser activity prevented an attributable complete browser playthrough. Final portrait changes and real touch behavior remain to validate. Full evidence and provisional rules are in FINDINGS-v3.md. Earlier v1/v2 artifacts remain unchanged.
+- 2026-09-16: Implemented the self-contained experiment. Controlled model walkthroughs and five seeded encounters completed. Desktop rendering and pair selection inspected in Arc; concurrent browser activity prevented an attributable complete browser playthrough. Final portrait changes and real touch behavior remain to validate. Full evidence and provisional rules are in [FINDINGS-v3.md](../../../.refinement/core-gameplay/FINDINGS-v3.md). Earlier v1/v2 artifacts remain unchanged.
 - 2026-09-16: Human playtest found targeting clear and the visual direction appealing. Revised multi-intent Break availability, automatic Break rerolls, manual dice sorting, same-valued two-pair partitioning, and prominent post-Guard health damage. Break remains ineligible for Growth credit. The dashboard-like density is accepted for this experiment but remains a future presentation concern.
 - 2026-09-16: Removed ambiguous automatic interpretation when the same dice qualify as both Straight and All-different (or another plan). The dice remain selected, both alternatives are presented, and Attack stays unavailable until the player chooses one.
 - 2026-09-16: Fixed missing unused-dice income on the killing turn. Collect rewards now runs the same eligibility award as End turn before opening the reward screen; the regression fixture awards two coins for two unused permanent dice and excludes a breaking die created that turn.

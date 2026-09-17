@@ -2,15 +2,15 @@
 
 ### Issue tracker
 
-Published issues and specifications live as local Markdown under `backlog/<feature-slug>/`; drafting happens in `.refinement/<feature-slug>/` until an explicit publish. See `documentation/agents/issue-tracker.md`.
+Published issues and specifications live as local Markdown under `backlog/<feature-slug>/`; drafting happens in `.refinement/<feature-slug>/` until an explicit publish. See [`documentation/agents/issue-tracker.md`](documentation/agents/issue-tracker.md).
 
 ### Triage roles
 
-Two category roles (`bug`, `enhancement`) and four state roles (`to-evaluate`, `on-hold`, `ready`, `not-planned`), each string equal to its canonical role name. See `documentation/agents/triage-roles.md`.
+Two category roles (`bug`, `enhancement`) and four state roles (`to-evaluate`, `on-hold`, `ready`, `not-planned`), each string equal to its canonical role name. See [`documentation/agents/triage-roles.md`](documentation/agents/triage-roles.md).
 
 ### Domain documentation
 
-This repository uses a single-context domain-doc layout: `CONTEXT.md` at the root plus `documentation/architecture-decision-record/`. See `documentation/agents/domain.md`.
+This repository uses a single-context domain-doc layout: [`CONTEXT.md`](CONTEXT.md) at the root plus `documentation/architecture-decision-record/`. See [`documentation/agents/domain.md`](documentation/agents/domain.md).
 
 ### Handoffs
 

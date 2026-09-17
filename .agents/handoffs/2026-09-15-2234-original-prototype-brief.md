@@ -1,5 +1,7 @@
 # Curios gameplay prototype handoff
 
+> **Paths changed on 2026-09-18.** Working notes moved to `.refinement/core-gameplay/`, the nested `prototypes/curios` Git repository was removed, and the triage labels were replaced. Links below were updated and resolve; statements about repository structure, branches, and commit hashes are historical. See [the reorganisation handoff](2026-09-18-0118-repository-reorganisation.md).
+
 ## Mission
 
 Continue with the prototype in `prototypes/curios/` to answer: **Does the agreed core loop create enjoyable, understandable choices between scoring groups, sequencing, predictions, and economic investment?**
@@ -27,11 +29,11 @@ The point of this prototype is to expose trade-offs and tuning needs. Finished a
 
 Invoke these through the Skill tool if available; otherwise read and follow their SKILL.md files.
 
-1. **prototype** — `/Users/dyrits/.agents/skills/prototype/SKILL.md`. Use the **logic/state-model branch**, reading its `LOGIC.md` before implementation. We are testing gameplay, not choosing between art directions. Its prescribed single-HTML, free-play and guided-walkthrough format is suitable here.
-2. **domain-modeling** — `/Users/dyrits/.agents/skills/domain-modeling/SKILL.md`, when playtesting settles or changes terminology. Keep the source glossary a glossary; put behavior and tuning findings in the prototype findings document.
-3. **handoff** — `/Users/dyrits/.agents/skills/handoff/SKILL.md`, at the end, to return findings and a pointer to the runnable prototype to the original design thread.
+1. **prototype** — `/Users/dyrits/.claude/skills/prototype/SKILL.md`. Use the **logic/state-model branch**, reading its `LOGIC.md` before implementation. We are testing gameplay, not choosing between art directions. Its prescribed single-HTML, free-play and guided-walkthrough format is suitable here.
+2. **domain-modeling** — `/Users/dyrits/.claude/skills/domain-modeling/SKILL.md`, when playtesting settles or changes terminology. Keep the source glossary a glossary; put behavior and tuning findings in the prototype findings document.
+3. **hand-off** — `/Users/dyrits/.claude/skills/hand-off/SKILL.md`, at the end, to return findings and a pointer to the runnable prototype to the original design thread.
 
-After the prototype answers the questions, the anticipated production route is `to-spec` → `to-tickets` → `implement`. Do not treat that later route as the current task or begin a full production build now.
+After the prototype answers the questions, the anticipated production route is `to-specifications` → `to-tickets` → `implement`. Do not treat that later route as the current task or begin a full production build now.
 
 ## Questions and guided scenarios
 

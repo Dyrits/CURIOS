@@ -1,6 +1,6 @@
 # Post-v2 design interview
 
-Status: interviewing. The v3 prototype is concluded; current findings are in `.refinement/core-gameplay/FINDINGS-v3.md`. These notes retain historical rounds, with later decisions superseding earlier ones. `.refinement/core-gameplay/CURRENT-RULES.md` describes the historical v2 experiment. The next playable milestone is being defined in `first-playable-interview.md`; no production implementation has begun.
+Status: interviewing. The v3 prototype is concluded; current findings are in [`.refinement/core-gameplay/FINDINGS-v3.md`](FINDINGS-v3.md). These notes retain historical rounds, with later decisions superseding earlier ones. [`.refinement/core-gameplay/CURRENT-RULES.md`](CURRENT-RULES.md) describes the historical v2 experiment. The next playable milestone is being defined in `first-playable-interview.md`; no production implementation has begun.
 
 ## UX prototype playtest feedback — 2026-09-16
 
@@ -15,7 +15,7 @@ User-confirmed corrections and preferences from hands-on v3 play:
 7. The same dice may satisfy more than one combination definition, such as a full-pool 1–2–3–4 being both Straight and All-different. These are alternative interpretations, not simultaneous overlapping resolutions. The player must explicitly choose which combination to play; no damage, progression, streak, or perks from the unchosen interpretation apply.
 8. Collecting rewards after a finishing phase still awards the turn's unused-dice income. Eligible dice left unused on the killing turn must not lose their payout merely because victory replaces the ordinary End turn action. Newly created breaking dice retain their existing first-turn income exclusion.
 9. Prototype tuning correction: Soft Landing grants one shield only for exactly Three of a kind, including a full-house triple. Pairs and larger matching groups do not activate it.
-10. Final tuning after human playtesting: Mossback has 512 HP and gains one die every two turns, starting on turn 3. This supersedes the intervening every-turn experiment. Added dice enlarge Break matches and eventually add actions; each increase restarts Guard + Attacks, with all Attack intents on intervening turns. The user reported much better balance for a basic opponent before this final cadence change and requested prototype closeout. See FINDINGS-v3.md for verification and historical observations; this is not production balance validation.
+10. Final tuning after human playtesting: Mossback has 512 HP and gains one die every two turns, starting on turn 3. This supersedes the intervening every-turn experiment. Added dice enlarge Break matches and eventually add actions; each increase restarts Guard + Attacks, with all Attack intents on intervening turns. The user reported much better balance for a basic opponent before this final cadence change and requested prototype closeout. See [FINDINGS-v3.md](FINDINGS-v3.md) for verification and historical observations; this is not production balance validation.
 
 The user reports that targeting is clear and already likes the joyful visual direction, while observing that the prototype still reads more like a dashboard than a finished game. Initial Break availability may be easy, but this is acceptable for a first opponent. Balance is not rejected by this playtest. These are qualitative reactions, not final art direction or balance approval.
 
@@ -128,13 +128,13 @@ Next UX decisions: sorting and die identity; selecting versus allocating combina
 2. A change in available enemy dice count RESTARTS the signature pattern, rather than continuing at the same position. The user gives a splitting-slime analogy as intent; no external-game factual assertion is needed to implement this rule. Already announced actions remain committed under the earlier accepted rule; the next generation uses the restarted pattern, and escalation before generation can restart immediately.
 3. A failed intended combination can still produce an action: if the actual rolled dice form a valid combination, the opponent uses the "highest possible" one. This supersedes the strict rule that a failed attempt always yields no action or cannot reuse its assigned dice. Only a failure with no valid fallback is an opening. The ranking of "highest," tie-breaking, and treatment of already-used dice remain unresolved.
 4. Unused enemy dice do nothing by default; special opponent abilities can give them a use.
-5. The user asks through ask-matt when UX/UI design will be discussed, and explicitly requests handoff files in `.agents/handoffs/`: split the old root HANDOFF.md into its two historical documents and add a third for this session.
+5. The user asks through ask-someone-else when UX/UI design will be discussed, and explicitly requests handoff files in `.agents/handoffs/`: split the old root HANDOFF.md into its two historical documents and add a third for this session.
 
 ### Workflow recommendation, not a new implementation request
 
 Begin interaction/UX design now with the agreed post-v2 loop: how the player reads enemy actions, performs a Break, rolls returned and new dice, builds ordered combinations, sees perk effects, commits growth, and resolves sacrifice/Overflow. A logic prototype tests those interactions; a separate UI-branch prototype can compare a few structurally different layouts and visual directions. Both stay in the existing in-project prototype area. Detailed visual polish can follow hands-on feedback.
 
-Use ask-matt's prototype detour before the eventual production specification/tickets/implementation route. The user has requested advice and handoff, not construction of a new UI or a production build in this turn. The interview has not received a final shared-understanding review. Capture remaining mechanical ambiguities as questions or explicit prototype assumptions instead of reopening settled rules or silently inventing answers.
+Use ask-someone-else's prototype detour before the eventual production specification/tickets/implementation route. The user has requested advice and handoff, not construction of a new UI or a production build in this turn. The interview has not received a final shared-understanding review. Capture remaining mechanical ambiguities as questions or explicit prototype assumptions instead of reopening settled rules or silently inventing answers.
 
 ## Approved round 10: signature patterns with random steps
 
@@ -295,4 +295,4 @@ Reward catalogue research follows these foundations; no reward or escalation num
 
 Dependent rounds: per-volley sacrifice count/timing, partial-match defense bonus and Mirror reward, custom-face upgrade/Trick behavior, die-enhancement vocabulary and effects, synergistic reward experiments, and visible anti-stalling pressure.
 
-No gameplay changes are authorized by merely collecting these alternatives. Record settled terminology in `CONTEXT.md` as decisions crystallize; keep behavior and tuning here and in the rules document when approved.
+No gameplay changes are authorized by merely collecting these alternatives. Record settled terminology in [`CONTEXT.md`](../../CONTEXT.md) as decisions crystallize; keep behavior and tuning here and in the rules document when approved.

@@ -6,7 +6,7 @@ Prepared 2026-09-17. Capture branch: `prototype/adventure-v4`. Throwaway prototy
 
 Does a six-encounter adventure, with revealed opponent prizes and shops, make acquiring and developing dice satisfying?
 
-Open [curios.v4.prototype.html](../../prototypes/curios/curios.v4.prototype.html). It is one offline HTML file, with in-memory state, no dependencies, no network, and no saves. V3 remains unchanged. The approved interview is in `.refinement/core-gameplay/first-playable-interview.md` in the parent repository.
+Open [curios.v4.prototype.html](../../prototypes/curios/curios.v4.prototype.html). It is one offline HTML file, with in-memory state, no dependencies, no network, and no saves. V3 remains unchanged. The approved interview is in [`.refinement/core-gameplay/first-playable-interview.md`](first-playable-interview.md) in the parent repository.
 
 The prototype skill shaped the portable reducer, single-file delivery, visible state, and five guided experiments. The frontend-design skill shaped the illustrated parchment-and-meadow presentation. The user's request for game-like visuals overrides the logic skill's default restraint on animation. Dice are shaded SVG polyhedral projections, not simulated physical objects.
 

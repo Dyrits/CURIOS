@@ -1,5 +1,7 @@
 # Curios — V4 delivered, next catalogue under review
 
+> **Paths changed on 2026-09-18.** Working notes moved to `.refinement/core-gameplay/`, the nested `prototypes/curios` Git repository was removed, and the triage labels were replaced. Links below were updated and resolve; statements about repository structure, branches, and commit hashes are historical. See [the reorganisation handoff](2026-09-18-0118-repository-reorganisation.md).
+
 Prepared 2026-09-17 23:58 Europe/Paris.
 
 Supersedes: [2026-09-15-2234-post-v2-design-and-ux.md](2026-09-15-2234-post-v2-design-and-ux.md) as the active continuation pointer; earlier handoffs remain historical. Handoffs now live in `.agents/handoffs/`, preserving the repository's shared Git history convention.
@@ -10,13 +12,13 @@ Continue the design interview and catalogue review, not prototype implementation
 
 Read in order:
 
-1. Root `AGENTS.md` and its linked repository conventions.
+1. Root [`AGENTS.md`](../../AGENTS.md) and its linked repository conventions.
 2. [Next-iteration interview](../../.refinement/core-gameplay/next-iteration-interview.md): decision ledger and open frontier. Later rounds supersede earlier proposals. Round 5 preserves the substance of the user's removed inline comments; rounds 6–8 settle the latest terminology and economy changes.
 3. [Clean catalogue](../../.refinement/core-gameplay/next-catalogue-draft.md): all 48 Charms, 12 whole-die traits, 12 face traits, 4 Tricks. Retained/Revised/New labels distinguish reviewed directions from proposals. The newly introduced effects, five fusion recipes, duplicate-offer assistance, and several interactions remain unapproved.
 4. [CONTEXT.md](../../CONTEXT.md): glossary reflects the next design, not necessarily executable V4 behavior.
 5. When comparing or modifying V4, read [FINDINGS-v4.md](../../.refinement/core-gameplay/FINDINGS-v4.md), [V4 interview](../../.refinement/core-gameplay/first-playable-interview.md), and [playtest issue 03](../../backlog/core-gameplay/issues/03-playtest-adventure-v4.md).
 
-The old `backlog/core-gameplay/specification.md` and `.refinement/core-gameplay/CURRENT-RULES.md` are historical, not current specifications. Consolidation into an authoritative next-iteration spec is still pending.
+The old [`backlog/core-gameplay/specification.md`](../../backlog/core-gameplay/specification.md) and [`.refinement/core-gameplay/CURRENT-RULES.md`](../../.refinement/core-gameplay/CURRENT-RULES.md) are historical, not current specifications. Consolidation into an authoritative next-iteration spec is still pending.
 
 ## Exact unanswered questions
 
@@ -37,7 +39,7 @@ Root and independent nested repository both use branch `prototype/adventure-v4`.
 - Nested `prototypes/curios` capture is `82141ce`; no nested remote was listed.
 - Subsequent reroll changes, latest findings/glossary changes, and catalogue/interview work are **uncommitted and not pushed**. Preserve them. Check fresh status before any staging; do not treat the nested repository as a submodule.
 
-At handoff, root status before adding this document:
+At handoff, root status before adding this document (paths as they were on 2026-09-17; the four working notes now live in `.refinement/core-gameplay/`):
 
 ```text
  M backlog/core-gameplay/first-playable-interview.md
@@ -74,12 +76,12 @@ No subagent work is pending. Earlier fact/research agents completed their bounde
 
 Load these through the session's skill mechanism (read each full `SKILL.md` if no Skill tool is exposed):
 
-- **dyrits-skills:grilling** — resume the decision frontier and seek explicit shared-understanding confirmation before implementation.
-- **dyrits-skills:domain-modeling** — update settled glossary terminology, keeping detailed effect specifications outside `CONTEXT.md`.
-- **dyrits-skills:prototype** — only after the next prototype is explicitly authorized; preserve historical artifacts and distinguish model evidence from browser evidence.
+- **grilling** — resume the decision frontier and seek explicit shared-understanding confirmation before implementation.
+- **domain-modeling** — update settled glossary terminology, keeping detailed effect specifications outside [`CONTEXT.md`](../../CONTEXT.md).
+- **prototype** — only after the next prototype is explicitly authorized; preserve historical artifacts and distinguish model evidence from browser evidence.
 - **frontend-design** — when implementing the game-oriented presentation, trait inspection, and effect previews.
-- **dyrits-skills:writing-for-agents** — when updating continuation documents or agent-facing instructions.
-- **dyrits-skills:hand-off** — for a later versioned handoff; user-supplied source is `/Volumes/APFS-G-DRIVE/Codelab/skills/skills/productivity/hand-off/SKILL.md` if absent from the catalog.
+- **writing-for-agents** — when updating continuation documents or agent-facing instructions.
+- **hand-off** — for a later versioned handoff; user-supplied source is `/Volumes/APFS-G-DRIVE/Codelab/skills/skills/productivity/hand-off/SKILL.md` if absent from the catalog.
 
 ## Next completion checkpoint
 
