@@ -1,10 +1,11 @@
 # Playtest the meadow adventure — v4
 
-Status: ready-for-human
+Category: enhancement
+Status: ready
 
 Question: Does developing dice across five regular encounters and a boss, with revealed prizes and shops, create satisfying adventure choices?
 
-Source branch: `prototype/adventure-v4` in the parent GitHub repository and independent `prototypes/curios` repository. Artifact: [curios.v4.prototype.html](../../../prototypes/curios/curios.v4.prototype.html). Evidence and limits: [FINDINGS-v4.md](../../../prototypes/curios/FINDINGS-v4.md). Approved scope: [design interview](../first-playable-interview.md).
+Source branch: `prototype/adventure-v4`, merged into `main` on 2026-09-18. The nested `prototypes/curios` repository was removed the same day. Artifact: [curios.v4.prototype.html](../../../prototypes/curios/curios.v4.prototype.html). Evidence and limits: [FINDINGS-v4.md](../../../.refinement/core-gameplay/FINDINGS-v4.md). Approved scope: [design interview](../../../.refinement/core-gameplay/first-playable-interview.md).
 
 Implementation is a throwaway single-file prototype, not a production deliverable. V3 is preserved. Do not expand production tickets based solely on reducer checks.
 

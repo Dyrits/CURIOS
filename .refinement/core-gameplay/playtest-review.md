@@ -2,7 +2,7 @@
 
 Started: 2026-09-14. Updated: 2026-09-15. Status: revised prototype implemented; awaiting human playtest.
 
-This is the chronological interview record and retains superseded alternatives. For the current experiment, read the [consolidated v2 rules](../../prototypes/curios/CURRENT-RULES.md), [runnable v2 prototype](../../prototypes/curios/curios.v2.prototype.html), and [v2 findings](../../prototypes/curios/FINDINGS-v2.md). The earlier [spec](specifications.md) and [v1 findings](../../prototypes/curios/FINDINGS.md) preserve the original design.
+This is the chronological interview record and retains superseded alternatives. For the current experiment, read the [consolidated v2 rules](CURRENT-RULES.md), [runnable v2 prototype](../../prototypes/curios/curios.v2.prototype.html), and [v2 findings](FINDINGS-v2.md). The earlier [spec](../../backlog/core-gameplay/specification.md) and [v1 findings](FINDINGS.md) preserve the original design.
 
 ## 2026-09-15: exponential all-different streak confirmed
 

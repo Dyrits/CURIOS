@@ -8,7 +8,7 @@ Prototype concluded after human playtesting. Final tuning: Mossback has 512 HP a
 
 Can selecting combinations and dragging directly to an opponent or its intent make immediate combat understandable, including grouped bonuses, growth interruptions, and finishing damage?
 
-Open [curios.v3.prototype.html](curios.v3.prototype.html). It is one offline HTML file with no installation, dependencies, saved state, or network requests. New encounter starts random free play. The initial board is a deliberately favorable demonstration fixture. Field notes contains five resettable guided walkthroughs and readable model state.
+Open [curios.v3.prototype.html](../../prototypes/curios/curios.v3.prototype.html). It is one offline HTML file with no installation, dependencies, saved state, or network requests. New encounter starts random free play. The initial board is a deliberately favorable demonstration fixture. Field notes contains five resettable guided walkthroughs and readable model state.
 
 The visual experiment is an illustrated meadow with a small plant opponent, shaded dice, and brief action animations. It uses plain HTML/CSS/JavaScript, inline SVG, and Pointer Events. Phone preview constrains the layout to 430 CSS pixels; actual narrow viewports use the same portrait composition. This is simulated dimensionality, not polyhedral 3D physics. The user specifically requested appearance and animation, overriding the logic-prototype skill's default of no animation.
 

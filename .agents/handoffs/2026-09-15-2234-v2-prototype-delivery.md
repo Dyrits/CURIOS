@@ -30,15 +30,15 @@ open prototypes/curios/curios.v2.prototype.html
 
 All paths below are relative to the project root.
 
-1. `prototypes/curios/CURRENT-RULES.md` — consolidated current rules, user decisions, explicit prototype assumptions, and provisional tuning. This is the current experiment's primary rules reference.
-2. `prototypes/curios/FINDINGS-v2.md` — observed calculations, full-run result, browser verification, and remaining human playtest questions. Do not reproduce old numbers as claims about balance.
+1. `.refinement/core-gameplay/CURRENT-RULES.md` — consolidated current rules, user decisions, explicit prototype assumptions, and provisional tuning. This is the current experiment's primary rules reference.
+2. `.refinement/core-gameplay/FINDINGS-v2.md` — observed calculations, full-run result, browser verification, and remaining human playtest questions. Do not reproduce old numbers as claims about balance.
 3. `prototypes/curios/README.md` — opening instructions and artifact structure.
 4. `backlog/core-gameplay/issues/01-playtest-core-loop.md` — ready-for-human playtest issue and capture pointers.
 5. `CONTEXT.md` — canonical glossary.
 
-For reasoning or chronology, consult `backlog/core-gameplay/playtest-review.md`. It intentionally retains superseded interview alternatives; later decisions override earlier ones. `backlog/core-gameplay/specifications.md`, [original prototype brief](2026-09-15-2234-original-prototype-brief.md), and `prototypes/curios/FINDINGS.md` contain the original design or v1 history, with pointers to the replacement rules. Do not accidentally restore predictions, locking, ordinary single damage, face-one income, temporary expiring block rewards, or linear all-different scaling from those historical sections.
+For reasoning or chronology, consult `.refinement/core-gameplay/playtest-review.md`. It intentionally retains superseded interview alternatives; later decisions override earlier ones. `backlog/core-gameplay/specification.md`, [original prototype brief](2026-09-15-2234-original-prototype-brief.md), and `.refinement/core-gameplay/FINDINGS.md` contain the original design or v1 history, with pointers to the replacement rules. Do not accidentally restore predictions, locking, ordinary single damage, face-one income, temporary expiring block rewards, or linear all-different scaling from those historical sections.
 
-`prototypes/curios/RETURN-HANDOFF.md` already provides an in-project continuation summary. The source-project glossary, interview log, spec pointer, root handoff pointer, and playtest issue were updated without committing at the broad parent repository boundary.
+`.agents/handoffs/2026-09-15-2234-v2-return-handoff.md` already provides an in-project continuation summary. The source-project glossary, interview log, spec pointer, root handoff pointer, and playtest issue were updated without committing at the broad parent repository boundary.
 
 ## Current position
 

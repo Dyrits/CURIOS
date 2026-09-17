@@ -2,7 +2,7 @@
 
 Date: 2026-09-15. Verdict: revised loop implemented and exercised; human playtesting is still required to assess enjoyment, legibility, and balance.
 
-Open [curios.v2.prototype.html](curios.v2.prototype.html). The single-file, in-memory experiment answers: do attack, defense, unused income, and growth create meaningful choices without making turns cumbersome? [CURRENT-RULES.md](CURRENT-RULES.md) distinguishes agreed rules from prototype assumptions and numerical tuning. Version 1 remains unchanged beside it.
+Open [curios.v2.prototype.html](../../prototypes/curios/curios.v2.prototype.html). The single-file, in-memory experiment answers: do attack, defense, unused income, and growth create meaningful choices without making turns cumbersome? [CURRENT-RULES.md](CURRENT-RULES.md) distinguishes agreed rules from prototype assumptions and numerical tuning. Version 1 remains unchanged beside it.
 
 ## Controlled observations
 

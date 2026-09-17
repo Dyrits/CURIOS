@@ -2,7 +2,7 @@
 
 Status: interviewing. No next-prototype implementation scope approved yet.
 
-Sources: [V4 agreed scope](first-playable-interview.md), [V4 findings](../../prototypes/curios/FINDINGS-v4.md), current V4 artifact, and subsequent human playtest feedback. The old `specifications.md` is historical and still points to V2; it must not be treated as the current adventure specification.
+Sources: [V4 agreed scope](first-playable-interview.md), [V4 findings](FINDINGS-v4.md), current V4 artifact, and subsequent human playtest feedback. The old `specifications.md` is historical and still points to V2; it must not be treated as the current adventure specification.
 
 ## Settled baseline
 

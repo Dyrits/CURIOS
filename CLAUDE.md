@@ -2,16 +2,20 @@
 
 ### Issue tracker
 
-Issues live as local Markdown files under `backlog/<feature>/`. See `documentation/agents/issue-tracker.md`.
+Published issues and specifications live as local Markdown under `backlog/<feature-slug>/`; drafting happens in `.refinement/<feature-slug>/` until an explicit publish. See `documentation/agents/issue-tracker.md`.
 
-### Triage labels
+### Triage roles
 
-Use the five default triage labels. See `documentation/agents/triage-labels.md`.
+Two category roles (`bug`, `enhancement`) and four state roles (`to-evaluate`, `on-hold`, `ready`, `not-planned`), each string equal to its canonical role name. See `documentation/agents/triage-roles.md`.
 
-### Domain docs
+### Domain documentation
 
-This repo uses a single-context domain-doc layout. See `documentation/agents/domain.md`.
+This repository uses a single-context domain-doc layout: `CONTEXT.md` at the root plus `documentation/architecture-decision-record/`. See `documentation/agents/domain.md`.
 
 ### Handoffs
 
 Keep shared handoff history in `.agents/handoffs/YYYY-MM-DD-HHMM-<short-slug>.md`, using the creation time in Europe/Paris. Include handoffs in version control.
+
+### Prototypes
+
+Runnable throwaway prototypes live in `prototypes/<slug>/` as self-contained HTML files with a `README.md`. Their rules, findings, and playtest notes are refinement material and live in `.refinement/<feature-slug>/`.

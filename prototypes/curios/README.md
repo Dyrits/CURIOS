@@ -4,13 +4,13 @@
 
 Open [curios.v4.prototype.html](curios.v4.prototype.html): five encounters, a boss, opponent-specific Overflow prizes, shops, bank, stackable Charms, and shaped dice with visible power and income. No installation, server, network, or saves. Field notes contains five resettable guided experiments.
 
-Captured on `prototype/adventure-v4`. Read [FINDINGS-v4.md](FINDINGS-v4.md) for the current rules, tuning, checks, and remaining concerns. V3 is preserved below as a historical experiment.
+Captured on `prototype/adventure-v4`. Read [FINDINGS-v4.md](../../.refinement/core-gameplay/FINDINGS-v4.md) for the current rules, tuning, checks, and remaining concerns. V3 is preserved below as a historical experiment.
 
 ## v3 — direct interaction experiment
 
 Open **[curios.v3.prototype.html](curios.v3.prototype.html)** for the historical desktop/portrait interaction experiment: immediate attacks, drag-to-Break, grouped bonuses, growth interruption, and finishing Overflow in an illustrated meadow. No install or server is needed. Use **New encounter** for random free play or the five walkthroughs under **Field notes**.
 
-Captured on `prototype/interaction-v3`. Read [FINDINGS-v3.md](FINDINGS-v3.md) for controlled playtest results, explicit assumptions, and the limits of browser verification. This is a scoped one-encounter experiment, not a replacement full-game rules specification.
+Captured on `prototype/interaction-v3`. Read [FINDINGS-v3.md](../../.refinement/core-gameplay/FINDINGS-v3.md) for controlled playtest results, explicit assumptions, and the limits of browser verification. This is a scoped one-encounter experiment, not a replacement full-game rules specification.
 
 ## v2 — historical core-loop experiment
 
@@ -20,7 +20,7 @@ Open **[curios.v2.prototype.html](curios.v2.prototype.html)** in a browser by do
 open prototypes/curios/curios.v2.prototype.html
 ```
 
-No install, server, network, or saved state. Each HTML file is a complete shareable artifact. The directory has its own Git repository; version 2 is captured on `prototype/core-loop-v2`.
+No install, server, network, or saved state. Each HTML file is a complete shareable artifact. Every version is captured in this repository's history; the separate nested prototype repository was removed on 2026-09-18.
 
 Choose an opponent, inspect its Attack or Guard intent, then roll. Select dice for rerolls, Tricks, attack combinations, or defensive combinations. Unused dice earn escalating income. Reorder attacks and inspect the full calculation before committing.
 
@@ -30,6 +30,8 @@ For repeatable experiments, select one of eight walkthrough tabs and press its n
 
 The first inline script contains the portable, DOM-free model. The second is the throwaway presentation and scenario fixtures. Random rolls and shop draws are supplied to the model as action data. No test suite or production architecture is included, following the prototype skill.
 
-Read [CURRENT-RULES.md](CURRENT-RULES.md) for the consolidated current decisions and explicitly labelled assumptions; [FINDINGS-v2.md](FINDINGS-v2.md) for observed behavior and verification; [RETURN-HANDOFF.md](RETURN-HANDOFF.md) for continuation pointers.
+Read [CURRENT-RULES.md](../../.refinement/core-gameplay/CURRENT-RULES.md) for the consolidated current decisions and explicitly labelled assumptions; [FINDINGS-v2.md](../../.refinement/core-gameplay/FINDINGS-v2.md) for observed behavior and verification; [RETURN-HANDOFF.md](../../.agents/handoffs/2026-09-15-2234-v2-return-handoff.md) for continuation pointers.
 
-Version 1 is preserved unchanged as [curios.prototype.html](curios.prototype.html), with its original [FINDINGS.md](FINDINGS.md), and in commit `3f4c2dd` on `prototype/core-loop`. Its prediction, locking, d4, single-damage, and one-face-income rules are historical. No remote publication.
+Version 1 is preserved unchanged as [curios.prototype.html](curios.prototype.html), with its original [FINDINGS.md](../../.refinement/core-gameplay/FINDINGS.md). Its prediction, locking, d4, single-damage, and one-face-income rules are historical.
+
+Rules, findings, and playtest notes for every version live in [`.refinement/core-gameplay/`](../../.refinement/core-gameplay/); only the runnable artifacts stay here.

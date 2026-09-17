@@ -1,0 +1,28 @@
+# Repository reorganisation and agent-skill setup refresh
+
+2026-09-18. Structural session only: no gameplay decision, rule, or prototype behaviour changed.
+
+## What changed
+
+**Branches.** `prototype/adventure-v4` was fast-forwarded into `main` at `95e7b8a`. `main` is now the working branch. Nothing was pushed.
+
+**Nested repository removed.** `prototypes/curios/` was a second Git repository with no remote, four branches, and a HEAD lagging behind the parent. Its `.git` was deleted. Every file it tracked was already committed in this repository, so no content was lost, but the per-version hashes cited in the playtest issues (`3f4c2dd`, `0ab3a0b`, `c45448c`, `82141ce`) no longer resolve. The artifacts themselves are in this repository's history from `afb5831` onward. Those citations now carry an explicit note.
+
+**Documents sorted** into the three roles the agent skills expect:
+
+- `backlog/core-gameplay/` — the published tracker record: `specification.md` (renamed from `specifications.md`) and `issues/01`–`03`.
+- `.refinement/core-gameplay/` — working material: the four interviews and reviews, `next-catalogue-draft.md`, `CURRENT-RULES.md`, all four `FINDINGS*.md`, and `PLAYTEST-2026-09-15.md`.
+- `prototypes/curios/` — runnable artifacts only: the four `.html` files and `README.md`.
+- `.agents/handoffs/` — gained the v2 return handoff, renamed to the dated convention.
+
+Every cross-reference was rewritten and all Markdown links in the repository now resolve.
+
+**Agent-skill configuration refreshed** to the current skill generation. `documentation/agents/triage-labels.md` was replaced by `triage-roles.md`; the five old labels are gone. The three issues moved from `Status: ready-for-human` to `Category: enhancement` + `Status: ready`. The new role set has no human/agent split, so that distinction is no longer recorded. `issue-tracker.md` was regenerated from the local-Markdown template with the refinement workspace section appended, and `domain.md` now points at `documentation/architecture-decision-record/`. `CLAUDE.md` is canonical; `AGENTS.md` is a pointer to it.
+
+## What to know before continuing
+
+There is still no authoritative next-iteration specification. `backlog/core-gameplay/specification.md` documents V2 and is historical; `.refinement/core-gameplay/next-iteration-interview.md` holds the current decision ledger and `next-catalogue-draft.md` the unapproved catalogue. Consolidation into `.refinement/core-gameplay/specification.md` remains the open task.
+
+Drafting now happens in `.refinement/`; writing to `backlog/` requires an explicit request to publish.
+
+No ADRs exist yet, and `documentation/architecture-decision-record/` was deliberately not created empty.

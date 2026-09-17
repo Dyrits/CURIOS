@@ -2,7 +2,7 @@
 
 This is a partial record of settled scoring rules from the design interview, not a complete implementation specification.
 
-The original rules below are historical. The [consolidated v2 rules](../../prototypes/curios/CURRENT-RULES.md) capture the user's revised decisions and distinguish prototype assumptions. The [human playtest review](playtest-review.md) preserves the chronological discussion, including superseded alternatives. Use the consolidated rules for the current prototype.
+The original rules below are historical. The [consolidated v2 rules](../../.refinement/core-gameplay/CURRENT-RULES.md) capture the user's revised decisions and distinguish prototype assumptions. The [human playtest review](../../.refinement/core-gameplay/playtest-review.md) preserves the chronological discussion, including superseded alternatives. Use the consolidated rules for the current prototype.
 
 ## Working theme
 

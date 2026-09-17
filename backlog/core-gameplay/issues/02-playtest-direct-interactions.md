@@ -1,6 +1,7 @@
 # Playtest direct attacks, Break targeting, and growth interruptions
 
-Status: ready-for-human
+Category: enhancement
+Status: ready
 
 Outcome: Prototype concluded at the user's request after human playtesting; remaining browser/touch verification limits are documented in FINDINGS-v3.md.
 
@@ -8,9 +9,9 @@ Question: Can desktop and future phone players select combinations, target attac
 
 Artifact: [curios.v3.prototype.html](../../../prototypes/curios/curios.v3.prototype.html).
 
-Source branch: `prototype/interaction-v3`, capture commit `c45448c`, in the independent `prototypes/curios/` repository. [Findings and verification limits](../../../prototypes/curios/FINDINGS-v3.md).
+Source branch: `prototype/interaction-v3`, capture commit `c45448c`, in the former nested `prototypes/curios/` repository (removed 2026-09-18; hash no longer resolves; the artifact is preserved in this repository's history). [Findings and verification limits](../../../.refinement/core-gameplay/FINDINGS-v3.md).
 
-Design source: [post-v2 interview](../playtest-review-v3.md), especially UX rounds 1–7. The user explicitly requested the prototype and an agent playtest after approving the interaction model. This issue tracks a design experiment, not a production implementation.
+Design source: [post-v2 interview](../../../.refinement/core-gameplay/playtest-review-v3.md), especially UX rounds 1–7. The user explicitly requested the prototype and an agent playtest after approving the interaction model. This issue tracks a design experiment, not a production implementation.
 
 ## Scope
 

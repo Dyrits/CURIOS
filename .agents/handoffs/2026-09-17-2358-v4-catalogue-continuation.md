@@ -11,12 +11,12 @@ Continue the design interview and catalogue review, not prototype implementation
 Read in order:
 
 1. Root `AGENTS.md` and its linked repository conventions.
-2. [Next-iteration interview](../../backlog/core-gameplay/next-iteration-interview.md): decision ledger and open frontier. Later rounds supersede earlier proposals. Round 5 preserves the substance of the user's removed inline comments; rounds 6–8 settle the latest terminology and economy changes.
-3. [Clean catalogue](../../backlog/core-gameplay/next-catalogue-draft.md): all 48 Charms, 12 whole-die traits, 12 face traits, 4 Tricks. Retained/Revised/New labels distinguish reviewed directions from proposals. The newly introduced effects, five fusion recipes, duplicate-offer assistance, and several interactions remain unapproved.
+2. [Next-iteration interview](../../.refinement/core-gameplay/next-iteration-interview.md): decision ledger and open frontier. Later rounds supersede earlier proposals. Round 5 preserves the substance of the user's removed inline comments; rounds 6–8 settle the latest terminology and economy changes.
+3. [Clean catalogue](../../.refinement/core-gameplay/next-catalogue-draft.md): all 48 Charms, 12 whole-die traits, 12 face traits, 4 Tricks. Retained/Revised/New labels distinguish reviewed directions from proposals. The newly introduced effects, five fusion recipes, duplicate-offer assistance, and several interactions remain unapproved.
 4. [CONTEXT.md](../../CONTEXT.md): glossary reflects the next design, not necessarily executable V4 behavior.
-5. When comparing or modifying V4, read [FINDINGS-v4.md](../../prototypes/curios/FINDINGS-v4.md), [V4 interview](../../backlog/core-gameplay/first-playable-interview.md), and [playtest issue 03](../../backlog/core-gameplay/issues/03-playtest-adventure-v4.md).
+5. When comparing or modifying V4, read [FINDINGS-v4.md](../../.refinement/core-gameplay/FINDINGS-v4.md), [V4 interview](../../.refinement/core-gameplay/first-playable-interview.md), and [playtest issue 03](../../backlog/core-gameplay/issues/03-playtest-adventure-v4.md).
 
-The old `backlog/core-gameplay/specifications.md` and `prototypes/curios/CURRENT-RULES.md` are historical, not current specifications. Consolidation into an authoritative next-iteration spec is still pending.
+The old `backlog/core-gameplay/specification.md` and `.refinement/core-gameplay/CURRENT-RULES.md` are historical, not current specifications. Consolidation into an authoritative next-iteration spec is still pending.
 
 ## Exact unanswered questions
 
