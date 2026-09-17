@@ -1,5 +1,6 @@
 # Repository reorganisation and agent-skill setup refresh
 
+> **Superseded by [2026-09-18-0130-documentation-consolidation.md](2026-09-18-0130-documentation-consolidation.md)**, the active continuation pointer. This file remains the detail record for the structural changes.
 2026-09-18. Structural session only: no gameplay decision, rule, or prototype behaviour changed.
 
 ## What changed
