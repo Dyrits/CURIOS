@@ -30,4 +30,10 @@ One folder per iteration. Each holds the interview that designed that version an
 - [next-iteration-interview.md](next/next-iteration-interview.md) — the current decision ledger and open frontier. Start here.
 - [next-catalogue-draft.md](next/next-catalogue-draft.md) — 48 Charms, 12 die traits, 12 face traits, 4 Tricks. Retained entries are reviewed; Revised and New entries are proposals.
 
+A redesign was commissioned in round 11 and is **unreviewed**. It does not supersede the two documents above; if it is rejected, they stand unchanged.
+
+- [redesign-scoring.md](next/redesign-scoring.md) — replace the eight-stage damage stack with Value × Force. Read this one first; the other two depend on it.
+- [redesign-play.md](next/redesign-play.md) — decision load, resolution and preview, starting identities.
+- [redesign-catalogue.md](next/redesign-catalogue.md) — the catalogue filtered to engines: 27 Charms, 12 die traits, 12 face traits, 4 Tricks across 2 slots.
+
 The settled decisions from every folder above are consolidated in [`backlog/core-gameplay/specification.md`](../../backlog/core-gameplay/specification.md), rewritten on 2026-09-18. Read it for what is decided; read these folders for how and why. The catalogue's individual effects are still under review and are not settled there.

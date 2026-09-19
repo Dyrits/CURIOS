@@ -139,3 +139,27 @@ These answers settle pricing and the base Momentum reward, not the proposed effe
 3. Spare Ribbon is not yet understood or approved. Explain its extra free activation and price reset with an example; optional timing is still only a proposal.
 4. Recast is rejected; the user requests a better Trick. Balance is now drafted as a replacement proposal, transferring one numerical value between two ready permanent dice. It is not approved.
 5. The prior reset-within-Recast timing question received no approval; its motivating interaction is removed with Recast and Reset Sigil.
+
+## Approved round 11 — slots filled, Break unchanged, redesign commissioned
+
+Conducted 2026-09-19. The user asked for fewer questions per round and more precise refinement; later rounds are deliberately smaller.
+
+**Settled.**
+
+1. **Break rewards are unchanged.** A decay rate scaled to the broken combination's size was proposed and withdrawn by the user, as was mirroring the broken dice. One temporary d12 decaying one step per completed combat turn-end remains the rule. The motivating observation stands and is not addressed by any rule: bigger combinations are harder to break and pay the same.
+2. **No cap on simultaneous breaking dice**, and no new rule governing them.
+3. **D12 is Metronome** (R / 10): groups using this die score their streak as one longer; the recorded streak is unchanged. The user accepted it while noting the first wording was unclear, so the trait is stated in one sentence.
+4. **T04 is Whistle** (U / 7): move one revealed opponent action's printed faces one value up or down, every die in that action, same direction, no wrapping. Balance is dropped with Recast. Whistle is the first player effect that edits a revealed intent.
+5. **Spare Ribbon is cut**, replaced by **Steady Hand** (R / 12): the first Trick activation each turn is free and does not advance that Trick's price. The user rejected Spare Ribbon as a convoluted restatement of a normal reset.
+6. **The five fusion recipes and the duplicate-offer assistance are approved** (one of the three equipment slots has a 25% chance to offer a copy of an owned Common).
+7. **Three interaction readings are confirmed**: Conductor applies only to a printed 1, though an edited Conductor face still activates when it supplies the straight's 1; copied traits share the source trait's activation allowance; Momentum's Trick reset applies after the triggering activation has advanced its own price, so the reset frees the next use.
+
+**Open, asked and not answered.** Whether Momentum should exclude breaking dice, so that they neither raise the Momentum target nor supply credit. The recommendation on the table is to exclude them entirely, removing the quirk where the Break that earns a die also raises the target on the same turn and can cost the Momentum it was about to earn.
+
+**Redesign commissioned.** The user judged the game to have nothing outstanding against its comparators and asked for a review, then asked for the whole review to be drafted. Three proposal documents were written on 2026-09-19 and are **unreviewed**:
+
+- [redesign-scoring.md](redesign-scoring.md) — replace the eight-stage damage stack with **Value × Force** plus rare ×Multipliers, and the consequences of doing so.
+- [redesign-play.md](redesign-play.md) — cut composite actions, two Trick slots, a proposed reversal of the round 7–9 coin ladder, preview-the-floor resolution, and three starting identities.
+- [redesign-catalogue.md](redesign-catalogue.md) — the catalogue filtered to engines, leaving 27 Charms, with the 23 cuts and their reasons.
+
+[next-catalogue-draft.md](next-catalogue-draft.md) is deliberately **not** edited, so the reviewed state under the current scoring survives if the redesign is rejected. Nothing in the redesign is settled and none of it has reached [`backlog/core-gameplay/specification.md`](../../../backlog/core-gameplay/specification.md).
