@@ -1,6 +1,16 @@
 # Redesign — catalogue cut to engines
 
-Status: **proposal, unreviewed.** Drafted 2026-09-19 alongside [redesign-scoring.md](redesign-scoring.md) and [redesign-play.md](redesign-play.md). The reviewed catalogue under the current scoring stays at [next-catalogue-draft.md](next-catalogue-draft.md) and is **not** edited by this proposal, so nothing already approved is lost if this is rejected.
+Status: **not superseded, but every entry needs restating.** Drafted 2026-09-19 alongside [redesign-scoring.md](redesign-scoring.md) and [redesign-play.md](redesign-play.md). The reviewed catalogue under the current scoring stays at [next-catalogue-draft.md](next-catalogue-draft.md) and is **not** edited by this proposal, so nothing already approved is lost if this is rejected.
+
+The filter below and its 27 keeps and 23 cuts survive the rounds 12 to 17 review. The individual effect wordings do not. Rewriting them against [redesign-settled.md](redesign-settled.md) is outstanding work, and these triggers no longer exist at all:
+
+- **Sacrifice and exhaustion.** Nothing exhausts; a Menace downgrades, and a d4 is removed. Anything keyed to sacrificing, exhausting, or restoring on victory has no event to fire on.
+- **Revival into a pending attack.** Momentum resolves at turn end, so the mid-attack window three traits and a Charm depended on is gone. Revival now returns a removed die as a d4.
+- **Per-group streaks.** Streak and progression advance once per turn and run in parallel, so effects counting groups within a turn, or keyed to a type change breaking a streak, need new wording.
+- **The immediate per-Break die.** Breaking dice come from a run-long counter at four Breaks and arrive the following turn. Effects keyed to a die arriving on the Break turn have no trigger; the counter itself is a strong new hook.
+- **Damage as a noun.** Every "individual damage" and "group damage" phrasing becomes Value, Force, or ×Multiplier against score.
+
+One entry is owed and not yet written: the Rare the user proposed in round 14, "four of a kind is also evaluated as two similar pairs", whose power depends entirely on whether it scores two extra pair groups or merely triggers pair-tagged bonuses.
 
 ## The filter
 

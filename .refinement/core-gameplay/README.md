@@ -30,10 +30,15 @@ One folder per iteration. Each holds the interview that designed that version an
 - [next-iteration-interview.md](next/next-iteration-interview.md) — the current decision ledger and open frontier. Start here.
 - [next-catalogue-draft.md](next/next-catalogue-draft.md) — 48 Charms, 12 die traits, 12 face traits, 4 Tricks. Retained entries are reviewed; Revised and New entries are proposals.
 
-A redesign was commissioned in round 11 and is **unreviewed**. It does not supersede the two documents above; if it is rejected, they stand unchanged.
+A redesign was commissioned in round 11 and reviewed across rounds 12 to 17 on 2026-09-19 and 2026-09-20. The review replaced the encounter's frame: no opponent HP, a score target with a clearing line and a prize line, three colour-coded intent types, and performances rather than fights.
 
-- [redesign-scoring.md](next/redesign-scoring.md) — replace the eight-stage damage stack with Value × Force. Read this one first; the other two depend on it.
-- [redesign-play.md](next/redesign-play.md) — decision load, resolution and preview, starting identities.
-- [redesign-catalogue.md](next/redesign-catalogue.md) — the catalogue filtered to engines: 27 Charms, 12 die traits, 12 face traits, 4 Tricks across 2 slots.
+- [redesign-settled.md](next/redesign-settled.md) — **the settled model. Read this one.** It states what was agreed in one place.
+- [specification-draft.md](next/specification-draft.md) — the settled model written as a replacement for the published specification. Not published; publishing needs an explicit request.
 
-The settled decisions from every folder above are consolidated in [`backlog/core-gameplay/specification.md`](../../backlog/core-gameplay/specification.md), rewritten on 2026-09-18. Read it for what is decided; read these folders for how and why. The catalogue's individual effects are still under review and are not settled there.
+The three original proposals are kept for their reasoning, not for their rules:
+
+- [redesign-scoring.md](next/redesign-scoring.md) — Value × Force. **Approved with amendments, superseded by redesign-settled.md.** Still the only place the scoring model's derivation and worked examples are written out.
+- [redesign-play.md](next/redesign-play.md) — decision load, resolution and preview, starting identities. **Partly approved, superseded by redesign-settled.md.** Its §3 defence of the mid-attack Momentum pause is reversed; its §5 starting identities are untouched and still open.
+- [redesign-catalogue.md](next/redesign-catalogue.md) — the catalogue filtered to engines: 27 Charms, 12 die traits, 12 face traits, 4 Tricks across 2 slots. **Not superseded.** Its keeps and cuts stand, but every retained entry needs restating under the settled model and several lost their trigger outright.
+
+[`backlog/core-gameplay/specification.md`](../../backlog/core-gameplay/specification.md), rewritten on 2026-09-18, still describes the **pre-redesign** model. It is accurate for V4 and for the decisions up to round 11, and it is out of date for everything above.

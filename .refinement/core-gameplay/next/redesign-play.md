@@ -1,6 +1,14 @@
 # Redesign — decision load, resolution, and run identity
 
-Status: **proposal, unreviewed.** Drafted 2026-09-19 alongside [redesign-scoring.md](redesign-scoring.md) and [redesign-catalogue.md](redesign-catalogue.md). Nothing here is settled.
+Status: **partly approved, superseded by [redesign-settled.md](redesign-settled.md).** Drafted 2026-09-19 and reviewed in rounds 12 to 17. Read [redesign-settled.md](redesign-settled.md) for the rules; read this for the decision-load argument behind them, which is still the reasoning.
+
+Section by section, as settled:
+
+- **§1 composites** — approved, with the alternative it offers taken as well: the engine finds the partition and offers a shortlist rather than the player constructing one. Multiple scoring groups per turn stay.
+- **§2 two Trick slots** — untouched by the review and still a proposal. The coin-ladder reversal it floats was never put to the user and is still open.
+- **§3 keep the Momentum pause** — **reversed.** Momentum now resolves at turn end and revival-into-a-pending-attack is deleted. The objection this section raises was that moving Momentum would kill the mid-attack window; single commitment removes that window anyway, so the objection no longer applies.
+- **§4 preview the floor** — approved and extended. The floor is also what Nullify targets.
+- **§5 starting identities** — untouched and still open, and its arithmetic has moved: d4s now contribute Value but no Force, which changes the Brood.
 
 ## The principle
 

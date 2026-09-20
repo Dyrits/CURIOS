@@ -1,6 +1,12 @@
 # Redesign — scoring as Value × Force
 
-Status: **proposal, unreviewed.** Drafted 2026-09-19 at the user's request following the design review in round 11. Nothing here is settled, and none of it supersedes [`backlog/core-gameplay/specification.md`](../../../backlog/core-gameplay/specification.md) until explicitly approved.
+Status: **approved with amendments, superseded by [redesign-settled.md](redesign-settled.md).** Drafted 2026-09-19 and reviewed in rounds 12 to 17. Value × Force stands and this document is still the only place its derivation, worked examples and consequences are written out — read it for those. For the rules as they now stand, read [redesign-settled.md](redesign-settled.md).
+
+Three amendments were made after this was written, and the text below does not reflect them:
+
+1. **"Damage" is score.** There is no opponent HP; a group's total is compared against an encounter's clearing line and prize line. The retune this document calls for is a retune of those lines.
+2. **Streak and progression run per turn and in parallel**, not per group with a type change breaking the streak. The per-step values below are unchanged pending playtest even though streaks are now much harder to lose, and the characterisation of streak as "the axis that dies the moment you play something else" no longer holds.
+3. **Matching groups are maximal**, so the worked examples never split identical faces into smaller groups.
 
 Companion documents: [redesign-play.md](redesign-play.md) for turn structure and presentation, [redesign-catalogue.md](redesign-catalogue.md) for the effect catalogue re-expressed in this model. The reviewed catalogue under the current scoring remains at [next-catalogue-draft.md](next-catalogue-draft.md) and is not edited by this proposal.
 

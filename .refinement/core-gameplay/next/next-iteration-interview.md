@@ -163,3 +163,99 @@ Conducted 2026-09-19. The user asked for fewer questions per round and more prec
 - [redesign-catalogue.md](redesign-catalogue.md) — the catalogue filtered to engines, leaving 27 Charms, with the 23 cuts and their reasons.
 
 [next-catalogue-draft.md](next-catalogue-draft.md) is deliberately **not** edited, so the reviewed state under the current scoring survives if the redesign is rejected. Nothing in the redesign is settled and none of it has reached [`backlog/core-gameplay/specification.md`](../../../backlog/core-gameplay/specification.md).
+
+## Rounds 12 to 17 — the encounter redesign
+
+Conducted 2026-09-19 and 2026-09-20. The review of the three redesign documents began as planned and was overtaken in its first round: the user proposed replacing opponent HP with a score target, which changed the frame the other two documents assumed. Six small rounds followed. The consolidated result is [redesign-settled.md](redesign-settled.md); this section records how each answer was reached, and in particular the reversals, which are the part a later reader cannot reconstruct.
+
+### Approved round 12 — score replaces HP; intents replace damage
+
+The user proposed a Balatro-style score target in place of opponent HP, with combinations shown on screen to match or lose a die.
+
+1. **No opponent HP.** Each opponent carries a clearing line and a higher prize line on one rising score bar, both visible before the encounter is chosen.
+2. **Crossing the clearing line does not end the encounter.** It unlocks moving on. The opponent keeps acting and escalating while the player pushes for the prize line, which makes staying a push-your-luck decision rather than the risk-free finishing phase it replaces. The finishing phase is deleted as a separate concept, and "defeating the opponent cancels its pending action" goes with it, since there is nothing to defeat.
+3. **Opponent attack values were already decorative.** `curios.v4.prototype.html:79` sets `incoming` to the *count* of unbroken Attack intents, not a damage figure; each one costs a shield or a die. The user's second proposal was therefore a description of the existing rules rather than a new mechanic, and adopting it means deleting the fiction that opponents deal damage.
+
+**Reversal, recorded because the conclusion looks arbitrary without it.** A per-opponent turn limit was recommended in this round and withdrawn in the next. The argument for it was that idle income pays the player to stall. The argument that beat it: escalation adds an opponent die on a cadence, more dice generate more intents, and breaking an intent spends the dice that matched it, so past a certain turn the player cannot answer everything and bleeds pool regardless of play. That is already a hard clock, it is emergent rather than declared, and a turn limit would print a second countdown on top of one that runs anyway.
+
+### Approved round 13 — three intent types
+
+The user proposed three colour-coded intent categories with three different penalties. Two of the three were already in [`CONTEXT.md`](../../../CONTEXT.md): Guard, and Hex as "a harmful effect imposed by an opponent or another source".
+
+| Intent | Colour | Unbroken penalty |
+| --- | --- | --- |
+| Menace | Red | Downgrade one permanent die |
+| Nullify | Blue or black | Cancel one committed group |
+| Hex | Violet | Opponent-specific effect, written in full on the intent |
+
+1. **Escalation is the clock**, per the reversal above. A countdown to the next escalation is displayed permanently beside the score bar; a clock the player cannot read is an ambush rather than pressure.
+2. **Hexes are bounded by who carries them, not by a fixed vocabulary.** Only some regular opponents and the bosses have them, and their effects are open-ended. A proposed rule — "a Hex attacks the engine, never the pool and never the score" — was put forward to keep the three types from blurring and was rejected; the user's examples (freeze a die to a face, skip a turn) deliberately cross those lines. Rarity therefore does the legibility work a shared vocabulary would have done.
+3. **Colour marks severity and predictability, not the delivery mechanism.** Red and blue are the ambient grammar read at a glance across a run; violet means the effect is specific to this opponent and needs reading.
+
+Green was proposed for Hex and changed to violet: the biome is a meadow and the opponent palette is already `#82994e`, `#788858` and `#86aab1`, so a green badge is the one colour that cannot do the job.
+
+### Approved round 14 — groups, partitions, and streaks per turn
+
+1. **Multiple scoring groups per turn stay.** Cutting composite actions removes the partition *puzzle*, not the ability to resolve two pairs as two groups.
+2. **Matching groups are maximal.** Every selected die showing the same value forms one group, so four 3s are a four of a kind and cannot be played as two pairs. This deletes the last partition puzzle and is what makes engine-side partitioning honest. The behaviour lost, stated so it is not rediscovered: the pair streak can no longer be farmed with four identical faces.
+3. **Streak and progression move to a per-turn clock and run in parallel.** A type's streak advances once per turn in which that type appears and lapses on a turn without it, so several streaks can be held simultaneously. The user's reason: "playing attack one by one was always breaking streak."
+
+This reverses the settled rule that a different combination type breaks the active streak, and with it [redesign-scoring.md](redesign-scoring.md)'s characterisation of streak as "the axis that dies the moment you play something else". The commitment tension relocates rather than disappearing: holding three streaks means spreading dice across three small groups, and Force scales with group size and then multiplies, so wide play keeps three small multipliers alive while narrow play builds one large group with one large streak.
+
+Because streaks are now much harder to lose, their per-step values in [redesign-scoring.md](redesign-scoring.md) are held unchanged pending playtest rather than adjusted blind.
+
+**New Rare proposed by the user, not yet worded:** "four of a kind is also evaluated as two similar pairs." Its power depends entirely on whether it scores two extra pair groups or merely triggers pair-tagged bonuses. Catalogue work.
+
+### Approved round 15 — one commitment per turn
+
+The user observed that if the full hand is played in one round rather than as separate attacks, breaking dice cannot join the turn that earned them. The observation generalises: three rules assumed sequential resolution.
+
+1. **A turn is one commitment.** Allocate dice to intents and to scoring groups, commit the whole hand, watch the cascade.
+2. **Nullify targets the group with the highest floor** — raw Value × Force from faces, dice count and powers — not the post-cascade total. Targeting the total would mean committing without knowing which group is at risk, with a mid-cascade Charm able to swerve the Nullify onto a different group; that reads as cheating even when it is not. Targeting the floor also makes a **decoy** possible: a player whose multipliers sit on pairs can commit a fat four-of-a-kind for Nullify to eat while the enhanced pair survives. Player picks on a tie.
+3. **Breaking dice are fully deferred.** The die appears the following turn, rolls with that turn's roll, earns no income on the turn it was won, and counts toward nothing until it arrives. This matches the existing rule for revival after a Break, and it closes a hole: with several intents per turn, immediately arriving dice would make defending profitable and turn escalation from a clock into a supply line.
+4. **Momentum resolves at turn end.** Revival-into-a-pending-attack is deleted.
+
+**Reversal.** [redesign-play.md](redesign-play.md) §3 proposed moving Momentum to turn end and then withdrew it, because the mid-attack pause is what makes revival-into-a-pending-attack work and three traits plus a Charm depend on that window. Single commitment removes the pending attack, so the objection no longer holds and the proposal is reinstated. The effects keyed to that window need rewriting or cutting in the catalogue pass.
+
+### Approved round 16 — Break counter, die loss, partition shortlist
+
+1. **The Break counter replaces the per-Break reward.** Every Break of any type fills a counter by one; at **4** it awards a breaking d12 and resets to zero with no rollover. The counter persists across encounters. A recommendation that only Menace should award a die was withdrawn in favour of the user's counter, which needs no type bookkeeping and drips slowly enough that heavy defending does not pay for itself.
+
+   The 4× slowdown is defensible rather than a nerf to the signature mechanic: under the old rules breaking only cancelled damage that was already meaningless, so the immediate d12 was the entire reward. Now breaking a Menace saves a die, a Nullify saves the best group, and a Hex dodges a boss effect. The payoff moved into the mechanic, so the die can afford to become rare. This is also the obvious hook for catalogue effects.
+
+2. **Menace downgrades rather than exhausts.** The die stays playable at its smaller size; the player chooses the die and the discarded faces. A d4 hit by a Menace is removed. No cap on downgrades per turn — downgrade-only costs Force across the pool rather than emptying it, which is what makes an uncapped rule survivable. The user's reason for the change: with breaking dice now gated behind the counter and deferred a turn, losing bodies is far harsher than when every Break replaced one.
+
+   **Consequence the change forces:** nothing exhausts any more, so Momentum's Revive option loses its target. Revive becomes "return a removed die to the pool as a d4". Automatic recovery was considered and rejected; making it a Momentum choice keeps Momentum at three options, makes Revive precious exactly when the spiral starts, and keeps an empty pool a real threat. **An empty pool ends the run.**
+
+   Two glossary terms die here: `Sacrifice`, whose consequence is now carried by `die downgrade` and `permanent die`, and `Exhausted die`.
+
+3. **Partitions are presented as a shortlist.** The user asked how the engine should choose between four pairs and two straights given 2,2,3,3,4,4,5,5. Under Value × Force the straights score 224 against the pairs' 112, but raw score cannot decide it: with per-type streaks the engine optimises this turn while the player optimises the run, and the engine cannot weigh "I want the pair streak alive next turn."
+
+   The rule: **one entry per distinct set of combination types used**, each showing that set's best arrangement, its score and which streaks it advances, preselected on the highest total, with idle-for-income options included. The example becomes three buttons rather than the seventy `combosView()` produces at `curios.v4.prototype.html:122`, whose dedupe-by-signature machinery is the right starting point.
+
+4. Shields and Aegis absorb any intent type. A shield that stopped only one of three colours would be a coin flip on whether the right defence was bought, with no way to plan at purchase time.
+
+### Approved round 17 — escalation variety, Hex bounds, and the frame
+
+1. **One regular opponent escalates by upgrading its dice** instead of gaining them. Quantity escalation squeezes action economy; quality escalation squeezes pool quality, because a pair of 9s announced by a d10 opponent is unmatchable by a d6 pool rather than merely expensive. That is a wall, not a decision, and the only lever the player currently has against it is buying upgrades — which would invalidate low-die builds, including the six-d4 Brood identity.
+
+   Scoping it to one opponent's signature fixes that without new features: opponents are already chosen two at a time with their stats shown, so a small-dice build routes around it. **Never the boss**, which cannot be dodged. Making it general would require a counter-lever — face-set editing as a shop service, permitted by the model but a real new feature.
+
+2. **Turn-costing Hexes are boss signatures only.** Under escalation-as-clock a skipped turn is a free escalation step plus a full round of unanswered intents, which makes it the harshest single effect in the game.
+
+3. **"Overflow" is kept** as the word for score past the prize line, against a recommendation to retire it.
+
+4. **Encounters are performances, not fights.** The user asked to drop the combat framing, which is the last piece of the old model still standing once HP, damage, lethal hits and defeat by damage are gone. Three naming clusters are already latent in the 76 catalogue entries and are close to evenly weighted — performance (Hollow Chorus, Familiar Tune, Exact Refrain, Improvisation, Curtain Call, Encore, Procession, Resonant, Conductor, Echo, Practice Book, plus Metronome and Whistle), growth (Sprouting, Rooted, Deep Roots, New Leaf, Shelter Bud, Kindling, Bark Memory, Slow Sap, Grafted Branch, Compost, Lucky Seed, Full Bloom, Harvest Ledger), and hospitality (Soft Landing, Welcome Back, Aftercare, Empty Chair, Small Courage, Last Gift, Careful Ending, Patient Patron, Companion Knot, Keepsake Spark, Final Lesson).
+
+   Performance was chosen because it is the only one that gives every settled mechanic a natural reading: score is the performance, Break is call-and-response, streak is rhythm, progression is rehearsal, and Overflow past the prize line is an encore. Growth explains the biome but has no reading for matching an announced pattern to cancel it. A curio is a curiosity — a travelling show's stock — so the game's own name already points there.
+
+### Open after round 17
+
+Not decided. Do not resolve by inference.
+
+1. **All tuning.** Clearing and prize lines, escalation cadences, the Break counter at 4, bounties, starting coins. The V4 table was tuned against HP and eight-stage damage and none of it survives. [redesign-scoring.md](redesign-scoring.md) estimates 1.25× to 2× score inflation, derived algebraically and never checked against an implementation.
+2. **The catalogue rewrite** under the settled model, including the wording of the four-of-a-kind Rare from round 14.
+3. **Menace versus Threat.** *Menace* is the French noun and reads as borrowed in English; the glossary already carries an `_Avoid_` convention for this class of problem at Brelan.
+4. **How far the performance frame reaches.** Opponent names and the biome are meadow-flavoured; whether they are reskinned is untouched.
+5. **The starting identities** in [redesign-play.md](redesign-play.md) §5 under the settled model. The Brood is six d4s, and d4s now contribute Value but no Force, which changes that archetype's arithmetic.
+6. **Momentum and breaking dice**, carried unanswered from round 11.
