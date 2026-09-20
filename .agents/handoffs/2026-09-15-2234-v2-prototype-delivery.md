@@ -20,7 +20,7 @@ The independent prototype repository is `/Volumes/APFS-G-DRIVE/Codelab/Roll'em/p
 - Commit: `0ab3a0b` — `Prototype revised Curios combat, growth, and exponential streaks`.
 - Nested worktree was clean when preparing this handoff.
 - Open `curios.v2.prototype.html` directly in a browser; no installation or server.
-- Version 1 remains unchanged as `curios.prototype.html`, also preserved in commit `3f4c2dd` on `prototype/core-loop`.
+- Version 1 remains unchanged as `curios.v1.prototype.html`, also preserved in commit `3f4c2dd` on `prototype/core-loop`.
 
 From the project root:
 

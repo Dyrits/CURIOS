@@ -4,13 +4,13 @@ Status: **not superseded, but every entry needs restating.** Drafted 2026-09-19 
 
 The filter below and its 27 keeps and 23 cuts survive the rounds 12 to 17 review. The individual effect wordings do not. Rewriting them against [redesign-settled.md](redesign-settled.md) is outstanding work, and these triggers no longer exist at all:
 
-- **Sacrifice and exhaustion.** Nothing exhausts; a Menace downgrades, and a d4 is removed. Anything keyed to sacrificing, exhausting, or restoring on victory has no event to fire on.
+- **Sacrifice and exhaustion.** Nothing exhausts; a Threat downgrades, and a d4 is removed. Anything keyed to sacrificing, exhausting, or restoring on victory has no event to fire on.
 - **Revival into a pending attack.** Momentum resolves at turn end, so the mid-attack window three traits and a Charm depended on is gone. Revival now returns a removed die as a d4.
 - **Per-group streaks.** Streak and progression advance once per turn and run in parallel, so effects counting groups within a turn, or keyed to a type change breaking a streak, need new wording.
 - **The immediate per-Break die.** Breaking dice come from a run-long counter at four Breaks and arrive the following turn. Effects keyed to a die arriving on the Break turn have no trigger; the counter itself is a strong new hook.
 - **Damage as a noun.** Every "individual damage" and "group damage" phrasing becomes Value, Force, or ×Multiplier against score.
 
-One entry is owed and not yet written: the Rare the user proposed in round 14, "four of a kind is also evaluated as two similar pairs", whose power depends entirely on whether it scores two extra pair groups or merely triggers pair-tagged bonuses.
+The Rare owed since round 14, "four of a kind is also evaluated as two similar pairs," is now written as Double Take, below. It is an explicit exception to Maximal grouping and one-group-per-die, scoped to this one Charm alone.
 
 ## The filter
 
@@ -18,11 +18,11 @@ Balatro's numeric growth does not come from Jokers. It comes from card enhanceme
 
 One test decides every entry: **"because I own this, I now play something I would not otherwise play."** If the sentence cannot be finished, the Charm is a number and it is cut.
 
-**The count is an output, not a target.** 48 was chosen before the effects existed, and hitting it required filler — which is exactly the criticism made in round 5 and never actually fixed. Applying the filter leaves **27 Charms**: 25 kept from the 48, plus two replacements. Traits stay at 12 and 12 because numeric traits are correct in the enhancement layer.
+**The count is an output, not a target.** 48 was chosen before the effects existed, and hitting it required filler — which is exactly the criticism made in round 5 and never actually fixed. The rounds 12–17 filter left 27 Charms; this session's rewrite cut four more as either dead-triggered or slot-free duplicates of existing traits (Compost, Practice Book, Patient Patron, Careful Ending) and added Double Take, leaving **24 Charms**. Traits stay at 12 and 12 because numeric traits are correct in the enhancement layer.
 
 All damage wording below uses the [Value × Force](redesign-scoring.md) model. IDs are renumbered sequentially; the **Was** column traces each back to the reviewed draft.
 
-## 27 Charms
+## 24 Charms
 
 ### Combinations and matching
 
@@ -32,12 +32,12 @@ All damage wording below uses the [Value × Force](redesign-scoring.md) model. I
 | C02 | Hollow Chorus | C06 | R / 12 | In each attack, up to 1 participating d4 per copy matches as a chosen value 1–12. Its Value, traits and Force contribution are unchanged. Attack only; never helps Break. Assignments are chosen explicitly and fixed at commitment. |
 | C03 | Gap Walker | C11 | U / 8 | Straights may skip up to 1 missing value per copy. Still require at least four participating dice; Force counts actual dice, not span. Never alters Break requirements. |
 | C04 | Kaleidoscope | C43 | U / 8 | In each finishing phase, up to 1 All-different attack per copy may use only the remaining ready dice rather than the full turn pool. All remaining ready dice must be included. |
+| C05 | Double Take | — *(round 14 proposal, previously unwritten)* | R / 12 | A four of a kind is also scored as two additional pair-type groups of that same value, each with its own Value and Force. The four dice remain one four-of-a-kind group for every other purpose; nothing is removed from it. Explicit exception to Maximal grouping and one-group-per-die, scoped to this Charm. |
 
 ### Streaks and progression
 
 | ID | Charm | Was | Tier / price | Effect |
 | --- | --- | --- | --- | --- |
-| C05 | Practice Book | C07 | C / 5 | Each resolved group adds 1 extra progression to its own combination type. |
 | C06 | Familiar Tune | C08 | U / 8 | At encounter start, choose a combination type. The first 1 off-type groups per copy do not interrupt that type's streak; they score with no streak of their own. A turn with no attack still breaks it. |
 | C07 | Open Mind | C10 | C / 5 | The first group of each distinct type resolved in an encounter grants 1 bonus Momentum credit next turn. Types and copies add. |
 | C08 | Long Memory | C12 | R / 12 | Choose up to 1 permanent die per copy when collecting rewards. At its next encounter's initial roll it shows that retained physical face instead of rolling. It stays eligible for ordinary rerolls; clear temporary value edits first. |
@@ -68,30 +68,22 @@ All damage wording below uses the [Value × Force](redesign-scoring.md) model. I
 | C18 | Anchor | C25 | U / 8 | At turn end, mark up to 1 unused ready permanent die per copy to keep its current face next turn instead of rolling. It still earns ordinary unused income. |
 | C19 | Deep Roots | C29 | U / 8 | When Momentum upgrades a die, replace up to 1 newly added face value per copy with a retained numerical value of that die. Faces stay distinct; cannot edit a committed showing face or copy traits. |
 
-### Sacrifice and recovery
+### Threat and recovery
 
 | ID | Charm | Was | Tier / price | Effect |
 | --- | --- | --- | --- | --- |
-| C20 | Compost | C32 | U / 8 | After sacrificing a permanent die, transfer up to 1 trait from a face being discarded per copy onto a chosen retained face of that die, respecting two distinct slots. A destroyed d4 retains nothing. |
-| C21 | Empty Chair | C34 | U / 8 | **+2 Force per copy for each currently exhausted permanent die.** Deferred revival is no longer exhausted. |
-| C22 | Aftercare | C36 | R / 12 | The first sacrifice each turn grants 1 Aegis after saving the current hit. It protects subsequent hits and persists until consumed. |
-| C23 | Rainy Day | C40 | U / 8 | Up to 1 time per copy per encounter, when an unprotected hit would require sacrifice, pay 5 coins instead. This is not a sacrifice and grants no sacrifice effects. |
+| C20 | Empty Chair | C34 | U / 8 | **+2 Force per copy for each permanent die currently removed and awaiting Revival.** |
+| C21 | Aftercare | C36 | R / 12 | The first Threat you choose not to Break each turn grants 1 Aegis. It protects subsequent hits and persists until consumed. |
+| C22 | Rainy Day | C40 | U / 8 | Up to 1 time per copy per encounter, when an unblocked Threat would downgrade a permanent die, pay 5 coins instead. This does not count as a Threat resolving for other effects. |
 
 ### Economy
 
 | ID | Charm | Was | Tier / price | Effect |
 | --- | --- | --- | --- | --- |
-| C24 | Patient Patron | C37 | C / 5 | Each eligible unused die earns +1 coin. |
-| C25 | Nest Egg | C38 | C / 5 | In each shop, reserve up to 1 unpurchased offer per copy so a refresh leaves it unchanged. Reservations last for that shop only. |
-| C26 | Working Capital | C39 | U / 8 | **+1 Force per copy for each complete 10 coins carried.** Read the balance before that group's coin effects resolve. No cap. |
+| C23 | Nest Egg | C38 | C / 5 | In each shop, reserve up to 1 unpurchased offer per copy so a refresh leaves it unchanged. Reservations last for that shop only. |
+| C24 | Working Capital | C39 | U / 8 | **+1 Force per copy for each complete 10 coins carried.** Read the balance before that group's coin effects resolve. No cap. |
 
-### Finishing
-
-| ID | Charm | Was | Tier / price | Effect |
-| --- | --- | --- | --- | --- |
-| C27 | Careful Ending | C47 | U / 8 | At collection, each income-eligible unused permanent die adds 6 Overflow before the prize is checked. It still earns its income. |
-
-## The 23 cuts
+## The 27 cuts
 
 | Cut | Reason |
 | --- | --- |
@@ -106,6 +98,10 @@ All damage wording below uses the [Value × Force](redesign-scoring.md) model. I
 | C28 Second Wind | Its trigger is composite reordering, which is cut. |
 | C30 Full Bloom, C48 Encore | Extra Trick resets are redundant once the player owns two Tricks. |
 | C41 Patient Investment | Per-die idle-turn tracking is the heaviest bookkeeping in the catalogue for a linear payoff. |
+| C20 Compost | Downgrade no longer discards faces ([ADR-0001](../../../documentation/architecture-decision-record/0001-downgrade-hides-faces-instead-of-discarding-them.md)); nothing is left to salvage, and removal destroys everything at once with no salvage granularity. |
+| C05 Practice Book | Duplicates D02 Studious and F04 Etched exactly, made global and slot-free; strictly worse design than the trait, since it deletes the allocation decision the trait creates while doing the identical job. |
+| C24 Patient Patron | Duplicates D03 Frugal and F03 Gilded exactly, same slot-free redundancy as Practice Book. |
+| C27 Careful Ending | Flat Overflow on a trigger with no decision attached; the encounter frame already rewards staying past the clearing line under fire. |
 
 ## 12 die traits
 
@@ -164,13 +160,11 @@ The five recipes approved in round 11 consumed three Commons that this cut remov
 
 | Consume | Receive | Choice being offered |
 | --- | --- | --- |
-| 2 × Practice Book | Familiar Tune | Trade faster progression for protecting a chosen streak. |
 | 2 × Soft Landing | Patient Hands | Trade shields from triples for shields from committing before rerolling. |
-| 2 × Patient Patron | Working Capital | Trade income per idle die for carried money as Force. |
 | 2 × Second Look | Borrowed Time | Trade a better first reroll for more rerolls on credit. |
-| 2 × Nest Egg | Rainy Day | Trade shop security for buying your way out of a sacrifice. |
+| 2 × Nest Egg | Rainy Day | Trade shop security for buying your way out of an unblocked Threat. |
 
-Polished Edges and Open Mind have no recipe, consistent with "not every Charm has one".
+Polished Edges, Open Mind, Familiar Tune, and Working Capital have no recipe, consistent with "not every Charm has one". Familiar Tune and Working Capital lost theirs when Practice Book and Patient Patron were cut as slot-free duplicates of existing traits.
 
 ## What still needs deciding
 
@@ -178,3 +172,4 @@ Polished Edges and Open Mind have no recipe, consistent with "not every Charm ha
 2. Whether Twinbud's Overflow prize becomes Mirror Step, now that Companion Knot is gone.
 3. Whether Improvisation survives at all once Tricks are limited to two slots, since its ceiling depended on activating many Tricks per turn.
 4. Rarity weights, prices and shop probabilities are unchanged proposals; none has been tuned against the new scoring.
+5. **D09 Resilient and F09 Farewell still key off sacrifice and exhaustion**, the same dead trigger class the Charms were just rewritten out of. Out of scope this session (traits weren't on the priority list); needs the same kind of rewrite Compost/Aftercare/Rainy Day got.

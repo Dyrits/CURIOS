@@ -32,6 +32,6 @@ The first inline script contains the portable, DOM-free model. The second is the
 
 Read [CURRENT-RULES.md](../../.refinement/core-gameplay/v2/CURRENT-RULES.md) for the consolidated current decisions and explicitly labelled assumptions; [FINDINGS.md](../../.refinement/core-gameplay/v2/FINDINGS.md) for observed behavior and verification; [RETURN-HANDOFF.md](../../.agents/handoffs/2026-09-15-2234-v2-return-handoff.md) for continuation pointers.
 
-Version 1 is preserved unchanged as [curios.prototype.html](curios.prototype.html), with its original [FINDINGS.md](../../.refinement/core-gameplay/v1/FINDINGS.md). Its prediction, locking, d4, single-damage, and one-face-income rules are historical.
+Version 1 is preserved unchanged as [curios.v1.prototype.html](curios.v1.prototype.html), with its original [FINDINGS.md](../../.refinement/core-gameplay/v1/FINDINGS.md). Its prediction, locking, d4, single-damage, and one-face-income rules are historical.
 
 Rules, findings, and playtest notes for every version live in [`.refinement/core-gameplay/`](../../.refinement/core-gameplay); only the runnable artifacts stay here.

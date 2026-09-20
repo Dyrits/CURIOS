@@ -27,7 +27,7 @@ An immediate reset of a Trick's escalating activation price to free, after which
 A property attached to an entire die, with an active or passive effect. A die can carry up to two whole-die traits, separately from its face traits.
 
 **Face trait**:
-A property attached to an individual face of a die. Each face can carry up to two face traits; only retained faces keep their traits when a die is downgraded.
+A property attached to an individual physical face of a die. Each face can carry up to two face traits. A face deactivated by downgrade keeps its traits dormant rather than losing them; they resume when the face reactivates.
 
 **Echo**:
 A Trick that temporarily replaces the numerical value on the target die's currently showing physical face with a copied value for the rest of the encounter, without copying traits; other physical faces remain unchanged, so the die may acquire repeated values. The source may be a permanent or breaking die, including a spent die with a visible value; the target must be a ready permanent die, and committed dice remain fixed.
@@ -92,6 +92,9 @@ The rule that every selected die showing the same value forms one group. Four di
 A once-per-turn reward for using the turn's dice in scoring groups or Breaks, including applicable bonus credit, resolved at turn end. It offers a permanent-die upgrade, a revival, or an immediate reset of one chosen owned Trick.
 _Avoid_: Growth.
 
+**Removed die**:
+A permanent die eliminated when a Threat downgrades it below d4. It sits outside the dice pool, counting toward nothing, until Revival returns it. The number of removed dice awaiting Revival is a countable state some Charms can read.
+
 **Revival**:
 The return of a removed die to the pool as a d4, through Momentum. It is the only way a removed die comes back.
 
@@ -108,10 +111,10 @@ A benefit that applies automatically or changes the rules while owned. It may gr
 A die with distinguishing gameplay properties that the player can acquire or improve.
 
 **Die upgrade**:
-An increase in an individual die's face count and power along d4 → d6 → d8 → d10 → d12. Dice in the same pool can have different upgrade levels.
+An increase in an individual die's face count and power along d4 → d6 → d8 → d10 → d12. Dice in the same pool can have different upgrade levels. If the die previously held a face at the new size, that exact physical face reactivates with its original value and traits; otherwise a new face is created.
 
 **Die downgrade**:
-A reduction of an individual die's face count and power by one size step. The player chooses which existing printed faces to retain.
+A reduction of an individual die's face count and power by one size step, deactivating its lowest-value physical faces automatically. Deactivated faces are not destroyed; see Face trait. There is no player choice of which faces to keep.
 
 **Face set**:
 The collection of equally likely printed faces on a die. Its size determines whether the die is a d4, d6, d8, d10, or d12; its values need not run consecutively from one.
@@ -132,10 +135,13 @@ Cancellation of one intent by matching its full printed dice faces, regardless o
 A run-long counter filling by one per Break of any intent type. At four it awards a breaking die and resets to zero, without rollover.
 
 **Breaking die**:
-A temporary reward die awarded by the Break counter, arriving on the turn after it is earned. It starts at d12, rolls with the turn it arrives on, earns no income for the turn it was won, and decays through d10, d8, d6, and d4 before dismissal while retaining its size between encounters. It cannot carry traits or be targeted by Tricks; it may supply Echo's source value without being changed, and Charms affect it normally.
+A temporary reward die awarded by the Break counter or by a Clean Break, arriving on the turn after it is earned. It starts at d12, rolls with the turn it arrives on, earns no income for the turn it was won, and decays through d10, d8, d6, and d4 before dismissal while retaining its size between encounters. It cannot carry traits or be targeted by Tricks; it may supply Echo's source value without being changed, and Charms affect it normally.
+
+**Clean Break**:
+A turn in which every revealed intent is broken. It awards a breaking die directly, following the same arrival rule as the Break counter's die, without consuming or resetting the counter. That turn's individual Breaks still fill the counter as normal.
 
 **Permanent die**:
-A Curio retained across encounters with its individual face set, upgrades, and properties. A Menace downgrades it, or removes it outright at d4.
+A Curio retained across encounters with its individual face set, upgrades, and properties. A Threat downgrades it, or removes it outright at d4.
 
 **Dice pool**:
 The player's collection of Curios, including permanent dice and temporary breaking dice. It is what the player has in place of a health bar: it erodes by size before it erodes by count, and nothing restores it between encounters.
@@ -144,10 +150,11 @@ The player's collection of Curios, including permanent dice and temporary breaki
 The player's loss, occurring when the dice pool is empty. There is no failure by score.
 
 **Intent**:
-An opponent's announced action, shown before the player rolls as a dice combination the player may Break. Every intent is a Menace, a Nullify, or a Hex, and its colour states which.
+An opponent's announced action, shown before the player rolls as a dice combination the player may Break. Every intent is a Threat, a Nullify, or a Hex, and its colour states which.
 
-**Menace**:
-A red intent that downgrades one permanent die if it is not broken. The player chooses the die and the discarded faces; a d4 is removed instead. There is no cap on how many resolve in one turn.
+**Threat**:
+A red intent that downgrades one permanent die if it is not broken. The player chooses which die; a d4 is removed instead. There is no cap on how many resolve in one turn.
+_Avoid_: Menace (the French noun; resolved in favour of the plain English term, matching Nullify and Hex).
 
 **Nullify**:
 A blue or black intent that cancels the committed group with the highest floor if it is not broken. The player chooses on a tie.

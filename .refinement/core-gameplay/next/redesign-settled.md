@@ -58,13 +58,13 @@ The opponent announces intents before the player rolls. Each shows a dice combin
 
 | Intent | Colour | If unbroken |
 | --- | --- | --- |
-| **Menace** | Red | Downgrade one permanent die. The player chooses the die and which faces to discard. |
+| **Threat** | Red | Downgrade one permanent die. The player chooses which die; its lowest-value faces deactivate automatically. |
 | **Nullify** | Blue or black | Cancel the committed group with the highest floor. |
 | **Hex** | Violet | An opponent-specific effect, written in full on the intent. |
 
 Colour marks severity and predictability rather than the delivery mechanism. Red and blue are the ambient grammar a player reads at a glance across a whole run; violet means this opponent does something only it does, and the text must be read.
 
-**Menace** downgrades without exhausting — the die stays playable at its smaller size. A d4 hit by a Menace is removed. There is no cap on downgrades per turn: downgrade-only costs Force across the pool rather than emptying it, which is what makes an uncapped rule survivable when a heavily escalated opponent shows four Menaces at once.
+**Threat** downgrades without exhausting — the die stays playable at its smaller size. Its lowest-value faces deactivate automatically, with their traits dormant rather than destroyed (see [ADR-0001](../../../documentation/architecture-decision-record/0001-downgrade-hides-faces-instead-of-discarding-them.md)); the player only chooses which die takes the hit. A d4 hit by a Threat is removed. There is no cap on downgrades per turn: downgrade-only costs Force across the pool rather than emptying it, which is what makes an uncapped rule survivable when a heavily escalated opponent shows four Threats at once.
 
 **Nullify** targets the highest **floor**, not the highest post-cascade total, so the player knows what is at risk before committing. This also makes a decoy possible: a player whose multipliers sit on pairs can commit a fat four-of-a-kind for the Nullify to eat while the enhanced pair survives. On a tie the player picks.
 
@@ -94,6 +94,8 @@ The die **arrives the following turn**: it does not roll on arrival, earns no in
 
 Decay is unchanged: one step per completed turn through d10, d8, d6, d4, then dismissal, keeping its size between encounters.
 
+**A Clean Break** — breaking every intent revealed in a turn — awards a second breaking die directly, independent of the Break counter: that turn's individual Breaks still fill the counter as normal, and the bonus die neither consumes nor resets it. It follows the identical arrival rule above (arrives the following turn, no roll, no income on the turn won), so a heavily escalated opponent's larger intent count doesn't turn this into a same-turn supply line — it just makes a Clean Break harder to achieve. Starting size and decay are tuning, deferred with the rest of the game's numbers.
+
 ## Momentum
 
 Momentum resolves **at turn end**. Revival-into-a-pending-attack is deleted along with the mid-attack pause, and the effects keyed to that window need rewriting or cutting.
@@ -122,7 +124,7 @@ Listed so none of it is rediscovered as an open question.
 | --- | --- |
 | Opponent HP and damage | Score, clearing line, prize line |
 | Player-facing attack values | Intent count and type |
-| Sacrifice | Menace's downgrade, chosen by the player |
+| Sacrifice | Threat's downgrade, chosen by the player |
 | Exhausted dice and post-victory restoration | Downgrade only; removal at d4 |
 | The finishing phase | Staying past the clearing line under fire |
 | Defeating the opponent cancelling its pending action | Nothing; the opponent acts until the player leaves |
@@ -139,7 +141,8 @@ Not decided. Do not resolve by inference.
 
 1. **All tuning.** Clearing and prize lines, escalation cadences, the Break counter at 4, bounties, starting coins. The V4 table was tuned against HP and eight-stage damage and none of it survives. [redesign-scoring.md](redesign-scoring.md) estimates 1.25× to 2× score inflation, derived algebraically and never checked against an implementation.
 2. **The catalogue rewrite**, including the wording of the four-of-a-kind Rare proposed in round 14 — "four of a kind is also evaluated as two similar pairs" — whose power depends on whether it scores two extra pair groups or merely triggers pair-tagged bonuses.
-3. **Menace versus Threat.** *Menace* is the French noun and reads as borrowed in English.
-4. **How far the performance frame reaches.** Opponent names and the biome are meadow-flavoured; whether they are reskinned is untouched.
-5. **The starting identities** in [redesign-play.md](redesign-play.md) §5 under this model. The Brood is six d4s, and d4s now contribute Value but no Force.
-6. **Momentum and breaking dice**, carried unanswered from round 11: whether breaking dice should neither raise the Momentum target nor supply credit.
+3. **How far the performance frame reaches.** Opponent names and the biome are meadow-flavoured; whether they are reskinned is untouched.
+4. **The starting identities** in [redesign-play.md](redesign-play.md) §5 under this model. The Brood is six d4s, and d4s now contribute Value but no Force.
+5. **Momentum and breaking dice**, carried unanswered from round 11: whether breaking dice should neither raise the Momentum target nor supply credit.
+
+**Resolved this session:** Menace versus Threat — settled on *Threat*, matching the plain-English *Nullify* and *Hex* rather than the borrowed French noun. `CONTEXT.md` updated.

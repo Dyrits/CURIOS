@@ -6,7 +6,7 @@ The revised prototype is implemented at [`prototypes/curios/curios.v2.prototype.
 
 Eight walkthroughs and a three-opponent free-play run cover the revised rules. [CURRENT-RULES.md](../../.refinement/core-gameplay/v2/CURRENT-RULES.md) is the consolidated current reference; it separates assumptions from user decisions. [FINDINGS.md](../../.refinement/core-gameplay/v2/FINDINGS.md) records observed arithmetic, the complete controlled run, browser verification, and remaining human playtest questions. Enjoyment and balance remain unresolved.
 
-Version 1 is preserved unchanged in `curios.prototype.html`, with its original findings and commit `3f4c2dd` on `prototype/core-loop`. Its predictions, locking, single damage, and one-face payouts are historical. The chronological review contains superseded alternatives; use [CURRENT-RULES.md](../../.refinement/core-gameplay/v2/CURRENT-RULES.md) when implementing further prototype changes.
+Version 1 is preserved unchanged in `curios.v1.prototype.html`, with its original findings and commit `3f4c2dd` on `prototype/core-loop`. Its predictions, locking, single damage, and one-face payouts are historical. The chronological review contains superseded alternatives; use [CURRENT-RULES.md](../../.refinement/core-gameplay/v2/CURRENT-RULES.md) when implementing further prototype changes.
 
 Original references:
 

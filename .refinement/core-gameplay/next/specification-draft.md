@@ -79,13 +79,13 @@ The opponent announces its intents before the player rolls. Each shows a dice co
 
 | Intent | Colour | If unbroken |
 | --- | --- | --- |
-| **Menace** | Red | Downgrade one permanent die |
+| **Threat** | Red | Downgrade one permanent die |
 | **Nullify** | Blue or black | Cancel the committed group with the highest floor |
 | **Hex** | Violet | An opponent-specific effect, written in full on the intent |
 
 Colour marks severity and predictability rather than the delivery mechanism: red and blue are the grammar read at a glance across a whole run, and violet means this opponent does something only it does.
 
-**Menace** downgrades without making the die unavailable — it stays playable at its smaller size. The player chooses the die and which faces to discard. A d4 hit by a Menace is removed. There is no cap on how many resolve in one turn.
+**Threat** downgrades without making the die unavailable — it stays playable at its smaller size. The player chooses which die; its lowest-value faces deactivate automatically, with their traits dormant rather than destroyed (see [ADR-0001](../../../documentation/architecture-decision-record/0001-downgrade-hides-faces-instead-of-discarding-them.md)). A d4 hit by a Threat is removed. There is no cap on how many resolve in one turn.
 
 **Nullify** targets the group with the highest **floor** — Value × Force from face values, dice count and power alone, before any acquired effect — not the highest post-cascade total. The player therefore knows what is at risk before committing, and may deliberately commit a high-floor decoy so an enhanced smaller group survives. The player chooses on a tie.
 
@@ -188,7 +188,7 @@ A countdown to the next escalation is displayed permanently beside the score bar
 
 | Opponent | Identity | Prize |
 | --- | --- | --- |
-| Mossback | Balanced Menace/Nullify pattern | Soft Landing |
+| Mossback | Balanced Threat/Nullify pattern | Soft Landing |
 | Brambleguard | More Nullify, slower escalation | Permanent d6 |
 | Twinbud | Many small intents | Replacement for Companion Knot |
 | Prismoth | Straights and occasional random steps | Prismatic Lens |
@@ -208,7 +208,7 @@ Do not resolve these by inference.
 
 **Interactions.** Whether Momentum should exclude breaking dice entirely, so they neither raise the Momentum target nor supply credit — asked in round 11 and never answered. How multiple Charm copies stack for rule-changing rather than numerical effects. Trait persistence through decay and downgrade. Whether a decaying breaking die's recreated faces erase an Echo, contradicting its encounter-long description.
 
-**Naming.** **Menace** is the French noun and reads as borrowed in English; *Threat* is the natural equivalent. How far the performance frame reaches is also open: opponent names and the biome are meadow-flavoured and have not been reconsidered.
+**Naming.** Resolved this session: the red intent is *Threat*, not *Menace* (the borrowed French noun), matching the plain-English *Nullify* and *Hex*. How far the performance frame reaches is still open: opponent names and the biome are meadow-flavoured and have not been reconsidered.
 
 **Deferred by decision.** Opponent failure and fallback, including tie-breaks. The proposed ban on automatic action chains, which the user did not understand and did not approve. Additional combination types and groups larger than five dice. Rounding when halving odd totals. Between-run persistence, further biomes, and 666 devil pacts.
 
@@ -222,7 +222,7 @@ Removed by the rounds 12 to 17 redesign:
 
 - **Opponent HP and damage.** Replaced by score, a clearing line and a prize line.
 - **Player-facing attack values.** V4 never used them: `curios.v4.prototype.html:79` counts unbroken Attack intents rather than summing damage.
-- **Sacrifice and exhaustion**, and restoration of exhausted dice on victory. Replaced by Menace's downgrade and removal at d4.
+- **Sacrifice and exhaustion**, and restoration of exhausted dice on victory. Replaced by Threat's downgrade and removal at d4.
 - **The finishing phase.** Replaced by staying past the clearing line under fire.
 - **Defeating the opponent cancelling its pending action.** There is nothing to defeat.
 - **Composite actions, special patterns and the full house.** Replaced by engine-side partitioning.
