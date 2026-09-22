@@ -1,6 +1,7 @@
 # V5 power visibility and balance feedback
 
 Prepared 2026-09-23 01:22 Europe/Paris.
+Updated in place 2026-09-23 01:25 Europe/Paris at the user's explicit request to edit this handoff.
 
 Supersedes: [2026-09-23-0048-v5-prototype-awaits-playtest.md](2026-09-23-0048-v5-prototype-awaits-playtest.md).
 
@@ -10,7 +11,7 @@ The user considers Prismoth perhaps the best-balanced opponent because it is har
 
 ## Resume here
 
-Read [V5 findings](../../.refinement/core-gameplay/v5/FINDINGS.md), especially the three follow-up revisions and the final design-concerns section.
+Read [V5 findings](../../.refinement/core-gameplay/v5/FINDINGS.md), especially the follow-up revisions, the design-concerns section, and "All-different includes dice allocated to Breaks".
 That file is the primary record of implemented changes, proposed effects, assistant assumptions, verification, and unresolved choices.
 The [brief](../../.refinement/core-gameplay/v5/BRIEF.md) states the experiment.
 The [playtest issue](../../.refinement/core-gameplay/v5/issues/01-playtest-encounter-v5.md) points to the prototype and verification goal.
@@ -22,6 +23,7 @@ The implementation and notes are captured in these commits:
 - `efc582c` adds four starting dice, one optional Overflow turn, sorting, direct Break allocation, and clearer shop targets.
 - `025f6db` moves Threat target choice after commitment and before Momentum.
 - `b36dc4b` adds protection terminology, Trick descriptions, power colours, rarity sorting, higher thresholds, and the latest balance proposals.
+- `dc5ff76` fixes All-different eligibility to include every active die, including Break allocations.
 
 No push or merge was performed.
 Earlier handoffs and historical prototypes were left unchanged.
@@ -55,6 +57,15 @@ The user challenged that chronology.
 The correction was that sorting was found in V3 and absent in V5; that comparison did not establish V5's implementation ancestry or whether V4 retained the control.
 Do not repeat the unsupported V3-to-V5 provenance claim.
 
+The latest user screenshot exposed an All-different eligibility bug.
+All-different now requires distinct showing values across the entire active pool, including dice allocated to Breaks and temporary breaking dice.
+Removed dice are excluded.
+Only unallocated dice contribute to the scoring group.
+The model omits invalid plans and rejects an invalid direct commitment.
+The screenshot's 13 Force was correct for the four proposed scoring dice: four bodies plus powers 1, 1, 3, and 4.
+The bug was offering that combination despite three 4s in the full pool, not its Force arithmetic.
+The exact reproduction and fix are recorded in the findings section linked above.
+
 ## Focus for the next session
 
 The loss mechanism is now the user's main concern.
@@ -85,6 +96,8 @@ Both inline scripts parse.
 Controlled Node execution completed all six guided callbacks and generated their views.
 Checks covered the Overflow limit and reset, direct Break allocation without reused dice, deferred Threat selection, sequential removal, action guards, protection and Aegis, Rainy Day, Aftercare, Hex ordering, loss before Momentum, and Clean Break.
 Latest checks covered all Trick descriptions, five power palettes, equal colours for permanent and breaking dice, the Breaking label, rarity ordering, and the 1.2 score scale.
+The latest All-different check reproduced the screenshot failure before the fix and passed afterward.
+It also verified rejection of direct invalid commitments, a minimal allocated duplicate pair, eligibility when the entire active pool is distinct, and exclusion of removed dice.
 Whitespace checks passed.
 These are model and generated-markup checks, not browser visual verification.
 
