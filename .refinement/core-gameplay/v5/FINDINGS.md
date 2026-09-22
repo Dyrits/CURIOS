@@ -25,7 +25,7 @@ The V4 artifact remains a historical experiment under the old encounter model.
 
 | Lever | V5 default |
 | --- | ---: |
-| Starting permanent pool | Six d6s |
+| Starting permanent pool | Four d6s |
 | Starting coins | 10 |
 | Break counter threshold | 4 |
 | Starting breaking die | d12 |
@@ -117,12 +117,48 @@ It supports investigating whether the opening line and cadence are too forgiving
 
 ## What to learn next
 
-Three clarification questions remain unanswered: highest final score versus highest floor for Nullify; automatic ending at the prize line versus continued escalation or a fixed turn limit; retained high-valued faces versus standard 1–4 faces after downgrade.
+The turn-limit question is resolved by the later feedback below.
+Nullify targeting and retained high-valued faces after downgrade remain open.
 The recommendations were highest final score, ending at the prize line, and retaining faces with clearer labels; none is an approved change.
 
 Play the free route through several encounters and compare leaving at the clearing line with staying for the prize.
-Check whether six starting dice and the current line and cadence values create a real choice rather than routinely clearing on the first turn.
+Check whether four starting dice and the current line and cadence values create a useful challenge across a full journey.
 Try the Double Take and Clean Break guides, then judge whether their rewards feel proportionate to the risk and the Break counter.
 Decide the open Momentum treatment of breaking dice and whether Double Take's extra pair scores should advance the pair track.
 Confirm or change the prototype's Hex targeting, shield timing, and Aftercare interaction before treating those details as rules.
 The remaining catalogue and all tuning still need a separate decision pass.
+
+## Follow-up revision: four dice and one Overflow turn
+
+The user requested four starting dice, a single optional turn after reaching the goal to pursue Overflow, restored dice sorting, direct Break allocation when matching dice exist, and a clearer shop.
+These changes are implemented in V5 and supersede the unlimited continuation behavior described in the historical observations above.
+The older settled-model document still records unlimited continuation and has not been republished.
+
+The clearing line is labelled Goal and the prize line is labelled Overflow during an encounter.
+Before the goal, Next turn remains available.
+After the goal, Overflow offers exactly one extra turn if the prize line has not already been reached.
+After that turn, the player can collect but cannot continue the encounter.
+Reaching the prize line on the goal-reaching turn also leaves only collection.
+Momentum still resolves before collection, and the opponent acts during the extra turn.
+The model rejects repeated Overflow actions and attempts to bypass the limit through Next turn.
+Each new encounter resets the allowance.
+
+New journeys default to four d6s.
+Other tuning remains experimental, and reducing the opening pool has not yet established a balanced journey.
+V3 had face sorting; V5 omitted its control.
+V5 now offers original order, ascending face value, and descending size without changing die identities or selections.
+
+An intent with an available exact match offers Allocate Break and lists the die IDs it will reserve.
+It chooses the lowest-power matching dice first, with die ID as a tie-breaker.
+Manual selection remains available for choosing different copies, and already allocated dice cannot be reused.
+
+The shop identifies Charms, Tricks, new dice, die traits, and face traits separately.
+Trait offers name their selected die and physical face, and the target panel shows existing traits.
+An offer already attached to that target is disabled.
+The upgrade service and offers have separate headings.
+
+Both scripts parse, and all six guided callbacks execute and generate their views in Node.
+Controlled model checks cover the default pool, the goal transition, the one-turn allowance, blocked continuation, collection, allowance reset at the next encounter, and direct allocation without reusing dice.
+Generated shop markup includes the selected trait recipient.
+Browser security policy blocked navigation to the local HTML file, so this revision has no browser layout or interaction verification.
+A complete journey and the difficulty of the four-die opening still need playtesting.

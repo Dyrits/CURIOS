@@ -15,3 +15,6 @@ The four designed Tricks keep the existing coin ladder and four available slots,
 V5's assumptions are local to the experiment and do not settle the open design questions.
 
 The handoff requested in the same message will capture the delivered artifact, verification, and remaining playtest questions.
+
+The 2026-09-23 playtest revision starts with four d6s and offers one optional Overflow turn after the clearing goal, then requires collection.
+This supersedes the earlier unlimited continuation rule for V5.
