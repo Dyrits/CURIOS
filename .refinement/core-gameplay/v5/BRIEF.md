@@ -18,3 +18,5 @@ The handoff requested in the same message will capture the delivered artifact, v
 
 The 2026-09-23 playtest revision starts with four d6s and offers one optional Overflow turn after the clearing goal, then requires collection.
 This supersedes the earlier unlimited continuation rule for V5.
+
+Threat targets are chosen at turn end after commitment, one unblocked Threat at a time, before Momentum.

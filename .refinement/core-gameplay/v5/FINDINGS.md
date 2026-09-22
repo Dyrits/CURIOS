@@ -11,7 +11,8 @@ It has five regular encounters followed by the Meadow Keeper, two revealed oppon
 The player rolls, uses up to two rerolls and owned Tricks, allocates exact-face Breaks, chooses a scoring plan, and commits the hand once.
 The plan list selects the best projected arrangement for each distinct set of combination types and also offers idle income.
 The selection shows each group's face Value and body-plus-power Force before acquired effects.
-Commitment resolves score, Nullify, Threat, Hex, protection, income, Momentum, temporary die decay, and the choice to stay or leave.
+Commitment locks the hand and resolves score, Nullify, protection, and income.
+Unblocked Threats ask for a die during turn-end resolution, before Momentum, temporary die decay, and the choice to stay or leave.
 The result card shows Value and Force sources and the resulting score.
 The browser includes six guided fixtures for dormant faces, Double Take, Clean Break, a Nullify decoy, staying after clearing, and shop face development.
 The field notes expose physical faces, dormant traits, progression, streaks, the Break counter, queued rewards, Aegis, and Trick prices after each action.
@@ -162,3 +163,23 @@ Controlled model checks cover the default pool, the goal transition, the one-tur
 Generated shop markup includes the selected trait recipient.
 Browser security policy blocked navigation to the local HTML file, so this revision has no browser layout or interaction verification.
 A complete journey and the difficulty of the four-die opening still need playtesting.
+
+## Follow-up revision: choose Threat targets at turn end
+
+The user requested that the die taking a Threat be selected at the end of the turn.
+V5 now commits the scoring hand first and pauses on each unblocked Threat to ask which permanent die takes it.
+There is no Threat target selector while building the hand and no automatic target.
+Each target button states the resulting size or removal for a d4.
+Broken Threats and Threats absorbed by shields, Aegis, or the selected Rainy Day protection need no target choice.
+
+Intents still resolve in their displayed order.
+After choosing a die, its downgrade applies immediately and the next unblocked Threat asks again using the surviving pool.
+A later Hex therefore sees the sizes left by earlier Threat choices.
+Momentum, collection, and further turns stay unavailable until all intents resolve.
+Score and income are awarded once on commitment, and temporary dice decay once after intent resolution.
+An empty pool still loses before Momentum.
+
+The dormant-face, Double Take, and stay-or-leave guides include the new target-choice step.
+Controlled execution verified deferred downgrade, repeated Threats on the same die, removal and invalid-target rejection, blocked actions during selection, Aegis, Rainy Day, Aftercare protection, Hex ordering, empty-pool loss, Clean Break, and all six guided views.
+Both inline scripts parse and the diff passes whitespace checks.
+Browser visual verification remains blocked by the local-file navigation policy reported above.
