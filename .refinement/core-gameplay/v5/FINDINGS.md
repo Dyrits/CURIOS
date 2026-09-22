@@ -245,3 +245,21 @@ Do not silently implement a use limit or trait-consumption rule as if the user c
 The next playtest should compare at least two full journeys, tracking pool count, total base power, score per turn, Momentum upgrades, removals, and turns spent before the goal.
 Compare Prismoth's harder exact matches with quantity opponents and check whether a higher score threshold makes weakening more punishing.
 Nullify's target rule and the retained-face presentation question from the previous handoff remain open.
+
+## All-different includes dice allocated to Breaks
+
+The user clarified that All-different requires distinct showing values across the whole active pool, including dice allocated to Breaks.
+V5 incorrectly tested only the remaining unallocated dice.
+The screenshot reproduces this with values 4, 2, 1, 4, 7, 4 and dice #1 and #4 reserved for a Break.
+The remaining 2, 1, 7, 4 were distinct, but the whole pool contained three 4s.
+The eligibility check now uses all active dice; the scoring group still contains only the unallocated dice.
+Removed dice remain outside the check, and temporary breaking dice remain inside it.
+
+The screenshot's Force arithmetic was correct for that invalid group.
+Dice #2, #3, #5, and #6 contribute four bodies plus powers 1, 1, 3, and 4, totaling 13 Force.
+Their face values total 14, yielding a floor of 182.
+The invalid combination is now absent from the plan list and is rejected if submitted directly.
+
+A deterministic execution of the actual model reproduced the screenshot failure before the fix and passed afterward.
+Checks also cover a minimal allocated duplicate pair, a globally distinct pool with allocated dice, and exclusion of removed dice.
+This is a local correction after the latest handoff; that handoff remains unchanged.
