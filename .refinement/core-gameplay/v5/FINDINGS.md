@@ -28,6 +28,7 @@ The V4 artifact remains a historical experiment under the old encounter model.
 | --- | ---: |
 | Starting permanent pool | Four d6s |
 | Starting coins | 10 |
+| Score threshold scale | 1.2× |
 | Break counter threshold | 4 |
 | Starting breaking die | d12 |
 | Shop upgrade | 4 coins |
@@ -35,7 +36,8 @@ The V4 artifact remains a historical experiment under the old encounter model.
 | First shop refresh | 2 coins |
 
 The four regular opponent baselines use clearing lines from 130 to 150 and prize lines from 215 to 245 before stage scaling.
-The boss uses 650 to clear and 950 for the distinction.
+The boss baseline is 650 to clear and 950 for the distinction.
+The current default multiplies both thresholds, including stage additions, by 1.2 and rounds to integers.
 Later regular stages add 65 to the clearing line and 91 to the prize line per stage.
 Prismoth is the provisional regular opponent with quality escalation and a freeze Hex; its dice stop upgrading at d12.
 The Meadow Keeper has quantity escalation and a two-die freeze Hex.
@@ -183,3 +185,63 @@ The dormant-face, Double Take, and stay-or-leave guides include the new target-c
 Controlled execution verified deferred downgrade, repeated Threats on the same die, removal and invalid-target rejection, blocked actions during selection, Aegis, Rainy Day, Aftercare protection, Hex ordering, empty-pool loss, Clean Break, and all six guided views.
 Both inline scripts parse and the diff passes whitespace checks.
 Browser visual verification remains blocked by the local-file navigation policy reported above.
+
+## Follow-up revision: protection, power visibility, and difficulty
+
+The user renamed shields to protection.
+V5 now uses protection in its effect descriptions, commitment summary, resolution trace, and model field names.
+Aegis remains separately named and retains its existing behavior.
+Historical versions and earlier specification documents still contain the old vocabulary.
+
+All four Tricks now explain their action and required targets during play, in collection details, and in shop offers.
+Nudge moves to an adjacent active value, which need not differ numerically by one.
+Echo and Exchange change showing physical face values for the encounter.
+Whistle shifts every face in an unallocated intent by one within the opponent die range.
+
+Die colour now follows base power.
+Power 0 is grey, 1 green, 2 blue, 3 purple, and 4 orange.
+Breaking dice use the same palette as permanent dice and have a dashed border plus an explicit Breaking badge.
+The cards keep numeric power labels and a colour legend.
+Rarity / power sorting orders dice from highest to lowest power, retaining die ID as a stable tie-breaker.
+Size sorting remains available; it currently produces the same order because power derives solely from size.
+
+The user judged Prismoth perhaps the best-balanced opponent because it is harder to Break, and requested higher target scores.
+This is playtest feedback, not a measured balance result.
+The prototype now defaults to a 1.2 score scale, increasing both the goal and Overflow thresholds by 20% for every opponent.
+The amount is an assistant-selected experiment, not a user-specified number.
+For example, the opening Mossback thresholds are now 156 and 258, and the Keeper thresholds are 780 and 1140.
+The existing tuning control can restore 1.0 or try another scale.
+
+Both scripts parse and all six guided scenarios execute and generate their views.
+Controlled checks verified the new score scale, descriptions for all Tricks, shop description output, the five power palettes, equal colours for permanent and breaking dice of the same power, the Breaking badge, rarity ordering, and protection behavior.
+The previous Threat-selection checks also passed.
+No browser visual check or full journey was completed; the browser's local-file restriction remains the verification limit.
+
+### Design concerns and proposed effects to investigate next
+
+The user's main concern is that die weakening as the losing mechanism may snowball in both directions.
+A strong pool may keep earning Momentum and grow faster than Threats weaken it; a weakened pool may score less, spend longer under escalation, and lose still more power.
+These are plausible feedback loops to measure, not demonstrated causes or a settled replacement for the loss condition.
+Distinguish permanent dice shrinking from Threats from the automatic decay of temporary breaking dice when investigating.
+Earlier play showed Momentum immediately reversing a Threat, but the old six-die observation does not establish the balance of the new four-die, higher-target setup.
+
+The user proposed a charm: "Each die rolling 4 or less gets +2 power this turn."
+This proposal is recorded but not implemented.
+Clarify whether the final showing value determines eligibility or any qualifying roll activates the effect for the rest of the turn.
+Also decide whether Nudge and Echo affect eligibility, how copies stack, whether temporary dice qualify, and whether colours/sorting follow base or temporarily increased power.
+Under retained-face downgrade, a small die can show values above 4.
+The proposed trigger therefore rewards low results on any size die and does not reliably support every small die.
+A size-based alternative could support d4/d6 dice directly, but that is an assistant suggestion, not an approved replacement.
+Weathered, Empty Chair, and Momentum already offer some support; measure their availability and effectiveness before adding several overlapping effects.
+
+The user also proposed a boss die trait: when the die would be destroyed, reroll it and obtain a die with the rolled power, mapping 1 to d6, 2 to d8, 3 to d10, and 4 to d12.
+This proposal is recorded but not implemented.
+Confirm whether "boss die trait" means a boss reward attached to a player die; the prototype does not currently model persistent individual opponent dice with traits.
+The proposed mapping requires a fresh ordinary 1–4 roll, or another explicit mapping, because a retained-face d4 may show values above 4.
+Define whether the trait is consumed, limited per encounter, or repeatable, and whether the renewed die retains its other traits and physical faces.
+An unlimited repeatable version could prevent removal indefinitely and amplify the same positive snowball the user is concerned about.
+Do not silently implement a use limit or trait-consumption rule as if the user chose it.
+
+The next playtest should compare at least two full journeys, tracking pool count, total base power, score per turn, Momentum upgrades, removals, and turns spent before the goal.
+Compare Prismoth's harder exact matches with quantity opponents and check whether a higher score threshold makes weakening more punishing.
+Nullify's target rule and the retained-face presentation question from the previous handoff remain open.
