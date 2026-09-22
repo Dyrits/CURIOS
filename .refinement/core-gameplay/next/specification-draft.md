@@ -106,7 +106,10 @@ Matching an intent's full printed faces, regardless of die power, cancels that i
 
 A Break spends the matching subset for the turn: those dice cannot score, reroll, or Break again, and earn no unused income. Unrelated dice keep their faces and both ordinary rerolls are preserved. Spent dice contribute normal Momentum credit.
 
-A Break fills the **Break counter** by one, whatever the intent's type. The counter persists across encounters. At four it awards a **breaking die** and resets to zero, without rollover.
+A Break fills the **Break counter** by one on a turn that is not a Clean Break, whatever the intent's type.
+The counter persists across encounters, awards a **breaking die** at four, and resets to zero without rollover.
+A **Clean Break**, breaking every revealed intent, awards one breaking die directly and leaves the existing counter unchanged.
+The two reward paths cannot stack in the same turn.
 
 A breaking die arrives on the turn *after* it is earned: it does not roll on arrival, earns no income for the turn it was won, and counts toward nothing until it arrives. It starts at d12 and decays one step per completed turn through d10, d8, d6, d4, then dismissal, keeping its size between encounters. It cannot carry traits or be targeted by Tricks, but may supply Echo's source value unchanged, and Charms affect it normally.
 

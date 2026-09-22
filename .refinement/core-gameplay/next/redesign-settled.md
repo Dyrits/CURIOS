@@ -88,13 +88,17 @@ Opponent identity otherwise stays fixed: escalation changes how much is shown, n
 
 ## Breaking dice
 
-A **Break counter** fills by one per Break of any type. At **4** it awards a breaking d12 and resets to zero with no rollover. The counter persists across encounters, so a Break-focused build is a run-long identity rather than a per-encounter gamble.
+A **Break counter** fills by one per Break of any type on turns that are not Clean Breaks. At **4** it awards a breaking d12 and resets to zero with no rollover. The counter persists across encounters, so a Break-focused build is a run-long identity rather than a per-encounter gamble.
 
 The die **arrives the following turn**: it does not roll on arrival, earns no income on the turn it was won, and counts toward nothing until it arrives. This matches the existing rule for revival after a Break. It also keeps escalation a clock rather than a supply line — immediately arriving dice would make defending against a heavily escalated opponent profitable.
 
 Decay is unchanged: one step per completed turn through d10, d8, d6, d4, then dismissal, keeping its size between encounters.
 
-**A Clean Break** — breaking every intent revealed in a turn — awards a second breaking die directly, independent of the Break counter: that turn's individual Breaks still fill the counter as normal, and the bonus die neither consumes nor resets it. It follows the identical arrival rule above (arrives the following turn, no roll, no income on the turn won), so a heavily escalated opponent's larger intent count doesn't turn this into a same-turn supply line — it just makes a Clean Break harder to achieve. Starting size and decay are tuning, deferred with the rest of the game's numbers.
+**A Clean Break**, breaking every intent revealed in a turn, awards one breaking die directly and leaves the Break counter unchanged.
+That turn's individual Breaks do not advance the counter, so a Clean Break cannot also award a counter die.
+This replaces the stacking rule following the user's V5 playtest feedback on 2026-09-23.
+The reward arrives the following turn and earns no income on the turn it was won.
+Starting size and decay remain tuning.
 
 ## Momentum
 

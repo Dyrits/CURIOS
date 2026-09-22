@@ -56,19 +56,69 @@ Both inline scripts parse in Node.
 Controlled execution of the actual guided callbacks completed all six walkthroughs and rendered their state views.
 In the dormant-face fixture, a Threat changed a d8 to d6 by deactivating physical faces 1 and 2; Momentum restored those same faces and Bright on face 1.
 In the Double Take fixture, the four-of-a-kind floor was 96 and its two extra pair scores brought the turn to 144.
-In the Clean Break fixture, two Breaks starting from counter 3 produced two queued dice, reset the counter to 1, and raised the active pool from four to six on the following turn.
+The original Clean Break fixture produced two queued dice and changed counter 3 to 1; the user rejected this stacking behavior in the feedback below, and it has been replaced.
 In the Nullify fixture, the 160-floor quartet was canceled and the 16-floor pair scored 256 after staged Improvisation effects.
 The stay fixture crossed the 130 clearing line at 185 score, then allowed the next turn and escalation.
 The shop fixture bought Bright for a physical face, upgraded its die, reserved Double Take, and preserved that offer through a refresh.
 
 The Chrome browser rendered the opening map, opponent cards, dice, field notes, and guided controls.
 I clicked the dormant-face walkthrough through downgrade and reactivation and saw the d8 return with Bright on its original physical face.
-I clicked the Clean Break walkthrough through commitment and saw the counter at 1 of 4 with two dice queued for the next turn.
+The initial browser check confirmed the original stacking behavior before the user's correction below.
 In free play, a rolled five-die straight showed a 20 Value by 10 Force floor, scored 200, crossed the 130 clearing line, and opened the stay-or-leave choice.
 Leaving awarded the eight-coin bounty and opened a shop with three equipment offers and dedicated die-trait and face-trait offers.
 The full six-encounter journey, touch interaction, balance, and large-pool plan generation have not been playtested.
 
+## User feedback and follow-up, 2026-09-23
+
+The user reported a d4 rolling a 6, questioned Nullify's target, and did not expect unlimited extra turns to pursue Overflow.
+The user explicitly rejected stacking Clean Break and counter rewards: a Clean Break must not increase the counter.
+They also asked for more play and written findings rather than an unsolicited handoff.
+Their subsequent explicit instruction was to edit the existing handoff.
+
+### Confirmed revision: exclusive Clean Break reward
+
+A Clean Break now awards one deferred die and leaves the existing counter unchanged.
+The model, guided text, glossary, settled model, and specification draft reflect this decision.
+A reproduction using the actual model failed before the change with two queued rewards and counter 1, then passed with one Clean Break reward and counter 3.
+Additional controlled cases confirmed that a partial Break turn still awards the counter die on crossing the threshold, a one-intent Clean Break preserves the counter, and zero Breaks or zero revealed intents grant no Clean Break reward.
+The revised reward has been checked in the model; it has not yet been clicked through to arrival in Chrome.
+
+### Diagnosis of the other reports
+
+The d4 result follows ADR-0001: a d6 deactivates its lowest faces 1 and 2, leaving active values 3, 4, 5, and 6.
+A controlled downgrade reproduced that face set and subsequently rolled 5 on the d4.
+This is consistent with the recorded face-preserving rule, but the ordinary die card does not show its active face set, so the player's surprise is understandable.
+Showing active faces on each die was proposed but has not been implemented or accepted as the answer to this feedback.
+
+The user's screenshot replays exactly in the model.
+Its first quartet has floor 16 × 7 = 112 and a final score of 196 including Double Take; the other has floor 24 × 12 = 288 and a final score of 480.
+Nullify cancels the second group under both highest-floor and highest-final-score rules, so this screenshot does not distinguish those alternatives or demonstrate an incorrect target.
+Round 15 of the interview explicitly chose the highest floor, before bonuses, to allow a decoy and make the target predictable before commitment.
+The user is reconsidering that rule; no replacement has been decided.
+
+Rounds 12 and 13 explicitly allowed continuing under escalation without a turn limit.
+V5 implements that rule even after the prize line, which the user now questions.
+The assistant proposed automatic collection after resolving the turn that reaches the prize line, but the user has not accepted it.
+Prismoth's experimental quality escalation also stops at d12; an indefinitely increasing threat is therefore not established for that opponent.
+
+### Additional Chrome play, default tuning and seed 1234
+
+I started a fresh ordinary journey against Mossback using the default tuning and seed 1234.
+On turn 1, I rerolled the singleton 3 into a 2, committed four 2s plus a pair of 5s, and scored 104.
+The Threat shrank die 1 to d4; using all six dice earned Momentum, which immediately restored it to d6.
+On turn 2, a pair of 3s and triple of 5s scored 125 after progression and streak, reaching 229 against the 215 prize line.
+Soft Landing's shield absorbed Nullify, and the pool still contained six d6s.
+The turn also earned one idle coin, taking the balance to 11.
+I selected another turn after reaching the prize line and rolled the third hand, confirming that continued play is available.
+Play stopped before committing turn 3 when the user requested the handoff edit.
+
+This one observed opening reached the prize before any escalation and ended with no lasting pool loss.
+It supports investigating whether the opening line and cadence are too forgiving; it does not establish a win rate or prove infinite safe farming.
+
 ## What to learn next
+
+Three clarification questions remain unanswered: highest final score versus highest floor for Nullify; automatic ending at the prize line versus continued escalation or a fixed turn limit; retained high-valued faces versus standard 1–4 faces after downgrade.
+The recommendations were highest final score, ending at the prize line, and retaining faces with clearer labels; none is an approved change.
 
 Play the free route through several encounters and compare leaving at the clearing line with staying for the prize.
 Check whether six starting dice and the current line and cadence values create a real choice rather than routinely clearing on the first turn.

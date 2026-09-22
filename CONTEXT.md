@@ -129,16 +129,16 @@ Protection granted by a power that absorbs one unbroken intent of any type per s
 Persistent protection that absorbs one unbroken intent of any type per unit and survives turn and encounter endings until consumed. Ordinary expiring shields are consumed before Aegis.
 
 **Break**:
-Cancellation of one intent by matching its full printed dice faces, regardless of die power. It spends the matching dice for the turn, contributing to Momentum but earning no unused-dice income, and it fills the Break counter by one.
+Cancellation of one intent by matching its full printed dice faces, regardless of die power. It spends the matching dice for the turn, contributing to Momentum but earning no unused-dice income, and fills the Break counter by one unless that turn is a Clean Break.
 
 **Break counter**:
-A run-long counter filling by one per Break of any intent type. At four it awards a breaking die and resets to zero, without rollover.
+A run-long counter filling by one per Break on turns that are not Clean Breaks. At four it awards a breaking die and resets to zero, while a Clean Break leaves its existing count unchanged.
 
 **Breaking die**:
 A temporary reward die awarded by the Break counter or by a Clean Break, arriving on the turn after it is earned. It starts at d12, rolls with the turn it arrives on, earns no income for the turn it was won, and decays through d10, d8, d6, and d4 before dismissal while retaining its size between encounters. It cannot carry traits or be targeted by Tricks; it may supply Echo's source value without being changed, and Charms affect it normally.
 
 **Clean Break**:
-A turn in which every revealed intent is broken. It awards a breaking die directly, following the same arrival rule as the Break counter's die, without consuming or resetting the counter. That turn's individual Breaks still fill the counter as normal.
+A turn in which every revealed intent is broken. It awards one breaking die for the following turn and neither advances nor resets the Break counter, so the two reward paths cannot stack in that turn.
 
 **Permanent die**:
 A Curio retained across encounters with its individual face set, upgrades, and properties. A Threat downgrades it, or removes it outright at d4.
