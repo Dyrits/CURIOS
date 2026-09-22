@@ -1,6 +1,6 @@
 # Curios — core gameplay specification (draft)
 
-Status: **draft, not published.** Written 2026-09-20 to replace [`backlog/core-gameplay/specification.md`](../../../backlog/core-gameplay/specification.md), which still describes the pre-redesign model. Publishing to `backlog/` is an explicit action under this repository's tracker rules and has not been requested.
+Status: **draft, not published, and partly stale after the 2026-09-20 catalogue and face decisions.** Written 2026-09-20 to replace [`backlog/core-gameplay/specification.md`](../../../backlog/core-gameplay/specification.md), which still describes the pre-redesign model. Publishing to `backlog/` is an explicit action under this repository's tracker rules and has not been requested.
 
 This records **settled design decisions**, not an implementation plan and not a production commitment. Two levels of certainty are marked throughout and must not be collapsed:
 
@@ -9,7 +9,7 @@ This records **settled design decisions**, not an implementation plan and not a 
 
 The previous specification carried a third level, **V4 tuning**. It is gone: every number in it was tuned against opponent HP and the eight-stage damage stack, and neither exists any more. There are currently no provisional numbers, and inventing them is a design task, not a delegation.
 
-**The runnable artifact does not implement this document.** [curios.v4.prototype.html](../../../prototypes/curios/curios.v4.prototype.html) is a throwaway six-encounter experiment built against the old model: it has opponent HP, damage, sacrifice, a finishing phase and a bank. It remains useful as evidence of what was played, and as the source of the partitioning machinery described under [Turn structure](#turn-structure). No next prototype is authorized.
+**The V5 prototype explores the newer decisions with experimental numbers.** [curios.v5.prototype.html](../../../prototypes/curios/curios.v5.prototype.html) is a throwaway experiment authorized on 2026-09-23; its assumptions are listed in [V5 findings](../v5/FINDINGS.md) and do not settle the open design questions. [V4](../../../prototypes/curios/curios.v4.prototype.html) remains evidence of the old encounter model. For current rules, read [redesign-settled.md](redesign-settled.md), [redesign-catalogue.md](redesign-catalogue.md), and [ADR-0001](../../../documentation/architecture-decision-record/0001-downgrade-hides-faces-instead-of-discarding-them.md) before this older draft.
 
 Sources: [next-iteration interview](next-iteration-interview.md) for the decision ledger, [redesign-settled.md](redesign-settled.md) for the redesign in one piece, [redesign-scoring.md](redesign-scoring.md) for the scoring model's derivation, and [`CONTEXT.md`](../../../CONTEXT.md) for vocabulary. The effect catalogue is a separate draft under review: [next-catalogue-draft.md](next-catalogue-draft.md) and [redesign-catalogue.md](redesign-catalogue.md). Nothing in those drafts is settled by this document.
 

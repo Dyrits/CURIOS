@@ -1,5 +1,13 @@
 # Curios gameplay prototypes
 
+## v5 — score and intents experiment
+
+Open [curios.v5.prototype.html](curios.v5.prototype.html) in a browser by double-clicking it.
+It is one offline file with five regular encounters, a boss, shops, six guided walkthroughs, and adjustable experimental tuning.
+V5 explores the settled score and intent model, including single commitment, Break allocation, Value × Force scoring, persistent face sets, Clean Break, Double Take, and the choice to stay past the clearing line.
+Read the [V5 findings](../../.refinement/core-gameplay/v5/FINDINGS.md) for tested behavior, assumptions, and playtest questions.
+The artifact is captured on `prototype/encounter-v5` and is still a throwaway experiment.
+
 ## v4 — playable meadow adventure
 
 Open [curios.v4.prototype.html](curios.v4.prototype.html): five encounters, a boss, opponent-specific Overflow prizes, shops, bank, stackable Charms, and shaped dice with visible power and income. No installation, server, network, or saves. Field notes contains five resettable guided experiments.

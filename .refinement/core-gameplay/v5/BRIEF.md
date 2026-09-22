@@ -1,0 +1,17 @@
+# V5 encounter prototype
+
+Status: draft experiment, authorized by the user's request to "prototype a v5" on 2026-09-23.
+Capture branch: `prototype/encounter-v5`.
+
+Does one commitment, a readable Value × Force cascade, and the choice to stay under escalating intents make the redesigned encounter worth playing across a journey?
+
+Build a self-contained HTML adventure with five regular encounters and a boss, shops, free play, and guided scenarios for automatic downgrade, Double Take, Clean Break, Nullify, and leaving after the clearing line.
+The sources are [the settled model](../next/redesign-settled.md), [the scoring derivation](../next/redesign-scoring.md), [the current catalogue](../next/redesign-catalogue.md), and [ADR-0001](../../../documentation/architecture-decision-record/0001-downgrade-hides-faces-instead-of-discarding-them.md).
+Where the older specification draft disagrees with these sources, use the newer explicit decision.
+
+All numerical values are experimental and recorded in the runnable artifact and the findings.
+Open catalogue designs remain outside this experiment rather than acquiring silently rewritten effects.
+The four designed Tricks keep the existing coin ladder and four available slots, since the two-slot proposal has not been approved in the decision ledger.
+V5's assumptions are local to the experiment and do not settle the open design questions.
+
+The handoff requested in the same message will capture the delivered artifact, verification, and remaining playtest questions.
