@@ -1,5 +1,15 @@
 # Curios gameplay prototypes
 
+## v6 — animated performance
+
+Open [curios.v6.prototype.html](curios.v6.prototype.html) in a browser by double-clicking it.
+It is one offline file with no network, fonts, or images: three biomes and a boss, a shop between them, and everything drawn in Canvas, SVG, and CSS.
+V6 explores feel rather than catalogue breadth: tumbling 3D d4 to d12 dice, drag-to-Break with magnetic snap, a term-by-term scoring cascade, a liquid score bar, animated opponents, parallax biomes, and synthesized sound.
+Scoring follows the confirmed V4 formula with per-turn streaks; a pure seeded model sits in its own script, and Field notes (F) shows the full live state with a seed input and restart.
+Add `?seed=word` to the URL for a repeatable run.
+Read the [V6 findings](../../.refinement/core-gameplay/v6/FINDINGS.md) for what is playable, the tuning table, assistant assumptions, and verification.
+V6 was written fresh and does not reuse earlier prototype code.
+
 ## v5 — score and intents experiment
 
 Open [curios.v5.prototype.html](curios.v5.prototype.html) in a browser by double-clicking it.
