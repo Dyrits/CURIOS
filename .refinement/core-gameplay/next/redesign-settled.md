@@ -1,5 +1,8 @@
 # The settled redesign — score, intents, and the performance frame
 
+Scoring update, 2026-09-23: the user explicitly restored V4 individual face × power scoring with per-turn streaks and exponential All-different.
+The Value × Force sections below are historical; read [the current V5 decision](../v5/FINDINGS.md#confirmed-revision-restore-v4-scoring-with-per-turn-streaks) for the replacement formulas and provisional catalogue conversions.
+
 Status: **settled by the user across rounds 12 to 17** on 2026-09-19 and 2026-09-20. This document states the agreed model in one place. It does not supersede [`backlog/core-gameplay/specification.md`](../../../backlog/core-gameplay/specification.md), which still describes the old model; publishing is an explicit action and has not been requested.
 
 How this relates to the three redesign proposals:

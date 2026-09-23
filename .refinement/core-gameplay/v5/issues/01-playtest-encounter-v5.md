@@ -2,7 +2,7 @@
 
 Status: draft
 
-Question: Does one commitment, Value × Force scoring, and the choice to stay under escalating intents create useful decisions across a journey?
+Question: Does one commitment, individual face × power scoring with per-turn streaks, and the choice to stay under escalating intents create useful decisions across a journey?
 
 Source branch: `prototype/encounter-v5`.
 Artifact: [curios.v5.prototype.html](../../../../prototypes/curios/curios.v5.prototype.html).

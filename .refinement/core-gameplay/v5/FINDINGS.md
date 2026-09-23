@@ -10,7 +10,7 @@ V5 is a single offline HTML file with a pure in-memory model and a browser shell
 It has five regular encounters followed by the Meadow Keeper, two revealed opponent choices at each regular stage, five-offer shops, and an adjustable numerical setup.
 The player rolls, uses up to two rerolls and owned Tricks, allocates exact-face Breaks, chooses a scoring plan, and commits the hand once.
 The plan list selects the best projected arrangement for each distinct set of combination types and also offers idle income.
-The selection shows each group's face Value and body-plus-power Force before acquired effects.
+The selection shows each die’s face × power contribution and the group’s base multiplier before streak, progression, or acquired effects.
 Commitment locks the hand and resolves score, Nullify, protection, and income.
 Unblocked Threats ask for a die during turn-end resolution, before Momentum, temporary die decay, and the choice to stay or leave.
 The result card shows Value and Force sources and the resulting score.
@@ -263,3 +263,65 @@ The invalid combination is now absent from the plan list and is rejected if subm
 A deterministic execution of the actual model reproduced the screenshot failure before the fix and passed afterward.
 Checks also cover a minimal allocated duplicate pair, a globally distinct pool with allocated dice, and exclusion of removed dice.
 This is a local correction after the latest handoff; that handoff remains unchanged.
+
+## Confirmed revision: restore V4 scoring with per-turn streaks
+
+The user explicitly chose V4 scoring after comparing it with Value × Force, then confirmed retaining the newer per-turn streak timing.
+This supersedes the former Value × Force formula in V5 and in the earlier scoring redesign.
+The old redesign was labelled approved in the September 20 summaries, but the interview ledger did not preserve an explicit acceptance of that exact formula.
+The present decision is explicit.
+
+Each die contributes (showing face × die power + individual bonuses) × individual multipliers.
+Let P be the sum of those contributions, n the group's size, k the number of preceding consecutive scored turns of that type, and G its accumulated progression.
+Before other group effects, matching groups and straights score P × n + P × k + G.
+All-different scores P × 2^k + G.
+Its first use has multiplier ×1, then ×2, ×4, ×8, and so on.
+A turn without a surviving scored All-different group resets its streak.
+Streaks remain independent by type, advance once per turn, and reset between encounters.
+Several pairs in the same turn advance the pair streak once.
+Nullified groups do not advance tracks unless another surviving group scores that type.
+Exact-face streak doubling remains removed.
+
+V4 progression amounts are restored on the per-turn clock.
+Matching groups and straights gain their group size once per scored turn; All-different gains one.
+Progression remains additive after the multiplier, persists between encounters, and starts affecting later turns.
+Existing Studious and Etched bonuses still add their per-die progression credit.
+Double Take reads the pair track for its additional pair scores and advances it only once that turn.
+
+A d4 has zero base contribution again; the proposed 1 + power alternative was not adopted.
+The all-active-dice eligibility rule for All-different remains.
+Dice allocated to Breaks affect eligibility but supply no scoring contribution.
+Floor now means raw powered sum × group size for matches and straights, or raw powered sum for All-different, excluding streak, progression, and equipment.
+Nullify still targets that highest floor.
+
+The commitment preview and result breakdown now show face × power for each die, powered sum, multipliers, and additive progression.
+The Double Take guide now scores 48 + 12 + 12 = 72.
+The Nullify guide cancels the quartet with floor 80 and leaves the enhanced pair scoring 68.
+Earlier numerical observations in this file describe the superseded formula.
+
+### Catalogue conversions awaiting review
+
+Bright, Weathered, and Tempered now add to the individual die contribution before its individual multiplier.
+Improvisation now multiplies only the targeted die's contribution, as under the earlier individual-scoring model.
+Metronome increases the effective streak used by its group; for All-different this affects the exponent.
+Polished Edges, Empty Chair, and Working Capital were phrased in Force and have provisional conversions to additive group-multiplier bonuses.
+Their numerical increments remain 1 per rerolled die per copy, 2 per removed permanent die per copy, and 1 per complete 10 coins per copy, respectively.
+Those conversions keep the prototype playable but are not separately approved catalogue designs.
+Review their interactions with exponential All-different rather than treating their conversion as settled.
+
+The four-die opening, protection, Threat target timing, single Overflow turn, colours, and rarity sorting remain.
+The assistant-selected 1.2 score scale also remains experimental; it was chosen before restoring V4 scoring and now needs reconsideration.
+No claim is made that the new scoring and old targets are balanced.
+
+### Verification and next session
+
+Controlled execution verified the base pair score of 12, mixed-power straight score of 88, zero base contribution for d4s, individual bonuses and Improvisation, normal streak scores 12/20/28, and All-different scores 13/27/54/107 including progression.
+It verified streak reset, progression persistence, two pairs advancing tracks only once, Nullify breaking the canceled type's streak, full-pool All-different eligibility, and Double Take's separate quartet/pair progression.
+Both scripts parse, all six guided scenarios execute and generate views without undefined or NaN output, and whitespace checks pass.
+Browser visual verification and full-journey balance testing remain outstanding.
+
+The user requested that the next session focus on refining the catalogue and gameplay elements from these findings using grill-with-documentation.
+Use that skill's grilling and domain-modeling components to work through the open decisions and update the glossary as terminology settles.
+Keep rounds small and concrete, consistent with the user's earlier request for fewer questions per round.
+Start with the provisional scoring-effect conversions, weakening and recovery, and score targets, then the low-roll charm and destruction-triggered boss trait.
+The user requested an in-place update to the existing handoff, not a new handoff file.

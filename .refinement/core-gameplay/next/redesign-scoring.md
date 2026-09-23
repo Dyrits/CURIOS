@@ -1,5 +1,8 @@
 # Redesign — scoring as Value × Force
 
+Scoring update, 2026-09-23: the user explicitly restored V4 individual face × power scoring with per-turn streaks and exponential All-different.
+The Value × Force sections below are historical; read [the current V5 decision](../v5/FINDINGS.md#confirmed-revision-restore-v4-scoring-with-per-turn-streaks) for the replacement formulas and provisional catalogue conversions.
+
 Status: **approved with amendments, superseded by [redesign-settled.md](redesign-settled.md).** Drafted 2026-09-19 and reviewed in rounds 12 to 17. Value × Force stands and this document is still the only place its derivation, worked examples and consequences are written out — read it for those. For the rules as they now stand, read [redesign-settled.md](redesign-settled.md).
 
 Three amendments were made after this was written, and the text below does not reflect them:

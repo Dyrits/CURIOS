@@ -1,5 +1,8 @@
 # Curios — core gameplay specification (draft)
 
+Scoring update, 2026-09-23: the user explicitly restored V4 individual face × power scoring with per-turn streaks and exponential All-different.
+The Value × Force sections below are historical; read [the current V5 decision](../v5/FINDINGS.md#confirmed-revision-restore-v4-scoring-with-per-turn-streaks) for the replacement formulas and provisional catalogue conversions.
+
 Status: **draft, not published, and partly stale after the 2026-09-20 catalogue and face decisions.** Written 2026-09-20 to replace [`backlog/core-gameplay/specification.md`](../../../backlog/core-gameplay/specification.md), which still describes the pre-redesign model. Publishing to `backlog/` is an explicit action under this repository's tracker rules and has not been requested.
 
 This records **settled design decisions**, not an implementation plan and not a production commitment. Two levels of certainty are marked throughout and must not be collapsed:

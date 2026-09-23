@@ -42,23 +42,34 @@ A play consisting of an initial roll, up to two optional rerolls, and a single c
 An optional additional roll of selected dice during a turn, keeping the other dice unchanged.
 
 **Commitment**:
-The single act that ends a turn's decisions. Dice are allocated to intents and to scoring groups at once, and nothing changes afterward; there is no choice during resolution. Each die belongs to at most one group, and dice may be left unused.
+The act that fixes the scoring hand and Break allocations for a turn.
+Unblocked Threat targets are chosen during resolution, before Momentum.
 
 **Cascade**:
-The resolution of a committed turn, landing each Value source, then each Force source, then each acquired effect, then any ×Multipliers, one beat at a time. It reveals a total the player could not compute from the floor.
+The resolution of a committed turn, showing individual die contributions, combination and streak multipliers, progression, and acquired bonuses.
 
 **Score**:
-The measure a performance accumulates, replacing damage. A group scores Value × Force, then any ×Multipliers. Score is compared against the encounter's clearing line and prize line.
+The result earned by a scoring group from its powered sum, combination and streak multiplier, progression, and acquired effects.
+It accumulates toward the encounter's goal and Overflow threshold.
 _Avoid_: damage, health, hit points.
 
 **Value**:
-The first factor of a group's score: the sum of the showing face values of its dice, plus any flat Value additions. A die's matching value stays separate and is never changed by a Value addition.
+The numerical value showing on a die's physical face, used both for matching and for its face × power contribution.
+Score bonuses do not change that matching value.
+
+**Individual contribution**:
+A scoring die's face × power, plus its individual bonuses, then multiplied by its individual multipliers.
+
+**Powered sum**:
+The sum of the scoring dice's individual contributions, before combination and streak multipliers or progression.
 
 **Force**:
-The second factor of a group's score: the number of dice in the group, plus each die's power, plus streak, plus any flat Force additions.
+A superseded scoring factor that combined dice count, die powers, and bonuses under the former Value × Force model.
+Current scoring uses individual face × power contributions instead.
 
 **Floor**:
-A group's Value × Force computed from face values, dice count, and die power alone, before any acquired effect. It is displayed live while the player selects, and it is what Nullify targets.
+A group's base score before streak, progression, or acquired effects: the sum of each die's face × power, multiplied by group size for matching groups and straights or by one for All-different.
+It is displayed before commitment and used by Nullify.
 
 **Combination**:
 A legal scoring group selected from the dice results, such as a pair, straight, or all-different combination.
@@ -73,7 +84,8 @@ A combination identified by its type and particular printed face values, such as
 An individual die outside the chosen combinations, left unused to earn money.
 
 **All-different**:
-A combination in which every die in the usable pool at commitment shows a different numerical face value. A one-die pool qualifies.
+A combination requiring every active die to show a distinct numerical face value, including dice allocated to Breaks and temporary breaking dice; a one-die pool qualifies.
+Only its unallocated scoring dice contribute to the powered sum, multiplied by 2 to the power of its preceding consecutive scored turns.
 
 **Straight**:
 A scoring group of at least four consecutive numerical values, including one when applicable. Each length is a distinct combination type with its own streak and progression track.
@@ -120,7 +132,8 @@ A reduction of an individual die's face count and power by one size step, deacti
 The collection of equally likely printed faces on a die. Its size determines whether the die is a d4, d6, d8, d10, or d12; its values need not run consecutively from one.
 
 **Die power**:
-A die's contribution to its group's Force: 0 for a d4, 1 for a d6, 2 for a d8, 3 for a d10, and 4 for a d12. Power adds to the whole group's Force rather than multiplying the die's own face value, so a zero-power d4 still contributes its face value to Value.
+A multiplier on a die's own showing value: 0 for a d4, 1 for a d6, 2 for a d8, 3 for a d10, and 4 for a d12.
+A d4 contributes zero base score but may still contribute acquired bonuses.
 
 **Block**:
 Protection granted by a power that absorbs one unbroken intent of any type per shield. Shields stack and unused shields expire at turn's end unless an effect specifies otherwise.
@@ -190,10 +203,12 @@ A higher score in the same encounter, awarding that opponent's previewed prize. 
 Score past the prize line. It resets between encounters rather than accumulating across the run.
 
 **Streak**:
-A run of consecutive turns in which a combination type appears, adding to the Force of that type's groups. A type's streak advances once per turn in which that type is scored, regardless of how many such groups are resolved, and lapses on a turn in which it is not. Several streaks of different types run in parallel.
+The count of preceding consecutive turns in which a combination type scored, advancing at most once per turn and resetting on a turn without that type or at a new encounter.
+Matching groups and straights add powered sum × streak to their base score; All-different uses a ×2^streak multiplier instead.
 
 **Combination progression**:
-An increase in a combination type's Value through cumulative use, advancing once per turn in which that type is scored. It persists across opponents until the end of the run and resets for a new run.
+A persistent score bonus for a combination type, added after its powered sum and combination or streak multiplier.
+Each scored turn advances it once by the group size for matching groups and straights, or by one for All-different, before acquired progression bonuses.
 
 **Shop**:
 A place between opponents where the player spends money on randomized offers, including individual die upgrades, Charms, and Tricks.
