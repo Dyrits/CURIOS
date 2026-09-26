@@ -1,5 +1,13 @@
 # Curios gameplay prototypes
 
+## v8 — V7 playtest rules and interface
+
+Open [curios.v8.prototype.html](curios.v8.prototype.html) in a browser by double-clicking it.
+It is V7's 18-round revue with the rules settled after its first playtest. Requests pay 2 bouquets, even when unplayed, and their bonuses last for the encounter. A clean performance earns an Ovation. Parasols, Safety nets and the Claque ward off requests, Mastery stars answer requests by depth, and skipping grants one of ten Favours.
+The interface follows the playtest feedback: requests by type, the preview in the programme, a lighter top row, one solid per die size, and a distinct look for each kind of shop ware.
+The notebook holds 14 walkthroughs and the new tuning controls. A Node balance bot sits next to the findings.
+Read the [V8 brief](../../.refinement/core-gameplay/v8/BRIEF.md) and [findings](../../.refinement/core-gameplay/v8/FINDINGS.md).
+
 ## v7 — Loaded-inspired Belle Époque revue
 
 Open [curios.v7.prototype.html](curios.v7.prototype.html) in a browser by double-clicking it.
