@@ -1,5 +1,14 @@
 # Curios gameplay prototypes
 
+## v7 — Loaded-inspired Belle Époque revue
+
+Open [curios.v7.prototype.html](curios.v7.prototype.html) in a browser by double-clicking it.
+It is one offline file with the full 18-round run from the redesign ledger. Each round offers a Matinée, Soirée and Gala, or a Jury with a named rule, and ends in the Academy. Between encounters come shops, Tricks priced by Strain, and Alterations in two Sleeves.
+Dice tumble and scores count beat by beat, adapted from Loaded, on a café-concert stage.
+The Notebook button opens the question, the live state, free play, ten guided walkthroughs and the provisional tuning.
+Read the [V7 brief](../../.refinement/core-gameplay/v7/BRIEF.md) and [findings](../../.refinement/core-gameplay/v7/FINDINGS.md) for sources, assumptions, placeholders and playtest questions.
+V5 and V6 describe the superseded opponent model.
+
 ## v5 — score and intents experiment
 
 Open [curios.v5.prototype.html](curios.v5.prototype.html) in a browser by double-clicking it.
