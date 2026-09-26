@@ -274,3 +274,20 @@ Interface note from the same session: with many dice, one row is too crowded. Di
 4. **Order of work**: a Kandinsky mock-up session covering the performance screen, the shop and the encounter choice, with the dice setting; then V9, combining the chosen mock-up with rounds 22 to 27, with the bot updated and the economy check of round 24, answer 4; the published [backlog specification](../../../backlog/core-gameplay/specification.md) is updated only when this refinement is published. Sixth Die's extra die stays outside the 8-die cap.
 
 The V8 findings are worked through.
+
+## Round 28, 2026-09-27: V9 playtest
+
+Opened on the "Playtest feedback" section of the [V9 findings](../v9/FINDINGS.md). Its interface points are adopted as written there.
+
+1. **A request needs no more dice than the pool holds when the encounter's requests are drawn.** A request that becomes impossible because the pool shrinks during the encounter stays.
+2. **High die combines with other acts** when a die outside every other act shows a value strictly higher than every other die of the roll: a Pair of 3s with a 6 scores Pair and High die; a Pair of 6s with a 5 scores no High die. It is a full act, counting toward the Ensemble, with its own level, Mastery and streak, and requests may ask for it. Its base Applause and Encore stay low.
+3. **Requests read as dice boxes.** A part is exact (`[?][?]`, a Pair and nothing larger) or open (`[?][?][+]`, a Pair or more); `|` separates parts; a named value replaces the `?` (`[5][5]`); `[↑]` asks for a High die and `[6↑]` for a High die of 6. General depth uses open parts, Qualified adds exact sizes and counts, Exact names values.
+4. **A Scandal whose effect only touches later turns carries over to the next encounter** when it falls on the last turn, such as "lose 2 rerolls in the next encounter".
+5. **A Bow pays 1 bouquet for each turn left unplayed.** This partly reverses round 22, answer 1, and gives the Bow a reason against the Curtain call.
+6. **Skipping the shop pays 1 bouquet for every 6 held, at most 6.** Buying anything or paying for a refresh forgoes it.
+7. **Patronage**: a permanent run upgrade after Balatro's vouchers, one offered per cycle, held over in the shop until bought or until the Jury.
+8. **The shop holds at most 6 wares**: 2 Charms, 1 Alteration, 1 act level chosen from 3, 1 Spectacle and the cycle's Patronage. One ware at random is the product of the day at half price. A refresh redraws the wares and the product of the day, never the Patronage. The shop shows the Charms, Tricks and Alterations held. Dice, die upgrades and Tricks leave the shop.
+9. **Spectacle replaces "Immediate"**: a shop ware applied on purchase rather than kept.
+10. **Tricks come from Juries only**: clearing a Jury offers a choice of 1 of 3 Tricks. Tricks stack like Charms: two Nudges nudge up to 2 up or down per use.
+11. **The Overflow returns as twice the goal.** Reaching it pays a prize by encounter: two die upgrades at a Matinée, a new d6 at a Soirée, a new d12 at a Gala. The user won a V9 run easily without fulfilling requests or rerolling, on Still Water and Double Date, so V9 is not as starved as the bot found. This partly reverses round 24, answer 1.
+12. **Fewer Wishes, more Heckles and Snubs, slightly more Scandals** in every encounter's request mix.

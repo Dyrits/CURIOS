@@ -81,7 +81,7 @@ An act of three dice with the same numerical value.
 _Avoid_: Brelan (use the English name in project documentation).
 
 **High die**:
-The line-up scored when no act is present: only the highest-showing die scores.
+An act of one die, outside every other act, showing a value strictly higher than every other die of the roll. A Pair of 3s with a 6 scores a Pair and a High die; a Pair of 6s with a 5 scores no High die. Alone, it is the line-up when no other act is present.
 
 **Exact line-up**:
 A line-up identified by its acts and particular printed face values, such as a three of a kind of fives.
@@ -126,7 +126,7 @@ _Avoid_: Growth.
 ### The crowd
 
 **Request**:
-The crowd's single demand for a turn, such as "the line-up should include a straight", fixed in advance by the encounter and shown by type, with the other five in turn order, before the encounter is chosen; its full text and bonus show on hover. The scored line-up fulfils it or not automatically. A fulfilled request pays 2 bouquets and the bonus it prints, which lasts for the rest of the encounter, such as a reroll.
+The crowd's single demand for a turn, such as "the line-up should include a straight", fixed in advance by the encounter, never needing more dice than the pool holds when it is drawn, and shown by type, with the other five in turn order, before the encounter is chosen; its full text and bonus show on hover. The scored line-up fulfils it or not automatically. A fulfilled request pays 2 bouquets and the bonus it prints, which lasts for the rest of the encounter, such as a reroll.
 _Avoid_: Expectation, Intent.
 
 **Depth**:
@@ -195,8 +195,11 @@ The most demanding encounter a regular round can offer: the highest goal and bou
 The score an encounter requires within its six turns. Visible before the encounter is chosen.
 _Avoid_: Clearing line.
 
+**Overflow**:
+Twice an encounter's goal. Reaching it earns a prize set by the encounter: two die upgrades at a Matinée, a new d6 at a Soirée, a new d12 at a Gala.
+
 **Bow**:
-Stopping a performance at the end of the turn that reaches the goal, leaving the remaining requests unplayed. It earns the bounty but never an Ovation.
+Stopping a performance at the end of the turn that reaches the goal, leaving the remaining requests unplayed. It earns the bounty and 1 bouquet for each turn left, but never an Ovation.
 
 **Curtain call**:
 Choosing, at the end of the turn that reaches the goal, to play every remaining turn, taking their requests and risks, in pursuit of an Ovation. The choice cannot be undone.
@@ -214,7 +217,7 @@ _Avoid_: Relic, Artifact, Joker.
 A collection of copies of the same Charm occupying one of the 6 Charm slots and one position in the trigger order. The Charm's effect rules determine how additional copies change its effect.
 
 **Trick**:
-An ability the player deliberately activates, with two Trick slots. Each use costs bouquets according to that Trick's Strain.
+An ability the player deliberately activates, with two Trick slots, chosen among three when a Jury is cleared. Copies of the same Trick stack in one slot and strengthen each use, so two Nudges shift a die by up to 2. Each use costs bouquets according to that Trick's Strain.
 
 **Strain**:
 A Trick's run-long usage level. A use costs nothing at Strain 0 and 2^Strain bouquets otherwise, then raises Strain by one; each new encounter lowers it by one, so one use per encounter stays free.
@@ -234,7 +237,15 @@ A single-use item kept in a Sleeve and used during an encounter, such as giving 
 _Avoid_: Consumable, Potion, Glyph.
 
 **Shop**:
-A place between encounters where the player spends bouquets on randomized offers: Charms, Tricks, Alterations, die upgrades, and immediate effects that are applied on purchase rather than kept, such as an act level chosen among three.
+A place between encounters where the player spends bouquets on at most six randomized wares: Charms, an Alteration, an act level chosen among three, a Spectacle, and the cycle's Patronage. One ware is the product of the day, at half price. Leaving without buying or refreshing pays 1 bouquet for every 6 held, at most 6.
+
+**Spectacle**:
+A shop ware applied on purchase rather than kept, such as doubling the player's bouquets.
+_Avoid_: Immediate.
+
+**Patronage**:
+A permanent run upgrade bought in the shop, after Balatro's vouchers. One is offered per cycle and stays on offer until bought or until the Jury.
+_Avoid_: Voucher.
 
 **Bouquets**:
 The currency of a run, thrown by a pleased crowd: earned through bounties, fulfilled requests, and effects that grant bouquets, and spent in the shop. Dice left out of the scoring line-up earn nothing by themselves.

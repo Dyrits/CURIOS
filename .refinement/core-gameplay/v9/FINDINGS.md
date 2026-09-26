@@ -116,3 +116,26 @@ These readings rest on provisional numbers and a naive bot that never skips and 
 - Does variant C read better than V8? Is anything missing from the screen?
 - Solids or flat dice?
 - What should replace the Overflow prizes: a richer Ovation, prizes on the bounty, cheaper shops, or lower goals?
+
+## Playtest feedback
+
+The user's first V9 playtest, 2026-09-27. Rule questions go to DECISIONS round 28 onward.
+
+Rules:
+
+- Round 1 offered a Straight of 5 as a request, which four dice cannot make.
+- High die should combine with other acts, but only when that die shows the highest value of the roll: a Pair of 3s with a 6 scores a High die, a Pair of 6s with a 5 does not. High die should have Mastery, and requests may ask for it.
+- The shop should be simpler. Skipping it should pay 1 bouquet for every 5 bouquets held. Tricks should come from Juries only, and dice should be neither bought nor upgraded in the shop. It could offer something like Balatro's vouchers. One random ware per shop is the product of the day, at half price. A shop holds at most 6 wares. It should still show the Charms, Tricks and Alterations the player holds.
+- Rename "Immediate" to Special, Spectacle or Event.
+- A Scandal that costs 2 rerolls means nothing on the last turn.
+- The Curtain call has no real downside, so nobody would bow. A Bow could pay 1 bouquet for each turn left.
+
+Interface:
+
+- The request takes too much of the screen. It should read as dice boxes: `[?][?]` for exactly a Pair, `[?][?][+]` for a Pair or more, `[?]->[?]->[?]->[?]->[+]` for a Straight, with `|` between acts, so `[?][?][+]|[?][?][+]` is two Pairs or more. The bonus and the penalty should be a symbol with the reward beside it.
+- The circle around the current request should turn green or red depending on whether the current line-up or Mastery fulfils it.
+- The Commit disc shows a question mark, which the user did not understand.
+- On Commit, the acts at the bottom disappear and reappear before the score counts. The score should count from what is already shown.
+- The user loves that dice outside the line-up stay visible.
+- The stage should be transparent on the page's background, with no border above or below, so the dice do not seem to sit in a separate box. The space saved on the request should go to the dice.
+- Nudging a die lower or higher should show as a down arrow and an up arrow just above the selected die, with a cancel cross.
