@@ -1,0 +1,1185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2a2723">
+<title>Curios V9 mock-ups: three Kandinsky compositions</title>
+<!--
+  MOCK-UP, throwaway. Static UI only: no rules, no game logic, no network, no fonts, no images.
+  Question: which Kandinsky composition should V9 adopt for the performance screen, the shop
+  and the encounter choice? (DECISIONS rounds 25 to 27.)
+
+  Switch with the grey pill at the bottom (it is not part of the design), arrow keys, or the URL:
+    ?variant=A|B|C  ?screen=performance|shop|encounter  ?state=normal|bow  ?dice=solid|flat
+  The gear in each design opens the settings menu (dice as solids or flat shapes).
+  "Throw" in the pill, or Reroll in the design, re-scatters the dice to judge the random landing.
+
+  Variants:
+    A  Several circles   the round-25 sketch taken literally: a circular stage at the centre,
+                         the performance line as an arc over it, Charms and Tricks as two wings.
+    B  Composition VIII  asymmetric: a black score sun top left, the performance line as the
+                         diagonal that cuts the page, the run line standing at the right edge.
+    C  Point and line    horizontal staffs: the performance line is the headline, every request
+                         readable at once, and the Commit disc is the "?" total of the line-up.
+
+  Assumptions (nobody to ask, so decided here):
+  - Sample moment: round 7 of 18 (first round of cycle 2), a Soirée, goal 1,650, score 1,120,
+    turn 4 of 6, 3 of 6 rerolls left, 14 bouquets, 1 Parasol, 0 Safety nets (spent on turn 3).
+  - Turns 1 to 3 show three of the four stamps (fulfilled by the roll, by Mastery, warded);
+    the fourth (failed) appears in the stamp key so every stamp can be judged.
+  - The current request is a compound Heckle, "two Pairs and a Three of a kind", printing
+    "Mastery: Pair ★★ + Three of a kind ★": Pair has its stars, Three of a kind has none (4 of 6),
+    so Mastery does not cover it and the roll must.
+  - The roll shows a Full house (5 5 / 3 3 3) with a 9 and a 2 left out; dice left out are dimmed.
+  - The Bow / Curtain call state is the end of turn 4 after a reroll gave 5 5 / 3 3 3 / 2 2:
+    the Heckle is fulfilled, turn 4 scored 690, the score is 1,810, turns 5 and 6 remain.
+  - Base Applause × Encore numbers, request bonuses, the Scandal effect and shop prices are
+    plausible placeholders taken from or near catalogue.md, not balance decisions.
+  - Tokens are geometric SVG glyphs: Wish yellow circle, Heckle red triangle, Snub black bar,
+    Scandal violet crescent, Parasol blue dome, Safety net red catenary, clean performance a
+    target (a crossed ring once not clean), bouquets three coloured heads on stems.
+  - Solids keep V8's renderer and materials by size (bone d4, ivory d6, jade d8, lapis d10,
+    gilt d12), recoloured to the palette. Flat shapes: yellow triangle d4, red square d6, blue
+    diamond d8, green kite d10, black pentagon d12, each with a numeral. No pips anywhere.
+  - Futura (macOS system font) stands in for the V9 typeface; other systems fall back.
+-->
+<style>
+:root{
+  --paper:#ECE3CB;--paper2:#E1D3AE;--paper3:#D6C59A;
+  --ink:#000;--red:#D52B1E;--yellow:#F2B705;--blue:#1C3F9C;--violet:#6B3D99;--green:#2E7A4E;
+  --grey:#72695A;--rose:#E6A5B8;
+  --f:"Futura","Futura PT","Century Gothic","Avenir Next","Trebuchet MS",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#2a2723}
+#wrap{position:fixed;left:50%;top:50%;width:1280px;height:720px;transform-origin:50% 50%;background:var(--paper);font-family:var(--f);color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+#wrap svg.layer,#dice,#htm{position:absolute;left:0;top:0}
+#art{width:1280px;height:720px}
+#top{width:1280px;height:720px;pointer-events:none}
+#top *{pointer-events:auto}
+#dice{pointer-events:auto}
+#htm{width:1280px;height:720px;pointer-events:none}
+#htm .pe,#htm button,#htm [data-tip]{pointer-events:auto}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.abs{position:absolute}
+.ig{display:inline-block;vertical-align:-0.18em}
+.num{font-weight:700;font-variant-numeric:lining-nums}
+.cond{font-family:"Futura Condensed ExtraBold","Futura-CondensedExtraBold",var(--f);font-stretch:condensed;font-weight:800}
+.dim{color:var(--grey)}
+.sm{font-size:12px;line-height:1.35}
+.md{font-size:14px;line-height:1.35}
+.nm{font-size:15px;font-weight:600;line-height:1.2}
+.ar{text-align:right}.ac{text-align:center}
+[data-tip]{cursor:help}
+button[data-tip],[data-act]{cursor:pointer}
+#paperGrain{position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply}
+
+/* request text, shared */
+.rq-head{font-size:13px;display:flex;align-items:center;gap:6px}
+.rq-text{font-size:19px;line-height:1.2;font-weight:600;margin:3px 0 4px}
+.rq-mast{font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.rq-mast .unmet{color:var(--grey)}
+.rq-mast .unmet .ig path{fill:var(--grey)}
+.rq-stakes{font-size:12px;color:var(--grey);margin-top:3px;line-height:1.35}
+.stars{display:inline-flex;gap:1px;vertical-align:-0.12em}
+
+/* programme, shared */
+.prog-name{font-size:24px;font-weight:700;line-height:1}
+.act{display:inline-flex;align-items:baseline;gap:7px;white-space:nowrap}
+.act b{font-weight:700}
+.opx{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid #000;font-size:13px;font-weight:700;vertical-align:middle}
+.q{color:var(--red);font-weight:800}
+
+/* discs used as buttons */
+.disc{position:absolute;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:700;line-height:1.05;pointer-events:auto}
+.disc.black{background:#000;color:var(--paper)}
+.disc.red{background:var(--red);color:var(--paper)}
+.disc.blue{background:var(--blue);color:var(--paper)}
+.disc.yellow{background:var(--yellow);color:#000}
+.disc:hover{filter:brightness(1.12)}
+.disc small{display:block;font-size:11px;font-weight:500;opacity:.85}
+
+/* tooltip */
+#tip{position:fixed;z-index:50;max-width:300px;padding:8px 11px 9px;background:#000;color:var(--paper);font-family:var(--f);font-size:12.5px;line-height:1.4;white-space:pre-line;pointer-events:none;opacity:0;transition:opacity .08s;border-left:4px solid var(--yellow)}
+#tip.on{opacity:1}
+
+/* settings menu (inside the design) */
+#menu{position:absolute;z-index:20;width:250px;background:var(--paper);padding:14px 16px 14px 18px;border-left:5px solid #000;box-shadow:12px 12px 0 rgba(28,63,156,.18);display:none;pointer-events:auto}
+#menu.on{display:block}
+#menu h3{font-size:17px;font-weight:700;margin-bottom:8px}
+#menu .opt{display:flex;align-items:center;gap:10px;width:100%;padding:6px 0;text-align:left;font-size:14px}
+#menu .opt .rad{width:16px;height:16px;border-radius:50%;border:2px solid #000;flex:none}
+#menu .opt.on .rad{background:var(--red)}
+#menu .note{font-size:11.5px;color:var(--grey);margin-top:6px;line-height:1.35}
+
+/* the mock-up switcher: deliberately not part of the design */
+#pill{position:fixed;z-index:60;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px 6px;border-radius:999px;background:rgba(40,40,44,.9);color:#eee;font:12px/1 -apple-system,system-ui,"Segoe UI",sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.35);opacity:.9}
+#pill:hover{opacity:1}
+#pill button{color:#eee;padding:6px 9px;border-radius:999px;font:inherit}
+#pill button:hover{background:rgba(255,255,255,.12)}
+#pill button.on{background:#eee;color:#222}
+#pill .sep{width:1px;height:18px;background:rgba(255,255,255,.2);margin:0 3px}
+#pill .lab{min-width:150px;text-align:center;font-weight:600}
+#pill.hide{display:none}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <svg class="layer" id="art" viewBox="0 0 1280 720"></svg>
+  <canvas id="dice" width="10" height="10"></canvas>
+  <svg class="layer" id="top" viewBox="0 0 1280 720"></svg>
+  <div id="htm"></div>
+  <svg id="paperGrain" viewBox="0 0 1280 720" preserveAspectRatio="none"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 .22 0"/></filter><rect width="1280" height="720" filter="url(#grain)"/></svg>
+  <div id="menu" role="dialog" aria-label="Settings"></div>
+</div>
+<div id="tip" role="tooltip"></div>
+<div id="pill" aria-label="Mock-up switcher (not part of the design)">
+  <button id="pPrev" title="Previous variant (left arrow)">&#8592;</button>
+  <span class="lab" id="pLab"></span>
+  <button id="pNext" title="Next variant (right arrow)">&#8594;</button>
+  <span class="sep"></span>
+  <button data-screen="performance">Performance</button>
+  <button data-screen="bow">Bow or Curtain call</button>
+  <button data-screen="shop">Shop</button>
+  <button data-screen="encounter">Encounter</button>
+  <span class="sep"></span>
+  <button id="pThrow" title="Re-scatter the dice (T)">Throw</button>
+  <button id="pDice" title="Dice rendering (D)"></button>
+</div>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const PI = Math.PI;
+const fmt = n => n.toLocaleString('en-US');
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const Y = '#F2B705', R = '#D52B1E', B = '#1C3F9C', V = '#6B3D99', GR = '#2E7A4E', K0 = '#000', P = '#ECE3CB', P2 = '#E1D3AE', GY = '#72695A';
+const FONT = '"Futura","Century Gothic","Avenir Next","Trebuchet MS",sans-serif';
+
+// ============================================================ sample data
+const TYPE = {
+  wish: { name: 'Wish', fail: 'No penalty.' },
+  heckle: { name: 'Heckle', fail: 'A permanent die of your choice decays; a d4 is destroyed.' },
+  snub: { name: 'Snub', fail: 'The line-up scores nothing.' },
+  scandal: { name: 'Scandal' },
+};
+const MASTERY = { Pair: { stars: 2, n: 17 }, 'Three of a kind': { stars: 0, n: 4 }, Straight: { stars: 1, n: 8 }, 'Four of a kind': { stars: 0, n: 1 } };
+const NEED = [6, 12, 24];
+const REQS = [
+  { type: 'wish', text: 'The line-up should include a Pair of 6s.', short: 'Pair of 6s', depth: 'Exact', mastery: [['Pair', 3]], bonus: '+1 reroll for the rest of the encounter', stamp: 'fulfilled' },
+  { type: 'heckle', text: 'The line-up should include a Straight.', short: 'Straight', depth: 'General', mastery: [['Straight', 1]], bonus: '+10 Applause to Straights for the rest of the encounter', stamp: 'mastery' },
+  { type: 'snub', text: 'The line-up should include a Three of a kind of 4s.', short: 'Three 4s', depth: 'Exact', mastery: [['Three of a kind', 3]], bonus: '+1 Encore to every act for the rest of the encounter', stamp: 'warded', ward: 'net' },
+  { type: 'heckle', text: 'The line-up should include two Pairs and a Three of a kind.', short: 'Two Pairs + Three of a kind', depth: 'Qualified', mastery: [['Pair', 2], ['Three of a kind', 1]], bonus: '+1 Parasol' },
+  { type: 'scandal', text: 'The line-up should include a Straight of 5.', short: 'Straight of 5', depth: 'Qualified', mastery: [['Straight', 2]], bonus: '+0.5 Éclat for the rest of the encounter', scandal: 'Every die showing 1 scores nothing for the rest of the encounter.' },
+  { type: 'wish', text: 'At least 5 dice should score.', short: '5 dice score', depth: 'Qualified', mastery: [['Three of a kind', 2]], bonus: 'A free Alteration' },
+];
+const failOf = q => q.type === 'scandal' ? q.scandal : TYPE[q.type].fail;
+const ENCS = {
+  matinee: { name: 'Matinée', goal: 1100, bounty: 5, col: Y, ink: '#000', reqs: [
+    { type: 'wish', short: 'Pair', text: 'The line-up should include a Pair.', depth: 'General', mastery: [['Pair', 1]], bonus: '+1 reroll' },
+    { type: 'wish', short: 'Straight', text: 'The line-up should include a Straight.', depth: 'General', mastery: [['Straight', 1]], bonus: '+0.25 Éclat for the encounter' },
+    { type: 'heckle', short: 'Three of a kind', text: 'The line-up should include a Three of a kind.', depth: 'General', mastery: [['Three of a kind', 1]], bonus: '+1 Parasol' },
+    { type: 'wish', short: 'Two Pairs', text: 'The line-up should include two Pairs.', depth: 'Qualified', mastery: [['Pair', 2]], bonus: 'A free Alteration' },
+    { type: 'snub', short: 'Pair', text: 'The line-up should include a Pair.', depth: 'General', mastery: [['Pair', 1]], bonus: '+1 Safety net' },
+    { type: 'wish', short: '4 dice score', text: 'At least 4 dice should score.', depth: 'Qualified', mastery: [['Three of a kind', 2]], bonus: '+2 rerolls' },
+  ] },
+  soiree: { name: 'Soirée', goal: 1650, bounty: 8, col: R, ink: P, reqs: REQS },
+  gala: { name: 'Gala', goal: 2400, bounty: 12, col: B, ink: P, reqs: [
+    { type: 'heckle', short: 'Straight of 5', text: 'The line-up should include a Straight of 5.', depth: 'Qualified', mastery: [['Straight', 2]], bonus: '+1 Parasol' },
+    { type: 'snub', short: 'Pair of 3s', text: 'The line-up should include a Pair of 3s.', depth: 'Exact', mastery: [['Pair', 3]], bonus: '+15 Applause to every Pair' },
+    { type: 'scandal', short: 'Three acts', text: 'The line-up should include three acts.', depth: 'Exact', mastery: [['Pair', 3]], bonus: '+1 Éclat for the encounter', scandal: 'Your highest die is hidden on every later roll.' },
+    { type: 'wish', short: 'Two Pairs', text: 'The line-up should include two Pairs.', depth: 'Qualified', mastery: [['Pair', 2]], bonus: 'A free Charm reroll in the next shop' },
+    { type: 'heckle', short: 'Three 5s + Pair', text: 'The line-up should include a Three of a kind of 5s and a Pair.', depth: 'Exact', mastery: [['Three of a kind', 3], ['Pair', 1]], bonus: '+2 rerolls' },
+    { type: 'snub', short: '5 dice score', text: 'At least 5 dice should score.', depth: 'Exact', mastery: [['Three of a kind', 3]], bonus: '+1 Safety net' },
+  ] },
+};
+const FAVOUR = { name: '+2 rerolls in the next encounter', text: 'Skip round 7 for its Favour: +2 rerolls in the next encounter.\nSkipping forgoes this round’s bounty and its shop.' };
+const RUN = [
+  { k: 'matinee', res: 'Cleared a Matinée' }, { k: 'soiree', res: 'Cleared a Soirée with an Ovation', ov: true }, { k: 'skip', res: 'Skipped for a Favour: a die upgrade' },
+  { k: 'gala', res: 'Cleared a Gala' }, { k: 'soiree', res: 'Cleared a Soirée' }, { k: 'jury', rule: 'The Miser', rtext: 'Only 1 reroll this encounter', res: 'Jury cleared: The Miser' },
+  { k: 'cur' }, {}, {}, {}, {}, { k: 'jury', rule: 'The Fog', rtext: 'One die lands hidden each roll' },
+  {}, {}, {}, {}, {}, { k: 'academy', rule: 'The Academy', rtext: 'Huge goal, half the rerolls' },
+];
+const CHARMS = [
+  { id: 'twin', name: 'Twin Flame', r: 'C', fx: '+8 Encore to each Pair' },
+  { id: 'mirror', name: 'Mirror', r: 'R', fx: 'Copies the Charm to its right' },
+  { id: 'triad', name: 'Triad', r: 'C', fx: '+12 Encore to each Three of a kind' },
+  { id: 'streak', name: 'Hot Streak', r: 'U', fx: '+0.25 Éclat per consecutive turn scoring an act; now +0.75' },
+];
+const RAR = { C: 'Common', U: 'Uncommon', R: 'Rare' };
+const TRICKS = [
+  { id: 'nudge', name: 'Nudge', strain: 1, fx: 'Move one die’s showing value to its next lower or higher active face', cost: 'next use 2 bouquets' },
+  { id: 'echo', name: 'Echo', strain: 0, fx: 'Copy a source die’s showing value onto a target die until the encounter ends', cost: 'next use free' },
+];
+const SLEEVES = [
+  { side: 'Left sleeve', id: 'claque', name: 'Claque', fx: 'Fulfils this turn’s request whatever the line-up, paying its bouquets and bonus' },
+  { side: 'Right sleeve', id: 'ember', name: 'Ember', fx: 'Up to 2 showing faces become Fervent: +4 Encore on their act' },
+];
+const POOL = [
+  { size: 6, faces: [1, 2, 3, 4, 5, 6] }, { size: 6, faces: [1, 2, 3, 4, 5, 6] }, { size: 8, faces: [1, 2, 3, 4, 5, 6, 7, 8] },
+  { size: 8, faces: [1, 2, 3, 4, 5, 6, 7, 8], trait: 'Fervent on its 3' }, { size: 10, faces: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+  { size: 12, faces: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }, { size: 4, faces: [1, 2, 3, 4] },
+];
+const ROLL = { normal: [5, 5, 3, 3, 3, 9, 2], bow: [5, 5, 3, 3, 3, 2, 2] };
+const SCORING = { normal: [1, 1, 1, 1, 1, 0, 0], bow: [1, 1, 1, 1, 1, 1, 1] };
+const MATNAME = { 4: 'bone', 6: 'ivory', 8: 'jade', 10: 'lapis', 12: 'gilt' };
+const SHAPENAME = { 4: 'triangle', 6: 'square', 8: 'diamond', 10: 'kite', 12: 'pentagon' };
+const SHOP = {
+  charms: [
+    { id: 'lastcall', name: 'Last Call', r: 'U', price: 6, fx: '×3 Éclat on the final turn' },
+    { id: 'snake', name: 'Snake Eyes', r: 'C', price: 5, fx: 'Each scored 1: +7 Encore' },
+    { id: 'quint', name: 'Quintessence', r: 'R', price: 8, fx: '×3 Éclat if the line-up includes four or more of a kind' },
+  ],
+  trick: { id: 'whistle', name: 'Whistle', price: 6, fx: 'Shift the face values named by this turn’s request one up or down' },
+  alts: [
+    { id: 'glazier', name: 'Glazier', price: 3, fx: '1 showing face becomes Glass: ×2 Encore, 1 in 4 to shatter' },
+    { id: 'emboss', name: 'Emboss', price: 3, fx: '+1 to up to 2 showing faces, permanently' },
+    { id: 'claque', name: 'Claque', price: 3, fx: 'Fulfils one turn’s request whatever the line-up' },
+  ],
+  level: { price: 4, name: 'Act level', fx: 'Raise one act’s base Applause and Encore; one chosen among three', acts: [['pair', 'Pair', 3], ['straight', 'Straight', 1], ['three', 'Three of a kind', 2]] },
+  dice: [
+    { kind: 'upgrade', name: 'Upgrade a die', price: 5, fx: 'One die of your choice grows a size: d8 to d10', from: 8, to: 10 },
+    { kind: 'add', name: 'Add a d6', price: 6, fx: 'A new permanent d6 joins the pool (7 of 8)', to: 6 },
+  ],
+  specials: [
+    { id: 'hermit', name: 'Double your bouquets', price: 5, fx: 'Doubles your bouquets, at most +24' },
+    { id: 'oracle', name: 'Two act levels', price: 6, fx: 'Level 2 random acts' },
+  ],
+};
+
+// ============================================================ geometric glyphs (24-unit box)
+const starPath = (cx, cy, r) => { let p = ''; for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, q = i % 2 ? r * 0.42 : r; p += (i ? 'L' : 'M') + (cx + q * Math.cos(a)).toFixed(2) + ' ' + (cy + q * Math.sin(a)).toFixed(2); } return p + 'Z'; };
+const spokes = (() => { let p = ''; for (let i = 0; i < 8; i++) { const a = i * PI / 4; p += `M${(12 + 7 * Math.cos(a)).toFixed(2)} ${(12 + 7 * Math.sin(a)).toFixed(2)}L${(12 + 10.8 * Math.cos(a)).toFixed(2)} ${(12 + 10.8 * Math.sin(a)).toFixed(2)}`; } return p; })();
+const dieP = {
+  4: 'M12 2.5 22 20H2Z', 6: 'M3.5 3.5H20.5V20.5H3.5Z', 8: 'M12 1.5 20.5 12 12 22.5 3.5 12Z', 10: 'M12 1.5 20.5 10 12 22.5 3.5 10Z',
+  12: (() => { let p = ''; for (let i = 0; i < 5; i++) { const a = -PI / 2 + i * 2 * PI / 5; p += (i ? 'L' : 'M') + (12 + 10.5 * Math.cos(a)).toFixed(2) + ' ' + (12.8 + 10.5 * Math.sin(a)).toFixed(2); } return p + 'Z'; })(),
+};
+const FLATCOL = { 4: [Y, '#000'], 6: [R, P], 8: [B, P], 10: [GR, P], 12: ['#000', P] };
+const GL = {
+  wish: `<circle cx="12" cy="12" r="9.5" fill="${Y}"/>`,
+  heckle: `<path d="M12 2.6 22 20.4H2Z" fill="${R}"/>`,
+  snub: `<rect x="2" y="8.6" width="20" height="6.8" fill="#000"/>`,
+  scandal: `<path d="M15 3.2A9 9 0 1 0 15 20.8A10 10 0 0 1 15 3.2Z" fill="${V}"/>`,
+  parasol: `<path d="M2.2 12.6A9.8 9.8 0 0 1 21.8 12.6Z" fill="${B}"/><path d="M12 12.6V19.4A2.3 2.3 0 0 1 7.4 19.4" fill="none" stroke="#000" stroke-width="1.9"/>`,
+  net: `<path d="M5.4 6 9.6 16.4M12 5.2V17.6M18.6 6 14.4 16.4M2.6 10.4H21.4" stroke="#000" stroke-width="1.3" fill="none"/><path d="M2 6.2Q12 26 22 6.2" fill="none" stroke="${R}" stroke-width="2.4"/>`,
+  clean: `<circle cx="12" cy="12" r="10" fill="${R}"/><circle cx="12" cy="12" r="5.2" fill="${Y}"/><circle cx="12" cy="12" r="1.9" fill="#000"/>`,
+  unclean: `<circle cx="12" cy="12" r="9" fill="none" stroke="#000" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="${GY}"/><path d="M3 21 21 3" stroke="#000" stroke-width="2"/>`,
+  bouquet: `<path d="M12 23 6 9M12 23 12.4 5.5M12 23 18.6 9.5" stroke="#000" stroke-width="1.4" fill="none"/><circle cx="5.8" cy="8.4" r="3.8" fill="${R}"/><circle cx="12.4" cy="4.8" r="3.8" fill="${Y}"/><circle cx="18.8" cy="9.4" r="3.8" fill="${B}"/>`,
+  reroll: `<path d="M19.5 12A7.5 7.5 0 1 1 15.8 5.5" fill="none" stroke="#000" stroke-width="2.4"/><path d="M13.1 7.9 16.6 1.9 19.4 7.7Z" fill="#000"/>`,
+  star: `<path d="${starPath(12, 12.9, 11)}" fill="#000"/>`,
+  starOff: `<path d="${starPath(12, 12.9, 10)}" fill="none" stroke="#000" stroke-width="1.5"/>`,
+  gear: `<circle cx="12" cy="12" r="4.4" fill="none" stroke="#000" stroke-width="2.2"/><path d="${spokes}" stroke="#000" stroke-width="2.4"/>`,
+  claque: `<path d="M10.8 3.2A8.8 8.8 0 0 0 10.8 20.8Z" fill="${R}"/><path d="M13.2 3.2A8.8 8.8 0 0 1 13.2 20.8Z" fill="${Y}"/><path d="M12 1V23" stroke="#000" stroke-width="1"/>`,
+  ember: `<path d="M12 1.5 21.5 12 12 22.5 2.5 12Z" fill="${R}"/><path d="M12 8 16 15H8Z" fill="${Y}"/>`,
+  glazier: `<path d="M12 1.5 21.5 12 12 22.5 2.5 12Z" fill="#A9C9E8"/><path d="M8 13 13 8M10 16 16 10" stroke="#fff" stroke-width="1.6"/><path d="M12 1.5 21.5 12 12 22.5 2.5 12Z" fill="none" stroke="${B}" stroke-width="1.2"/>`,
+  emboss: `<path d="M12 1.5 21.5 12 12 22.5 2.5 12Z" fill="${Y}"/><path d="M12 7 16.5 15H7.5Z" fill="#000"/>`,
+  nudge: `<path d="M12 1.5 19 9.4H5Z M5 14.6H19L12 22.5Z" fill="${B}"/><rect x="3" y="11" width="18" height="2" fill="#000"/>`,
+  echo: `<circle cx="8.2" cy="12" r="6.4" fill="${R}"/><circle cx="15.8" cy="12" r="6.4" fill="none" stroke="#000" stroke-width="1.7"/>`,
+  whistle: `<circle cx="7" cy="16.5" r="5.2" fill="#000"/><path d="M11.4 10.2A6 6 0 0 1 13.8 13.4M13.4 6.6A10 10 0 0 1 17.6 12M15.6 2.8A14 14 0 0 1 21.4 10.6" stroke="${B}" stroke-width="2" fill="none"/>`,
+  pair: `<circle cx="7.5" cy="12" r="4.2" fill="#000"/><circle cx="16.5" cy="12" r="4.2" fill="#000"/>`,
+  three: `<circle cx="12" cy="6.5" r="3.8" fill="#000"/><circle cx="6.8" cy="16" r="3.8" fill="#000"/><circle cx="17.2" cy="16" r="3.8" fill="#000"/>`,
+  straight: `<rect x="2.5" y="15" width="4" height="6" fill="#000"/><rect x="7.5" y="11" width="4" height="10" fill="#000"/><rect x="12.5" y="7" width="4" height="14" fill="#000"/><rect x="17.5" y="3" width="4" height="18" fill="#000"/>`,
+  hermit: `<circle cx="9" cy="12" r="7.5" fill="${Y}"/><circle cx="15" cy="12" r="7.5" fill="${R}" style="mix-blend-mode:multiply"/>`,
+  oracle: `<path d="M2 16A10 10 0 0 1 22 16Z" fill="${V}"/><circle cx="8.5" cy="12" r="2" fill="${P}"/><circle cx="15.5" cy="12" r="2" fill="${P}"/><path d="M2 19H22" stroke="#000" stroke-width="1.6"/>`,
+  lock: `<rect x="5" y="10" width="14" height="11" fill="#000"/><path d="M8 10V7A4 4 0 0 1 16 7V10" fill="none" stroke="#000" stroke-width="2"/>`,
+  // stamps
+  fulfilled: `<circle cx="12" cy="12" r="8" fill="none" stroke="#000" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#000"/>`,
+  failed: `<path d="M4 4 20 20M20 4 4 20" stroke="#000" stroke-width="2.6"/>`,
+  warded: `<path d="M4 4 20 20M20 4 4 20" stroke="#000" stroke-width="1.2"/><path d="M3 14A9 9 0 0 1 21 14Z" fill="${B}"/>`,
+  bymastery: `<circle cx="12" cy="12" r="9" fill="none" stroke="#000" stroke-width="1.6" stroke-dasharray="3 2.2"/><path d="${starPath(12, 12.6, 6)}" fill="#000"/>`,
+};
+const CHARM_CORE = {
+  twin: `<circle cx="12" cy="12" r="10.5" fill="${P}"/><circle cx="8" cy="12" r="3.6" fill="${R}"/><circle cx="16" cy="12" r="3.6" fill="${R}"/>`,
+  mirror: `<circle cx="12" cy="12" r="10.5" fill="#000"/><path d="M12 1.5A10.5 10.5 0 0 1 12 22.5Z" fill="${Y}"/><circle cx="7.5" cy="12" r="2.4" fill="${Y}"/>`,
+  triad: `<circle cx="12" cy="12" r="10.5" fill="${Y}"/><path d="M12 5 18.6 16.6H5.4Z" fill="#000"/>`,
+  streak: `<circle cx="12" cy="12" r="10.5" fill="${P}"/><path d="M4.5 16A7.5 7.5 0 0 1 19.5 16M8 16A4 4 0 0 1 16 16" stroke="${R}" stroke-width="2.2" fill="none"/><circle cx="12" cy="16" r="1.8" fill="#000"/>`,
+  lastcall: `<circle cx="12" cy="12" r="10.5" fill="${B}"/><circle cx="12" cy="14.5" r="4.8" fill="${Y}"/><path d="M1.5 14.5H22.5" stroke="#000" stroke-width="1.4"/>`,
+  snake: `<circle cx="12" cy="12" r="10.5" fill="${P}"/><circle cx="8.3" cy="11" r="2.4" fill="#000"/><circle cx="15.7" cy="11" r="2.4" fill="#000"/><path d="M6 16.5Q12 19 18 16.5" stroke="${R}" stroke-width="1.8" fill="none"/>`,
+  quint: `<circle cx="12" cy="12" r="10.5" fill="${V}"/><circle cx="8.6" cy="8.6" r="2" fill="${P}"/><circle cx="15.4" cy="8.6" r="2" fill="${P}"/><circle cx="8.6" cy="15.4" r="2" fill="${P}"/><circle cx="15.4" cy="15.4" r="2" fill="${P}"/>`,
+};
+// A Charm: its core, with rarity as rings (Common one, Uncommon two, Rare a yellow band).
+function charmFrag(id, r) {
+  const core = `<g transform="translate(12 12) scale(.78) translate(-12 -12)">${CHARM_CORE[id]}</g>`;
+  const rings = r === 'C' ? `<circle cx="12" cy="12" r="8.9" fill="none" stroke="#000" stroke-width="1.1"/>`
+    : r === 'U' ? `<circle cx="12" cy="12" r="8.9" fill="none" stroke="#000" stroke-width="1.1"/><circle cx="12" cy="12" r="11" fill="none" stroke="#000" stroke-width=".9"/>`
+    : `<circle cx="12" cy="12" r="10.3" fill="none" stroke="${Y}" stroke-width="2.6"/><circle cx="12" cy="12" r="8.9" fill="none" stroke="#000" stroke-width="1.1"/><circle cx="12" cy="12" r="11.7" fill="none" stroke="#000" stroke-width=".7"/>`;
+  return core + rings;
+}
+function dieFrag(size, num) {
+  const [f, ink] = FLATCOL[size];
+  return `<path d="${dieP[size]}" fill="${f}"/>` + (num != null ? `<text x="12" y="${size === 4 ? 17.6 : 16.4}" text-anchor="middle" font-family='${FONT}' font-weight="700" font-size="${size === 4 ? 8 : 10}" fill="${ink}">${num}</text>` : '');
+}
+const frag = n => GL[n] || '';
+// Inline glyph for HTML text.
+const I = (n, s = 16, cls = '') => `<svg class="ig ${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${frag(n)}</svg>`;
+const IF = (f, s = 16) => `<svg class="ig" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${f}</svg>`;
+// Glyph placed in the composition SVG, centred.
+const G = (n, cx, cy, s, attrs = '') => `<g transform="translate(${(cx - s / 2).toFixed(1)} ${(cy - s / 2).toFixed(1)}) scale(${(s / 24).toFixed(4)})" ${attrs}>${frag(n)}</g>`;
+const GF = (f, cx, cy, s, attrs = '') => `<g transform="translate(${(cx - s / 2).toFixed(1)} ${(cy - s / 2).toFixed(1)}) scale(${(s / 24).toFixed(4)})" ${attrs}>${f}</g>`;
+const tipA = t => `data-tip="${esc(t)}"`;
+const H = (x, y, w, inner, cls = '', extra = '') => `<div class="abs ${cls}" style="left:${x}px;top:${y}px;${w ? `width:${w}px;` : ''}" ${extra}>${inner}</div>`;
+const starsI = (n, s = 12, off = 0) => `<span class="stars">${Array.from({ length: n }, () => I('star', s)).join('')}${Array.from({ length: off }, () => I('starOff', s)).join('')}</span>`;
+const bq = (n, s = 15) => `<span style="white-space:nowrap">${I('bouquet', s)}&#8202;<b class="num">${n}</b></span>`;
+
+// ============================================================ text builders
+const reqTitle = (q, i) => `${TYPE[q.type].name}, turn ${i + 1} of 6`;
+const masteryMet = q => q.mastery.every(([a, n]) => (MASTERY[a] || { stars: 0 }).stars >= n);
+function masteryHTML(q, withNote = true) {
+  const parts = q.mastery.map(([a, n]) => {
+    const met = (MASTERY[a] || { stars: 0 }).stars >= n;
+    return `<span class="${met ? '' : 'unmet'}">${a} ${starsI(n, 13)}</span>`;
+  });
+  let note = '';
+  if (withNote) {
+    const un = q.mastery.find(([a, n]) => (MASTERY[a] || { stars: 0 }).stars < n);
+    if (un) { const m = MASTERY[un[0]] || { stars: 0, n: 0 }; note = `<span class="dim sm">${un[0]}: ${m.n} of ${NEED[un[1] - 1]} scorings</span>`; }
+  }
+  return `<span>Mastery:</span> ${parts.join('<span>+</span>')} ${note}`;
+}
+const masteryText = q => 'Mastery: ' + q.mastery.map(([a, n]) => `${a} ${'★'.repeat(n)}`).join(' + ');
+function stampText(q) {
+  return { fulfilled: 'Fulfilled by the roll', mastery: `Fulfilled by Mastery (${q.mastery.map(([a, n]) => a + ' ' + '★'.repeat(n)).join(' + ')})`, warded: `Failed, warded by a ${q.ward === 'net' ? 'Safety net' : 'Parasol'}`, failed: 'Failed' }[q.stamp] || '';
+}
+function reqTip(q, i, extra = '') {
+  return `${reqTitle(q, i)} (${q.depth})\n${q.text}\n${masteryText(q)}\nFulfilled: 2 bouquets and ${q.bonus.charAt(0).toLowerCase() + q.bonus.slice(1)}.\nFailed: ${failOf(q)}` + (q.stamp ? `\n\n${stampText(q)}.` : '') + extra;
+}
+function reqOpen(q, i, { bow = false, compact = false } = {}) {
+  return `<div class="rq-head">${I(q.type, 15)}<span>${reqTitle(q, i)}</span><span class="dim">${q.depth}</span></div>`
+    + `<div class="rq-text"${compact ? ' style="font-size:17px"' : ''}>${q.text}</div>`
+    + `<div class="rq-mast">${masteryHTML(q)}</div>`
+    + `<div class="rq-stakes">Fulfilled: 2 bouquets and ${q.bonus.charAt(0).toLowerCase() + q.bonus.slice(1)}. Failed: ${failOf(q).charAt(0).toLowerCase() + failOf(q).slice(1)}${q.type === 'heckle' ? ' Your Parasol would ward it.' : ''}</div>`;
+}
+function dieTip(i, state) {
+  const d = POOL[i], v = ROLL[state][i], sc = SCORING[state][i];
+  const mode = settings.dice === 'solid' ? `${MATNAME[d.size]} solid` : `${SHAPENAME[d.size]}`;
+  return `d${d.size}, ${mode}\nFaces ${d.faces.join(' ')}, showing ${v}` + (d.trait ? `\nFace trait: ${d.trait}` : '') + `\n${sc ? 'Scores in this line-up.' : 'Left out of this line-up.'}`;
+}
+const runTip = (r, i) => {
+  const n = i + 1;
+  if (r.k === 'cur') return `Round 7 of 18: this Soirée`;
+  if (r.k === 'jury') return `Round ${n}: Jury, ${r.rule}\n${r.rtext}.` + (r.res ? '\nCleared.' : '\nShown from the start of its cycle.');
+  if (r.k === 'academy') return `Round 18: the Academy, final Jury\n${r.rtext}.`;
+  if (r.res) return `Round ${n}: ${r.res}`;
+  return `Round ${n}: to come`;
+};
+
+// ============================================================ timelines
+// The run line: 18 dots in three cycles, gaps between cycles, Juries larger, the Academy largest.
+function runLine(geo, { labels = false, labelSide = 'below', dotR = 4.2, lineW = 1.3 } = {}) {
+  const pts = RUN.map((r, i) => { const c = Math.floor(i / 6), k = i % 6; return geo((c * 7 + k) / 19); });
+  const a = pts[0], b = pts[17];
+  let s = `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="#000" stroke-width="${lineW}"/>`;
+  // the stretch already played is drawn heavier
+  s += `<path d="M${a[0]} ${a[1]}L${pts[6][0]} ${pts[6][1]}" stroke="#000" stroke-width="${lineW + 1.6}"/>`;
+  RUN.forEach((r, i) => {
+    const [x, y] = pts[i], past = i < 6, t = tipA(runTip(r, i));
+    if (r.k === 'jury') s += `<g ${t}><circle cx="${x}" cy="${y}" r="${dotR * 2.2}" fill="${past ? '#000' : P}" stroke="#000" stroke-width="2.4"/>${past ? '' : `<circle cx="${x}" cy="${y}" r="${dotR * 0.8}" fill="#000"/>`}</g>`;
+    else if (r.k === 'academy') s += `<g ${t}><circle cx="${x}" cy="${y}" r="${dotR * 3.1}" fill="${P}" stroke="#000" stroke-width="2.6"/><circle cx="${x}" cy="${y}" r="${dotR * 1.9}" fill="${Y}"/><circle cx="${x}" cy="${y}" r="${dotR * 0.8}" fill="#000"/></g>`;
+    else if (r.k === 'cur') s += `<g ${t}><circle cx="${x}" cy="${y}" r="${dotR * 2.9}" fill="none" stroke="${R}" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="${dotR * 1.75}" fill="${R}"/></g>`;
+    else if (r.k === 'skip') s += `<g ${t}><circle cx="${x}" cy="${y}" r="${dotR}" fill="${P}" stroke="#000" stroke-width="1.5"/><path d="M${x - dotR * 1.8} ${y + dotR * 1.8}L${x + dotR * 1.8} ${y - dotR * 1.8}" stroke="#000" stroke-width="1.3"/></g>`;
+    else if (past) s += `<g ${t}><circle cx="${x}" cy="${y}" r="${dotR}" fill="#000"/>${r.ov ? `<circle cx="${x}" cy="${y}" r="${dotR * 1.9}" fill="none" stroke="#000" stroke-width="1"/>` : ''}</g>`;
+    else s += `<g ${t}><circle cx="${x}" cy="${y}" r="${dotR}" fill="${P}" stroke="#000" stroke-width="1.5"/></g>`;
+    // invisible hit area for tiny dots
+    s += `<circle cx="${x}" cy="${y}" r="${Math.max(9, dotR * 2.4)}" fill="transparent" ${t}/>`;
+  });
+  return { svg: s, pts };
+}
+// One request dot on a performance line, with its stamp.
+function reqDot(q, i, x, y, r, { current = false, stake = false, stamp = q.stamp, tipExtra = '' } = {}) {
+  let s = `<g ${tipA(reqTip(Object.assign({}, q, { stamp }), i, tipExtra))}>`;
+  s += `<circle cx="${x}" cy="${y}" r="${r * 1.55}" fill="transparent"/>`;
+  if (current) s += `<circle cx="${x}" cy="${y}" r="${r * 1.55}" fill="${P}" stroke="#000" stroke-width="1.6"/>`;
+  if (stake) s += `<circle cx="${x}" cy="${y}" r="${r * 1.55}" fill="none" stroke="${R}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  s += G(q.type, x, y, r * 2.1, stamp ? 'opacity=".9"' : '');
+  if (stamp === 'fulfilled') s += `<circle cx="${x}" cy="${y}" r="${r * 1.4}" fill="none" stroke="#000" stroke-width="2"/>`;
+  if (stamp === 'mastery') { s += `<circle cx="${x}" cy="${y}" r="${r * 1.4}" fill="none" stroke="#000" stroke-width="1.6" stroke-dasharray="4 3"/>`; s += G('star', x + r * 1.05, y - r * 1.05, r * 1.05); }
+  if (stamp === 'warded' || stamp === 'failed') s += `<path d="M${x - r * 1.2} ${y - r * 1.2}L${x + r * 1.2} ${y + r * 1.2}M${x + r * 1.2} ${y - r * 1.2}L${x - r * 1.2} ${y + r * 1.2}" stroke="#000" stroke-width="${stamp === 'failed' ? 2.8 : 1.3}"/>`;
+  if (stamp === 'warded') s += `<circle cx="${x + r * 1.05}" cy="${y + r * 1.0}" r="${r * 0.72}" fill="${P}"/>` + G(q.ward === 'net' ? 'net' : 'parasol', x + r * 1.05, y + r * 1.0, r * 1.25);
+  return s + '</g>';
+}
+// Stamp key, so all four stamps can be judged even if the sample shows three.
+function stampKey(dir = 'row') {
+  const it = (g, t) => `<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap">${I(g, 14)}${t}</span>`;
+  return `<div class="sm dim" style="display:flex;flex-direction:${dir};gap:${dir === 'row' ? '12px' : '3px'}">${it('fulfilled', 'fulfilled')}${it('bymastery', 'by Mastery')}${it('warded', 'warded')}${it('failed', 'failed')}</div>`;
+}
+
+// ============================================================ settings, URL
+const params = new URLSearchParams(location.search);
+const pick = (v, list, d) => list.includes(v) ? v : d;
+const settings = {
+  variant: pick((params.get('variant') || '').toUpperCase(), ['A', 'B', 'C'], 'A'),
+  screen: pick(params.get('screen'), ['performance', 'shop', 'encounter'], 'performance'),
+  state: pick(params.get('state'), ['normal', 'bow'], 'normal'),
+  dice: pick(params.get('dice'), ['solid', 'flat'], 'solid'),
+};
+function syncURL() {
+  const p = new URLSearchParams();
+  p.set('variant', settings.variant); p.set('screen', settings.screen);
+  if (settings.screen === 'performance') p.set('state', settings.state);
+  p.set('dice', settings.dice);
+  history.replaceState(null, '', location.pathname + '?' + p.toString());
+}
+
+// ============================================================ 3D dice (V8 renderer, numerals only)
+const rotAxis = (ax, ay, az, t) => { const c = Math.cos(t), s = Math.sin(t), q = 1 - c; return [c + ax * ax * q, ax * ay * q - az * s, ax * az * q + ay * s, ay * ax * q + az * s, c + ay * ay * q, ay * az * q - ax * s, az * ax * q - ay * s, az * ay * q + ax * s, c + az * az * q]; };
+const mul = (A, Bm) => { const Rr = new Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) Rr[i * 3 + j] = A[i * 3] * Bm[j] + A[i * 3 + 1] * Bm[3 + j] + A[i * 3 + 2] * Bm[6 + j]; return Rr; };
+const mv = (A, v) => [A[0] * v[0] + A[1] * v[1] + A[2] * v[2], A[3] * v[0] + A[4] * v[1] + A[5] * v[2], A[6] * v[0] + A[7] * v[1] + A[8] * v[2]];
+const VIEW = rotAxis(1, 0, 0, -0.6);
+const LIGHT = (() => { const l = [-0.4, 0.55, 0.75], n = Math.hypot(...l); return l.map(x => x / n); })();
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = a => { const n = Math.hypot(...a) || 1; return a.map(x => x / n); };
+function buildSolid(verts, faces, radius, edgeUp) {
+  const Rm = Math.max(...verts.map(v => Math.hypot(...v)));
+  verts = verts.map(v => v.map(x => x * radius / Rm));
+  return faces.map(idx => {
+    const pts = idx.map(i => verts[i]);
+    const c = pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length, a[2] + p[2] / pts.length], [0, 0, 0]);
+    let n = norm(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])));
+    if (dot(n, c) < 0) { n = n.map(x => -x); pts.splice(1, pts.length - 1, ...pts.slice(1).reverse()); }
+    const top = edgeUp ? pts[0].map((x, k) => (x + pts[1][k]) / 2) : pts[0];
+    const v = norm(sub(c, top)), u = cross(n, v);
+    const poly = pts.map(p => { const d = sub(p, c); return [dot(d, u), dot(d, v)]; });
+    let inr = 1e9;
+    poly.forEach((p, i) => { const q = poly[(i + 1) % poly.length], e = [q[0] - p[0], q[1] - p[1]], L = Math.hypot(...e); inr = Math.min(inr, Math.abs(p[0] * e[1] - p[1] * e[0]) / L); });
+    return { c, n, u, v, poly, inr, rest: [...u, ...cross(n, u), ...n] };
+  });
+}
+function facesByNormals(verts, normals) {
+  return normals.map(n => {
+    const m = Math.max(...verts.map(v => dot(v, n)));
+    const idx = verts.map((v, i) => [v, i]).filter(([v]) => dot(v, n) > m - 1e-6).map(([, i]) => i);
+    const c = idx.reduce((a, i) => a.map((x, k) => x + verts[i][k] / idx.length), [0, 0, 0]);
+    const e1 = norm(sub(verts[idx[0]], c)), e2 = cross(norm(n), e1);
+    return idx.sort((i, j) => Math.atan2(dot(sub(verts[i], c), e2), dot(sub(verts[i], c), e1)) - Math.atan2(dot(sub(verts[j], c), e2), dot(sub(verts[j], c), e1)));
+  });
+}
+const SOLIDS = (() => {
+  const cube = [[1, 1, 1], [1, 1, -1], [1, -1, 1], [1, -1, -1], [-1, 1, 1], [-1, 1, -1], [-1, -1, 1], [-1, -1, -1]];
+  const cubeN = [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]];
+  const tet = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
+  const oct = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  const octN = [-1, 1].flatMap(x => [-1, 1].flatMap(y => [-1, 1].map(z => [x, y, z])));
+  const ph = (1 + Math.sqrt(5)) / 2, ip = 1 / ph;
+  const dod = cube.concat([-1, 1].flatMap(a => [-1, 1].flatMap(b => [[0, a * ip, b * ph], [a * ip, b * ph, 0], [a * ph, 0, b * ip]])));
+  // Dodecahedron face normals: cyclic permutations of (0, ±φ, ±1).
+  const dodN = [-1, 1].flatMap(a => [-1, 1].flatMap(b => [[0, a * ph, b], [a * ph, b, 0], [b, 0, a * ph]]));
+  const a = 0.105, Hh = a * (1 + Math.cos(PI / 5)) / (1 - Math.cos(PI / 5)), zs = 1.25;
+  const d10 = [[0, 0, Hh * zs], [0, 0, -Hh * zs]];
+  for (let k = 0; k < 10; k++) { const t = k * PI / 5; d10.push([Math.cos(t), Math.sin(t), (k % 2 ? -a : a) * zs]); }
+  const ring = k => 2 + ((k % 10) + 10) % 10;
+  const d10F = [];
+  for (let k = 0; k < 10; k += 2) { d10F.push([0, ring(k), ring(k + 1), ring(k + 2)]); d10F.push([1, ring(k + 1), ring(k + 2), ring(k + 3)]); }
+  return {
+    4: buildSolid(tet, facesByNormals(tet, tet.map(v => v.map(x => -x))), 1.95),
+    6: buildSolid(cube, facesByNormals(cube, cubeN), Math.sqrt(3), true),
+    8: buildSolid(oct, facesByNormals(oct, octN), 1.62),
+    10: buildSolid(d10, d10F, 1.6),
+    12: buildSolid(dod, facesByNormals(dod, dodN), 1.5),
+  };
+})();
+const restRot = (i, yaw, size) => mul(rotAxis(0, 0, 1, yaw), SOLIDS[size][i].rest);
+// Materials by size, recoloured to the palette: light, dark, edge, numeral.
+const MAT = { 4: ['#F4EBD2', '#D9C89B', '#9E8B5E', '#1b1407'], 6: ['#FFFDF7', '#E8DFC9', '#B4A887', '#000'], 8: ['#63B585', '#2E7A4E', '#1A4F31', '#F6F0DF'], 10: ['#4D6ED4', '#1C3F9C', '#0F2766', '#F6F0DF'], 12: ['#FFD949', '#F2B705', '#A07800', '#000'] };
+function rr(c, x, y, w, h, r) { c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function polyPath(c, poly, k = 1) { c.beginPath(); poly.forEach(([x, y], i) => i ? c.lineTo(x * k, y * k) : c.moveTo(x * k, y * k)); c.closePath(); }
+function drawFace(c, F, size, val) {
+  const m = MAT[size], r = F.inr;
+  polyPath(c, F.poly); c.fillStyle = m[2]; c.fill();
+  c.save();
+  if (size === 6) { c.beginPath(); rr(c, -0.9, -0.9, 1.8, 1.8, 0.27); } else polyPath(c, F.poly, 0.9);
+  c.clip();
+  const gr = c.createLinearGradient(-r, -r, r, r); gr.addColorStop(0, m[0]); gr.addColorStop(1, m[1]);
+  c.fillStyle = gr; c.fillRect(-3, -3, 6, 6);
+  c.scale(r * 0.9, r * 0.9);
+  c.save(); c.scale(0.02, 0.02); c.fillStyle = m[3]; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = `700 ${val >= 10 ? 66 : 86}px ${FONT}`; c.fillText(String(val), 0, 5);
+  if (val === 6 || val === 9) c.fillRect(-17, 42, 34, 6);
+  c.restore(); c.restore();
+}
+
+// ============================================================ dice stage (canvas)
+const cv = $('#dice'), g = cv.getContext('2d');
+let SCALE = 1, K = 1, stage = null, views = [], animT = null, rollState = 'normal';
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hash = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+const DIE_R = 34;
+function scatter(rng) {
+  const n = POOL.length, pts = [], r = DIE_R, minD = 2 * r + 12;
+  for (let i = 0; i < n; i++) {
+    let best = null, bd = -1;
+    for (let k = 0; k < 600; k++) {
+      const x = r + rng() * (stage.w - 2 * r), y = r + rng() * (stage.h - 2 * r);
+      if (!stage.inside(x, y, r + 4)) continue;
+      const d = pts.length ? Math.min(...pts.map(p => Math.hypot(p[0] - x, p[1] - y))) : 1e9;
+      if (d >= minD) { best = [x, y]; break; }
+      if (d > bd) { bd = d; best = [x, y]; }
+    }
+    pts.push(best || [stage.w / 2, stage.h / 2]);
+  }
+  return pts;
+}
+function layoutDice(seed, animate) {
+  if (!stage) return;
+  const rng = mulberry(seed), pts = scatter(rng);
+  views = POOL.map((d, i) => {
+    const n = SOLIDS[d.size].length, up = Math.floor(rng() * n);
+    const others = d.faces.filter(v => v !== ROLL[rollState][i]);
+    for (let j = others.length - 1; j > 0; j--) { const k = Math.floor(rng() * (j + 1)); [others[j], others[k]] = [others[k], others[j]]; }
+    const slots = Array.from({ length: n }, (_, s) => others[s % others.length]);
+    const Rt = restRot(up, (rng() - 0.5) * 0.9, d.size);
+    const ax = [rng() - 0.5, rng() - 0.5, rng() - 0.5], an = Math.hypot(...ax) || 1;
+    return { x: pts[i][0], y: pts[i][1], tx: pts[i][0], ty: pts[i][1], sx: pts[i][0] + (rng() - 0.5) * 260, sy: stage.h + 70, up, slots, Rt, R: Rt,
+      rot: (rng() - 0.5) * 0.7, trot: 0, spin: (rng() < 0.5 ? -1 : 1) * (5 + rng() * 5), axis: ax.map(v => v / an), th: 4 * PI + rng() * 3 * PI,
+      delay: i * 0.06 + rng() * 0.08, dur: 0.75 + rng() * 0.25, t: animate ? 0 : 1, z: 0, halo: HALOS[i % HALOS.length] };
+  });
+  views.forEach(v => { v.trot = v.rot; });
+  if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) { let last = performance.now(), el = 0; cancelAnimationFrame(animT);
+    const step = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; el += dt; let busy = false;
+      views.forEach(v => { const p = Math.max(0, Math.min(1, (el - v.delay) / v.dur)); v.t = p; if (p < 1) busy = true;
+        const e = 1 - Math.pow(1 - p, 3), e2 = 1 - Math.pow(1 - p, 2);
+        v.x = v.sx + (v.tx - v.sx) * e2; v.y = v.sy + (v.ty - v.sy) * e2; v.z = 110 * Math.pow(1 - p, 1.6) * Math.abs(Math.sin(PI * p * 2.5));
+        v.R = mul(v.Rt, rotAxis(v.axis[0], v.axis[1], v.axis[2], v.th * (1 - e))); v.rot = v.trot + v.spin * (1 - e); });
+      drawDice(); if (busy) animT = requestAnimationFrame(step); };
+    animT = requestAnimationFrame(step);
+  } else { views.forEach(v => { v.t = 1; }); drawDice(); }
+}
+const HALOS = [Y, B, R, Y, R, B, R];
+const FLATPOLY = (() => {
+  const reg = (n, r, rot, dy = 0) => Array.from({ length: n }, (_, i) => { const a = rot + i * 2 * PI / n; return [r * Math.cos(a), r * Math.sin(a) + dy]; });
+  return { 4: reg(3, 1.22, -PI / 2, 0.12), 6: [[-0.82, -0.82], [0.82, -0.82], [0.82, 0.82], [-0.82, 0.82]], 8: [[0, -1.12], [0.84, 0], [0, 1.12], [-0.84, 0]], 10: [[0, -1.12], [0.86, -0.22], [0, 1.14], [-0.86, -0.22]], 12: reg(5, 1.02, -PI / 2, 0.04) };
+})();
+const FLATTXT = { 4: [0.62, 0.3], 6: [0.98, 0.05], 8: [0.78, 0.04], 10: [0.74, -0.06], 12: [0.86, 0.1] };
+function drawFlat(c, d, v, val, i) {
+  const Rr = DIE_R * 0.98, [fill, ink] = FLATCOL[d.size];
+  c.setTransform(K, 0, 0, K, K * v.x, K * (v.y - v.z)); c.rotate(v.rot);
+  c.fillStyle = v.halo; c.globalAlpha *= 0.85; c.beginPath(); c.arc(Rr * 0.66, -Rr * 0.6, Rr * 0.4, 0, 7); c.fill(); c.globalAlpha /= 0.85;
+  c.beginPath(); FLATPOLY[d.size].forEach(([x, y], k) => k ? c.lineTo(x * Rr, y * Rr) : c.moveTo(x * Rr, y * Rr)); c.closePath();
+  c.fillStyle = fill; c.fill();
+  const [fs, dy] = FLATTXT[d.size], sz = Rr * fs * (val >= 10 ? 0.8 : 1);
+  c.fillStyle = ink; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${sz}px ${FONT}`;
+  c.fillText(String(val), 0, dy * Rr + sz * 0.04);
+  if (val === 6 || val === 9) c.fillRect(-sz * 0.2, dy * Rr + sz * 0.46, sz * 0.4, sz * 0.07);
+  c.setTransform(1, 0, 0, 1, 0, 0);
+}
+function drawSolid(c, d, v, val) {
+  const h = 19.5, solid = SOLIDS[d.size], Mx = mul(VIEW, v.R), cx = v.x, cy = v.y - v.z;
+  c.setTransform(K, 0, 0, K, 0, 0);
+  c.fillStyle = 'rgba(70,50,15,.2)'; c.beginPath(); c.ellipse(v.x + 5, v.y + h * 1.25, h * 1.55 * (1 - v.z / 300), h * 0.5, 0, 0, 7); c.fill();
+  for (let i = 0; i < solid.length; i++) {
+    const F = solid[i], N = mv(Mx, F.n);
+    if (N[2] <= 0.015) continue;
+    const U = mv(Mx, F.u), W = mv(Mx, F.v), P0 = mv(Mx, F.c);
+    c.setTransform(K * U[0] * h, -K * U[1] * h, K * W[0] * h, -K * W[1] * h, K * (cx + P0[0] * h), K * (cy - P0[1] * h));
+    drawFace(c, F, d.size, i === v.up ? val : v.slots[i]);
+    const sh = 0.6 + 0.4 * Math.max(0, dot(N, LIGHT));
+    if (sh < 0.99) { polyPath(c, F.poly); c.fillStyle = `rgba(22,14,0,${(1 - sh) * 0.85})`; c.fill(); }
+    c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 0.03; polyPath(c, F.poly); c.stroke();
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+}
+function drawDice() {
+  if (!stage) return;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  const order = views.map((v, i) => i).sort((a, b) => views[a].y - views[b].y);
+  for (const i of order) {
+    const v = views[i], d = POOL[i], val = ROLL[rollState][i];
+    g.globalAlpha = SCORING[rollState][i] ? 1 : 0.42;
+    if (settings.dice === 'solid') drawSolid(g, d, v, val); else drawFlat(g, d, v, val, i);
+  }
+  g.globalAlpha = 1;
+}
+function mountStage(st, seedKey) {
+  stage = st;
+  if (!st) { cv.style.display = 'none'; return; }
+  cv.style.display = 'block';
+  cv.style.left = st.x + 'px'; cv.style.top = st.y + 'px'; cv.style.width = st.w + 'px'; cv.style.height = st.h + 'px';
+  cv.style.opacity = st.fade ? String(st.fade) : '1';
+  sizeCanvas();
+  layoutDice(hash(seedKey), false);
+}
+function sizeCanvas() {
+  if (!stage) return;
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.max(1, Math.round(stage.w * SCALE * DPR)); cv.height = Math.max(1, Math.round(stage.h * SCALE * DPR));
+  K = cv.width / stage.w;
+}
+cv.addEventListener('mousemove', e => {
+  if (!stage) return;
+  const rc = cv.getBoundingClientRect(), s = rc.width / stage.w, x = (e.clientX - rc.left) / s, y = (e.clientY - rc.top) / s;
+  let hit = -1, bd = DIE_R * 1.1;
+  views.forEach((v, i) => { const d = Math.hypot(v.x - x, v.y - y); if (d < bd) { bd = d; hit = i; } });
+  if (hit >= 0) showTip(dieTip(hit, rollState), e.clientX, e.clientY); else hideTip();
+  cv.style.cursor = hit >= 0 ? 'help' : 'default';
+});
+cv.addEventListener('mouseleave', hideTip);
+function throwDice() { if (stage) layoutDice((Math.random() * 2 ** 31) | 0, true); }
+
+// ============================================================ shared composition helpers
+const circle = (cx, cy, r, fill, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${extra}/>`;
+const line = (x1, y1, x2, y2, w = 1.3, col = '#000', extra = '') => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${col}" stroke-width="${w}" ${extra}/>`;
+const gearBtn = (x, y) => `<button class="abs pe" data-act="settings" aria-label="Settings" style="left:${x - 16}px;top:${y - 16}px;width:32px;height:32px">${I('gear', 28)}</button>`;
+const charmTip = c => `${c.name}, ${RAR[c.r]} Charm\n${c.fx}`;
+const trickTip = t => `${t.name}, Trick, Strain ${t.strain}\n${t.fx}\nCost: ${t.cost}.`;
+const sleeveTip = s => `${s.side}: ${s.name}${s.id === 'claque' ? '' : ', Alteration'}\n${s.fx}`;
+const strainDots = (n, col = '#000') => `<span style="display:inline-flex;gap:3px;vertical-align:middle">${[0, 1, 2].map(i => `<span style="width:7px;height:7px;border-radius:50%;${i < n ? `background:${col}` : `border:1.3px solid ${col}`}"></span>`).join('')}</span>`;
+const bouquetsBlock = (x, y, big = 30) => H(x, y, 0, `<span class="cond num" style="font-size:${big}px;line-height:1;white-space:nowrap">${I('bouquet', big * 0.95)} 14</span>`, 'pe', tipA('14 bouquets'));
+const CLEANTIP = 'Clean so far: every played request fulfilled or warded.\nAn Ovation needs all six played.';
+
+// the programme's content: the line-up at base values, the counting left for Commit
+function progActs(sep = '<span class="opx">+</span>') {
+  return [
+    `<span class="act" ${tipA('Three of a kind, level 2: base Applause 45, base Encore 4.\nNo Mastery star yet: 4 of 6 scorings.')}>${I('three', 15)}<b>Three of a kind</b><span class="num">45 × 4</span>${starsI(0, 11, 3)}</span>`,
+    `<span class="act" ${tipA('Pair, level 3: base Applause 20, base Encore 3.\nMastery ★★: 17 of 24 scorings to the third star.')}>${I('pair', 15)}<b>Pair</b><span class="num">20 × 3</span>${starsI(2, 11, 1)}</span>`,
+  ].join(sep);
+}
+const progRest = (sep = ' ') => `<span class="opx">×</span>${sep}<span ${tipA('Ensemble: the number of acts, counted on Commit')}>Ensemble <b class="num">–</b></span>${sep}<span class="opx">×</span>${sep}<span ${tipA('Éclat: Charms apply in slot order on Commit')}>Éclat <b class="num">–</b></span>`;
+const progRequest = `${I('heckle', 14)} Heckle not fulfilled: this line-up has one Pair, the request needs two. A failure would spend your Parasol.`;
+
+// ============================================================ variant A: Several circles
+const A = {
+  name: 'Several circles',
+  performance(bow) {
+    let s = '', t = '', h = '';
+    const cx = 640, cy = 415, SR = 200;
+    s += circle(505, 455, 320, B, 'opacity=".07"') + circle(905, 255, 118, Y, 'opacity=".24"') + circle(318, 640, 64, R, 'opacity=".12"');
+    const rl = runLine(u => [190 + u * 880, 24]);
+    s += rl.svg;
+    h += H(40, 14, 140, `<span class="md">Round <b class="num">7</b> of 18</span>`);
+    h += H(rl.pts[11][0] - 60, 38, 120, `<div class="sm dim ac">Jury: The Fog</div>`);
+    h += bouquetsBlock(1112, 8, 28) + gearBtn(1240, 24);
+    // score and goal
+    const score = bow ? 1810 : 1120, frac = Math.min(1, score / 1650);
+    h += H(40, 62, 330, `<div class="md">Soirée</div><div class="cond num" style="font-size:78px;line-height:.95">${fmt(score)}</div><div class="md" style="margin-top:2px">Goal <b class="num">1,650</b>${bow ? ' <span style="color:' + R + '">reached</span>' : ''}</div>`);
+    s += line(40, 186, 330, 186, 1.2) + line(40, 186, 40 + 290 * frac, 186, 7, R) + circle(330, 186, 6, bow ? R : P, 'stroke="#000" stroke-width="2"');
+    h += H(40, 200, 300, stampKey('row'));
+    // stage
+    s += circle(cx, cy, SR, P2);
+    s += `<path d="M${cx - SR - 14} ${cy}A${SR + 14} ${SR + 14} 0 0 1 ${cx} ${cy - SR - 14}" fill="none" stroke="#000" stroke-width="1"/>`;
+    // rerolls as segments of the rim, lower left
+    for (let i = 0; i < 6; i++) {
+      const a0 = (118 + i * 11) * PI / 180, a1 = a0 + 8 * PI / 180, rr0 = SR + 12, left = i < 3;
+      s += `<path d="M${cx + rr0 * Math.cos(a0)} ${cy + rr0 * Math.sin(a0)}A${rr0} ${rr0} 0 0 1 ${cx + rr0 * Math.cos(a1)} ${cy + rr0 * Math.sin(a1)}" fill="none" stroke="${left ? R : '#000'}" stroke-width="${left ? 9 : 1.6}" ${tipA(`Rerolls: 3 of 6 left this encounter`)}/>`;
+    }
+    const ra = 150 * PI / 180;
+    s += G('reroll', cx + (SR + 42) * Math.cos(ra) + 6, cy + (SR + 42) * Math.sin(ra) + 8, 22, tipA('Rerolls: 3 of 6 left this encounter'));
+    // wards on the rim, lower right
+    const pa = 38 * PI / 180, na = 54 * PI / 180;
+    s += circle(cx + (SR + 16) * Math.cos(pa), cy + (SR + 16) * Math.sin(pa), 19, P, 'stroke="#000" stroke-width="1.4"') + G('parasol', cx + (SR + 16) * Math.cos(pa), cy + (SR + 16) * Math.sin(pa), 26, tipA('Parasol ×1\nWards one failed Heckle: the die does not decay. Spent automatically.'));
+    s += circle(cx + (SR + 16) * Math.cos(na), cy + (SR + 16) * Math.sin(na), 19, P, 'stroke="#000" stroke-width="1.4" stroke-dasharray="3 3"') + G('net', cx + (SR + 16) * Math.cos(na), cy + (SR + 16) * Math.sin(na), 24, `opacity=".35" ${tipA('Safety net ×0\nSpent on turn 3 to ward the failed Snub.')}`);
+    h += H(cx + (SR + 40) * Math.cos(pa), cy + (SR + 16) * Math.sin(pa) - 9, 30, `<b class="num md">1</b>`) + H(cx + (SR + 40) * Math.cos(na), cy + (SR + 16) * Math.sin(na) - 9, 30, `<b class="num md dim">0</b>`);
+    // performance line: an arc over the stage
+    const PR = SR + 66, ang = i => (-128 + i * 15.2) * PI / 180;
+    s += `<path d="M${cx + PR * Math.cos(-140 * PI / 180)} ${cy + PR * Math.sin(-140 * PI / 180)}A${PR} ${PR} 0 0 1 ${cx + PR * Math.cos(-40 * PI / 180)} ${cy + PR * Math.sin(-40 * PI / 180)}" fill="none" stroke="#000" stroke-width="1.6"/>`;
+    const cur = bow ? -1 : 3;
+    REQS.forEach((q, i) => {
+      const x = cx + PR * Math.cos(ang(i)), y = cy + PR * Math.sin(ang(i));
+      const stamp = i < 3 ? q.stamp : (bow && i === 3 ? 'fulfilled' : null);
+      s += reqDot(q, i, x, y, i === cur ? 17 : 11, { current: i === cur, stake: bow && i > 3, stamp });
+    });
+    const ce = -36 * PI / 180;
+    s += G('clean', cx + PR * Math.cos(ce) + 22, cy + PR * Math.sin(ce) - 6, 26, tipA(CLEANTIP));
+    if (!bow) {
+      const x4 = cx + PR * Math.cos(ang(3)), y4 = cy + PR * Math.sin(ang(3));
+      s += line(x4, y4 - 27, x4, 134, 1.2);
+      h += H(410, 52, 470, `<div style="text-align:left">${reqOpen(REQS[3], 3, { compact: true })}</div>`);
+    }
+    // left wing: Charms in slot order
+    s += line(142, 250, 142, 640, 1.6);
+    for (let i = 0; i < 6; i++) {
+      const y = 272 + i * 70, c = CHARMS[i];
+      if (c) { s += circle(142, y, 29, P) + GF(charmFrag(c.id, c.r), 142, y, 60, tipA(charmTip(c))); h += H(182, y - 20, 200, `<div class="nm">${c.name}</div><div class="sm dim">${c.fx.split(';')[0]}</div>`, 'pe', tipA(charmTip(c))); }
+      else { s += circle(142, y, 13, P, 'stroke="#000" stroke-width="1.2" stroke-dasharray="3 3"'); h += H(182, y - 9, 160, `<div class="sm dim">Empty slot</div>`); }
+      h += H(96, y - 8, 20, `<div class="sm dim ar">${i + 1}</div>`);
+    }
+    // right wing: Tricks and Sleeves
+    s += line(1138, 250, 1138, 600, 1.6);
+    TRICKS.forEach((tk, i) => {
+      const y = 290 + i * 86;
+      s += `<path d="M${1112} ${y}L${1160} ${y - 26}L${1160} ${y + 26}Z" fill="${i ? R : B}" ${tipA(trickTip(tk))}/>` + GF(frag(tk.id).replaceAll(B, P).replaceAll(R, P), 1146, y, 24);
+      h += H(880, y - 24, 220, `<div class="nm ar">${tk.name}</div><div class="sm ar">Strain ${strainDots(tk.strain)}</div><div class="sm dim ar">${tk.cost}</div>`, 'pe', tipA(trickTip(tk)));
+    });
+    SLEEVES.forEach((sl, i) => {
+      const y = 480 + i * 84;
+      s += `<path d="M1138 ${y - 30}A30 30 0 0 0 1138 ${y + 30}Z" fill="${P}" stroke="#000" stroke-width="1.4"/>` + G(sl.id, 1122, y, 24, tipA(sleeveTip(sl)));
+      h += H(880, y - 22, 220, `<div class="nm ar">${sl.name}</div><div class="sm dim ar">${sl.side}${sl.id === 'claque' ? '' : ', Alteration'}</div>`, 'pe', tipA(sleeveTip(sl)));
+    });
+    h += H(1150, 234, 110, `<div class="sm dim">Tricks</div>`) + H(1150, 430, 110, `<div class="sm dim">Sleeves</div>`) + H(40, 234, 90, `<div class="sm dim">Charms 4 of 6</div>`);
+    // programme rising from the footlights
+    if (!bow) {
+      s += `<path d="M300 648H900" stroke="#000" stroke-width="1.2"/>`;
+      h += H(300, 626, 640, `<div style="display:flex;align-items:baseline;gap:14px;flex-wrap:nowrap" class="md"><span class="prog-name">Full house</span>${progActs()}</div>`);
+      h += H(300, 656, 640, `<div class="md" style="display:flex;align-items:center;gap:8px">${progRest()}<span class="opx">=</span><span class="cond num q" style="font-size:26px">?</span><span class="sm dim" style="margin-left:6px">counted on Commit</span></div><div class="sm" style="margin-top:4px">${progRequest}</div>`);
+      h += `<button class="disc black" data-act="commit" style="left:944px;top:612px;width:96px;height:96px;font-size:17px" ${tipA('Commit: score this line-up')}>Commit</button>`;
+      h += `<button class="disc red" data-act="throw" style="left:226px;top:612px;width:64px;height:64px;font-size:13px" ${tipA('Reroll the selected dice (3 left)')}>Reroll</button>`;
+    } else {
+      // the choice: the stage circle splits in two
+      t += `<path d="M${cx} ${cy - SR}A${SR} ${SR} 0 0 0 ${cx} ${cy + SR}Z" fill="${Y}"/><path d="M${cx} ${cy - SR}A${SR} ${SR} 0 0 1 ${cx} ${cy + SR}Z" fill="#000"/>`;
+      t += line(cx - SR - 40, cy + SR + 30, cx + SR + 40, cy - SR - 30, 1.2);
+      h += H(cx - SR + 30, cy - 120, 170, `<div class="cond" style="font-size:44px;line-height:1">Bow</div><div class="md" style="margin-top:8px">Stop here and take the bounty ${bq(8)}.</div><div class="sm" style="margin-top:6px">Turns 5 and 6 go unplayed. No Ovation.</div>`);
+      h += H(cx + 22, cy - 120, 170, `<div class="cond" style="font-size:40px;line-height:1;color:${P}">Curtain call</div><div class="md" style="margin-top:8px;color:${P}">Play turns 5 and 6 with their requests and risks.</div><div class="sm" style="margin-top:6px;color:${P}">Both fulfilled or warded: an Ovation. No stopping midway.</div>`);
+      h += `<button class="disc yellow" style="left:${cx - 140}px;top:${cy + 70}px;width:88px;height:88px;font-size:15px;border:2px solid #000">Bow</button>`;
+      h += `<button class="disc red" style="left:${cx + 52}px;top:${cy + 70}px;width:88px;height:88px;font-size:14px">Curtain<br>call</button>`;
+      h += H(410, 58, 470, `<div class="rq-head">${I('heckle', 15)}Heckle, turn 4 of 6, fulfilled by the roll</div><div class="rq-text" style="font-size:22px">Turn 4 scored <span class="num">690</span>. The goal is reached with two turns to go.</div><div class="sm dim">Still to play if you stay: ${I('scandal', 13)} Scandal, a Straight of 5; ${I('wish', 13)} Wish, 5 dice score.</div>`);
+      h += H(300, 640, 640, `<div class="md ac">Ovation choice: 6 bouquets, a new d6, or two die upgrades. The choice cannot be undone.</div>`);
+    }
+    return { svg: s, top: t, html: h, stage: { x: cx - SR, y: cy - SR, w: 2 * SR, h: 2 * SR, inside: (x, y, r) => Math.hypot(x - SR, y - SR) < SR - r, fade: bow ? 0.18 : 1 }, gear: [1240, 24] };
+  },
+  shop() {
+    let s = '', h = '';
+    const cx = 640, cy = 390;
+    s += circle(cx, cy, 300, B, 'opacity=".06"') + circle(cx + 170, cy - 150, 90, Y, 'opacity=".22"');
+    const rl = runLine(u => [190 + u * 880, 24]); s += rl.svg;
+    h += H(40, 14, 160, `<span class="md">Shop after round <b class="num">7</b></span>`) + gearBtn(1240, 24);
+    // purse at the centre
+    s += circle(cx, cy, 92, '#000') + `<ellipse cx="${cx}" cy="${cy}" rx="420" ry="250" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="2 6"/>`;
+    h += H(cx - 80, cy - 52, 160, `<div class="ac" style="color:${P}"><div class="cond num" style="font-size:56px;line-height:1">${I('bouquet', 44)} 14</div><div class="sm" style="margin-top:4px">bouquets to spend</div></div>`);
+    h += `<button class="disc red" style="left:${cx + 52}px;top:${cy + 50}px;width:66px;height:66px;font-size:12px" ${tipA('Refresh the offers for 2 bouquets')}>Refresh<small>2</small></button>`;
+    // wares around the orbit, grouped by kind
+    const ware = (x, y, gl, glSize, name, sub, price, tip, align = 'c') => {
+      s += gl(x, y, glSize, tipA(tip));
+      const w = 168, lx = align === 'c' ? x - w / 2 : align === 'l' ? x + glSize / 2 + 12 : x - glSize / 2 - 12 - w;
+      const ty = align === 'c' ? y + glSize / 2 + 6 : y - 22;
+      h += H(lx, ty, w, `<div class="nm">${name}</div><div class="sm dim">${sub}</div><div class="md" style="margin-top:2px">${bq(price, 14)}</div>`, `pe ${align === 'r' ? 'ar' : align === 'c' ? 'ac' : ''}`, tipA(tip));
+    };
+    const ch = SHOP.charms;
+    [[cx - 230, 118], [cx, 96], [cx + 230, 118]].forEach(([x, y], i) => ware(x, y, (a, b, sz, at) => circle(a, b, sz / 2 + 4, P) + GF(charmFrag(ch[i].id, ch[i].r), a, b, sz, at), 84, ch[i].name, `${RAR[ch[i].r]} Charm. ${ch[i].fx}`, ch[i].price, charmTip(ch[i])));
+    // Trick: a triangle, right
+    ware(1040, 300, (a, b, sz, at) => `<path d="M${a - sz / 2} ${b}L${a + sz / 2} ${b - sz / 2}L${a + sz / 2} ${b + sz / 2}Z" fill="${B}" ${at}/>` + GF(frag('whistle').replaceAll(B, P).replaceAll('#000', P), a + 8, b, 26), 64, 'Whistle', `Trick, Strain 0. ${SHOP.trick.fx}`, SHOP.trick.price, `Whistle, Trick\n${SHOP.trick.fx}\nReplaces a Trick: both slots are full.`, 'l');
+    // Alterations: diamonds, lower right
+    SHOP.alts.forEach((a, i) => ware(930 + (i === 1 ? 50 : 0), 430 + i * 78, (x, y, sz, at) => G(a.id, x, y, sz, at), 46, a.name, a.id === 'claque' ? 'Sleeve item' : 'Alteration', a.price, `${a.name}${a.id === 'claque' ? '' : ', Alteration'}\n${a.fx}`, 'l'));
+    // act level: three bars rising, bottom
+    {
+      const x = cx, y = 640;
+      SHOP.level.acts.forEach(([gl, nm, lv], i) => { const bx = x - 70 + i * 50, bh = 26 + lv * 12; s += `<rect x="${bx - 11}" y="${y - bh}" width="22" height="${bh}" fill="${[R, Y, B][i]}" ${tipA(`${nm}: level ${lv} to ${lv + 1}`)}/>` + G(gl, bx, y + 14, 16); });
+      h += H(x + 80, y - 62, 220, `<div class="nm">Act level</div><div class="sm dim">One of three: Pair 3 to 4, Straight 1 to 2, Three of a kind 2 to 3</div><div class="md">${bq(4, 14)}</div>`, 'pe', tipA(`${SHOP.level.fx}.`));
+    }
+    // die upgrades: shapes that grow, lower left
+    {
+      const x = 320, y = 520;
+      s += GF(dieFrag(8, 8), x - 40, y, 44, tipA('d8')) + `<path d="M${x - 12} ${y}H${x + 12}M${x + 6} ${y - 6}L${x + 12} ${y}L${x + 6} ${y + 6}" stroke="#000" stroke-width="2" fill="none"/>` + GF(dieFrag(10, 10), x + 42, y, 52, tipA('d10'));
+      h += H(x - 90, y + 32, 190, `<div class="nm ac">Upgrade a die</div><div class="sm dim ac">d8 to d10, a die of your choice</div><div class="md ac">${bq(5, 14)}</div>`, 'pe', tipA(SHOP.dice[0].fx));
+      s += `<circle cx="${x - 80}" cy="${y - 150}" r="26" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="3 3"/>` + GF(dieFrag(6, 6), x - 80, y - 150, 40, tipA(SHOP.dice[1].fx));
+      h += H(x - 60 + 0, y - 172, 170, `<div class="nm">Add a d6</div><div class="sm dim">Pool 7 of 8</div><div class="md">${bq(6, 14)}</div>`, 'pe', tipA(SHOP.dice[1].fx));
+    }
+    // specials: half discs, left
+    SHOP.specials.forEach((sp, i) => {
+      const x = 210 + i * 170, y = 330;
+      s += G(sp.id, x, y, 50, tipA(`${sp.name}\n${sp.fx}\nApplied on purchase.`));
+      h += H(x - 70, y + 30, 140, `<div class="nm ac">${sp.name}</div><div class="sm dim ac">${sp.fx}</div><div class="md ac">${bq(sp.price, 14)}</div>`, 'pe', tipA(`${sp.name}\n${sp.fx}\nApplied on purchase.`));
+    });
+    // held charms, bottom left, small
+    s += line(40, 682, 260, 682, 1.2);
+    CHARMS.forEach((c, i) => { s += GF(charmFrag(c.id, c.r), 58 + i * 40, 682, 30, tipA(charmTip(c))); });
+    s += circle(218, 682, 7, P, 'stroke="#000" stroke-dasharray="2 2"') + circle(246, 682, 7, P, 'stroke="#000" stroke-dasharray="2 2"');
+    h += H(40, 650, 220, `<div class="sm dim">Your Charms, 4 of 6</div>`);
+    h += `<button class="disc black" style="left:1120px;top:590px;width:110px;height:110px;font-size:15px">Leave<small>for round 8</small></button>`;
+    return { svg: s, html: h, stage: null, gear: [1240, 24] };
+  },
+  encounter() {
+    let s = '', h = '';
+    const rl = runLine(u => [190 + u * 880, 24]); s += rl.svg;
+    h += H(40, 14, 140, `<span class="md">Round <b class="num">7</b> of 18</span>`) + bouquetsBlock(1112, 8, 28) + gearBtn(1240, 24);
+    h += H(40, 60, 700, `<div class="cond" style="font-size:40px;line-height:1">Choose tonight’s performance</div><div class="md dim" style="margin-top:6px">Cycle 2 closes with the Jury at round 12: The Fog, one die lands hidden each roll.</div>`);
+    const list = [['matinee', 230, 400, 128], ['soiree', 555, 400, 160], ['gala', 930, 400, 192]];
+    list.forEach(([k, x, y, r]) => {
+      const e = ENCS[k];
+      s += circle(x, y, r, e.col, k === 'soiree' ? '' : 'opacity=".92"');
+      s += circle(x, y, r + 10, 'none', 'stroke="#000" stroke-width="1"');
+      // six requests on an arc under the circle
+      e.reqs.forEach((q, i) => {
+        const a = (150 - i * 24) * PI / 180, rr0 = r + 34;
+        s += reqDot(Object.assign({}, q, { stamp: null }), i, x + rr0 * Math.cos(a), y + rr0 * Math.sin(a), 11, { stamp: null });
+        if (i === 0 || i === 5) h += H(x + rr0 * Math.cos(a) - 12, y + rr0 * Math.sin(a) + 14, 24, `<div class="sm dim ac">${i + 1}</div>`);
+      });
+      h += H(x - r * 0.72, y - 58, r * 1.44, `<div class="ac" style="color:${e.ink}"><div class="cond" style="font-size:${r / 3.6}px;line-height:1">${e.name}</div><div class="md" style="margin-top:8px">Goal <b class="num" style="font-size:22px">${fmt(e.goal)}</b></div><div class="md">Bounty ${bq(e.bounty, 16).replace('<svg', `<svg style="background:${P};border-radius:50%"`)}</div></div>`, 'pe', tipA(`${e.name}: goal ${fmt(e.goal)}, bounty ${e.bounty} bouquets.\nHover the dots for the six requests, in turn order.`));
+      h += `<button class="disc black" style="left:${x - 42}px;top:${y + 34}px;width:84px;height:40px;border-radius:20px;font-size:13px">Perform</button>`;
+    });
+    // skip: a small black circle
+    s += circle(1180, 190, 50, '#000') + line(1132, 240, 1228, 140, 1.4, P);
+    h += H(1132, 172, 96, `<div class="ac md" style="color:${P}"><b>Skip</b></div>`, 'pe', tipA(FAVOUR.text));
+    h += H(1080, 250, 180, `<div class="sm ac"><b>Favour:</b> ${FAVOUR.name}</div><div class="sm dim ac" style="margin-top:3px">No bounty, no shop</div>`, 'pe', tipA(FAVOUR.text));
+    h += H(40, 660, 600, `<div class="sm dim" style="display:flex;gap:14px;align-items:center">${I('wish', 14)} Wish ${I('heckle', 14)} Heckle ${I('snub', 14)} Snub ${I('scandal', 14)} Scandal <span>Hover a dot for its request.</span></div>`);
+    return { svg: s, html: h, stage: null, gear: [1240, 24] };
+  },
+};
+
+// ============================================================ variant B: Composition VIII
+const B8 = {
+  name: 'Composition VIII',
+  sun(bow, label = true) {
+    let s = '', h = '';
+    const x = 196, y = 188, score = bow ? 1810 : 1120, frac = Math.min(1, score / 1650);
+    s += circle(x + 16, y + 10, 168, V, 'opacity=".22"') + circle(x, y, 142, '#000');
+    const a0 = -PI / 2, a1 = a0 + frac * 2 * PI * 0.9999, rr0 = 156;
+    s += `<circle cx="${x}" cy="${y}" r="${rr0}" fill="none" stroke="#000" stroke-width="1"/>`;
+    s += `<path d="M${x + rr0 * Math.cos(a0)} ${y + rr0 * Math.sin(a0)}A${rr0} ${rr0} 0 ${frac > 0.5 ? 1 : 0} 1 ${x + rr0 * Math.cos(a1)} ${y + rr0 * Math.sin(a1)}" fill="none" stroke="${R}" stroke-width="10" ${tipA(`Score ${fmt(score)} of the goal 1,650`)}/>`;
+    s += circle(x, y - rr0, 7, bow ? R : P, 'stroke="#000" stroke-width="2"');
+    if (label) h += H(x - 120, y - 76, 240, `<div class="ac" style="color:${P}"><div class="md">Soirée, round 7 of 18</div><div class="cond num" style="font-size:84px;line-height:.95;margin-top:2px">${fmt(score)}</div><div class="md">of <b class="num">1,650</b>${bow ? `, <span style="color:${Y}">goal reached</span>` : ''}</div></div>`);
+    return { s, h };
+  },
+  runV() { return runLine(u => [1236, 44 + u * 620], { dotR: 3.8 }); },
+  performance(bow) {
+    let s = '', t = '', h = '';
+    const sun = this.sun(bow); s += sun.s; h += sun.h;
+    const rl = this.runV(); s += rl.svg;
+    h += H(1160, rl.pts[6][1] - 9, 60, `<div class="sm ar" style="color:${R}"><b>7</b></div>`) + H(1110, rl.pts[11][1] - 8, 104, `<div class="sm dim ar">The Fog</div>`) + H(1110, rl.pts[17][1] - 8, 104, `<div class="sm dim ar">Academy</div>`);
+    h += bouquetsBlock(1080, 8, 28) + gearBtn(1180, 24);
+    // the diagonal: performance line
+    const x0 = 420, y0 = 318, x1 = 1120, y1 = 92, P6 = i => [x0 + (x1 - x0) * (i + 0.4) / 6.2, y0 + (y1 - y0) * (i + 0.4) / 6.2];
+    s += line(360, y0 + (y1 - y0) * (-60 / (x1 - x0)), 1160, y1 + (y1 - y0) * (40 / (x1 - x0)), 2.4);
+    // a crossing line, as in Composition VIII
+    s += line(520, 60, 760, 330, 1, '#000');
+    const cur = bow ? -1 : 3;
+    REQS.forEach((q, i) => { const [x, y] = P6(i); s += reqDot(q, i, x, y, i === cur ? 22 : 14, { current: i === cur, stake: bow && i > 3, stamp: i < 3 ? q.stamp : (bow && i === 3 ? 'fulfilled' : null) }); });
+    { const [x, y] = P6(6); s += G('clean', x - 8, y + 6, 30, tipA(CLEANTIP)); }
+    if (!bow) {
+      const [x, y] = P6(3);
+      s += line(x, y - 34, x - 40, 66, 1.2);
+      h += H(420, 44, 390, reqOpen(REQS[3], 3, { compact: true }));
+    } else {
+      h += H(420, 44, 380, `<div class="rq-head">${I('heckle', 15)}Turn 4 of 6, fulfilled by the roll</div><div class="rq-text" style="font-size:22px">Turn 4 scored <span class="num">690</span>. Two turns remain.</div>`);
+    }
+    h += H(836, 30, 250, stampKey('row').replace('flex-direction:row', 'flex-direction:row;flex-wrap:wrap'));
+    // stage: the field under the diagonal
+    const top = x => 382 - 0.323 * (x - 400);
+    const SX = 392, SY = 172, SW = 640, SH = 430;
+    s += `<path d="M${SX} ${top(SX)}L${SX + SW} ${top(SX + SW)}L${SX + SW} ${SY + SH}L${SX} ${SY + SH}Z" fill="${P2}"/>`;
+    s += line(SX - 30, SY + SH, SX + SW + 20, SY + SH, 1.2);
+    // tokens along the stage's left edge
+    for (let i = 0; i < 6; i++) s += circle(SX - 22, 410 + i * 22, 7, i < 3 ? R : P, `stroke="#000" stroke-width="1.4" ${tipA('Rerolls: 3 of 6 left this encounter')}`);
+    s += G('reroll', SX - 22, 384, 20, tipA('Rerolls: 3 of 6 left this encounter'));
+    s += G('parasol', SX - 22, 560, 26, tipA('Parasol ×1\nWards one failed Heckle.')) + G('net', SX - 22, 592, 24, `opacity=".3" ${tipA('Safety net ×0\nSpent on turn 3.')}`);
+    h += H(SX - 50, 552, 14, `<b class="sm num">1</b>`) + H(SX - 50, 584, 14, `<b class="sm num dim">0</b>`);
+    // Charms: a chain falling from the sun
+    const cA = [150, 372], cB = [300, 690];
+    s += line(cA[0], cA[1], cB[0], cB[1], 1.4);
+    for (let i = 0; i < 6; i++) {
+      const u = (i + 0.35) / 6, x = cA[0] + (cB[0] - cA[0]) * u, y = cA[1] + (cB[1] - cA[1]) * u, c = CHARMS[i];
+      if (c) { s += circle(x, y, 23, P) + GF(charmFrag(c.id, c.r), x, y, 48, tipA(charmTip(c))); h += H(x - 196, y - 16, 166, `<div class="nm ar">${c.name}</div><div class="sm dim ar">${RAR[c.r]}</div>`, 'pe', tipA(charmTip(c))); }
+      else s += circle(x, y, 10, P, 'stroke="#000" stroke-dasharray="3 3"');
+    }
+    // Tricks and Sleeves: right of the stage, triangles and half discs
+    TRICKS.forEach((tk, i) => {
+      const x = 1072, y = 300 + i * 84;
+      s += `<path d="M${x - 20} ${y + 22}L${x} ${y - 24}L${x + 20} ${y + 22}Z" fill="${i ? R : B}" ${tipA(trickTip(tk))}/>`;
+      h += H(x + 28, y - 22, 110, `<div class="nm">${tk.name}</div><div class="sm">${strainDots(tk.strain)}</div><div class="sm dim">${tk.cost.replace('next use ', '')}</div>`, 'pe', tipA(trickTip(tk)));
+    });
+    SLEEVES.forEach((sl, i) => {
+      const x = 1072, y = 480 + i * 80;
+      s += `<path d="M${x - 24} ${y + 14}A24 24 0 0 1 ${x + 24} ${y + 14}Z" fill="${P}" stroke="#000" stroke-width="1.4"/>` + G(sl.id, x, y + 2, 22, tipA(sleeveTip(sl)));
+      h += H(x + 28, y - 14, 110, `<div class="nm">${sl.name}</div><div class="sm dim">${i ? 'right' : 'left'} sleeve</div>`, 'pe', tipA(sleeveTip(sl)));
+    });
+    if (!bow) {
+      // programme, stacked, bottom
+      h += H(420, 614, 540, `<div style="display:flex;align-items:baseline;gap:14px"><span class="prog-name" style="font-size:22px">Full house</span><span class="md">${progActs('<span class="dim">and</span>')}</span></div><div class="md" style="margin-top:6px;display:flex;align-items:center;gap:8px">${progRest()}<span class="opx">=</span><b class="cond q" style="font-size:22px">?</b></div><div class="sm" style="margin-top:4px">${progRequest}</div>`);
+      h += `<button class="disc red" data-act="commit" style="left:960px;top:586px;width:116px;height:116px;font-size:19px" ${tipA('Commit: score this line-up')}>Commit</button>`;
+      h += `<button class="disc blue" data-act="throw" style="left:1086px;top:640px;width:64px;height:64px;font-size:13px" ${tipA('Reroll the selected dice (3 left)')}>Reroll</button>`;
+    } else {
+      // the choice: two circles on a fork of lines
+      t += `<path d="M${SX} ${top(SX)}L${SX + SW} ${top(SX + SW)}L${SX + SW} ${SY + SH}L${SX} ${SY + SH}Z" fill="${P}" opacity=".55"/>`;
+      t += line(520, 560, 700, 300, 1.4) + line(700, 300, 900, 560, 1.4);
+      t += circle(560, 420, 118, Y) + circle(880, 420, 132, '#000');
+      h += H(470, 346, 180, `<div class="ac"><div class="cond" style="font-size:44px;line-height:1">Bow</div><div class="md" style="margin-top:6px">Stop now. The bounty ${bq(8)} is yours; turns 5 and 6 go unplayed, no Ovation.</div></div>`);
+      h += H(780, 344, 200, `<div class="ac" style="color:${P}"><div class="cond" style="font-size:40px;line-height:1">Curtain call</div><div class="md" style="margin-top:6px">Play the Scandal and the Wish to the end. Both fulfilled or warded: an Ovation.</div><div class="sm" style="margin-top:4px;opacity:.8">6 bouquets, a new d6, or two die upgrades</div></div>`);
+      h += H(420, 628, 520, `<div class="md">The choice is made once and cannot be undone.</div>`);
+    }
+    return { svg: s, top: t, html: h, stage: { x: SX, y: SY, w: SW, h: SH, inside: (x, y, r) => y > top(x + SX) - SY + r * 1.1 && y < SH - r && x > r && x < SW - r, fade: bow ? 0.2 : 1 }, gear: [1180, 24] };
+  },
+  shop() {
+    let s = '', h = '';
+    const x = 196, y = 188;
+    s += circle(x + 16, y + 10, 168, V, 'opacity=".22"') + circle(x, y, 142, '#000');
+    h += H(x - 110, y - 62, 220, `<div class="ac" style="color:${P}"><div class="md">Shop after round 7</div><div class="cond num" style="font-size:84px;line-height:1">${I('bouquet', 58)}14</div><div class="md">bouquets</div></div>`);
+    h += `<button class="disc red" style="left:${x + 76}px;top:${y + 76}px;width:78px;height:78px;font-size:13px" ${tipA('Refresh the offers for 2 bouquets')}>Refresh<small>2</small></button>`;
+    const rl = this.runV(); s += rl.svg; h += gearBtn(1180, 24) + H(1160, rl.pts[6][1] - 9, 60, `<div class="sm ar" style="color:${R}"><b>7</b></div>`);
+    // four parallel diagonals, one kind per line
+    const slope = -0.2, rows = [
+      { y: 150, x0: 390, label: 'Charms' }, { y: 330, x0: 390, label: 'Tricks and Alterations' }, { y: 470, x0: 330, label: 'Acts and dice' }, { y: 610, x0: 330, label: 'Immediate offers' },
+    ];
+    const LY = (r, xx) => r.y + slope * (xx - r.x0) + 60;
+    rows.forEach(r => { s += line(r.x0 - 40, LY(r, r.x0 - 40), 1180, LY(r, 1180), r.label === 'Charms' ? 2.4 : 1.3); h += H(r.x0 - 40, LY(r, r.x0 - 40) + 6, 180, `<div class="sm dim">${r.label}</div>`); });
+    const place = (r, xx, glyph, size, name, sub, price, tip) => {
+      const yy = LY(r, xx);
+      s += glyph(xx, yy - size / 2 - 2, size, tipA(tip));
+      h += H(xx + size / 2 + 8, yy - size - 6, 180, `<div class="nm">${name}</div><div class="sm dim">${sub}</div><div class="md">${bq(price, 14)}</div>`, 'pe', tipA(tip));
+    };
+    SHOP.charms.forEach((c, i) => place(rows[0], 520 + i * 230, (a, b, sz, at) => circle(a, b, sz / 2 + 2, P) + GF(charmFrag(c.id, c.r), a, b, sz, at), 78, c.name, `${RAR[c.r]}. ${c.fx}`, c.price, charmTip(c)));
+    place(rows[1], 470, (a, b, sz, at) => `<path d="M${a - sz / 2} ${b + sz / 2}L${a} ${b - sz / 2}L${a + sz / 2} ${b + sz / 2}Z" fill="${B}" ${at}/>`, 56, 'Whistle', 'Trick. Shifts the request’s values', 6, `Whistle, Trick\n${SHOP.trick.fx}`);
+    SHOP.alts.forEach((a, i) => place(rows[1], 700 + i * 170, (xx, yy, sz, at) => G(a.id, xx, yy, sz, at), 46, a.name, a.id === 'claque' ? 'Sleeve item' : 'Alteration', a.price, `${a.name}\n${a.fx}`));
+    place(rows[2], 420, (xx, yy, sz, at) => SHOP.level.acts.map(([gl, nm, lv], i) => `<rect x="${xx - 30 + i * 22}" y="${yy + sz / 2 - 16 - lv * 10}" width="16" height="${16 + lv * 10}" fill="${[R, Y, B][i]}" ${at}/>`).join(''), 56, 'Act level', 'One of three: Pair, Straight, Three of a kind', 4, SHOP.level.fx);
+    place(rows[2], 720, (xx, yy, sz, at) => GF(dieFrag(8, 8), xx - 22, yy + 4, 38, at) + GF(dieFrag(10, 10), xx + 20, yy, 48, at), 48, 'Upgrade a die', 'd8 to d10', 5, SHOP.dice[0].fx);
+    place(rows[2], 960, (xx, yy, sz, at) => GF(dieFrag(6, 6), xx, yy, sz, at), 44, 'Add a d6', 'Pool 7 of 8', 6, SHOP.dice[1].fx);
+    SHOP.specials.forEach((sp, i) => place(rows[3], 470 + i * 260, (xx, yy, sz, at) => G(sp.id, xx, yy, sz, at), 50, sp.name, sp.fx, sp.price, `${sp.name}\n${sp.fx}\nApplied on purchase.`));
+    // held charms, a chain under the sun
+    CHARMS.forEach((c, i) => { s += GF(charmFrag(c.id, c.r), 110 + i * 42, 420 + i * 30, 34, tipA(charmTip(c))); });
+    h += H(60, 360, 200, `<div class="sm dim">Your Charms, 4 of 6</div>`);
+    h += `<button class="disc black" style="left:1060px;top:600px;width:110px;height:110px;font-size:15px">Leave<small>for round 8</small></button>`;
+    return { svg: s, html: h, stage: null, gear: [1180, 24] };
+  },
+  encounter() {
+    let s = '', h = '';
+    const x = 196, y = 188;
+    s += circle(x + 16, y + 10, 168, V, 'opacity=".22"') + circle(x, y, 142, '#000');
+    h += H(x - 110, y - 70, 220, `<div class="ac" style="color:${P}"><div class="md">Round</div><div class="cond num" style="font-size:96px;line-height:1">7</div><div class="md">of 18, cycle 2</div></div>`);
+    const rl = this.runV(); s += rl.svg; h += bouquetsBlock(1080, 8, 28) + gearBtn(1180, 24);
+    h += H(1110, rl.pts[11][1] - 8, 104, `<div class="sm dim ar">The Fog</div>`);
+    h += H(60, 384, 280, `<div class="md">Jury at round 12: <b>The Fog</b></div><div class="sm dim">One die lands hidden each roll.</div>`);
+    // three poles rising, discs on top: the harder, the higher
+    const poles = [['matinee', 470, 360, 58], ['soiree', 730, 260, 72], ['gala', 990, 160, 88]];
+    s += line(380, 460, 1110, 90, 1, '#000', 'stroke-dasharray="2 6"');
+    s += line(360, 672, 1150, 672, 2);
+    poles.forEach(([k, px, top, r]) => {
+      const e = ENCS[k];
+      s += line(px, top, px, 672, 3);
+      s += circle(px, top, r, e.col);
+      h += H(px - r, top - 34, 2 * r, `<div class="ac" style="color:${e.ink}"><div class="cond" style="font-size:${r / 2.3}px;line-height:1">${e.name}</div><div class="md num" style="margin-top:3px">${fmt(e.goal)}</div></div>`, 'pe', tipA(`${e.name}: goal ${fmt(e.goal)}, bounty ${e.bounty} bouquets`));
+      h += H(px + r + 8, top - 12, 110, `<div class="md">Bounty ${bq(e.bounty)}</div>`);
+      const y0 = top + r + 26, step = (672 - 40 - y0) / 5;
+      e.reqs.forEach((q, i) => { const yy = y0 + i * step; s += reqDot(q, i, px, yy, 10, { stamp: null }); h += H(px + 18, yy - 9, 150, `<div class="sm">${q.short}</div>`, 'pe', tipA(reqTip(Object.assign({}, q, { stamp: null }), i))); });
+      h += `<button class="disc black" style="left:${px - 50}px;top:676px;width:100px;height:34px;border-radius:17px;font-size:13px">Perform</button>`;
+    });
+    // skip: a pole lying down
+    s += line(60, 560, 250, 560, 3) + circle(250, 560, 24, '#000');
+    h += H(60, 572, 260, `<div class="md"><b>Skip</b> for a Favour: ${FAVOUR.name}</div><div class="sm dim">No bounty, no shop</div>`, 'pe', tipA(FAVOUR.text));
+    return { svg: s, html: h, stage: null, gear: [1180, 24] };
+  },
+};
+
+// ============================================================ variant C: Point and line to plane
+const C3 = {
+  name: 'Point and line',
+  head(h, s, withBq = true) {
+    const rl = runLine(u => [60 + u * 520, 30], { dotR: 3.4 });
+    s.v += rl.svg;
+    h.v += H(600, 20, 200, `<span class="md">Round <b class="num">7</b> of 18, Soirée</span>`);
+    if (withBq) h.v += bouquetsBlock(1100, 10, 28);
+    h.v += gearBtn(1240, 28);
+    return rl;
+  },
+  performance(bow) {
+    const S = { v: '' }, Hh = { v: '' }; let t = '';
+    const rl = this.head(Hh, S);
+    // performance line: the headline
+    const LY = 124, X0 = 60, X1 = 1220, xs = i => X0 + (i + 0.5) * (X1 - X0) / 6;
+    S.v += line(rl.pts[6][0] - 10, 40, X0, LY - 20, 0.8) + line(rl.pts[6][0] + 10, 40, X1, LY - 20, 0.8);
+    S.v += line(X0, LY, X1, LY, 3);
+    const cur = bow ? -1 : 3;
+    REQS.forEach((q, i) => {
+      const x = xs(i), stamp = i < 3 ? q.stamp : (bow && i === 3 ? 'fulfilled' : null);
+      S.v += circle(x, LY, i === cur ? 30 : 20, P);
+      S.v += reqDot(q, i, x, LY, i === cur ? 20 : 13, { current: i === cur, stake: bow && i > 3, stamp });
+      if (i !== cur) {
+        const under = stamp ? stampText(Object.assign({}, q, { stamp })).replace(/ \(.*\)/, '') : (bow ? 'At stake if you stay' : 'To come');
+        Hh.v += H(x - 90, LY + 28, 180, `<div class="ac"><div class="sm"><b>${q.short}</b></div><div class="sm dim">${under}</div></div>`, 'pe', tipA(reqTip(Object.assign({}, q, { stamp }), i)));
+      }
+    });
+    S.v += G('clean', X1 + 26, LY, 26, tipA(CLEANTIP));
+    if (!bow) {
+      S.v += `<path d="M${xs(3) - 14} ${LY + 34}L${xs(3)} ${LY + 50}L${xs(3) + 14} ${LY + 34}" fill="none" stroke="#000" stroke-width="1.2"/>`;
+      Hh.v += H(xs(3) - 300, LY + 50, 600, `<div class="ac">${reqOpen(REQS[3], 3).replace('class="rq-head"', 'class="rq-head" style="justify-content:center"').replace('class="rq-mast"', 'class="rq-mast" style="justify-content:center"')}</div>`);
+    }
+    // plane: the stage band between two long lines
+    const SY = 272, SH = 300, SX = 250, SW = 780;
+    S.v += `<rect x="${SX}" y="${SY}" width="${SW}" height="${SH}" fill="${P2}"/>` + line(20, SY, 1260, SY, 1) + line(20, SY + SH, 1260, SY + SH, 1);
+    // score: a vertical line on the left
+    const score = bow ? 1810 : 1120, frac = Math.min(1.05, score / 1650), VX = 206, VT = SY + 24, VB = SY + SH - 10;
+    S.v += line(VX, VT, VX, VB, 1.2) + line(VX, VB, VX, VB - (VB - VT) * frac, 9, R) + circle(VX, VT, 7, bow ? R : P, 'stroke="#000" stroke-width="2"');
+    Hh.v += H(36, SY + 8, 160, `<div class="ar"><div class="md">Goal <b class="num">1,650</b></div><div class="cond num" style="font-size:64px;line-height:1;margin-top:${bow ? 10 : 90}px">${fmt(score)}</div><div class="md">${bow ? `<span style="color:${R}">goal reached</span>` : 'score'}</div></div>`);
+    Hh.v += H(36, SY + SH - 70, 160, `<div class="ar">${stampKey('column').replace('display:flex', 'display:inline-flex')}</div>`);
+    // right column: tokens, Tricks, Sleeves on a vertical line
+    const RX = 1066;
+    S.v += line(RX, SY + 14, RX, SY + SH - 14, 1.2);
+    const rows = [
+      [SY + 30, () => [0, 1, 2, 3, 4, 5].map(i => circle(RX + 20 + i * 18, SY + 30, 6, i < 3 ? R : P, 'stroke="#000" stroke-width="1.3"')).join(''), 'Rerolls 3 of 6', 'Rerolls: 3 of 6 left this encounter'],
+      [SY + 70, () => G('parasol', RX + 24, SY + 70, 26) + G('net', RX + 96, SY + 70, 24, 'opacity=".3"'), '', 'Parasol ×1, Safety net ×0 (spent on turn 3)'],
+    ];
+    rows.forEach(([yy, f, lab, tip]) => { S.v += `<g ${tipA(tip)}>${f()}</g>`; if (lab) Hh.v += H(RX + 132, yy - 9, 100, `<div class="sm dim">3 of 6</div>`); });
+    Hh.v += H(RX + 40, SY + 61, 20, `<b class="sm num">1</b>`) + H(RX + 112, SY + 61, 20, `<b class="sm num dim">0</b>`);
+    TRICKS.forEach((tk, i) => {
+      const yy = SY + 124 + i * 50;
+      S.v += `<path d="M${RX} ${yy - 16}L${RX + 30} ${yy}L${RX} ${yy + 16}Z" fill="${i ? R : B}" ${tipA(trickTip(tk))}/>`;
+      Hh.v += H(RX + 40, yy - 18, 150, `<div class="nm">${tk.name} ${strainDots(tk.strain)}</div><div class="sm dim">${tk.cost}</div>`, 'pe', tipA(trickTip(tk)));
+    });
+    SLEEVES.forEach((sl, i) => {
+      const yy = SY + 234 + i * 44;
+      S.v += `<path d="M${RX} ${yy - 17}A17 17 0 0 1 ${RX} ${yy + 17}Z" fill="${P}" stroke="#000" stroke-width="1.3"/>` + G(sl.id, RX + 22, yy, 22, tipA(sleeveTip(sl)));
+      Hh.v += H(RX + 40, yy - 10, 150, `<div class="nm">${sl.name}</div>`, 'pe', tipA(sleeveTip(sl)));
+    });
+    // bottom: Charms on a line, and the programme as an equation
+    const CY = 632;
+    S.v += line(40, CY, 520, CY, 1.4);
+    for (let i = 0; i < 6; i++) {
+      const x = 70 + i * 86, c = CHARMS[i];
+      if (c) { S.v += circle(x, CY, 23, P) + GF(charmFrag(c.id, c.r), x, CY, 48, tipA(charmTip(c))); Hh.v += H(x - 43, CY + 28, 86, `<div class="sm ac"><b>${c.name}</b></div>`, 'pe', tipA(charmTip(c))); }
+      else S.v += circle(x, CY, 9, P, 'stroke="#000" stroke-dasharray="3 3"');
+    }
+    Hh.v += H(40, CY - 42, 200, `<div class="sm dim">Charms, in slot order</div>`);
+    if (!bow) {
+      Hh.v += H(560, 590, 520, `<div class="prog-name" style="font-size:20px">Full house</div><div class="md" style="margin-top:6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${progActs('<span class="opx">+</span>')}</div><div class="md" style="margin-top:6px;display:flex;align-items:center;gap:8px">${progRest()}<span class="opx">=</span></div>`);
+      Hh.v += `<button class="disc black" data-act="commit" style="left:1110px;top:590px;width:112px;height:112px" ${tipA('Commit: count this line-up')}><span><span class="cond" style="font-size:44px;color:${R};display:block;line-height:1">?</span><span style="font-size:13px">Commit</span></span></button>`;
+      Hh.v += H(560, 686, 540, `<div class="sm">${progRequest}</div>`);
+      Hh.v += `<button class="disc red" data-act="throw" style="left:${RX + 150}px;top:${SY + 12}px;width:36px;height:36px;font-size:0" aria-label="Reroll" ${tipA('Reroll the selected dice (3 left)')}>${I('reroll', 20).replace(/#000/g, P)}</button>`;
+    } else {
+      t += `<rect x="${SX}" y="${SY}" width="${SW}" height="${SH}" fill="${P}" opacity=".6"/>`;
+      t += `<rect x="${SX}" y="${SY + 40}" width="${SW / 2 - 10}" height="${SH - 80}" fill="${Y}"/><rect x="${SX + SW / 2 + 10}" y="${SY + 40}" width="${SW / 2 - 10}" height="${SH - 80}" fill="#000"/>`;
+      t += line(SX + SW / 2, SY - 10, SX + SW / 2, SY + SH + 10, 1.4);
+      Hh.v += H(SX + 34, SY + 64, 320, `<div class="cond" style="font-size:48px;line-height:1">Bow</div><div class="md" style="margin-top:10px">Stop now and take the bounty ${bq(8)}. Turns 5 and 6 go unplayed; no Ovation.</div><button class="disc black" style="position:relative;margin-top:16px;width:120px;height:42px;border-radius:21px;font-size:14px">Bow</button>`);
+      Hh.v += H(SX + SW / 2 + 44, SY + 64, 320, `<div class="cond" style="font-size:48px;line-height:1;color:${P}">Curtain call</div><div class="md" style="margin-top:10px;color:${P}">Play the Scandal and the Wish to the end. Both fulfilled or warded earns an Ovation: 6 bouquets, a new d6, or two die upgrades.</div><button class="disc red" style="position:relative;margin-top:12px;width:150px;height:42px;border-radius:21px;font-size:14px">Curtain call</button>`);
+      Hh.v += H(xs(3) - 250, LY + 52, 500, `<div class="ac"><div class="rq-head" style="justify-content:center">${I('heckle', 15)}Heckle fulfilled by the roll</div><div class="rq-text" style="font-size:24px">Turn 4 scored <span class="num">690</span>. The goal is reached.</div><div class="sm dim">Choose once; the choice cannot be undone.</div></div>`);
+      Hh.v += H(560, 600, 520, `<div class="prog-name" style="font-size:20px">Three of a kind and two Pairs</div><div class="md" style="margin-top:6px">Every die scored: Momentum.</div>`);
+    }
+    return { svg: S.v, top: t, html: Hh.v, stage: { x: SX, y: SY, w: SW, h: SH, inside: (x, y, r) => x > r && x < SW - r && y > r && y < SH - r, fade: bow ? 0.25 : 1 }, gear: [1240, 28] };
+  },
+  shop() {
+    const S = { v: '' }, Hh = { v: '' };
+    this.head(Hh, S, false);
+    Hh.v += H(40, 62, 600, `<div class="cond" style="font-size:40px;line-height:1">Shop</div><div class="md dim">Between round 7 and round 8</div>`);
+    Hh.v += H(820, 62, 260, `<div class="cond num ar" style="font-size:48px;line-height:1">${I('bouquet', 40)} 14</div><div class="md dim ar">bouquets to spend</div>`);
+    Hh.v += `<button class="disc red" style="left:1110px;top:62px;width:66px;height:66px;font-size:12px" ${tipA('Refresh the offers for 2 bouquets')}>Refresh<small>2</small></button>`;
+    // a staff: one line per kind, wares sit on it like notes
+    const rows = [['Charms', 190], ['Trick', 290], ['Alterations', 370], ['Act level', 450], ['Dice', 530], ['Immediate', 610]];
+    rows.forEach(([lab, y], i) => { S.v += line(200, y, 1240, y, i === 0 ? 2.4 : 1.1); Hh.v += H(40, y - 12, 150, `<div class="md ar"><b>${lab}</b></div>`); });
+    const note = (x, y, gl, size, name, sub, price, tip) => {
+      S.v += gl(x, y, size, tipA(tip));
+      Hh.v += H(x + size / 2 + 12, y - 26, 220, `<div class="nm">${name} <span class="md" style="font-weight:400;margin-left:6px">${bq(price, 13)}</span></div><div class="sm dim">${sub}</div>`, 'pe', tipA(tip));
+    };
+    SHOP.charms.forEach((c, i) => note(260 + i * 330, 190, (a, b, sz, at) => circle(a, b, sz / 2 + 2, P) + GF(charmFrag(c.id, c.r), a, b, sz, at), 70, c.name, `${RAR[c.r]}. ${c.fx}`, c.price, charmTip(c)));
+    note(260, 290, (a, b, sz, at) => `<path d="M${a - sz / 2} ${b + sz / 2 - 6}L${a} ${b - sz / 2}L${a + sz / 2} ${b + sz / 2 - 6}Z" fill="${B}" ${at}/>`, 44, 'Whistle', 'Replaces a Trick: both slots are full', 6, `Whistle, Trick\n${SHOP.trick.fx}`);
+    SHOP.alts.forEach((a, i) => note(260 + i * 330, 370, (x, y, sz, at) => G(a.id, x, y, sz, at), 40, a.name, a.id === 'claque' ? 'Sleeve item. ' + a.fx : a.fx, a.price, `${a.name}\n${a.fx}`));
+    SHOP.level.acts.forEach(([gl, nm, lv], i) => { S.v += `<rect x="${250 + i * 26}" y="${450 - 12 - lv * 8}" width="18" height="${12 + lv * 8}" fill="${[R, Y, B][i]}" ${tipA(`${nm}: level ${lv} to ${lv + 1}`)}/>`; });
+    Hh.v += H(340, 424, 700, `<div class="nm">Act level, one of three <span class="md" style="font-weight:400;margin-left:6px">${bq(4, 13)}</span></div><div class="sm dim">Pair 3 to 4, Straight 1 to 2, Three of a kind 2 to 3</div>`, 'pe', tipA(SHOP.level.fx));
+    note(290, 530, (x, y, sz, at) => GF(dieFrag(8, 8), x - 30, y, 36, at) + GF(dieFrag(10, 10), x + 12, y, 44, at), 44, 'Upgrade a die', 'd8 to d10, a die of your choice', 5, SHOP.dice[0].fx);
+    note(620, 530, (x, y, sz, at) => GF(dieFrag(6, 6), x, y, sz, at), 40, 'Add a d6', 'Pool 7 of 8', 6, SHOP.dice[1].fx);
+    SHOP.specials.forEach((sp, i) => note(260 + i * 330, 610, (x, y, sz, at) => G(sp.id, x, y, sz, at), 44, sp.name, sp.fx, sp.price, `${sp.name}\n${sp.fx}\nApplied on purchase.`));
+    // held: Charms at the far right of the Charms line
+    Hh.v += H(1010, 222, 230, `<div class="sm dim ar">Yours, 4 of 6</div>`);
+    CHARMS.forEach((c, i) => { S.v += GF(charmFrag(c.id, c.r), 1110 + i * 32 - 32, 246, 28, tipA(charmTip(c))); });
+    Hh.v += `<button class="disc black" style="left:1100px;top:600px;width:110px;height:110px;font-size:15px">Leave<small>for round 8</small></button>`;
+    return { svg: S.v, html: Hh.v, stage: null, gear: [1240, 28] };
+  },
+  encounter() {
+    const S = { v: '' }, Hh = { v: '' };
+    this.head(Hh, S);
+    Hh.v += H(40, 62, 900, `<div class="cond" style="font-size:40px;line-height:1">Round 7: three performances</div><div class="md dim">Cycle 2 ends at round 12 with the Jury: The Fog, one die lands hidden each roll.</div>`);
+    const rows = [['matinee', 230], ['soiree', 370], ['gala', 510]];
+    rows.forEach(([k, y]) => {
+      const e = ENCS[k];
+      S.v += circle(90, y, 44, e.col) + line(150, y, 1000, y, 2.4);
+      Hh.v += H(46, y - 11, 88, `<div class="ac nm" style="color:${e.ink}">${e.name}</div>`);
+      Hh.v += H(150, y - 60, 300, `<div class="md">Goal <b class="num" style="font-size:22px">${fmt(e.goal)}</b> <span style="margin-left:14px">Bounty ${bq(e.bounty)}</span></div>`);
+      e.reqs.forEach((q, i) => {
+        const x = 230 + i * 140;
+        S.v += circle(x, y, 18, P) + reqDot(q, i, x, y, 12, { stamp: null });
+        Hh.v += H(x - 66, y + 20, 132, `<div class="sm ac">${q.short}</div><div class="ac" style="line-height:1">${starsI(q.mastery[0][1], 9)}</div>`, 'pe', tipA(reqTip(Object.assign({}, q, { stamp: null }), i)));
+      });
+      Hh.v += `<button class="disc black" style="left:1040px;top:${y - 22}px;width:120px;height:44px;border-radius:22px;font-size:14px">Perform</button>`;
+    });
+    S.v += line(150, 640, 1000, 640, 1.6, '#000', 'stroke-dasharray="8 7"') + circle(90, 640, 28, P, 'stroke="#000" stroke-width="2" stroke-dasharray="4 4"');
+    Hh.v += H(46, 630, 88, `<div class="ac md"><b>Skip</b></div>`);
+    Hh.v += H(170, 604, 800, `<div class="md"><b>Favour:</b> ${FAVOUR.name}. <span class="dim">Skipping forgoes the bounty and the shop.</span></div>`, 'pe', tipA(FAVOUR.text));
+    Hh.v += `<button class="disc" style="left:1040px;top:618px;width:120px;height:44px;border-radius:22px;font-size:14px;border:2px solid #000">Skip</button>`;
+    Hh.v += H(1030, 130, 230, `<div class="sm dim">Stars under each request: the Mastery it prints.</div>`);
+    return { svg: S.v, html: Hh.v, stage: null, gear: [1240, 28] };
+  },
+};
+
+const VARIANTS = { A, B: B8, C: C3 };
+const LABEL = { A: 'A  Several circles', B: 'B  Composition VIII', C: 'C  Point and line' };
+
+// ============================================================ render
+function render(animate = false) {
+  const vr = VARIANTS[settings.variant];
+  let out;
+  if (settings.screen === 'performance') { rollState = settings.state === 'bow' ? 'bow' : 'normal'; out = vr.performance(settings.state === 'bow'); }
+  else out = vr[settings.screen]();
+  $('#art').innerHTML = out.svg;
+  $('#top').innerHTML = out.top || '';
+  $('#htm').innerHTML = out.html;
+  mountStage(out.stage, settings.variant + settings.screen + settings.state);
+  if (animate && out.stage) throwDice();
+  const m = $('#menu'); m.classList.remove('on');
+  m.style.left = (out.gear[0] - 262) + 'px'; m.style.top = (out.gear[1] + 22) + 'px';
+  updatePill();
+  syncURL();
+}
+function renderMenu() {
+  const o = (k, lab, gl) => `<button class="opt ${settings.dice === k ? 'on' : ''}" data-dice="${k}"><span class="rad"></span>${gl}<span>${lab}</span></button>`;
+  $('#menu').innerHTML = `<h3>Settings</h3><div class="md" style="margin-bottom:4px">Dice</div>`
+    + o('solid', 'Solids: bone, ivory, jade, lapis, gilt', IF(`<path d="M12 2 21 7V17L12 22 3 17V7Z" fill="${MAT[12][1]}"/><path d="M12 12 21 7M12 12V22M12 12 3 7" stroke="#000" stroke-width=".8" fill="none"/>`, 22))
+    + o('flat', 'Flat shapes, one colour per size', IF(dieFrag(12, null), 22))
+    + `<div class="note">Every die shows numerals. The choice is kept in the address (?dice=).</div>`;
+}
+function updatePill() {
+  $('#pLab').textContent = LABEL[settings.variant];
+  const cur = settings.screen === 'performance' && settings.state === 'bow' ? 'bow' : settings.screen;
+  document.querySelectorAll('#pill [data-screen]').forEach(b => b.classList.toggle('on', b.dataset.screen === cur));
+  $('#pDice').textContent = settings.dice === 'solid' ? 'Dice: solids' : 'Dice: flat';
+  $('#pThrow').style.display = settings.screen === 'performance' ? '' : 'none';
+}
+
+// tooltip
+const tip = $('#tip');
+function showTip(text, x, y) {
+  tip.textContent = text; tip.classList.add('on');
+  const w = tip.offsetWidth, hh = tip.offsetHeight;
+  tip.style.left = Math.min(innerWidth - w - 8, x + 14) + 'px';
+  tip.style.top = (y + 18 + hh > innerHeight ? y - hh - 12 : y + 18) + 'px';
+}
+function hideTip() { tip.classList.remove('on'); }
+document.addEventListener('mousemove', e => {
+  if (e.target === cv) return;
+  const el = e.target.closest && e.target.closest('[data-tip]');
+  if (el) showTip(el.getAttribute('data-tip'), e.clientX, e.clientY); else hideTip();
+});
+
+// actions
+document.addEventListener('click', e => {
+  const act = e.target.closest('[data-act]');
+  if (act) {
+    const a = act.dataset.act;
+    if (a === 'settings') { renderMenu(); $('#menu').classList.toggle('on'); e.stopPropagation(); return; }
+    if (a === 'throw') { throwDice(); return; }
+  }
+  const dopt = e.target.closest('[data-dice]');
+  if (dopt) { settings.dice = dopt.dataset.dice; renderMenu(); drawDice(); updatePill(); syncURL(); return; }
+  if (!e.target.closest('#menu')) $('#menu').classList.remove('on');
+});
+const ORDER = ['A', 'B', 'C'];
+const stepVariant = d => { settings.variant = ORDER[(ORDER.indexOf(settings.variant) + d + 3) % 3]; render(); };
+$('#pPrev').onclick = () => stepVariant(-1);
+$('#pNext').onclick = () => stepVariant(1);
+document.querySelectorAll('#pill [data-screen]').forEach(b => b.onclick = () => {
+  const k = b.dataset.screen;
+  if (k === 'bow') { settings.screen = 'performance'; settings.state = 'bow'; }
+  else { settings.screen = k; if (k === 'performance') settings.state = 'normal'; }
+  render();
+});
+$('#pThrow').onclick = throwDice;
+$('#pDice').onclick = () => { settings.dice = settings.dice === 'solid' ? 'flat' : 'solid'; renderMenu(); drawDice(); updatePill(); syncURL(); };
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') stepVariant(-1);
+  else if (e.key === 'ArrowRight') stepVariant(1);
+  else if (e.key === 't' || e.key === 'T') throwDice();
+  else if (e.key === 'd' || e.key === 'D') $('#pDice').onclick();
+  else if (e.key === 'h' || e.key === 'H') $('#pill').classList.toggle('hide');
+  else if (e.key === 'Escape') $('#menu').classList.remove('on');
+});
+
+const wrap = $('#wrap');
+function resize() {
+  SCALE = Math.min(innerWidth / 1280, innerHeight / 720);
+  wrap.style.transform = `translate(-50%,-50%) scale(${SCALE})`;
+  sizeCanvas(); drawDice();
+}
+addEventListener('resize', resize);
+resize();
+render(true);
+})();
+</script>
+</body>
+</html>
