@@ -16,7 +16,7 @@ V5's "Steady Hand" is renamed **Sleight** because Loaded also has a Steady Hand.
 - A hand-wide effect acts on Éclat: Loaded's +Mult becomes an additive Éclat bonus, Loaded's ×Mult a multiplicative one, resolved in slot order.
 - Provisional scale for additive Éclat: Loaded +4 Mult ≈ +0.5 Éclat, since Éclat starts at 1 and multiplies the whole combination.
 - A retrigger scores the die again: its face × power and every effect that die triggers.
-- "Final turn" means turn 6 only. Charms specific to the Overflow turn may be added separately.
+- "Final turn" means turn 6 only, so a performance ended by a Bow never reaches it (DECISIONS round 27).
 
 ## Batch 1: Charms imported from Loaded (34)
 
@@ -44,7 +44,7 @@ Rarity: C Common, U Uncommon, R Rare, with Loaded's coin price.
 | 17 | Artisan | U | 6 | Each scored enchanted face: +4 Mult | Each scored face with a face trait: +4 Encore |
 | 18 | Cracked Die | U | 5 | +15 Mult; 1 in 5 to break per blind | +2 Éclat; 1 in 5 chance to be destroyed after each encounter |
 | 19 | Bis | U | 6 | Retrigger the first scored die twice | Retrigger the first scored die twice |
-| 20 | Curtain Call | U | 7 | Retrigger all scored dice on the final hand | Retrigger every scored die on the final turn |
+| 20 | Grand Finale | U | 7 | Retrigger all scored dice on the final hand | Retrigger every scored die on the final turn |
 | 21 | Small Wonders | U | 6 | Retrigger each scored 1, 2, 3 | Retrigger each scored 1, 2 and 3 |
 | 22 | Tax Return | U | 5 | $1 per reroll left at end of blind | 1 coin per reroll left when the encounter ends |
 | 23 | Rabbit's Foot | U | 6 | +1 reroll per blind | +1 reroll per encounter |
@@ -57,7 +57,7 @@ Rarity: C Common, U Uncommon, R Rare, with Loaded's coin price.
 | 30 | Quintessence | R | 8 | ×3 if Four of a kind | ×3 Éclat if the combination includes four or more of a kind |
 | 31 | Mirror | R | 10 | Copies the Joker to its right | Copies the Charm to its right |
 | 32 | Snake Charmer | R | 9 | Every 1 is Wild | Every face showing 1 is Wild |
-| 33 | Sixth Die | R | 10 | Roll an extra plain die each hand | A plain d6 joins every roll; it cannot be Heckled and does not count toward the 12-die cap |
+| 33 | Sixth Die | R | 10 | Roll an extra plain die each hand | A plain d6 joins every roll; it cannot be Heckled and does not count toward the 8-die cap |
 | 34 | House Edge | R | 8 | Gains ×0.2 per blind beaten | Gains ×0.2 Éclat per encounter cleared |
 
 ## Batch 2: V5 Charms after the rework

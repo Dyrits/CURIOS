@@ -212,3 +212,65 @@ The design questions raised by the V7 playtest (point 2 and the Favour list) are
 1. **A downgrade hides the highest active faces**, so a decayed d6 reads 1 2 3 4. The user drops the idea of keeping the highest values. This amends ADR-0001, which hid the lowest; faces still go dormant and return on upgrade.
 
 The interface points from the same playtest are in the [V8 findings](../v8/FINDINGS.md), "Playtest feedback".
+
+## Round 22, 2026-09-26: V8 findings
+
+Opened on the [V8 findings](../v8/FINDINGS.md). This session covers the economy and Ovation, Mastery's reach, and the prototype assumptions; the interface rework waits for its own session.
+
+1. **Requests left unplayed no longer pay bouquets.** This reverses round 16, answer 2. Finishing early should bring another advantage, not a monetary one; open.
+2. **The Ovation stays**, provided the rest is better balanced.
+3. **The player may keep playing after reaching the goal**, taking the remaining requests and their risks, to try for an Ovation. The user suggests this replaces the Overflow turn: staying on stage becomes the way to reach both the Overflow goal and an Ovation. Open: whether the Overflow turn goes.
+4. **Figures and the maximum pool size are to be reworked**, possibly with fewer dice at most. This replaces the question of how straights and larger n of a kind earn stars.
+5. **A request names the Mastery that covers it directly**: one figure's stars, or a combination of them, printed on the request, independently of its wording. No rule matches request wording to figures anymore.
+6. **The prototype's minor assumptions are adopted**: a ward granted by a turn's scoring can ward that turn's request; Aftercare's Parasol comes only after an actual decay; −1 Strain eases the Trick with the most Strain; a Wish's free Alteration is lost when both Sleeves are full; the Claque costs 3 bouquets among Alterations and never comes from the Alteration Favour; a free Charm from a Favour survives refreshes; Favours needing a choice open their dialog at once.
+7. **A die reward with a full pool should offer to replace an existing die**, rather than being lost; open: the exact form.
+
+Interface note from the same session: with many dice, one row is too crowded. Dice should sit in rows of six, or land more randomly across the stage.
+
+## Round 23, 2026-09-26
+
+1. **Finishing early brings nothing more** than skipping the remaining requests' risks, for now. This settles round 22, answer 1, open to revision.
+2. **Staying on stage is a commitment**: once the goal is reached, the player either stops or chooses to finish the performance, and then plays every remaining turn to the sixth; there is no stopping midway. The user doubts that tiered Overflow goals unlocked by later turns would add enough next to requests, and sees the Ovation as a good goal already; the Overflow's fate is open.
+3. **An Ovation needs every request of the encounter played**, each fulfilled or warded. A performance stopped at the goal cannot earn one. This replaces round 16, answer 3, and round 17, answer 7.
+4. **Failures keep their full effect after the goal**: a failed Heckle decays a die and a failed Snub zeroes the turn.
+5. **The dice pool holds at most 8 dice.** The figures stay as they are for now; mapping every combination of 8 dice may come later.
+6. **Depth sets the stars a request's printed Mastery needs**: General ★, Qualified ★★, Exact ★★★, naming one or two figures, such as "Pair ★★ + Three of a kind ★". Requests naming no figure in their wording print a Mastery too.
+7. **A die reward with a full pool lets the player discard a die of their choice for the new one, or decline.** This applies to every die reward.
+8. **Dice land at random across the stage**, without overlapping, rather than in one row.
+
+## Round 24, 2026-09-26
+
+1. **The Overflow is dropped**: its goal, its prize and its turn. Staying on stage is for the Ovation alone. This settles round 23, answer 2.
+2. **Bow** names stopping once the goal is reached; **Curtain call** names choosing to finish, which commits the player to every remaining turn.
+3. **The choice is made once**, at the end of the turn that reaches the goal, and cannot be undone. Reaching the goal on turn 6 leaves no choice.
+4. **Economy check**: the balance bot reruns with only the pay for unplayed requests removed; bounties rise if spending per shop visit falls well below V8's.
+5. The user dislikes the name "figure"; open.
+6. The interface is to be discussed in this session after all.
+
+## Round 25, 2026-09-26
+
+1. **Act replaces "figure"**: one scoring group of dice within a combination. Act level and Lead act follow; earlier rounds keep their wording.
+2. **"Combination" is to be renamed**; the user asked for a great name. Open.
+3. **Interface complaints**: everything sits in boxes; the request cards are bad; the emojis are bad; the shop is "ugly as hell". Turns and rounds should read as a timeline of dots.
+4. **Visual direction: try a Kandinsky style**, leaving Belle Époque styling aside for the interface.
+5. **The performance screen starts from this sketch**: the stage at the centre with dice landing at random; requests hanging above it, the current one lit and played ones stamped; Charms in the left wing in slot order; Tricks and Sleeves on the right; score and goal at the top; rerolls, Parasols and Safety nets as tokens at the stage edge; the programme rising from the footlights.
+6. **Interface work starts with static mock-ups**: two or three variants of the performance screen as throwaway HTML, before V9 integrates one.
+
+## Round 26, 2026-09-26
+
+1. **Line-up replaces "combination"**: the named set of acts a turn scores. Earlier rounds keep their wording.
+2. **Kandinsky styles the interface only**; the Belle Époque stays in the setting and the names.
+3. **Geometric Kandinsky**: circles, triangles and crossing lines on a cream ground, primary colours with black, composition instead of boxes.
+4. **Dice render as solids or as flat shapes, chosen in a settings menu**, so both can be compared. Every die shows numerals, never pips.
+5. **Two dot timelines**: a run line of 18 dots in three cycles, each Jury larger, the current round marked; and a performance line of six dots, shaped and coloured by request type, the current one opening into its full text and printed Mastery, played ones stamped. The performance line replaces the request cards and strip.
+6. **Geometric SVG glyphs replace the emojis**, for request types, wards and the performance state alike.
+7. **The mock-ups cover the performance screen, the shop and the encounter choice.**
+
+## Round 27, 2026-09-26
+
+1. **The Curtain Call Charm becomes Grand Finale**, freeing the name for the term of round 24, answer 2.
+2. **"Final turn" stays turn 6.** A Bow never reaches it, so Grand Finale and Last Call reward a Curtain call.
+3. **The printed Mastery of requests naming no act is a V9 placeholder**: "two acts" Pair ★★, "at least 4 dice score" Three of a kind ★★, "three acts" Pair ★★★, "at least 5 dice score" Three of a kind ★★★.
+4. **Order of work**: a Kandinsky mock-up session covering the performance screen, the shop and the encounter choice, with the dice setting; then V9, combining the chosen mock-up with rounds 22 to 27, with the bot updated and the economy check of round 24, answer 4; the published [backlog specification](../../../backlog/core-gameplay/specification.md) is updated only when this refinement is published. Sixth Die's extra die stays outside the 8-die cap.
+
+The V8 findings are worked through.
