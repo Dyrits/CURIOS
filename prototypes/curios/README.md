@@ -1,5 +1,19 @@
 # Curios gameplay prototypes
 
+## v9 — Bow or Curtain call, in Kandinsky lines
+
+Open [curios.v9.prototype.html](curios.v9.prototype.html) in a browser by double-clicking it.
+It is V8's 18-round revue with the rules settled on the V8 findings. Only fulfilled requests pay. The Overflow is gone. Once the goal is reached, you bow or call the curtain and play every remaining turn for an Ovation, which needs all six requests answered. The pool holds 8 dice, and each request prints the Mastery that answers it.
+The interface follows mock-up C: a run line and a performance line of dots, dice landing at random, geometric glyphs instead of emojis, and a settings menu that switches dice between solids and flat shapes.
+The notebook holds 14 walkthroughs, among them a Bow and a Curtain call. A Node balance bot sits next to the findings.
+Read the [V9 brief](../../.refinement/core-gameplay/v9/BRIEF.md) and [findings](../../.refinement/core-gameplay/v9/FINDINGS.md).
+
+## v9 mock-ups — three Kandinsky compositions
+
+Open [curios.v9.mockups.prototype.html](curios.v9.mockups.prototype.html). It is static and has no game logic.
+Each variant has a performance screen, its Bow or Curtain call state, a shop and an encounter choice. The grey pill at the bottom switches variant, screen and dice setting. The arrow keys also switch variant, and the address keeps the choice (`?variant=A|B|C&screen=performance|shop|encounter&state=bow&dice=flat`).
+V9 adopted variant C.
+
 ## v8 — V7 playtest rules and interface
 
 Open [curios.v8.prototype.html](curios.v8.prototype.html) in a browser by double-clicking it.

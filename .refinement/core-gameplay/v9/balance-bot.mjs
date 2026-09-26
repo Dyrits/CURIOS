@@ -98,7 +98,7 @@ function play(seed) {
 
 const res = [], playedHist = {}, ovPlayed = {}, bowTurn = {}, curtainHist = {};
 for (let i = 0; i < RUNS; i++) res.push(play(1000 + i * 7919));
-const why = {}; res.filter(r => r.S.phase === "defeat").forEach(r => { const k = r.S.defeat.slice(0, 24); why[k] = (why[k] || 0) + 1; }); console.log(JSON.stringify(why));
+const why = {}; res.filter(r => r.S.phase === 'defeat').forEach(r => { const k = /empty/.test(r.S.defeat) ? 'empty pool' : 'goal missed'; why[k] = (why[k] || 0) + 1; });
 const won = res.filter(r => r.S.phase === 'victory').length;
 const lostAt = {};
 res.filter(r => r.S.phase === 'defeat').forEach(r => { const k = r.S.round <= 5 ? '1-5' : r.S.round === 6 ? '6 (Jury)' : r.S.round < 12 ? '7-11' : r.S.round === 12 ? '12 (Jury)' : r.S.round < 18 ? '13-17' : '18 (Academy)'; lostAt[k] = (lostAt[k] || 0) + 1; });
@@ -106,6 +106,7 @@ const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 const med = a => { if (!a.length) return '–'; const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
 const f1 = x => (Math.round(x * 10) / 10).toString();
 console.log(`Runs ${RUNS}, policy ${POLICY}${REQBQ != null ? `, reqBouquets ${REQBQ}` : ''}${BOUNTY ? `, bounty +${BOUNTY}` : ''}: won ${won}; defeats by round ${JSON.stringify(lostAt)}`);
+console.log(`Defeats by cause: ${JSON.stringify(why)}`);
 const allShops = res.flatMap(r => r.shops);
 console.log(`Shop spending: ${f1(avg(allShops))} bouquets per shop visit (median ${med(allShops)}), ${f1(avg(res.map(r => r.S.stats.spent)))} per run`);
 const cats = {}; res.forEach(r => Object.entries(r.S.stats.spentOn || {}).forEach(([k, v]) => { cats[k] = (cats[k] || 0) + v; }));
