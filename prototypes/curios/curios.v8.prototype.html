@@ -184,6 +184,14 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--giltl);out
 .poster .rq{flex:1;text-align:center;padding:7px 0 5px;border-radius:3px;background:rgba(255,255,255,.35);box-shadow:inset 0 -3px 0 var(--rc);cursor:help}
 .poster .rq b{display:block;font-family:var(--display);font-style:italic;font-weight:400;font-size:14px;color:var(--rc)}
 .poster .rq span{font-size:10.5px;color:#6b5a3a}
+.poster .rq b.ico{font-style:normal;font-size:21px;line-height:26px}
+.perf{font-size:24px;line-height:26px;cursor:help}.perf.off{filter:grayscale(.4)}
+.faces{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
+.ft{position:relative;width:26px;height:26px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--display);font-size:15px;color:#2a2030;box-shadow:inset 0 0 0 1px rgba(43,34,48,.35)}
+.ft.up{box-shadow:0 0 0 2px var(--velvet)}
+.ft.dorm{opacity:.35}
+.ft i{position:absolute;left:0;right:0;bottom:-3px;display:flex;justify-content:center;gap:2px}
+.ft i b{width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1px #fff}
 .poster .rule{background:rgba(140,28,54,.1);border-radius:4px;padding:5px 7px;font-size:13px;margin-top:6px}
 .poster .btn{margin-top:auto}
 .poster.skip{--pc:var(--snub)}
@@ -536,14 +544,15 @@ const power = d => POWER[dieSize(d)] ?? 0;
 const showing = d => d.faces[d.up];
 const val = f => f.tmpV ?? f.v;
 
-// ADR-0001: downgrade hides the lowest-value active faces; nothing is chosen or discarded.
+// ADR-0001, amended by DECISIONS round 21: downgrade hides the highest-value active faces,
+// so a decayed d6 reads 1 2 3 4; nothing is chosen or discarded.
 function downgrade(S, d) {
   if (dieSize(d) <= 4) {
     S.dice = S.dice.filter(x => x !== d);
     S.removed.push(d);
     return 'removed';
   }
-  const act = activeFaces(d).slice().sort((a, b) => val(a) - val(b));
+  const act = activeFaces(d).slice().sort((a, b) => b.v - a.v);
   const off = act.slice(0, 2);
   off.forEach(f => { f.on = false; });
   d.dormant.push(off.map(f => f.id));
@@ -1925,7 +1934,7 @@ function drawTable(dt) {
       g.strokeStyle = v.pick ? '#a8cc55' : '#f3d27d'; g.lineWidth = 3; g.shadowColor = v.pick ? '#a8cc55' : '#e8a92a'; g.shadowBlur = 14;
       g.beginPath(); g.ellipse(v.x, v.y, DIE_H * 1.25, DIE_H * 0.55, 0, 0, 7); g.stroke(); g.shadowBlur = 0;
     }
-    if (!v.anim && ui.phase !== 'title') {
+    if (!v.anim && ui.phase !== 'title' && d.extra) {
       g.font = 'italic 13px Didot, Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillStyle = d.extra ? 'rgba(200,200,220,.8)' : scoringPreview.includes(d.id) ? '#f3d27d' : 'rgba(240,226,191,.55)';
       g.fillText((d.extra ? 'extra ' : '') + 'd' + C.dieSize(d) + (d.traits.length ? ' ✦' : ''), v.x, v.y + DIE_H * 1.45);
@@ -1986,7 +1995,7 @@ function renderSide() {
   setText('bqV', S ? S.bouquets : '–');
   $('#roundV').innerHTML = S ? `${S.round}<small>/18</small>` : '–';
   $('#ovV').textContent = S ? S.stats.ovations : '–';
-  $('#protV').innerHTML = E ? (E.clean ? '<span style="color:var(--eclat)">clean so far</span>' : '<span style="color:#ff8f9c">no longer clean</span>') : '–';
+  $('#protV').innerHTML = E ? `<span class="perf${E.clean ? '' : ' off'}">${E.clean ? '🌹' : '🥀'}</span>` : '–';
 }
 function cardHTML(o) {
   return `<div class="band"></div><div class="ic">${esc(o.icon)}</div><div class="nm">${esc(o.name)}</div>${o.badge ? `<div class="badge">${o.badge}</div>` : ''}${o.st ? `<div class="st">${esc(o.st)}</div>` : ''}`;
@@ -2048,6 +2057,8 @@ function renderSleeves() {
   });
 }
 const TYPE_NAMES = { wish: 'Wish', heckle: 'Heckle', snub: 'Snub', scandal: 'Scandal' };
+// A star wished upon, a thrown tomato, a fan raised in disdain, the morning papers.
+const TYPE_ICONS = { wish: '🌟', heckle: '🍅', snub: '🪭', scandal: '📰' };
 const stamp = q => q.result === 'ok' ? `<div class="stamp ok">${q.via === 'claque' ? 'Claque' : q.via === 'mastery' || q.via === 'star' ? 'Mastery' : 'Fulfilled'}</div>` : q.result === 'ko' ? '<div class="stamp ko">Failed</div>' : q.result === 'saved' ? '<div class="stamp sv">Warded</div>' : q.result === 'unplayed' ? '<div class="stamp up">Unplayed</div>' : '';
 function reqTip(q, i) {
   const cov = S && C.masteryCovers(S, q);
@@ -2104,7 +2115,7 @@ function renderHint() {
     return;
   }
   if (ui.phase === 'choose' && ui.preview) {
-    h.innerHTML = `<span>Click dice to choose rerolls, then reroll or commit. The programme on the left shows what would score.</span>`;
+    h.innerHTML = `<span>Click dice to choose rerolls, then reroll or commit. Selected dice also become the targets of a Trick or an Alteration.</span>`;
     renderPreview();
     return;
   }
@@ -2134,9 +2145,14 @@ function dieTip(d) {
   const act = C.activeFaces(d), dorm = d.faces.filter(f => !f.on);
   const faceLine = f => `${C.val(f)}${f.tmpV != null ? ' (printed ' + f.v + ')' : ''}${f.traits.length ? ' ' + f.traits.map(t => C.FACE_TRAITS[t].name).join('+') : ''}`;
   const sf = C.showing(d);
-  return `<b class="h">${d.extra ? 'Extra plain d6' : 'Curio'}: d${C.dieSize(d)}, power ${C.power(d)}</b>` +
-    `<div>Showing ${d.hidden ? 'hidden' : faceLine(sf)}${sf.traits.map(t => `<div class="sub">${C.FACE_TRAITS[t].name}: ${esc(C.FACE_TRAITS[t].desc)}</div>`).join('')}</div>` +
-    `<div class="sub">Active faces: ${act.map(faceLine).join(', ')}</div>` + (dorm.length ? `<div class="sub">Dormant faces: ${dorm.map(faceLine).join(', ')}</div>` : '') +
+  const size = C.dieSize(d) || 4, mat = SIZEMAT[size] || SIZEMAT[6];
+  const tile = (f, on) => { const m = f.traits.find(t => TRAITMAT[t]); const bg = f.traits.includes('wild') && !m ? 'linear-gradient(135deg,#ff8a80,#ffd166,#8ee6a8,#6ab8ff,#c49bff)' : `linear-gradient(135deg,${(m ? TRAITMAT[m] : mat)[0]},${(m ? TRAITMAT[m] : mat)[1]})`;
+    return `<span class="ft${on ? '' : ' dorm'}${f === sf && !d.hidden ? ' up' : ''}" style="background:${bg}">${C.val(f)}${f.traits.length ? `<i>${f.traits.map(t => `<b style="background:${TRAITDOT[t]}"></b>`).join('')}</i>` : ''}</span>`; };
+  const traitsSeen = [...new Set(d.faces.flatMap(f => f.traits))];
+  return `<b class="h">${d.extra ? 'Extra plain d6' : 'Curio'}: d${size}, power ${C.power(d)}</b>` +
+    `<div class="faces">${act.slice().sort((a, b) => C.val(a) - C.val(b)).map(f => tile(f, true)).join('')}${dorm.map(f => tile(f, false)).join('')}</div>` +
+    `<div class="sub">Showing ${d.hidden ? 'a hidden face' : faceLine(sf)}.${dorm.length ? ' Faded faces are dormant until an upgrade.' : ''}</div>` +
+    traitsSeen.map(t => `<div class="sub"><b style="color:${TRAITDOT[t]}">●</b> ${C.FACE_TRAITS[t].name}: ${esc(C.FACE_TRAITS[t].desc)}</div>`).join('') +
     d.traits.map(t => `<div><b>${C.DIE_TRAITS[t].name}</b>: ${rich(C.DIE_TRAITS[t].desc)}</div>`).join('');
 }
 
@@ -2162,9 +2178,15 @@ cv.addEventListener('click', ev => {
   const d = dieAt(stagePoint(ev));
   if (!d) return;
   if (ui.armed) return pickForArmed(d);
-  const v = view(d); v.sel = !v.sel; v.sel ? sfx.select() : sfx.unselect();
+  const v = view(d); v.sel = !v.sel; v.selAt = performance.now(); v.sel ? sfx.select() : sfx.unselect();
   renderControls();
 });
+// Dice already selected, in the order they were clicked, become the Trick's or Alteration's targets.
+function takeSelection() {
+  const ids = playDice().filter(d => view(d).sel).sort((a, b) => view(a).selAt - view(b).selAt).map(d => d.id);
+  playDice().forEach(d => { view(d).sel = false; });
+  return ids;
+}
 
 // ---------------------------------------------------------------- tricks and alterations
 function disarm() { if (ui.armed) playDice().forEach(d => { view(d).pick = 0; }); ui.armed = null; renderTricks(); renderSleeves(); renderControls(); }
@@ -2174,9 +2196,12 @@ function armTrick(i) {
   disarm();
   const cost = C.trickCost(S, i);
   if (S.bouquets < cost) { flash(`This use costs ${cost} bouquets; you hold ${S.bouquets}.`); return; }
+  const sel = takeSelection();
   ui.armed = { kind: 'trick', slot: i, picks: [] };
-  playDice().forEach(d => { view(d).sel = false; });
   renderTricks(); renderControls();
+  const id = S.tricks[i].id;
+  if (id === 'whistle') return;
+  sel.slice(0, id === 'nudge' ? 1 : 2).forEach(x => { const d = dieById(x); if (d && ui.armed) pickForArmed(d); });
 }
 function armAlt(i) {
   if (ui.phase !== 'choose' || ui.lock) return;
@@ -2189,9 +2214,10 @@ function armAlt(i) {
   }
   if (ui.armed && ui.armed.kind === 'alt' && ui.armed.sleeve === i) return disarm();
   disarm();
+  const sel = takeSelection();
   ui.armed = { kind: 'alt', sleeve: i, picks: [] };
-  playDice().forEach(d => { view(d).sel = false; });
   renderSleeves(); renderControls();
+  sel.slice(0, C.ALTERATIONS[S.sleeves[i]].max).forEach(x => { const d = dieById(x); if (d) pickForArmed(d); });
 }
 function pickForArmed(d) {
   const A = ui.armed, v = view(d);
@@ -2256,11 +2282,12 @@ function renderPreview() {
   $('#figRows').innerHTML = '';
   const cas = $('#cascade'); cas.classList.add('preview');
   setText('comboName', p.name);
-  p.figs.forEach((f, fi) => { const el = addRow({ fi, name: f.name, type: f.type, A: f.A, E: f.E, lvl: f.lvl, streak: f.streak }); if (fi === p.lead) el.classList.add('lead'); });
-  setText('ensV', '×' + p.ens); setText('eclV', '×' + fx(p.ecl));
-  setText('turnTotal', fmt(p.total));
+  // Figures at their base value only: dice, Charms, Ensemble and Éclat are counted on commit.
+  p.events.filter(e => e.t === 'fig').forEach(e => addRow(e));
+  setText('ensV', '–'); setText('eclV', '–');
+  setText('turnTotal', '?');
   $('#reqLine').innerHTML = reqVerdict(p);
-  cas.classList.toggle('flare', p.total >= E.goal - E.score && p.total > 0);
+  cas.classList.remove('flare');
 }
 async function newTurn() {
   ui.phase = 'rolling'; ui.preview = null; clearCascade();
@@ -2431,7 +2458,7 @@ function heckleChoice() {
   return new Promise(res => {
     const E = S.enc;
     const rainy = C.copies(S, 'rainy') > 0 && !E.rainyUsed && S.bouquets >= 5;
-    const o = showOverlay(`<h2>Heckled</h2><p class="lede">The crowd jeers. Choose the die that decays: it loses its two lowest active faces, which go dormant. A d4 is destroyed.</p>
+    const o = showOverlay(`<h2>Heckled</h2><p class="lede">The crowd jeers. Choose the die that decays: it loses its two highest active faces, which go dormant. A d4 is destroyed.</p>
       <div class="chips">${S.dice.map(d => `<button class="choice" data-id="${d.id}"><b>${dieLabel(d)}</b>${C.dieSize(d) <= 4 ? '<span style="color:#ff8f9c">destroyed</span>' : 'becomes d' + (C.dieSize(d) - 2)}<div class="muted" style="font-size:12px">${esc(C.describeDie(d))}</div></button>`).join('')}</div>
       ${rainy ? '<div class="center"><button class="btn gilt" data-rainy style="display:inline-flex">Rainy Day<small>pay 5 bouquets instead</small></button></div>' : ''}`);
     const finish = async choice => {
@@ -2605,7 +2632,7 @@ function goRound() {
     <div class="gl"><span>Goal</span><span>Overflow goal</span></div><div class="gv"><span>${fmt(e.goal)}</span><span>${fmt(e.overflowGoal)}</span></div>
     <div class="meta">Bounty <b>${e.bounty}</b> bouquets. Overflow prize: ${esc(C.prizeText(e.prize))}.</div>
     ${e.rule ? `<div class="rule"><b class="it">${C.RULE[e.rule].name}</b>: ${esc(C.RULE[e.rule].desc)}</div>` : ''}
-    <div class="reqs">${e.requests.map((q, k) => `<div class="rq" data-rq="${i}.${k}" style="--rc:var(--${q.type})"><b>${TYPE_NAMES[q.type]}</b><span>${k + 1}</span></div>`).join('')}</div>
+    <div class="reqs">${e.requests.map((q, k) => `<div class="rq" data-rq="${i}.${k}" style="--rc:var(--${q.type})"><b class="ico">${TYPE_ICONS[q.type]}</b><span>${k + 1}</span></div>`).join('')}</div>
     <button class="btn velvet" data-go="${i}">Perform the ${esc(e.name)}</button></div>`;
   const skip = off.favour ? `<div class="poster skip"><h3>Skip</h3><p class="meta" style="font-size:14px;margin-top:10px">Skip this round for its Favour. You forgo the bounty and the shop.</p>
     <div class="rule" style="margin-top:12px"><b class="it">${esc(C.FAVOURS[off.favour].name)}</b>: ${esc(C.FAVOURS[off.favour].desc)}${S.favourDouble ? ' <b>Doubled.</b>' : ''}</div>
@@ -2678,6 +2705,7 @@ function figuresModal() {
 // ---------------------------------------------------------------- wiring
 $('#rerollBtn').onclick = doReroll;
 $('#commitBtn').onclick = doCommit;
+hoverTip($('#protV').parentElement, () => { const E = S && S.enc; return `<b class="h">Performance</b>${!E ? 'Shown during an encounter.' : E.clean ? '🌹 Clean so far: every played request was answered or warded. Clear the encounter like this for an Ovation.' : '🥀 No longer clean: a request failed without a ward. No Ovation this encounter.'}`; });
 $('#figBtn').onclick = () => { if (ui.phase === 'scoring') return; figuresModal(); };
 $('#nbBtn').onclick = () => window.CuriosNotebook.open();
 $('#sndBtn').onclick = () => { settings.sound = !settings.sound; setText('sndBtn', settings.sound ? 'Sound on' : 'Sound off'); ensureAudio(); };
@@ -2711,7 +2739,7 @@ requestAnimationFrame(frame);
 // Page actions the notebook and walkthroughs drive.
 window.CuriosPage.actions = {
   startRun, goRound, beginEncounter, newTurn, doReroll, doCommit, renderAll, refreshPreview, showShop, hideOverlay, hideScreen, titleScreen, processPending,
-  selectDice(ids) { playDice().forEach(d => { view(d).sel = ids.includes(d.id); }); renderControls(); },
+  selectDice(ids) { playDice().forEach(d => { const v = view(d); v.sel = ids.includes(d.id); v.selAt = ids.indexOf(d.id); }); renderControls(); },
   useTrickNow(slot, args) { const err = C.useTrick(S, slot, args); if (err) { flash(err); return err; } playDice().forEach(d => { const v = view(d); v.slots[v.upSlot] = d.up; }); (args.die ? [args.die] : [args.dst, args.a, args.b]).forEach(id => { const d = id != null && dieById(id); if (d) view(d).pop = 1; }); sfx.xmult(0); renderAll(); refreshPreview(); return null; },
   resetStage() { views.clear(); ghosts = []; clearCascade(); },
   setTint: setStageTint, disarm, flash,
@@ -2865,7 +2893,7 @@ const hooks = {};
 const dieAt = i => P.S.dice[i].id;
 const rollNext = vals => { P.S.forced = vals.slice(); P.ui.hintText = ''; return A().newTurn(); };
 const SCEN = [
-  { title: 'Full house', desc: 'Five d6s land 5 5 5 2 2. Before you commit, the programme on the left previews the combination, dimmed. Three 5s score (30 + 15 Applause) × 3 Encore = 135. The Pair of 2s scores (10 + 4) × 2 = 28. Ensemble ×2 and Éclat ×1 give 326, the worked example from the ledger. Every die scores, so Momentum follows.',
+  { title: 'Full house', desc: 'Five d6s land 5 5 5 2 2. Before you commit, the programme on the left previews the combination and its figures at base value, dimmed; the total is counted on commit. Three 5s score (30 + 15 Applause) × 3 Encore = 135. The Pair of 2s scores (10 + 4) × 2 = 28. Ensemble ×2 and Éclat ×1 give 326, the worked example from the ledger. Every die scores, so Momentum follows.',
     steps: [
       ['Set the scene: five d6s land 5 5 5 2 2', () => fixture({ dice: [6, 6, 6, 6, 6], forced: [5, 5, 5, 2, 2] })],
       ['Commit the turn', () => A().doCommit()],
@@ -2876,7 +2904,7 @@ const SCEN = [
       ['Set the scene: one die of each size', () => fixture({ dice: [4, 6, 8, 10, 12], forced: [3, 5, 7, 9, 11] })],
       ['Reroll them all to watch them tumble', () => { P.S.forced = []; A().selectDice(P.S.dice.map(d => d.id)); A().doReroll(); }],
     ] },
-  { title: 'Heckle, decay, upgrade', desc: 'Turn 1 carries a Heckle asking for a Straight, and you hold no Parasol. The dice land 1 1 3 6, so the Pair of 1s misses it. You choose which die decays: its two lowest faces go dormant, not discarded (ADR-0001), and the cube becomes a tetrahedron. An upgrade then reactivates those exact faces.',
+  { title: 'Heckle, decay, upgrade', desc: 'Turn 1 carries a Heckle asking for a Straight, and you hold no Parasol. The dice land 1 1 3 6, so the Pair of 1s misses it. You choose which die decays: its two highest faces go dormant, not discarded (ADR-0001), so the cube becomes a tetrahedron reading 1 2 3 4. An upgrade then reactivates those exact faces.',
     steps: [
       ['Set the scene: a Heckle wants a Straight; dice land 1 1 3 6', () => fixture({ forced: [1, 1, 3, 6], requests: [{ type: 'heckle', need: parts(STR) }] })],
       ['Commit: the Heckle fails', () => A().doCommit()],
@@ -2911,10 +2939,10 @@ const SCEN = [
       ['Continue: the Ovation offers its choice', () => { const b = hooks.cashout && hooks.cashout.querySelector('[data-next]'); if (b) b.click(); }],
       ['Choose two die upgrades', () => hooks.ovation && hooks.ovation('upgrades')],
     ] },
-  { title: 'Charm order', desc: 'Loaded Die adds +0.5 Éclat and Quintessence multiplies Éclat by 3 on four of a kind. With Loaded Die first: (1 + 0.5) × 3 = 4.5, and the programme previews 2,394. Swap them and it becomes 1 × 3 + 0.5 = 3.5, previewing 1,862. A fifth die sits out, so Momentum stays quiet.',
+  { title: 'Charm order', desc: 'Loaded Die adds +0.5 Éclat and Quintessence multiplies Éclat by 3 on four of a kind. With Loaded Die first: (1 + 0.5) × 3 = 4.5, and the turn scores 2,394. Swapped, it becomes 1 × 3 + 0.5 = 3.5 and would score 1,862. The programme previews only the figures, so the total shows on commit; restart and commit after one swap to see 1,862. A fifth die sits out, so Momentum stays quiet.',
     steps: [
       ['Set the scene: Loaded Die, then Quintessence; 4 4 4 4 1', () => fixture({ dice: [6, 6, 6, 6, 6], charms: ['loaded', 'quint'], forced: [4, 4, 4, 4, 1] })],
-      ['Swap the two Charms and read the preview', () => { C.moveCharm(P.S, 0, 1); C.log(P.S, 'Walkthrough: Quintessence now triggers before Loaded Die.'); A().renderAll(); A().refreshPreview(); }],
+      ['Swap the two Charms', () => { C.moveCharm(P.S, 0, 1); C.log(P.S, 'Walkthrough: Quintessence now triggers before Loaded Die.'); A().renderAll(); A().refreshPreview(); }],
       ['Swap them back', () => { C.moveCharm(P.S, 0, 1); C.log(P.S, 'Walkthrough: Loaded Die triggers first again.'); A().renderAll(); A().refreshPreview(); }],
       ['Commit and watch Éclat build', () => A().doCommit()],
     ] },

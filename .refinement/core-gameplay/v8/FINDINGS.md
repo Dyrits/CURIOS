@@ -19,7 +19,7 @@ Rules (DECISIONS rounds 15 to 20):
 Interface (V7 playtest points 1 and 3 to 7):
 
 - Posters show the six requests as coloured type chips in turn order, with full text, depth and bonus on hover. Goal, Overflow goal, bounty and prize stay in full.
-- Before commitment, the programme previews the combination dimmed, with its figures, Ensemble, Éclat, total and a line saying what happens to the request. The Commit button and the hint no longer carry it.
+- Before commitment, the programme previews the combination dimmed, with its figures and a line saying what happens to the request. The Commit button and the hint no longer carry it. The first build also previewed Ensemble, Éclat and the total; playtest point 3 below removed them.
 - The top row has no frames and no empty slots. Charms, Parasol and Safety net tokens, Tricks and Sleeves appear as they are gained.
 - The request strip shows the current request in full and the others by type and turn number, with details on hover and a stamp once played.
 - Each die size has its own solid: a bone tetrahedron, the ivory cube, a jade octahedron, a lapis trapezohedron and a gilt dodecahedron. Solids other than the cube show numerals, with 6 and 9 underlined.
@@ -28,8 +28,8 @@ Interface (V7 playtest points 1 and 3 to 7):
 
 ## Verified
 
-- All 14 walkthroughs ran in headless Comet over the DevTools protocol. Results matched their descriptions, with no console errors:
-  - the full house still scores 326, and the Charm-order preview reads 2,394;
+- All 14 walkthroughs ran in headless Comet, again after the playtest fixes, over the DevTools protocol. Results matched their descriptions, with no console errors:
+  - the full house still scores 326, and the Charm-order turn scores 2,394;
   - Patient Hands' Parasol shelters the same turn's Heckle, and a held Safety net keeps a Snub's score;
   - Pair at one star answers a Snub for "a Pair" on a roll of 1 3 5 6;
   - Pair at 11 scorings earns its second star by scoring and answers "two Pairs" on the spot;
@@ -78,6 +78,8 @@ A request for "a Straight" counts any straight figure's stars, but each straight
 
 These readings rest on provisional numbers and a naive bot. They are not proposals.
 
+The tables above predate the playtest fix to downgrades (DECISIONS round 21). Rerun afterwards at 2 bouquets per request, the bot won 106 runs instead of 110. It spent 103 bouquets per run, collected 95 for unplayed requests, and earned an Ovation in 53% of cleared encounters, 67% of them from turn-1 finishes. The patterns hold.
+
 ## Assumptions made for the prototype
 
 - A request part is answered by Mastery through any figure that satisfies it. "A Pair" counts Pair, Three, Four, Five and Six of a kind, and "a Straight" any straight. The best star count among them counts.
@@ -98,6 +100,20 @@ These readings rest on provisional numbers and a naive bot. They are not proposa
 - Scandal effects.
 - The concrete request pool per depth (above).
 - Overflow-specific Charms, and the Belle Époque naming pass for Charms.
+
+## Playtest feedback, 2026-09-26
+
+The user's first look at V8. The user finds much of the interface ugly and expects a broader rework; that is acceptable for a prototype. The minor fixes below went in the same day.
+
+1. **Encounter choice: icons for requests.** The poster chips named the request type in words. *Fixed*: each chip shows an icon above its turn number: a star for a Wish, a thrown tomato for a Heckle, a raised fan for a Snub, a newspaper for a Scandal. The chip colours and the hover text are unchanged. The request strip above the stage still names types in words.
+2. **A decayed d6 should read 1 2 3 4.** The user drops the idea of keeping the highest values. *Fixed*: a downgrade now hides the two highest active faces, so a decayed d6 becomes a d4 [1 2 3 4] with 5 and 6 dormant. An upgrade restores them. Recorded as DECISIONS round 21, with ADR-0001 amended and CONTEXT's Die downgrade updated.
+3. **The preview gave the total away.** Showing the combination in the programme is welcome, but showing its total loses the moment of counting on commit. *Fixed*: the preview lists the combination and its figures at base Applause × Encore. Ensemble and Éclat show "–" and the total "?". The glow that marked a goal-reaching roll is gone. The request line stays.
+4. **No size label under the dice.** The solid already shows it. *Fixed*: only Sixth Die's extra die keeps a label.
+5. **Hovering a die should show all its faces, as in Loaded.** *Fixed*: the tooltip draws every face as a small tile in the die's material, or its trait's. Traits show as coloured dots, the showing face is outlined, dormant faces are faded, and each trait present is explained below.
+6. **The Performance box should be an icon.** *Fixed*: a rose while the performance is clean, a wilted rose once it is not, with the explanation on hover.
+7. **Nudge should act on the selected die.** *Fixed*: dice already selected, in click order, become the targets of the Trick or Alteration you click next. With a die selected, Nudge goes straight to the direction buttons. Echo and Exchange with two dice selected apply at once, and an Alteration takes up to its maximum.
+
+To rework later: the interface overall, in particular the top row, the request strip and the programme's layout.
 
 ## Questions for the playtest
 

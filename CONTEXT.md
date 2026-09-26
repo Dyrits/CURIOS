@@ -30,7 +30,7 @@ A d4 contributes no Applause from its face but may still contribute acquired bon
 An increase in an individual die's face count and power along d4 → d6 → d8 → d10 → d12. Dice in the same pool can have different upgrade levels. If the die previously held a face at the new size, that exact physical face reactivates with its original value and traits; otherwise a new face is created.
 
 **Die downgrade**:
-A reduction of an individual die's face count and power by one size step, deactivating its lowest-value physical faces automatically. Deactivated faces are not destroyed; see Face trait. There is no player choice of which faces to keep.
+A reduction of an individual die's face count and power by one size step, deactivating its highest-value physical faces automatically, so a decayed d6 reads 1 2 3 4. Deactivated faces are not destroyed; see Face trait. There is no player choice of which faces to keep.
 _Avoid_: Decay (use it only for the Heckle penalty that causes a downgrade).
 
 **Removed die**:

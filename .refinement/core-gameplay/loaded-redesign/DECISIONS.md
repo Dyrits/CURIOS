@@ -206,3 +206,9 @@ Balatro reference given to the user (from the assistant's knowledge, not checked
 5. **Depth** names a request's level: General, Qualified, Exact.
 
 The design questions raised by the V7 playtest (point 2 and the Favour list) are covered.
+
+## Round 21, 2026-09-26: V8 playtest
+
+1. **A downgrade hides the highest active faces**, so a decayed d6 reads 1 2 3 4. The user drops the idea of keeping the highest values. This amends ADR-0001, which hid the lowest; faces still go dormant and return on upgrade.
+
+The interface points from the same playtest are in the [V8 findings](../v8/FINDINGS.md), "Playtest feedback".
