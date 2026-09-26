@@ -18,7 +18,7 @@ Everything it implements is already decided and written down; read these, not th
 
 Inspiration: [Loaded](https://dyrits.github.io/AI-XPERIENCE/pages/loaded.html), also at `/Volumes/APFS-G-DRIVE/Codelab/Dyrits/AI-XPERIENCE/pages/loaded.html`.
 
-Work is on branch `refinement/loaded-redesign`, commit `c6f871e` plus this handoff. Nothing was pushed or merged.
+Work is on `main`, commit `c6f871e` plus this handoff, pushed to `origin/main`.
 
 ## What the user asked of V7
 
