@@ -18,7 +18,7 @@ The [brief](../../.refinement/core-gameplay/v5/BRIEF.md) states the experiment.
 The [playtest issue](../../.refinement/core-gameplay/v5/issues/01-playtest-encounter-v5.md) points to the prototype and verification goal.
 The runnable artifact is [curios.v5.prototype.html](../../prototypes/curios/curios.v5.prototype.html).
 
-Work remains on branch `prototype/encounter-v5`.
+Work was captured on branch `prototype/encounter-v5`; those commits are now on `main`, and the branch no longer exists locally or on `origin` (corrected 2026-09-26).
 The implementation and notes are captured in these commits:
 
 - `efc582c` adds four starting dice, one optional Overflow turn, sorting, direct Break allocation, and clearer shop targets.
@@ -89,7 +89,7 @@ The exact reproduction and fix are recorded in the findings section linked above
 
 ## Focus for the next session
 
-Use the explicitly requested grill-with-documentation skill at /Users/dgerrits/.agents/skills/grill-with-documentation/SKILL.md.
+Use the explicitly requested grill-with-documentation skill at ~/.agents/skills/grill-with-documentation/SKILL.md (path corrected 2026-09-26).
 It composes grilling and domain-modeling; load both through the available skill-reading mechanism.
 The interview is for the next session, not an unfinished interview from this one.
 Keep rounds small and concrete, as requested in the earlier refinement.

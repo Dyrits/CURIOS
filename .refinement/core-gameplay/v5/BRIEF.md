@@ -1,7 +1,7 @@
 # V5 encounter prototype
 
 Status: draft experiment, authorized by the user's request to "prototype a v5" on 2026-09-23.
-Capture branch: `prototype/encounter-v5`.
+Capture branch: `prototype/encounter-v5`, since integrated into `main`.
 
 Does one commitment, individual face × power scoring with per-turn streaks, and the choice to stay under escalating intents make the redesigned encounter worth playing across a journey?
 
