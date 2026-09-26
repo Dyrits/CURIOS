@@ -31,11 +31,28 @@ V9 follows C because it was the most legible in screenshots: nothing overlaps, a
 
 ## Interface
 
-To be completed once the V9 restyle is verified.
+V9's page follows mock-up C on the playable game:
+
+- A run line of 18 dots runs across the top, with each Jury and the Academy larger and the current round marked. The next Jury rule is named beside it.
+- The performance line below it shows the six requests as glyphs, labelled and stamped once played. The current request opens into its text, depth, printed Mastery with the act's scorings so far, and its bonus and penalty. It replaces V8's request cards.
+- The score is a large number with a vertical goal bar on the left. The right column holds the rerolls as dots, the Parasols and Safety nets, the Tricks with their Strain and the Sleeves.
+- The Charms line up along the bottom left in slot order and still drag to reorder. The programme and the round Commit disc sit on the bottom right.
+- The encounter choice, the Bow or Curtain call choice, the shop (one line per kind of ware) and every dialog use the same style. No emoji remains in the page.
+- A gear opens the settings menu, with the dice as solids or flat shapes (kept in the address as `?dice=`), sound, the Acts table and the notebook.
+
+A subagent built the restyle and stalled before its own checks. The build was taken over as it stood and checked as below. The only change after that lets labels on the performance line wrap to two lines, because long compound names were cut short. Shop descriptions still stop after two lines with an ellipsis. A third line pushed a Buy button into the next row.
 
 ## Verified
 
-To be completed once the V9 restyle is verified. Before the restyle, with V8's look:
+After the restyle, in headless Comet:
+
+- The rules model script is byte-for-byte the one the bot runs.
+- All 14 walkthroughs finished every step without console errors.
+- The automated player finished three runs at a goal scale of 0.3 without errors.
+- Screenshots of the title, performance, Bow or Curtain call, cash-out, shop, encounter choice and settings menu, with both dice settings, showed no overlap apart from the wrapped labels noted above.
+- Sound was not verified; the headless browser has no audio output.
+
+Before the restyle, with V8's look:
 
 - All 14 walkthroughs ran in headless Comet over the DevTools protocol without console errors. The new "Curtain call and Ovation" walkthrough scores a turn-1 goal, calls the curtain, answers five Wishes, earns the Ovation and replaces a die in a full pool. "Bow after an early finish" bows on turn 1 and earns neither an Ovation nor pay for unplayed requests.
 - An automated player clicked through three runs at a goal scale of 0.3. It saw the Bow or Curtain call dialog 14 times, 38 shops, 18 encounter choices, Heckles, Momentum, act levels and a Jury, with no errors. It never earned an Ovation, so the walkthrough is the only check of the Ovation and die placement dialogs.
