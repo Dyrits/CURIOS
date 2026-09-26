@@ -64,15 +64,15 @@ Rarity: C Common, U Uncommon, R Rare, with Loaded's coin price.
 
 | V5 Charm | Verdict | Curios effect |
 | --- | --- | --- |
-| Soft Landing | Keep | Each Three of a kind grants 1 Block |
+| Soft Landing | Keep | A Three of a kind grants 1 Safety net, once per encounter |
 | Double Take | Keep, Rare | Any even-sized n of a kind also counts as n ÷ 2 Pairs for Ensemble and Pair effects: four as two, six as three, eight as four |
 | Polished Edges | Keep | +1 Encore to a figure for each of its dice rerolled this turn |
-| Patient Hands | Keep | 1 Block if no die was rerolled this turn |
+| Patient Hands | Keep | 1 Parasol if no die was rerolled this turn, once per encounter |
 | Steady Hand → Sleight | Keep, renamed | The first Trick use each encounter does not raise Strain |
 | Improvisation | Keep | A die targeted by a Trick this turn doubles its face × power |
 | Slow Sap | Drop | Breaking dice no longer exist |
 | Empty Chair | Keep | +2 Encore to every figure per removed die |
-| Aftercare | Keep | The first failed Heckle each encounter grants 1 Aegis after it resolves |
+| Aftercare | Keep | The first failed Heckle each encounter grants 1 Parasol after it resolves |
 | Rainy Day | Keep | Once per encounter, pay 5 coins instead of a Heckle's decay |
 | Working Capital | Keep | +0.1 Éclat per 10 coins held |
 | Nest Egg | Keep | Reserve 1 shop offer across refreshes |
@@ -105,7 +105,7 @@ Loaded's enhancements merged with V5's face traits.
 | Wild | Loaded | Counts as any value in the automatic search |
 | Steel | Loaded | ×1.5 Éclat while this face shows but does not score |
 | Etched | V5 | Counts twice toward its figure's Mastery |
-| Sheltering | V5 | Its figure grants 1 Block |
+| Sheltering | V5 | Its figure grants 1 Parasol, once per encounter |
 | Sprouting | V5 | Dropped: Eager covers it |
 | Lucky Seed | V5 | Dropped: its Momentum credit no longer exists |
 
@@ -185,3 +185,24 @@ Batch 2 is approved as drafted, including Sleight allowing two free Trick uses p
 
 Batch 1 is approved with these changes: Third Hand becomes Another Hand, Rare, 10 coins; Blackjack pays ×21 Éclat because a total of exactly 21 is very hard; "final turn" means turn 6 only.
 Resolved open questions: hand-wide Applause and Encore go to the lead figure; Weighted Soul turns the lowest active face into the highest; Double Take stays as a Rare exception extended to every even-sized n of a kind; Charm fusion is deferred; figure Charms multiply with Ensemble uncapped for the prototype.
+
+## Batch 9: Favours and skip rewards, 2026-09-26
+
+Decided in DECISIONS rounds 16 and 17. Favours are drawn at random for each skippable round without repetition within a cycle, stack across consecutive skips, and never pay bouquets.
+
+| Favour | Origin (Balatro Tag) |
+| --- | --- |
+| A free Alteration, 1 chosen from 2 | Charm Tag |
+| A figure level, 1 chosen from 3 | Orbital Tag |
+| +2 rerolls in the next encounter | Juggle Tag |
+| A permanent d6, while below 12 dice | — |
+| A die upgrade on a chosen die | — |
+| A Claque | — |
+| Next shop: one Charm offer is free | Uncommon and Rare Tags |
+| Next shop: refreshes are free | D6 Tag |
+| Redraw the upcoming Jury rule (never the Academy) | Boss Tag |
+| The next Favour is doubled | Double Tag |
+
+| Charm | R | Effect | Origin |
+| --- | --- | --- | --- |
+| Stage Door | U | ×(1 + 0.25 per round skipped this run) Éclat | Balatro's Throwback |

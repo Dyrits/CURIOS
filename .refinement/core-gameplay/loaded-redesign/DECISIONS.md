@@ -145,3 +145,64 @@ The user played V6 (on the unmerged `origin/prototype/animated-v6`): mostly visu
 4. **Goals** are adjustable prototype controls, starting from Loaded's growth curve over 18 rounds with Matinée ×1, Soirée ×1.5, Gala ×2, and Jury ×2.5.
 
 The design tree is covered; the user confirmed moving on to a commit, a handoff, and then the V7 prototype.
+
+## Round 15, 2026-09-26: V7 playtest feedback
+
+Opened after the first V7 playtest ([findings](../v7/FINDINGS.md), "Playtest feedback").
+
+1. **Unplayed turns, open.** The user leans toward request bonuses that only matter within the encounter, so that finishing early loses nothing permanent, but is unsure. Pay for unused turns stays open.
+2. **Ovation, open.** Finishing early is hard to balance against a cumulative count. The user suggested rewarding a streak of six fulfilled requests without a failure instead, or another system.
+3. **Penalties of unplayed requests, open**; the user asked for a better system.
+4. **Favour pool, open**; the user asked how Balatro handles skip rewards.
+5. **Favours are drawn at random** for each skippable round, without repetition within a cycle.
+6. **Encounter posters show requests by type**, in turn order, with full text and bonus on hover; goal, Overflow goal, bounty and Overflow prize stay in full. This revises round 13, answer 1, and matches the request strip (playtest point 5).
+
+## Round 16, 2026-09-26
+
+Balatro reference given to the user (from the assistant's knowledge, not checked against a source): skipping a Small or Big Blind forgoes its cash and shop for the Tag it shows; Tags stack, and about half of them improve the next shop. Beating a blind early pays $1 per unused hand.
+
+1. **Request bonuses last for the rest of the encounter** (option B), such as rerolls or Aegis, rather than adding to the fulfilling turn's score. The user finds Block weak next to Aegis. Open: whether Block is retired, and whether requests still offer Mastery progress.
+2. **Every request pays 2 bouquets when fulfilled**, besides its printed bonus. Each request left unplayed when the goal is reached pays its 2 bouquets too. This settles pay for unused turns (round 2, answer 4).
+3. **Ovation becomes a clean performance**: an encounter in which every played request is fulfilled earns an Ovation, which adds a permanent d6. The cumulative count of six is dropped. To be tried as is first.
+4. Streak variant not adopted; nothing to decide.
+5. **Favour pool, all ten**: a free Alteration (1 of 2), a figure level (1 of 3), +2 rerolls next encounter, a permanent d6, a die upgrade, 1 Aegis, a free Charm offer in the next shop, free refreshes in the next shop, a redraw of the upcoming Jury rule (never the Academy), and a doubled next Favour. Favours stack across consecutive skips and never pay bouquets.
+6. **A Charm paying per skipped round** is wanted; its effect is still to set.
+
+## Round 17, 2026-09-26
+
+1. **Requests no longer offer Mastery progress**; Mastery comes from scoring alone. The user proposed Mastery tiers that unlock figure-specific effects, for example a mastered Pair automatically fulfilling requests that involve a Pair. Open: tiers and effects.
+2. **Aegis needs another name**; in the user's words it is "just a way to not be affected by a request". Its reshaping continues in answer 5.
+3. **Request bonuses**: Heckles, Snubs and Scandals offer +1 reroll or −1 Strain on a Trick; Wishes offer +2 rerolls, one unit of protection, or a free Alteration if a Sleeve is empty. Every fulfilled request also pays 2 bouquets. To be reworked further later.
+4. **Economy check**: the 2 bouquets per request and the bounty become tuning controls in the next prototype, and the balance bot runs again to judge them.
+5. **Clean performance**: a failed Wish breaks it; a failure absorbed by protection does not. The user proposed splitting protection into kinds: one that stops a die from decaying, one that blocks a Snub, and an Alteration-like item that fulfils a request without the combination. Open: the exact set, including the user's "automatic bonus", and names.
+6. **Ovation offers a choice of three**: 6 bouquets, a new d6 (unless the pool holds 12 dice), or 2 die upgrades.
+7. **Finishing on turn 1 counts as a clean performance** for now, though the user suspects it is too easy; to watch in playtest.
+8. **Stage Door**, Uncommon Charm: ×(1 + 0.25 per round skipped this run) Éclat, after Loaded's Throwback.
+
+## Round 18, 2026-09-26
+
+1. **Three protection kinds replace Block and Aegis**: a Heckle ward, a Snub ward, and an item that fulfils a request without the combination, paying its bouquets and bonus. Scandals get no ward; the fulfil item covers them.
+2. **The two wards are counters spent automatically** and last until used; **the fulfil item sits in a Sleeve** and is used before commitment.
+3. **Names: Parasol** (Heckle ward), **Safety net** (Snub ward), **Claque** (fulfil item).
+4. **Conversions**, each at most once per encounter: Soft Landing grants a Safety net; Patient Hands, Sheltering and Aftercare grant a Parasol. A Wish's protection bonus names its ward; the protection Favour becomes a Claque.
+5. **Mastery has three levels only**, shown as stars on the figure. The Signature tier is dropped.
+6. **Mastery fulfils requests by depth**: each star lets the figure fulfil harder requests naming it without the roll. Open: the exact mapping and thresholds.
+7. **Bought figure levels do not count toward Mastery.**
+
+## Round 19, 2026-09-26
+
+1. **Requests are ranked on three levels**, matching the three stars: General ("include a Pair"), Qualified (a size or a count, such as "a Straight of 5" or "two Pairs") and Exact (named values, such as "a Pair of 5s"). A figure fulfils requests naming it up to its star count. This replaces the four-level ramp of round 13, answer 2; where compound requests go is open.
+2. **Star thresholds**: 12/24/36 or 6/12/24 scorings of the figure, to choose.
+3. **Stars do not add figure levels** (option B), to keep Mastery from giving too much power. Figure levels come only from the shop and Favours.
+4. **Mastery fulfilment counts fully**: bouquets, bonus and clean performance. A request already covered by Mastery shows as complete as soon as its turn begins, and a request is fulfilled if the turn's scoring brings its figure to the needed star.
+5. **Nothing is spent** on a request Mastery fulfils; a held Claque stays unusable on that turn.
+
+## Round 20, 2026-09-26
+
+1. **Compound requests take the depth of their hardest part** and appear only from cycle 2; Mastery fulfils one only when each named figure has the stars its part needs.
+2. **Requests naming no figure** ("two figures", "at least 4 dice score") stay as a small share at Qualified and Exact depth; only the roll or a Claque fulfils them.
+3. **Depth by cycle**: cycle 1 mostly General with some Qualified; cycle 2 mostly Qualified with some General and Exact; cycle 3 mostly Exact with some Qualified. A Gala draws toward its cycle's harder end, a Matinée toward the easier. The mix is a tuning control.
+4. **Star thresholds: 6, 12 and 24 scorings** of the figure, as a tuning control.
+5. **Depth** names a request's level: General, Qualified, Exact.
+
+The design questions raised by the V7 playtest (point 2 and the Favour list) are covered.

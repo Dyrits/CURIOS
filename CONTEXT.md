@@ -113,11 +113,11 @@ _Avoid_: multiplicator, global Mult.
 The count of preceding consecutive turns in which a figure scored, resetting on a turn without that figure or at a new encounter. Each step adds 2 to that figure's Encore.
 
 **Figure level**:
-A run-long raise of a figure's base Applause and Encore, gained through Mastery or bought in the shop. Every combination containing that figure benefits.
+A run-long raise of a figure's base Applause and Encore, bought in the shop or granted by a Favour. Every combination containing that figure benefits.
 _Avoid_: Combination level, Combination progression.
 
 **Mastery**:
-A figure level earned automatically each time that figure has scored six more times during the run.
+A figure's standing with the crowd, shown as up to three stars earned after 6, 12, and 24 scorings of that figure during the run. Each star lets the figure fulfil one more depth of request naming it without the roll: General, then Qualified, then Exact. A request so covered shows as complete when its turn begins. Mastery adds no figure level, and bought levels do not count toward it.
 
 **Momentum**:
 A once-per-turn reward earned when every die in the pool scores in the turn's combination, resolved at turn end. It offers a permanent-die upgrade or a revival, or 4 bouquets when neither is possible.
@@ -126,8 +126,12 @@ _Avoid_: Growth.
 ### The crowd
 
 **Request**:
-The crowd's single demand for a turn, such as "the combination should include a straight", fixed in advance by the encounter and shown in full, with the other five, before the encounter is chosen. The scored combination fulfils it or not automatically. Every request prints the bonus it pays when fulfilled.
+The crowd's single demand for a turn, such as "the combination should include a straight", fixed in advance by the encounter and shown by type, with the other five in turn order, before the encounter is chosen; its full text and bonus show on hover. The scored combination fulfils it or not automatically. A fulfilled request pays 2 bouquets and the bonus it prints, which lasts for the rest of the encounter, such as a reroll. Requests left unplayed when the goal is reached pay their 2 bouquets as well.
 _Avoid_: Expectation, Intent.
+
+**Depth**:
+How demanding a request is for the figure it names: General ("include a Pair"), Qualified, with a size or count ("a Straight of 5", "two Pairs"), or Exact, with named values ("a Pair of 5s"). A compound request takes the depth of its hardest part. Deeper requests dominate later cycles and harder encounters.
+_Avoid_: request level, tier.
 
 **Wish**:
 A request with a larger bonus and no penalty when it is not fulfilled.
@@ -145,13 +149,18 @@ A request whose failure imposes an encounter-specific effect, written in full on
 _Avoid_: Hex.
 
 **Ovation**:
-The run-long count of fulfilled requests. Every sixth fulfilled request adds a permanent d6 to the dice pool.
+The reward for a clean performance: an encounter in which every played request is fulfilled, or its failure absorbed by a Parasol or a Safety net. Each Ovation offers a choice of 6 bouquets, a new d6 unless the pool holds twelve dice, or two die upgrades.
 
-**Block**:
-Protection that absorbs the penalty of one unfulfilled request per unit. Units stack and unused ones expire at turn's end unless an effect specifies otherwise.
+**Parasol**:
+A ward against one failed Heckle: the die does not decay. Units are spent automatically and last until used.
+_Avoid_: Block, Aegis.
 
-**Aegis**:
-Persistent protection that absorbs the penalty of one unfulfilled request per unit and survives turn and encounter endings until consumed. Expiring Block is consumed before Aegis.
+**Safety net**:
+A ward against one failed Snub: the combination keeps its score. Units are spent automatically and last until used.
+_Avoid_: Block, Aegis.
+
+**Claque**:
+An item held in a Sleeve and used before commitment to fulfil the turn's request whatever the combination, paying its bouquets and bonus. Named after the hired applauders of Paris theatres.
 
 ### Run structure
 
@@ -168,7 +177,7 @@ The round that closes each cycle of five regular rounds: a single encounter that
 A Jury's encounter-wide handicap, such as disabling face traits or hiding one die per roll, shown from the start of its cycle. No rule repeats within a run, and the final Jury is always the Academy.
 
 **Favour**:
-The reward shown on a skippable round and granted for skipping it, such as a free Alteration or extra rerolls in the next encounter. Skipping also forgoes that round's bounty and shop.
+The reward shown on a skippable round and granted for skipping it, drawn at random without repetition within a cycle, such as a free Alteration or extra rerolls in the next encounter. Favours never pay bouquets, and those from consecutive skips stack. Skipping also forgoes that round's bounty and shop.
 
 **Encounter**:
 A single performance of six turns, with a goal, an Overflow goal, and a fixed sequence of requests. Reaching the goal ends its regular turns.
@@ -232,7 +241,7 @@ _Avoid_: Consumable, Potion, Glyph.
 A place between encounters where the player spends bouquets on randomized offers: Charms, Tricks, Alterations, die upgrades, and immediate effects that are applied on purchase rather than kept, such as a figure level chosen among three.
 
 **Bouquets**:
-The currency of a run, thrown by a pleased crowd: earned through bounties and effects that grant bouquets, and spent in the shop. Dice left out of the scoring combination earn nothing by themselves.
+The currency of a run, thrown by a pleased crowd: earned through bounties, fulfilled and unplayed requests, and effects that grant bouquets, and spent in the shop. Dice left out of the scoring combination earn nothing by themselves.
 _Avoid_: Money, coins, gold, sous.
 
 **Bounty**:
