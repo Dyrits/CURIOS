@@ -20,6 +20,7 @@ The user's V10 playtest is recorded, grilled and committed (`c625cd8`):
 - `#cascade` is now a grid: `#mults` (Ensemble, Éclat, `=`) as a column on the left, then the act rows in a column that shrinks only past 4 rows (round 32, answer 10; the user moved it from the right after seeing a screenshot).
 - Shop: held Charms drag to reorder (`.heldC`, `data-ci`), and a `×N` `.stackB` badge plus a tooltip line on a held Charm for sale.
 - The label "Charms, in slot order" and the empty hint are removed.
+- Keyword glossary (round 32, answer 14): `GLOSS` holds the definitions. `showTip` runs `markKeywords` over the tooltip's text nodes, underlining them with `.kw`, and fills `#tip2` beside it. It was checked headless on a Heckle tooltip. Add terms to `GLOSS` as needed.
 - `cashOut` runs the Ovation's choice, and any `placeDie` it opens, before showing the bill (round 32, answer 12). The "Curtain call and Ovation" walkthrough was reordered to match.
 - The bill has a red "Skip the shop" disc (`data-skipshop`) that runs the pending choices, then `C.leaveShop` and `goRound` (round 32, answer 13). It was checked headless: 34 bouquets became 39, and the page went straight to round 2 without errors.
 - Under the current request, a Scandal's penalty sits on its own line below the bonus (round 32, answer 11). It was not rechecked in a screenshot.
@@ -33,7 +34,7 @@ Checked in headless Comet: all 19 V10-era walkthroughs passed with no errors aft
 
 ## Next
 
-1. Run `runs.mjs <file> 3 0.3`, and take screenshots of the left multipliers column and the penalty on its own line.
+1. Run `runs.mjs <file> 3 0.3`, and take a screenshot of a Scandal's penalty on its own line. The left multipliers column was seen in `/tmp/v10/shots/v11-gloss.png` and looks right.
 2. Write the V11 bot in `.refinement/core-gameplay/v11/balance-bot.mjs`, starting from the V10 bot, following round 32, answer 8. It should reroll toward the current request while it can be met, otherwise keep scoring dice and reroll toward the largest act, and buy what raises its score (×Éclat Charms, levels of its main act), selling the weakest Charm when full. There is no win-rate target: record its results as a reading only, next to the V10 bot's at the new defaults. The bot extracts the first `<script>`, which must stay DOM-free.
 3. Write `.refinement/core-gameplay/v11/BRIEF.md` and `FINDINGS.md` in the V10 layout: what changed, interface, verified, balance signal, assumptions, placeholders, questions for the playtest. Add a V11 section to [prototypes/curios/README.md](../../prototypes/curios/README.md).
 4. Commit on `main` and push, then hand off for the V11 playtest.

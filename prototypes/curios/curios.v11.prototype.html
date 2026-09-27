@@ -225,6 +225,10 @@ button[data-tip]{cursor:pointer}
 /* tooltip */
 #tip{position:absolute;z-index:40;pointer-events:none;display:none;max-width:290px;padding:8px 11px 9px;background:#000;color:var(--paper);font-size:12.5px;line-height:1.4;border-left:4px solid var(--yellow)}
 #tip b.h{font-size:15px;font-weight:700;display:block}
+/* Keywords in a tooltip are highlighted and explained in a second popup beside it (V11 build note). */
+#tip .kw{text-decoration:underline 2px var(--yellow);text-underline-offset:3px}
+#tip2{position:absolute;z-index:40;pointer-events:none;display:none;width:250px;padding:7px 10px 8px;background:var(--paper);color:#000;font-size:12px;line-height:1.35;border:1.5px solid #000;border-left:4px solid var(--yellow)}
+#tip2 div+div{margin-top:5px}#tip2 b{font-weight:700}
 #tip .sub{font-size:11.5px;color:#CFC4A8}
 #tip .ig path[fill="#000"],#tip .ig circle[fill="#000"],#tip .ig rect[fill="#000"]{fill:var(--paper)}
 .faces{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
@@ -327,6 +331,7 @@ table.t input{width:56px;font:inherit;padding:1px 3px;background:var(--paper);bo
   <div id="menu" role="dialog" aria-label="Settings"></div>
   <svg id="grain" viewBox="0 0 1280 720" preserveAspectRatio="none"><filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 .22 0"/></filter><rect width="1280" height="720" filter="url(#grainF)"/></svg>
   <div id="tip"></div>
+  <div id="tip2"></div>
   <div id="screen"></div>
 </div></div>
 <div id="nb"><div id="nbIn"></div></div>
@@ -2656,18 +2661,89 @@ function renderAll() {
 }
 
 // ---------------------------------------------------------------- tooltip
-const tip = $('#tip');
+const tip = $('#tip'), tip2 = $('#tip2');
+// Keywords explained beside any tooltip that names them (V11 build note); definitions follow CONTEXT.md.
+const GLOSS = {
+  'Applause': "An act's added value: its base, plus face × power for each of its dice, plus bonuses.",
+  'Encore': "An act's multiplier: its base, plus 2 per streak step, plus bonuses. Each act scores Applause × Encore.",
+  'Éclat': "The turn's global multiplier, starting at 1. Charms add to it or multiply it, in slot order.",
+  'Ensemble': 'The number of acts in the line-up; it multiplies the turn\'s score.',
+  'lead act': 'The act with the highest Applause × Encore before Charms. Bonuses for the whole line-up go to it.',
+  'line-up': 'The set of acts a turn scores, chosen automatically as the highest-scoring arrangement of the roll.',
+  'High die': 'An act of one die outside every other act, showing a value higher than every other die of the roll.',
+  'Mastery': 'Up to three stars for an act, earned after 6, 12 and 24 scorings in the run. A request its Mastery covers is answered without the roll.',
+  'Momentum': 'When every die in the pool scores: upgrade a die, revive a removed die as a d4, or take 4 bouquets.',
+  'streak': 'The consecutive turns an act has scored in this encounter. Each step adds 2 to its Encore.',
+  'Wish': 'A request with a larger bonus and no penalty when missed.',
+  'Heckle': 'A request whose failure decays one of your dice by a size; a d4 is removed instead.',
+  'Snub': 'A request whose failure makes the line-up score nothing.',
+  'Scandal': 'A request whose failure has the effect printed on it.',
+  'Ovation': 'The reward for playing all six requests, each fulfilled or warded: 6 bouquets, a new d6 or two die upgrades.',
+  'Parasol': 'Wards one failed Heckle: no die decays. Spent automatically, kept until used.',
+  'Safety net': 'Wards one failed Snub: the line-up keeps its score. Spent automatically, kept until used.',
+  'Claque': 'An Alteration used before Commit: the turn\'s request counts as fulfilled whatever the line-up.',
+  'Strain': 'A Trick\'s usage level. A use is free at Strain 0 and costs 2^Strain bouquets otherwise, then Strain rises by one; each encounter lowers it by one.',
+  'Trick': 'An ability you use on purpose, in one of two slots. Juries offer them; copies stack.',
+  'Sleeve': 'One of two hiding places, each holding one Alteration until used.',
+  'Alteration': 'A single-use item kept in a Sleeve and used during an encounter.',
+  'Bow': 'Stop at the goal: the bounty, 2 bouquets per turn left and Word of mouth, but no Ovation.',
+  'Curtain call': 'Play every remaining turn after reaching the goal, with their requests and risks, for a chance at an Ovation.',
+  'Word of mouth': 'Score a Bow carries into your next performance: goal × goal ÷ (4 × your score at the Bow).',
+  'Retrigger': 'Score the die again, with every effect on it.',
+  'Wild': 'A face that counts as any value when the line-up is chosen.',
+  'face trait': 'A property on one face of a die, such as Gilded or Glass. A face can carry two.',
+  'removed die': 'A die destroyed by a Heckle below d4. Momentum can revive it as a d4.',
+  'Spectacle': 'A shop ware applied when bought rather than kept.',
+  'Patronage': 'A permanent upgrade for the run, one offered per cycle.',
+  'product of the day': 'One ware per shop at half price.',
+  'Favour': 'The reward for skipping a round, such as a free Alteration; consecutive skips stack.',
+  'Jury': 'The round closing each cycle: one encounter that cannot be skipped, with a rule shown in advance.',
+  'bounty': 'The bouquets paid for clearing an encounter, shown before you choose it.',
+};
+const GLOSS_KEYS = Object.keys(GLOSS).sort((a, b) => b.length - a.length);
+const GLOSS_RE = new RegExp(`(?<![\\p{L}-])(${GLOSS_KEYS.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(s|es)?(?![\\p{L}-])`, 'giu');
+const glossKey = w => GLOSS_KEYS.find(k => k.toLowerCase() === w.toLowerCase());
+function markKeywords() {
+  const title = (tip.querySelector('b.h') || {}).textContent || '';
+  const found = [], walker = document.createTreeWalker(tip, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('b.h, .kw') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n => {
+    const t = n.nodeValue; GLOSS_RE.lastIndex = 0;
+    if (!GLOSS_RE.test(t)) return;
+    const frag = document.createDocumentFragment(); let last = 0; GLOSS_RE.lastIndex = 0; let m;
+    while ((m = GLOSS_RE.exec(t))) {
+      const k = glossKey(m[1]);
+      if (!k || title.toLowerCase().startsWith(k.toLowerCase())) continue;
+      frag.append(t.slice(last, m.index));
+      const sp = document.createElement('span'); sp.className = 'kw'; sp.textContent = m[0]; frag.append(sp);
+      last = m.index + m[0].length;
+      if (!found.includes(k)) found.push(k);
+    }
+    frag.append(t.slice(last)); n.replaceWith(frag);
+  });
+  return found;
+}
+let tipRaw = null, tipTerms = [];
 function toDesign(ev) { const r = wrap.getBoundingClientRect(); return { x: (ev.clientX - r.left) / SCALE, y: (ev.clientY - r.top) / SCALE }; }
 function showTip(html, x, y) {
-  tip.innerHTML = html; tip.style.display = 'block';
+  if (html !== tipRaw || tip.style.display !== 'block') {
+    tipRaw = html; tip.innerHTML = html; tipTerms = markKeywords();
+    tip2.innerHTML = tipTerms.map(k => `<div><b>${esc(cap(k))}</b>: ${esc(GLOSS[k])}</div>`).join('');
+  }
+  tip.style.display = 'block';
   const w = tip.offsetWidth, h = tip.offsetHeight;
-  tip.style.left = Math.max(6, Math.min(1280 - w - 6, x - w / 2)) + 'px';
-  tip.style.top = (y + h + 16 > 720 ? y - h - 14 : y + 16) + 'px';
+  const L = Math.max(6, Math.min(1280 - w - 6, x - w / 2)), T = y + h + 16 > 720 ? y - h - 14 : y + 16;
+  tip.style.left = L + 'px'; tip.style.top = T + 'px';
+  if (!tipTerms.length) { tip2.style.display = 'none'; return; }
+  tip2.style.display = 'block';
+  const w2 = tip2.offsetWidth, h2 = tip2.offsetHeight;
+  tip2.style.left = (L + w + 6 + w2 <= 1274 ? L + w + 6 : Math.max(6, L - w2 - 6)) + 'px';
+  tip2.style.top = Math.max(6, Math.min(720 - h2 - 6, T)) + 'px';
 }
-function hideTip() { tip.style.display = 'none'; }
+function hideTip() { tip.style.display = 'none'; tip2.style.display = 'none'; tipRaw = null; }
 function hoverTip(el, fn) {
   el.addEventListener('mouseenter', ev => { const p = toDesign(ev); showTip(fn(), p.x, p.y); });
-  el.addEventListener('mousemove', ev => { const p = toDesign(ev); if (tip.style.display === 'block') showTip(tip.innerHTML, p.x, p.y); ev.stopPropagation(); });
+  el.addEventListener('mousemove', ev => { const p = toDesign(ev); if (tip.style.display === 'block') showTip(tipRaw, p.x, p.y); ev.stopPropagation(); });
   el.addEventListener('mouseleave', hideTip);
 }
 // Elements drawn as markup carry their tip in data-tip.
