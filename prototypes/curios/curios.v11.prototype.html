@@ -2182,7 +2182,7 @@ function throwDie(d, delay, inPlace) {
     fr0: (rand() - 0.5) * 0.5, fspin: (rand() < 0.5 ? -1 : 1) * (5 + rand() * 5) };
   v.off = false; v.alpha = 1;
 }
-// Trial (V11 build note): a second after a roll settles, the dice slide into one row per act, sorted by value,
+// Trial (V11 build note): half a second after a roll settles, the dice slide into one row per act, sorted by value,
 // and the dice outside the line-up gather in the disc at the top right. The gear menu turns it off (?sort=off).
 function sortedSpots() {
   const p = ui.preview; if (!p) return null;
@@ -2207,7 +2207,7 @@ function slideDie(d, x1, y1) {
 async function sortAfterRoll() {
   if (!settings.sort) return;
   const token = ui.rollToken = (ui.rollToken || 0) + 1;
-  await wait(1000);
+  await wait(500);
   if (token !== ui.rollToken || ui.phase !== 'choose' || ui.armed) return;
   const spots = sortedSpots(); if (!spots) return;
   playDice().forEach(d => { const q = spots[d.id]; if (q && !view(d).off) slideDie(d, q.x, q.y); });
