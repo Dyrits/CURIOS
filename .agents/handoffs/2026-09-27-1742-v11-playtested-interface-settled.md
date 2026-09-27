@@ -6,7 +6,7 @@ Supersedes: [2026-09-27-1248-v11-build-in-progress.md](2026-09-27-1248-v11-build
 
 ## Resume here
 
-V11 is [curios.v11.prototype.html](../../prototypes/curios/curios.v11.prototype.html), on `main` at `fbd4f81`. The user played it during the session and asked for changes one at a time. Each one is recorded as an answer in round 32 of [DECISIONS.md](../../.refinement/core-gameplay/loaded-redesign/DECISIONS.md), answers 1 to 25. That round is the spec. The user closed the session with "Perfect" on the last change, the choice band. After that handoff, answer 20 removed the labels under the other requests, and answer 21 widened the stage: it starts at x 184 and is 846 wide (`SW = 846`), sorted rows start at x 50 and landings at 44. Both were checked in screenshots.
+V11 is [curios.v11.prototype.html](../../prototypes/curios/curios.v11.prototype.html), on `main` at `fbd4f81`. The user played it during the session and asked for changes one at a time. Each one is recorded as an answer in round 32 of [DECISIONS.md](../../.refinement/core-gameplay/loaded-redesign/DECISIONS.md), answers 1 to 25. That round is the spec. The user closed the session with "Perfect" on the last change, the choice band. After that handoff, answer 20 removed the labels under the other requests, and answers 21 and 26 widened the stage: with the Charms as icons only (`#charmArea` 52 wide), it starts at x 64 and is 966 wide (`SW = 966`), sorted rows start at x 50 and landings at 44. Both were checked in screenshots.
 
 Answers 15 (sorting the dice after each roll) and 18 (Charms down the far left, the score along the bottom) are **trials**. The V11 playtest keeps or drops them. The rest are adopted.
 
@@ -22,6 +22,10 @@ The user's verdict on balance: goal scale 2 felt more balanced, with a more chal
 ## The "missing straight" is explained
 
 The line-ups that dropped a straight were the rule working: the search keeps the highest score with the request counted. A missed Snub scores 0, and Charms such as Twin Flame lift a Pair above a straight. It is now answered by round 32, answer 23 (`evaluate` keeps `bestOk` beside `best`, sets `alt`, and `E.ts.fit` holds the turn's choice; `renderFit` in the page shows `#fitBtn`). The walkthrough "Fit the request or the score" shows it. The model's `leaveShop(S, skipped)` pays only when `skipped` (answer 22), so the V11 bot must skip from the bill to be paid.
+
+## Capital D
+
+Answer 25 capitalised die sizes in every visible string with a guarded regex. It caught one identifier, `buildSolid(d10, …)`, which was reverted by hand. When adding text, write D6. When writing code, keep identifiers such as `d10` and the favour key `'d6'` lowercase.
 
 ## Capital D
 
