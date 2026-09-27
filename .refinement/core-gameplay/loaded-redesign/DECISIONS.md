@@ -352,3 +352,4 @@ Opened on the "Playtest feedback" section of the [V10 findings](../v10/FINDINGS.
 24. **Floating counts stay inside the stage**: a count over a die near the top edge is held below it rather than cut off.
 25. **Die choices read as a size change**: a die in a choice (Heckle, Momentum, an upgrade, The Twins, a full pool) shows its showing face on the glyph and only "D6 → D8", "D4 → destroyed" or "D6" beneath; hovering it shows all its faces. Die sizes are written with a capital D everywhere on screen: D4, D6, D8, D10, D12.
 26. **The Charms column shows icons only**: names and states move to the tooltip, and the stage widens into the space, from just right of the icons to the right column.
+27. **The Bow or Curtain call choice opens as a band** like Momentum and the Heckle: full width, from the top of the Charms column to above the score, with its two halves centred.
