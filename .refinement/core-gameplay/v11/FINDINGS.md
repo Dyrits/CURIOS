@@ -12,7 +12,7 @@ Rules (DECISIONS round 32):
 - A scaled price snaps to the nearest of 4, 6, 8, 10, 12, 18, 24, 30 and 36, ties rounding up. The product of the day's half price snaps down to the same set (answer 2).
 - The Sixth Die is gone. The Twins, a Spectacle for 24, gives an exact copy of a die the player chooses, with its size, face upgrades and traits (answer 3). The name is a placeholder.
 - The pool never holds more than 8 dice, so a line-up has at most 4 acts (answer 4).
-- The Ovation's choice comes before the "cleared" screen. A Jury cleared with an Ovation now offers the Ovation first and the Trick after (answer 12).
+- The Ovation's choice comes before the "cleared" screen. A Jury cleared with an Ovation now offers the Ovation first and the Trick after (answer 12). The Trick choice also comes before the "cleared" screen (round 33, answer 19).
 - The "cleared" screen offers Skip the shop. It goes straight to the next round and pays 2 bouquets per full 6 held, at most 12. Leaving a shop after seeing it pays nothing (answers 13 and 22; round 33, answers 3 and 4).
 - A run starts with 6 bouquets (answer 17).
 - The line-up stays the highest-scoring arrangement. When it misses the request and another arrangement answers it, a "Fit the Heckle" button (or the request's type) switches to the best one that does, and "Fit the highest score" switches back, for the turn (answer 23).

@@ -1523,7 +1523,7 @@ function finishEncounter(S) {
     lines.push([`Scandal carried over: ${SCANDALS[id].later}`, null]);
   }
   // Clearing a Jury offers a choice of 1 of 3 Tricks (round 28, answer 10).
-  if (E.kind === 'jury') { S.pending.push({ type: 'trickChoice', options: shuffle(S, Object.keys(TRICKS)).slice(0, 3) }); S.stats.tricksOffered++; lines.push(['The Jury offers a Trick', null]); }
+  if (E.kind === 'jury') { S.pending.push({ type: 'trickChoice', options: S.forcedTricks || shuffle(S, Object.keys(TRICKS)).slice(0, 3) }); delete S.forcedTricks; S.stats.tricksOffered++; lines.push(['The Jury offers a Trick', null]); }
   if (clean) {
     S.stats.ovations++;
     S.stats.ovationRounds = (S.stats.ovationRounds || []).concat(S.round);
@@ -3318,13 +3318,10 @@ async function cashOut() {
   const lines = C.finishEncounter(S);
   views.clear(); ghosts = [];
   renderAll();
-  // The Ovation's choice comes before the bill (V11 build note), with the replacement choice it may open.
-  if (S.pending.some(p => p.type === 'ovation')) {
-    S.pending = S.pending.filter(p => p.type === 'ovation').concat(S.pending.filter(p => p.type !== 'ovation'));
-    await ovationChoice(); renderAll();
-    const pd = S.pending.find(p => p.type === 'placeDie');
-    if (pd) { await placeDieChoice(pd); renderAll(); }
-  }
+  // Every choice the encounter leaves comes before the bill: the Ovation first, with the replacement choice it may
+  // open (V11 build note), then a Jury's Trick (round 33, answer 19).
+  S.pending = S.pending.filter(p => p.type === 'ovation').concat(S.pending.filter(p => p.type !== 'ovation'));
+  await processPending();
   const [col, ink] = KIND_COL[kind] || KIND_COL.matinee;
   const o = showOverlay(`<svg width="1280" height="664" style="position:absolute;left:0;top:0;pointer-events:none">${circle(1010, 250, 170, col, 'opacity=".9"')}${circle(1150, 470, 46, '#000')}${line(700, 620, 1260, 90, 1.2)}${circle(860, 120, 10, R)}</svg>
     <div style="position:relative;padding:40px 0 0 60px;width:720px">
@@ -3834,13 +3831,13 @@ const SCEN = [
       ['Press ▼: the 4 becomes 3', () => clickIn('#nudgeUI [data-dir="-1"]')],
       ['Commit: the Heckle is answered', () => A().doCommit()],
     ] },
-  { title: 'A Jury’s Tricks stack', desc: 'A Jury is cleared on turn 1 and you bow. Clearing a Jury offers 1 of 3 Tricks. You already hold Nudge, so choosing it stacks it to ×2: one use then moves a die up to two faces, for a single step of Strain. The shop lists the Tricks you hold; it sells none.',
+  { title: 'A Jury’s Tricks stack', desc: 'A Jury is cleared on turn 1 and you bow. Clearing a Jury offers 1 of 3 Tricks, before the cleared screen. You already hold Nudge, so choosing it stacks it to ×2: one use then moves a die up to two faces, for a single step of Strain. The shop lists the Tricks you hold; it sells none.',
     steps: [
       ['Set the scene: a Jury, goal 100; 5 5 5 1', () => fixture({ kind: 'jury', forced: [5, 5, 5, 1], goal: 100 })],
       ['Commit: the goal is reached', () => A().doCommit()],
-      ['Bow', () => { const b = hooks.bowOffer && hooks.bowOffer.querySelector('[data-bow]'); if (b) b.click(); }],
-      ['Continue: the Jury offers Nudge, Echo or Whistle', () => { const p = P.S.pending.find(x => x.type === 'trickChoice'); if (p) p.options = ['nudge', 'echo', 'whistle']; toShop(); }],
+      ['Bow: the Jury offers Nudge, Echo or Whistle', () => { P.S.forcedTricks = ['nudge', 'echo', 'whistle']; const b = hooks.bowOffer && hooks.bowOffer.querySelector('[data-bow]'); if (b) b.click(); }],
       ['Choose Nudge: it stacks to ×2', () => clickIn('#overlay [data-id="nudge"]')],
+      ['To the shop', toShop],
     ] },
   { title: 'A Scandal on the last turn', desc: 'The scene starts on turn 6 of a Soirée. Its Scandal, “the crowd grumbles”, asks for a Straight; its penalty would cost 2 rerolls, which would mean nothing on the last turn, so it carries over. The dice land 2 2 5 6, the goal of 20 is reached, the Scandal fails, and the cash-out shows it carried over. Leave the shop and perform: the next encounter starts with 2 rerolls fewer.',
     steps: [
