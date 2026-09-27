@@ -1625,11 +1625,11 @@ function openShop(S) {
   fillShop(S);
 }
 function refreshCost(S) { return S.shop.freeRefresh ? 0 : Math.max(0, S.tuning.refreshBase + S.tuning.refreshStep * S.shop.refreshes - (hasPatron(S, 'refresh') ? 1 : 0)); }
-// A copy of a held Charm costs its price plus half of it for each copy held (round 33, answer 25):
-// 8, then 12 for the second copy, 16 for the third. The product of the day halves that.
+// A copy of a held Charm costs its price times the stack it makes (round 33, answer 29, replacing 25):
+// 8, then 16 for the second copy, 24 for the third. The product of the day halves that.
 function listPrice(S, o) {
   const own = o.cat === 'charm' && S.charms.find(J => J.id === o.id);
-  return own ? Math.round(o.price * (1 + own.copies / 2)) : o.price;
+  return own ? o.price * (own.copies + 1) : o.price;
 }
 function offerPrice(S, o) {
   if (o.cat === 'charm' && S.shop.freeCharm > 0) return 0;
@@ -3394,7 +3394,7 @@ function showShop() {
       const x = 248 + j * 330, t = C.offerText(o), price = C.offerPrice(S, o), reserved = sh.reserved === i;
       // A Charm already held shows the stack buying it would make (round 32, answer 7).
       const own = o.cat === 'charm' && S.charms.find(J => J.id === o.id), stackTo = own ? own.copies + 1 : 0;
-      const tipT = `<b class="h">${esc(t.name)}</b><div class="sub">${esc(t.kind)}${o.cat === 'charm' ? ', ' + RAR[C.CHARM[o.id].r] : ''}${o.cat === 'spectacle' && C.SPECTACLES[o.id].ph ? ', a placeholder' : o.cat === 'patron' ? ', permanent for the run, a placeholder' : ''}</div>${rich(t.desc)}${o.cat === 'alt' ? traitLine(o.id) : ''}${o.daily ? '<div><b>Product of the day</b>: half price.</div>' : ''}${own && !o.sold ? `<div><b>You hold ${own.copies}</b>: buying makes a stack of ${stackTo}, for ${o.price} plus half of it per copy held.</div>` : ''}`;
+      const tipT = `<b class="h">${esc(t.name)}</b><div class="sub">${esc(t.kind)}${o.cat === 'charm' ? ', ' + RAR[C.CHARM[o.id].r] : ''}${o.cat === 'spectacle' && C.SPECTACLES[o.id].ph ? ', a placeholder' : o.cat === 'patron' ? ', permanent for the run, a placeholder' : ''}</div>${rich(t.desc)}${o.cat === 'alt' ? traitLine(o.id) : ''}${o.daily ? '<div><b>Product of the day</b>: half price.</div>' : ''}${own && !o.sold ? `<div><b>You hold ${own.copies}</b>: buying makes a stack of ${stackTo}, for ${stackTo} times its price of ${o.price}.</div>` : ''}`;
       html += `<div class="abs wglyph${o.sold ? ' sold' : ''}" style="left:${x - 28}px;top:${y - 28}px;width:56px;height:56px;display:grid;place-items:center;background:${P};border-radius:50%" ${tipA(tipT)}>${reserved ? `<span style="position:absolute;inset:-2px;border-radius:50%;background:${Y}"></span>` : ''}<span style="position:relative;display:grid;place-items:center">${wareGlyph(o)}</span>${own && !o.sold ? `<span class="abs stackB" style="right:-6px;top:-4px">×${stackTo}</span>` : ''}</div>`;
       const list = C.listPrice(S, o), priceH = price === 0 && list ? `<s class="dim">${list}</s> free` : o.daily ? `<s class="dim">${list}</s> ${bq(price, 13)}` : bq(price, 13);
       html += `<div class="ware${o.sold ? ' sold' : ''}" style="left:${x + 34}px;top:${y - 30}px;width:230px" ${tipA(tipT)}>
@@ -3872,7 +3872,7 @@ const SCEN = [
       ['Clear the encounter at once', () => A().winNow()],
       ['Skip the shop: +12 bouquets', () => { const b = hooks.cashout && hooks.cashout.querySelector('[data-skipshop]'); if (b) b.click(); }],
     ] },
-  { title: 'The Twins and a stack in the shop', desc: 'Round 32 of the decisions. The Twins, a Spectacle for 24, copies a die you choose: here the D8, face for face. Twin Flame is on sale while you hold it, so its disc shows ×2, the stack buying it would make, and it costs 12: its price of 8 plus half of it for the copy you hold. Drag your Charms on the Charms line to reorder them. Prices are doubled and snap to die values or multiples of 6.',
+  { title: 'The Twins and a stack in the shop', desc: 'Round 32 of the decisions. The Twins, a Spectacle for 24, copies a die you choose: here the D8, face for face. Twin Flame is on sale while you hold it, so its disc shows ×2, the stack buying it would make, and it costs 16: twice its price of 8, as the second copy. Drag your Charms on the Charms line to reorder them. Prices are doubled and snap to die values or multiples of 6.',
     steps: [
       ['Set the scene: a D8 and three D6, Twin Flame held, 60 bouquets', () => fixture({ dice: [8, 6, 6, 6], charms: ['twin'], forced: [5, 5, 1, 2], bouquets: 60 })],
       ['Clear the encounter at once', () => A().winNow()],
