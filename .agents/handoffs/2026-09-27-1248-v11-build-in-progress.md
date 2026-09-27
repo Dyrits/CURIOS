@@ -17,12 +17,14 @@ The user's V10 playtest is recorded, grilled and committed (`c625cd8`):
 - `priceOf` snaps to `PRICE_STEPS` and `halfPrice` snaps down. `sellValue` uses the scaled price.
 - The Sixth Die Charm is removed. The Twins is a Spectacle (base 12, so 24) with `copyDie`, the `copyDieChoice` dialog, then `placeDieChoice` if the pool is full. It has a `twins` icon.
 - Request marks via `mark` in `reqDot` (a star for Mastery or a star earned by this scoring, `wardOf(q)` when absorbed). `reqVerdict`, `#reqLine` and its CSS are removed.
-- `#cascade` is now a grid: act rows in a column (shrinking only past 4) and `#mults` as a right column.
+- `#cascade` is now a grid: `#mults` (Ensemble, Éclat, `=`) as a column on the left, then the act rows in a column that shrinks only past 4 rows (round 32, answer 10; the user moved it from the right after seeing a screenshot).
 - Shop: held Charms drag to reorder (`.heldC`, `data-ci`), and a `×N` `.stackB` badge plus a tooltip line on a held Charm for sale.
 - The label "Charms, in slot order" and the empty hint are removed.
 - The combo name "Four pairs" is added to the rules model.
 - Version strings, notebook "New in V11", placeholders and the assumption on half prices.
 - Two new walkthroughs: "The Twins and a stack in the shop" and "Four acts and the request marks".
+
+Updated 2026-09-27 after the user's note on the multipliers column: it moved to the left and was not rechecked in a screenshot.
 
 Checked in headless Comet: all 19 V10-era walkthroughs passed with no errors after the model and shop edits. The two new walkthroughs ran without errors through `/tmp/v10/v11shots.mjs`, and their screenshots looked right (`/tmp/v10/shots/v11-*.png`). **Not done**: a full `walks.mjs` pass after the last edits, which were the "Four pairs" name and the Momentum step added to "Four acts". The user interrupted that run to ask for this handoff.
 
