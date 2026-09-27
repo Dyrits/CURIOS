@@ -218,6 +218,8 @@ button[data-tip]{cursor:pointer}
 
 /* shop */
 .ware{position:absolute;width:210px;background:var(--paper);padding:0 4px 0 6px}
+/* The product of the day: its name marked in yellow, its price struck through (round 33). */
+.ware .wn .daily{background:linear-gradient(transparent 30%,var(--yellow) 30%,var(--yellow) 88%,transparent 88%);padding:0 3px;margin:0 -3px}
 .ware .wn{font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ware .wd{font-size:11.5px;color:var(--grey);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ware .wb{display:flex;align-items:center;gap:8px;margin-top:3px}
@@ -235,10 +237,9 @@ button[data-tip]{cursor:pointer}
 /* tooltip */
 #tip{position:absolute;z-index:40;pointer-events:none;display:none;max-width:290px;padding:8px 11px 9px;background:#000;color:var(--paper);font-size:12.5px;line-height:1.4;border-left:4px solid var(--yellow)}
 #tip b.h{font-size:15px;font-weight:700;display:block}
-/* Keywords in a tooltip are highlighted and explained in a second popup beside it (V11 build note). */
-#tip .kw{text-decoration:underline 2px var(--yellow);text-underline-offset:3px}
-#tip2{position:absolute;z-index:40;pointer-events:none;display:none;width:250px;padding:7px 10px 8px;background:var(--paper);color:#000;font-size:12px;line-height:1.35;border:1.5px solid #000;border-left:4px solid var(--yellow)}
-#tip2 div+div{margin-top:5px}#tip2 b{font-weight:700}
+/* Keywords a tooltip names are defined at its bottom, under a rule (round 33, answer 8). */
+#tip .gloss{margin-top:7px;padding-top:6px;border-top:1px solid #6B6350;font-size:11.5px;line-height:1.35;color:#CFC4A8}
+#tip .gloss div+div{margin-top:4px}#tip .gloss b{color:var(--paper)}
 #tip .sub{font-size:11.5px;color:#CFC4A8}
 #tip .ig path[fill="#000"],#tip .ig circle[fill="#000"],#tip .ig rect[fill="#000"]{fill:var(--paper)}
 .faces{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
@@ -341,7 +342,6 @@ table.t input{width:56px;font:inherit;padding:1px 3px;background:var(--paper);bo
   <div id="menu" role="dialog" aria-label="Settings"></div>
   <svg id="grain" viewBox="0 0 1280 720" preserveAspectRatio="none"><filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 .22 0"/></filter><rect width="1280" height="720" filter="url(#grainF)"/></svg>
   <div id="tip"></div>
-  <div id="tip2"></div>
   <div id="screen"></div>
 </div></div>
 <div id="nb"><div id="nbIn"></div></div>
@@ -2204,7 +2204,7 @@ function throwDie(d, delay, inPlace) {
     fr0: (rand() - 0.5) * 0.5, fspin: (rand() < 0.5 ? -1 : 1) * (5 + rand() * 5) };
   v.off = false; v.alpha = 1;
 }
-// Trial (V11 build note): half a second after a roll settles, the dice slide into one row per act, sorted by value,
+// Adopted in round 33, answer 5: half a second after a roll settles, the dice slide into one row per act, sorted by value,
 // and the dice outside the line-up gather in the disc at the top right. The gear menu turns it off (?sort=off).
 function sortedSpots() {
   const p = ui.preview; if (!p) return null;
@@ -2715,8 +2715,8 @@ function renderAll() {
 }
 
 // ---------------------------------------------------------------- tooltip
-const tip = $('#tip'), tip2 = $('#tip2');
-// Keywords explained beside any tooltip that names them (V11 build note); definitions follow CONTEXT.md.
+const tip = $('#tip');
+// Keywords defined at the bottom of any tooltip that names them (round 33, answer 8); definitions follow CONTEXT.md.
 const GLOSS = {
   'Applause': "An act's added value: its base, plus face × power for each of its dice, plus bonuses.",
   'Encore': "An act's multiplier: its base, plus 2 per streak step, plus bonuses. Each act scores Applause × Encore.",
@@ -2757,44 +2757,32 @@ const GLOSS = {
 const GLOSS_KEYS = Object.keys(GLOSS).sort((a, b) => b.length - a.length);
 const GLOSS_RE = new RegExp(`(?<![\\p{L}-])(${GLOSS_KEYS.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(s|es)?(?![\\p{L}-])`, 'giu');
 const glossKey = w => GLOSS_KEYS.find(k => k.toLowerCase() === w.toLowerCase());
-function markKeywords() {
+function findKeywords() {
   const title = (tip.querySelector('b.h') || {}).textContent || '';
-  const found = [], walker = document.createTreeWalker(tip, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('b.h, .kw') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
-  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
-  nodes.forEach(n => {
-    const t = n.nodeValue; GLOSS_RE.lastIndex = 0;
-    if (!GLOSS_RE.test(t)) return;
-    const frag = document.createDocumentFragment(); let last = 0; GLOSS_RE.lastIndex = 0; let m;
-    while ((m = GLOSS_RE.exec(t))) {
+  const found = [], walker = document.createTreeWalker(tip, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('b.h') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  while (walker.nextNode()) {
+    GLOSS_RE.lastIndex = 0; let m;
+    while ((m = GLOSS_RE.exec(walker.currentNode.nodeValue))) {
       const k = glossKey(m[1]);
-      if (!k || title.toLowerCase().startsWith(k.toLowerCase())) continue;
-      frag.append(t.slice(last, m.index));
-      const sp = document.createElement('span'); sp.className = 'kw'; sp.textContent = m[0]; frag.append(sp);
-      last = m.index + m[0].length;
-      if (!found.includes(k)) found.push(k);
+      if (k && !title.toLowerCase().startsWith(k.toLowerCase()) && !found.includes(k)) found.push(k);
     }
-    frag.append(t.slice(last)); n.replaceWith(frag);
-  });
+  }
   return found;
 }
-let tipRaw = null, tipTerms = [];
+let tipRaw = null;
 function toDesign(ev) { const r = wrap.getBoundingClientRect(); return { x: (ev.clientX - r.left) / SCALE, y: (ev.clientY - r.top) / SCALE }; }
 function showTip(html, x, y) {
   if (html !== tipRaw || tip.style.display !== 'block') {
-    tipRaw = html; tip.innerHTML = html; tipTerms = markKeywords();
-    tip2.innerHTML = tipTerms.map(k => `<div><b>${esc(cap(k))}</b>: ${esc(GLOSS[k])}</div>`).join('');
+    tipRaw = html; tip.innerHTML = html;
+    const terms = findKeywords();
+    if (terms.length) tip.insertAdjacentHTML('beforeend', `<div class="gloss">${terms.map(k => `<div><b>${esc(cap(k))}</b>: ${esc(GLOSS[k])}</div>`).join('')}</div>`);
   }
   tip.style.display = 'block';
   const w = tip.offsetWidth, h = tip.offsetHeight;
-  const L = Math.max(6, Math.min(1280 - w - 6, x - w / 2)), T = y + h + 16 > 720 ? y - h - 14 : y + 16;
+  const L = Math.max(6, Math.min(1280 - w - 6, x - w / 2)), T = y + h + 16 > 720 ? Math.max(6, y - h - 14) : y + 16;
   tip.style.left = L + 'px'; tip.style.top = T + 'px';
-  if (!tipTerms.length) { tip2.style.display = 'none'; return; }
-  tip2.style.display = 'block';
-  const w2 = tip2.offsetWidth, h2 = tip2.offsetHeight;
-  tip2.style.left = (L + w + 6 + w2 <= 1274 ? L + w + 6 : Math.max(6, L - w2 - 6)) + 'px';
-  tip2.style.top = Math.max(6, Math.min(720 - h2 - 6, T)) + 'px';
 }
-function hideTip() { tip.style.display = 'none'; tip2.style.display = 'none'; tipRaw = null; }
+function hideTip() { tip.style.display = 'none'; tipRaw = null; }
 function hoverTip(el, fn) {
   el.addEventListener('mouseenter', ev => { const p = toDesign(ev); showTip(fn(), p.x, p.y); });
   el.addEventListener('mousemove', ev => { const p = toDesign(ev); if (tip.style.display === 'block') showTip(tipRaw, p.x, p.y); ev.stopPropagation(); });
@@ -2945,7 +2933,7 @@ function refreshPreview() {
   if (!ui.preview) $('#fitBtn').style.display = 'none';
   renderControls();
   renderPerf();
-  // A Trick or an Alteration that changes the line-up re-sorts the dice (V11 build note, sorting trial).
+  // A Trick or an Alteration that changes the line-up re-sorts the dice (round 33, answer 5).
   if (settings.sort && ui.sortedSig && ui.preview && !ui.armed && JSON.stringify(sortedSpots()) !== ui.sortedSig) sortAfterRoll();
 }
 function setTotal(t) {
@@ -3059,9 +3047,9 @@ async function playCascade(res, shown) {
       const d = e.die != null && dieById(e.die); if (d) view(d).pop = 1;
       setRow(e.fi, e.A, e.E, 'a'); where(e, '+' + fmt(e.amt), 'a'); sfx.chip(pitch++); await wait(210);
     } else if (e.t === 'E') {
-      setRow(e.fi, e.A, e.E, 'e'); where(e, '+' + fx(e.amt) + ' Encore', 'e'); sfx.mult(pitch++); await wait(240);
+      setRow(e.fi, e.A, e.E, 'e'); where(e, '+' + fx(e.amt), 'e'); sfx.mult(pitch++); await wait(240);
     } else if (e.t === 'Ex') {
-      setRow(e.fi, e.A, e.E, 'e'); where(e, '×' + fx(e.mul) + ' Encore', 'e'); sfx.xmult(pitch++); shakeApp(); await wait(380);
+      setRow(e.fi, e.A, e.E, 'e'); where(e, '×' + fx(e.mul), 'e'); sfx.xmult(pitch++); shakeApp(); await wait(380);
     } else if (e.t === 'bq') {
       const d = e.die != null && dieById(e.die); if (d) { const p = dieScreen(view(d)); burst(p.cx, p.cy, [R, Y, B], 12, 180, true); }
       where(e, '+' + e.amt + ' bouquet', 'b'); sfx.coin(); await wait(220);
@@ -3078,9 +3066,9 @@ async function playCascade(res, shown) {
       setText('ensV', '×' + e.value); bump('ensV'); if (e.value > 1) { sfx.mult(pitch++); await wait(280); } else await wait(80);
       setText('eclV', '×1');
     } else if (e.t === 'ecl') {
-      setText('eclV', '×' + fx(e.ecl)); bump('eclV'); where(e, (e.amt > 0 ? '+' : '') + fx(e.amt) + ' Éclat', 'x'); sfx.mult(pitch++); await wait(260);
+      setText('eclV', '×' + fx(e.ecl)); bump('eclV'); where(e, (e.amt > 0 ? '+' : '') + fx(e.amt), 'x'); sfx.mult(pitch++); await wait(260);
     } else if (e.t === 'eclx') {
-      setText('eclV', '×' + fx(e.ecl)); bump('eclV'); where(e, '×' + fx(e.mul) + ' Éclat', 'x'); sfx.xmult(pitch++); shakeApp(); await wait(400);
+      setText('eclV', '×' + fx(e.ecl)); bump('eclV'); where(e, '×' + fx(e.mul), 'x'); sfx.xmult(pitch++); shakeApp(); await wait(400);
     } else if (e.t === 'req') {
       // The stamp lands on the current dot of the performance line.
       ui.reqShown = true; renderPerf();
@@ -3389,10 +3377,10 @@ function showShop() {
       // A Charm already held shows the stack buying it would make (round 32, answer 7).
       const own = o.cat === 'charm' && S.charms.find(J => J.id === o.id), stackTo = own ? own.copies + 1 : 0;
       const tipT = `<b class="h">${esc(t.name)}</b><div class="sub">${esc(t.kind)}${o.cat === 'charm' ? ', ' + RAR[C.CHARM[o.id].r] : ''}${o.cat === 'spectacle' && C.SPECTACLES[o.id].ph ? ', a placeholder' : o.cat === 'patron' ? ', permanent for the run, a placeholder' : ''}</div>${rich(t.desc)}${o.cat === 'alt' ? traitLine(o.id) : ''}${o.daily ? '<div><b>Product of the day</b>: half price.</div>' : ''}${own && !o.sold ? `<div><b>You hold ${own.copies}</b>: buying makes a stack of ${stackTo}.</div>` : ''}`;
-      html += `<div class="abs wglyph${o.sold ? ' sold' : ''}" style="left:${x - 28}px;top:${y - 28}px;width:56px;height:56px;display:grid;place-items:center;background:${P};border-radius:50%" ${tipA(tipT)}>${reserved || o.daily ? `<span style="position:absolute;inset:-2px;border-radius:50%;background:${o.daily ? RO : Y}"></span>` : ''}<span style="position:relative;display:grid;place-items:center">${wareGlyph(o)}</span>${own && !o.sold ? `<span class="abs stackB" style="right:-6px;top:-4px">×${stackTo}</span>` : ''}</div>`;
+      html += `<div class="abs wglyph${o.sold ? ' sold' : ''}" style="left:${x - 28}px;top:${y - 28}px;width:56px;height:56px;display:grid;place-items:center;background:${P};border-radius:50%" ${tipA(tipT)}>${reserved ? `<span style="position:absolute;inset:-2px;border-radius:50%;background:${Y}"></span>` : ''}<span style="position:relative;display:grid;place-items:center">${wareGlyph(o)}</span>${own && !o.sold ? `<span class="abs stackB" style="right:-6px;top:-4px">×${stackTo}</span>` : ''}</div>`;
       const priceH = price === 0 && o.price ? `<s class="dim">${o.price}</s> free` : o.daily ? `<s class="dim">${o.price}</s> ${bq(price, 13)}` : bq(price, 13);
       html += `<div class="ware${o.sold ? ' sold' : ''}" style="left:${x + 34}px;top:${y - 30}px;width:230px" ${tipA(tipT)}>
-        <div class="wn">${esc(t.name)} <span class="md" style="font-weight:400;margin-left:4px">${priceH}</span></div><div class="wd">${o.daily && !o.sold ? '<b style="color:#B0457A">Product of the day.</b> ' : ''}${rich(t.desc)}</div>
+        <div class="wn">${o.daily && !o.sold ? `<span class="daily">${esc(t.name)}</span>` : esc(t.name)} <span class="md" style="font-weight:400;margin-left:4px">${priceH}</span></div><div class="wd">${rich(t.desc)}</div>
         <div class="wb"><button class="buy" data-buy="${i}" ${o.sold || S.bouquets < price ? 'disabled' : ''}>${o.sold ? 'Sold' : 'Buy'}</button>${nest && !o.sold && o.cat !== 'patron' ? `<button class="rsv" data-rsv="${i}">${reserved ? 'unreserve' : 'reserve'}</button>` : ''}${reserved ? '<span class="sm dim">reserved</span>' : ''}</div></div>`;
     });
   });
@@ -3559,7 +3547,7 @@ function renderMenu() {
     + o('solid', 'Solids: bone, ivory, jade, lapis, gilt', IF(`<path d="M12 2 21 7V17L12 22 3 17V7Z" fill="${Y}"/><path d="M12 12 21 7M12 12V22M12 12 3 7" stroke="#000" stroke-width=".8" fill="none"/>`, 22))
     + o('flat', 'Flat shapes, one colour per size', IF(dieFrag(12, null), 22))
     + `<div class="note">Every die shows numerals. The choice is kept in the address (?dice=).</div>`
-    + `<div class="md" style="font-weight:600">Stage</div><button class="opt ${settings.sort ? 'on' : ''}" id="sortBtn"><span class="rad"></span><span>Sort</span></button><div class="note">A trial: one row per act, the rest in the disc. Kept in the address (?sort=off).</div>`
+    + `<div class="md" style="font-weight:600">Stage</div><button class="opt ${settings.sort ? 'on' : ''}" id="sortBtn"><span class="rad"></span><span>Sort</span></button><div class="note">One row per act, the rest in the disc. Kept in the address (?sort=off).</div>`
     + `<div class="md" style="font-weight:600">Sound</div><button class="opt ${settings.sound ? 'on' : ''}" id="sndBtn"><span class="rad"></span>${I(settings.sound ? 'soundOn' : 'soundOff', 20)}<span>${settings.sound ? 'Sound on' : 'Sound off'}</span></button>`
     + `<div class="row2"><button class="mini" id="figBtn">${I('acts', 14)} The Acts table</button><button class="mini" id="nbBtn">${I('book', 14)} Notebook</button></div>`;
   menu.querySelectorAll('[data-dice]').forEach(b => b.onclick = e => { e.stopPropagation(); setDice(b.dataset.dice); });
@@ -3861,7 +3849,7 @@ const SCEN = [
       ['To the shop', toShop],
       ['Leave and perform: 4 rerolls instead of 6', leaveAndPerform],
     ] },
-  { title: 'The shop', desc: 'The shop holds six wares at most: two Charms, an Alteration, an act level, a Spectacle and the cycle’s Patronage. One ware other than the Patronage is the product of the day, at half price, on a rose disc. You hold 30 bouquets and the bounty of 6 brings you to 36. The cleared screen offers to skip the shop before you see it, for 2 bouquets per full 6 held, at most 12, here 12; leaving a shop you have seen pays nothing.',
+  { title: 'The shop', desc: 'The shop holds six wares at most: two Charms, an Alteration, an act level, a Spectacle and the cycle’s Patronage. One ware other than the Patronage is the product of the day, at half price, its name marked in yellow. You hold 30 bouquets and the bounty of 6 brings you to 36. The cleared screen offers to skip the shop before you see it, for 2 bouquets per full 6 held, at most 12, here 12; leaving a shop you have seen pays nothing.',
     steps: [
       ['Set the scene: 30 bouquets', () => fixture({ forced: [5, 5, 1, 2], bouquets: 30 })],
       ['Clear the encounter at once', () => A().winNow()],
@@ -4017,7 +4005,7 @@ function render() {
     <h2>Curios V11 notebook</h2>
     <div class="q">${esc(QUESTION)}</div>
     <p><b>How a turn works.</b> Every die rolls. Click dice and press Reroll to spend the encounter’s shared reroll budget. Tricks and Alterations act on showing faces. Commit scores the single best line-up and checks the crowd’s request. Reach the goal within six turns or the run ends.</p>
-    <p><b>New in V11.</b> Goals are tripled and prices doubled (Goal scale and Price scale in the Tuning tab). A scaled price snaps to 4, 6, 8, 10, 12, 18, 24, 30 or 36; the product of the day’s half price snaps down. The Sixth Die is gone: The Twins, a Spectacle for 24, copies a die you choose, and the pool never exceeds 8 dice. The current request carries a star when Mastery answers it, and a Parasol or Safety net when one will absorb the miss. The programme shows one row per act, with Ensemble and Éclat in a column on their left. In the shop, drag your Charms to reorder them; a Charm on sale that you hold shows the stack it would make. A run starts with 6 bouquets. The cleared screen offers Skip the shop, the only way to be paid for not buying. When the line-up misses the request and another answers it, the programme offers “Fit the request”, and back. Keywords in tooltips are underlined and explained beside them. Two trials: the dice sort into one row per act after each roll (the gear turns it off), and the Charms run down the left as icons with the score along the bottom.</p>
+    <p><b>New in V11.</b> Goals are tripled and prices doubled (Goal scale and Price scale in the Tuning tab). A scaled price snaps to 4, 6, 8, 10, 12, 18, 24, 30 or 36; the product of the day’s half price snaps down. The Sixth Die is gone: The Twins, a Spectacle for 24, copies a die you choose, and the pool never exceeds 8 dice. The current request carries a star when Mastery answers it, and a Parasol or Safety net when one will absorb the miss. The programme shows one row per act, with Ensemble and Éclat in a column on their left. In the shop, drag your Charms to reorder them; a Charm on sale that you hold shows the stack it would make. A run starts with 6 bouquets. The cleared screen offers Skip the shop, the only way to be paid for not buying. When the line-up misses the request and another answers it, the programme offers “Fit the request”, and back. Keywords in tooltips are underlined and explained beside them. The dice sort into one row per act after each roll (the gear turns it off), and the Charms run down the left as icons with the score along the bottom.</p>
     <p><b>New in V10.</b> Requests read as dice boxes: <code>[?][?]</code> is exactly a Pair, <code>[?][?][+]</code> a Pair or more, <code>[5][5]</code> names values, <code>[↑]</code> asks for a High die, and <code>|</code> separates parts. They only ask for what your pool can make when they are drawn. A High die joins other acts when a die outside them shows the roll’s single highest value; it has levels, Mastery and streaks. Fulfilled requests pay only their bonus. A Bow pays 2 bouquets per turn left and carries Word of mouth, goal × goal ÷ (4 × score), into the next performance you play. A Scandal on the last turn that only touches later turns carries over. The shop holds six wares: 2 Charms, an Alteration, an act level, a Spectacle and the cycle’s Patronage; one ware is the product of the day at half price, and leaving empty-handed pays 1 bouquet per 6 held, at most 6. Tricks come only from Juries, 1 of 3, and stack.</p>
     <p><b>The interface.</b> The run line at the top shows the eighteen rounds. Below it, the performance line shows the six requests as shapes (a yellow circle for a Wish, a red triangle for a Heckle, a black bar for a Snub, a violet crescent for a Scandal) with their dice boxes. The current one opens into its boxes, a blue plus with its bonus and a red minus with its penalty, and its ring turns green or red as the line-up or Mastery fulfils it or not. The stage has no box: the dice sit on the page. Nudge shows arrows above the chosen die. On Commit, the acts shown in the programme stay and count up. The gear opens the settings.</p>
     <div class="tabs">${['Walkthroughs', 'Current state', 'Free play', 'Tuning', 'Placeholders and assumptions'].map((t, i) => `<button data-tab="${i}" class="${tab === i ? 'on' : ''}">${t}</button>`).join('')}</div>

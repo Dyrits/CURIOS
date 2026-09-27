@@ -218,6 +218,8 @@ button[data-tip]{cursor:pointer}
 
 /* shop */
 .ware{position:absolute;width:210px;background:var(--paper);padding:0 4px 0 6px}
+/* The product of the day: its name marked in yellow, its price struck through (round 33). */
+.ware .wn .daily{background:linear-gradient(transparent 30%,var(--yellow) 30%,var(--yellow) 88%,transparent 88%);padding:0 3px;margin:0 -3px}
 .ware .wn{font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ware .wd{font-size:11.5px;color:var(--grey);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ware .wb{display:flex;align-items:center;gap:8px;margin-top:3px}
@@ -3045,9 +3047,9 @@ async function playCascade(res, shown) {
       const d = e.die != null && dieById(e.die); if (d) view(d).pop = 1;
       setRow(e.fi, e.A, e.E, 'a'); where(e, '+' + fmt(e.amt), 'a'); sfx.chip(pitch++); await wait(210);
     } else if (e.t === 'E') {
-      setRow(e.fi, e.A, e.E, 'e'); where(e, '+' + fx(e.amt) + ' Encore', 'e'); sfx.mult(pitch++); await wait(240);
+      setRow(e.fi, e.A, e.E, 'e'); where(e, '+' + fx(e.amt), 'e'); sfx.mult(pitch++); await wait(240);
     } else if (e.t === 'Ex') {
-      setRow(e.fi, e.A, e.E, 'e'); where(e, '×' + fx(e.mul) + ' Encore', 'e'); sfx.xmult(pitch++); shakeApp(); await wait(380);
+      setRow(e.fi, e.A, e.E, 'e'); where(e, '×' + fx(e.mul), 'e'); sfx.xmult(pitch++); shakeApp(); await wait(380);
     } else if (e.t === 'bq') {
       const d = e.die != null && dieById(e.die); if (d) { const p = dieScreen(view(d)); burst(p.cx, p.cy, [R, Y, B], 12, 180, true); }
       where(e, '+' + e.amt + ' bouquet', 'b'); sfx.coin(); await wait(220);
@@ -3064,9 +3066,9 @@ async function playCascade(res, shown) {
       setText('ensV', '×' + e.value); bump('ensV'); if (e.value > 1) { sfx.mult(pitch++); await wait(280); } else await wait(80);
       setText('eclV', '×1');
     } else if (e.t === 'ecl') {
-      setText('eclV', '×' + fx(e.ecl)); bump('eclV'); where(e, (e.amt > 0 ? '+' : '') + fx(e.amt) + ' Éclat', 'x'); sfx.mult(pitch++); await wait(260);
+      setText('eclV', '×' + fx(e.ecl)); bump('eclV'); where(e, (e.amt > 0 ? '+' : '') + fx(e.amt), 'x'); sfx.mult(pitch++); await wait(260);
     } else if (e.t === 'eclx') {
-      setText('eclV', '×' + fx(e.ecl)); bump('eclV'); where(e, '×' + fx(e.mul) + ' Éclat', 'x'); sfx.xmult(pitch++); shakeApp(); await wait(400);
+      setText('eclV', '×' + fx(e.ecl)); bump('eclV'); where(e, '×' + fx(e.mul), 'x'); sfx.xmult(pitch++); shakeApp(); await wait(400);
     } else if (e.t === 'req') {
       // The stamp lands on the current dot of the performance line.
       ui.reqShown = true; renderPerf();
@@ -3375,10 +3377,10 @@ function showShop() {
       // A Charm already held shows the stack buying it would make (round 32, answer 7).
       const own = o.cat === 'charm' && S.charms.find(J => J.id === o.id), stackTo = own ? own.copies + 1 : 0;
       const tipT = `<b class="h">${esc(t.name)}</b><div class="sub">${esc(t.kind)}${o.cat === 'charm' ? ', ' + RAR[C.CHARM[o.id].r] : ''}${o.cat === 'spectacle' && C.SPECTACLES[o.id].ph ? ', a placeholder' : o.cat === 'patron' ? ', permanent for the run, a placeholder' : ''}</div>${rich(t.desc)}${o.cat === 'alt' ? traitLine(o.id) : ''}${o.daily ? '<div><b>Product of the day</b>: half price.</div>' : ''}${own && !o.sold ? `<div><b>You hold ${own.copies}</b>: buying makes a stack of ${stackTo}.</div>` : ''}`;
-      html += `<div class="abs wglyph${o.sold ? ' sold' : ''}" style="left:${x - 28}px;top:${y - 28}px;width:56px;height:56px;display:grid;place-items:center;background:${P};border-radius:50%" ${tipA(tipT)}>${reserved || o.daily ? `<span style="position:absolute;inset:-2px;border-radius:50%;background:${o.daily ? RO : Y}"></span>` : ''}<span style="position:relative;display:grid;place-items:center">${wareGlyph(o)}</span>${own && !o.sold ? `<span class="abs stackB" style="right:-6px;top:-4px">×${stackTo}</span>` : ''}</div>`;
+      html += `<div class="abs wglyph${o.sold ? ' sold' : ''}" style="left:${x - 28}px;top:${y - 28}px;width:56px;height:56px;display:grid;place-items:center;background:${P};border-radius:50%" ${tipA(tipT)}>${reserved ? `<span style="position:absolute;inset:-2px;border-radius:50%;background:${Y}"></span>` : ''}<span style="position:relative;display:grid;place-items:center">${wareGlyph(o)}</span>${own && !o.sold ? `<span class="abs stackB" style="right:-6px;top:-4px">×${stackTo}</span>` : ''}</div>`;
       const priceH = price === 0 && o.price ? `<s class="dim">${o.price}</s> free` : o.daily ? `<s class="dim">${o.price}</s> ${bq(price, 13)}` : bq(price, 13);
       html += `<div class="ware${o.sold ? ' sold' : ''}" style="left:${x + 34}px;top:${y - 30}px;width:230px" ${tipA(tipT)}>
-        <div class="wn">${esc(t.name)} <span class="md" style="font-weight:400;margin-left:4px">${priceH}</span></div><div class="wd">${o.daily && !o.sold ? '<b style="color:#B0457A">Product of the day.</b> ' : ''}${rich(t.desc)}</div>
+        <div class="wn">${o.daily && !o.sold ? `<span class="daily">${esc(t.name)}</span>` : esc(t.name)} <span class="md" style="font-weight:400;margin-left:4px">${priceH}</span></div><div class="wd">${rich(t.desc)}</div>
         <div class="wb"><button class="buy" data-buy="${i}" ${o.sold || S.bouquets < price ? 'disabled' : ''}>${o.sold ? 'Sold' : 'Buy'}</button>${nest && !o.sold && o.cat !== 'patron' ? `<button class="rsv" data-rsv="${i}">${reserved ? 'unreserve' : 'reserve'}</button>` : ''}${reserved ? '<span class="sm dim">reserved</span>' : ''}</div></div>`;
     });
   });
@@ -3847,7 +3849,7 @@ const SCEN = [
       ['To the shop', toShop],
       ['Leave and perform: 4 rerolls instead of 6', leaveAndPerform],
     ] },
-  { title: 'The shop', desc: 'The shop holds six wares at most: two Charms, an Alteration, an act level, a Spectacle and the cycle’s Patronage. One ware other than the Patronage is the product of the day, at half price, on a rose disc. You hold 30 bouquets and the bounty of 6 brings you to 36. The cleared screen offers to skip the shop before you see it, for 2 bouquets per full 6 held, at most 12, here 12; leaving a shop you have seen pays nothing.',
+  { title: 'The shop', desc: 'The shop holds six wares at most: two Charms, an Alteration, an act level, a Spectacle and the cycle’s Patronage. One ware other than the Patronage is the product of the day, at half price, its name marked in yellow. You hold 30 bouquets and the bounty of 6 brings you to 36. The cleared screen offers to skip the shop before you see it, for 2 bouquets per full 6 held, at most 12, here 12; leaving a shop you have seen pays nothing.',
     steps: [
       ['Set the scene: 30 bouquets', () => fixture({ forced: [5, 5, 1, 2], bouquets: 30 })],
       ['Clear the encounter at once', () => A().winNow()],
