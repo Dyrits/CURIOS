@@ -2431,13 +2431,9 @@ function renderPerf() {
   if (curI >= 0) {
     const q = tq, x = xs(curI);
     s += `<path d="M${x - 14} ${LY + 34}L${x} ${LY + 50}L${x + 14} ${LY + 34}" fill="none" stroke="#000" stroke-width="1.2"/>`;
-    const cov = C.masteryCovers(S, q), claque = E.ts && E.ts.claque;
-    const ward = q.type === 'heckle' && S.parasols > 0 ? 'Your Parasol would ward it.' : q.type === 'snub' && S.nets > 0 ? 'Your Safety net would catch it.' : '';
-    const st = hideCur ? null : stampOf(q);
-    const verdict = st ? `<b>${stampText(q, st)}</b>` : pv ? `<b style="color:${pv.ok ? GR : R}">${pv.ok ? (pv.via === 'roll' ? 'This line-up fulfils it' : pv.via === 'claque' ? 'The Claque will answer it' : 'Mastery answers it') : pv.absorbed ? 'Missed, but warded' : 'This line-up misses it'}</b>` : '';
+    // One row only (V10 playtest): type, depth, dice boxes, bonus and penalty. The ring gives the verdict; the tooltip holds the rest.
     h += `<div class="abs ac" style="left:250px;top:${LY + 52}px;width:780px">
-      <div class="rq-row"><span class="rq-head">${I(q.type, 16)}<b>${TYPE_NAMES[q.type]}</b><span>turn ${curI + 1} of ${E.maxTurns}</span><span class="dim">${C.DEPTHS[q.depth - 1]}</span></span><span ${tipA(reqTip(q, curI))}>${boxesHTML(q.need, 17)}</span>${stakesHTML(q, isLastTurn(curI, E))}</div>
-      <div class="rq-mast">${verdict}${masteryHTML(q)}${claque && !st ? '<span class="cov">The Claque is in the stalls.</span>' : cov && !st ? '<span class="cov">Covered: fulfilled whatever the roll.</span>' : ''}${ward && !st ? `<span class="dim">${ward}</span>` : ''}</div></div>`;
+      <div class="rq-row"><span class="rq-head">${I(q.type, 16)}<b>${TYPE_NAMES[q.type]}</b><span class="dim">${C.DEPTHS[q.depth - 1]}</span></span><span ${tipA(reqTip(q, curI))}>${boxesHTML(q.need, 17)}</span>${stakesHTML(q, isLastTurn(curI, E))}</div></div>`;
   }
   if (bow) {
     const left = E.maxTurns - E.turn;
@@ -2585,7 +2581,7 @@ function renderHint() {
     return;
   }
   if (ui.phase === 'choose' && ui.preview) {
-    h.innerHTML = ui.hintText || `<span class="dim">Click dice to select them for a reroll, a Trick or an Alteration; then Reroll or Commit.</span>`;
+    h.innerHTML = ui.hintText || '';
     renderPreview();
     return;
   }
