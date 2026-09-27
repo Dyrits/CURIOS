@@ -1629,9 +1629,15 @@ function openShop(S) {
   fillShop(S);
 }
 function refreshCost(S) { return S.shop.freeRefresh ? 0 : Math.max(0, S.tuning.refreshBase + S.tuning.refreshStep * S.shop.refreshes - (hasPatron(S, 'refresh') ? 1 : 0)); }
+// A copy of a held Charm costs its price plus half of it for each copy held (round 33, answer 25):
+// 8, then 12 for the second copy, 16 for the third. The product of the day halves that.
+function listPrice(S, o) {
+  const own = o.cat === 'charm' && S.charms.find(J => J.id === o.id);
+  return own ? Math.round(o.price * (1 + own.copies / 2)) : o.price;
+}
 function offerPrice(S, o) {
   if (o.cat === 'charm' && S.shop.freeCharm > 0) return 0;
-  return o.daily ? halfPrice(o.price) : o.price;
+  return o.daily ? halfPrice(listPrice(S, o)) : listPrice(S, o);
 }
 function spend(S, n, what) {
   S.bouquets -= n; S.stats.spent += n;
@@ -1742,7 +1748,7 @@ return {
   defaultTuning, momentumOptions, newRun, newDie, newFace, openRound, skipRound, startEncounter, startTurn, reroll, useTrick, trickCost, useAlteration,
   evaluate, commit, resolveHeckle, resolveMomentum, endTurn, takeCurtainCall, ovationEarned, finishEncounter, addDie, resolvePlaceDie, MAX_DICE, chooseLevel, gainCharm,
   ovationOptions, resolveOvation, resolveUpgrade, resolveAltChoice, giveAlteration, applyFavour, claqueBlocked,
-  openShop, refreshShop, refreshCost, offerPrice, priceOf, sellValue, copyDie, reserveOffer, buy, sellCharm, moveCharm, leaveShop, offerText,
+  openShop, refreshShop, refreshCost, listPrice, offerPrice, priceOf, sellValue, copyDie, reserveOffer, buy, sellCharm, moveCharm, leaveShop, offerText,
   downgrade, upgrade, dieSize, power, showing, val, activeFaces, describeDie, inPlay, copies, muted, isWild,
   needText, bonusText, penaltyText, goalsFor, baseGoal, log, fx, figName,
   masteryCovers, printedMastery, masteryText, starsOf, partDepth,
@@ -3393,9 +3399,9 @@ function showShop() {
       const x = 248 + j * 330, t = C.offerText(o), price = C.offerPrice(S, o), reserved = sh.reserved === i;
       // A Charm already held shows the stack buying it would make (round 32, answer 7).
       const own = o.cat === 'charm' && S.charms.find(J => J.id === o.id), stackTo = own ? own.copies + 1 : 0;
-      const tipT = `<b class="h">${esc(t.name)}</b><div class="sub">${esc(t.kind)}${o.cat === 'charm' ? ', ' + RAR[C.CHARM[o.id].r] : ''}${o.cat === 'spectacle' && C.SPECTACLES[o.id].ph ? ', a placeholder' : o.cat === 'patron' ? ', permanent for the run, a placeholder' : ''}</div>${rich(t.desc)}${o.cat === 'alt' ? traitLine(o.id) : ''}${o.daily ? '<div><b>Product of the day</b>: half price.</div>' : ''}${own && !o.sold ? `<div><b>You hold ${own.copies}</b>: buying makes a stack of ${stackTo}.</div>` : ''}`;
+      const tipT = `<b class="h">${esc(t.name)}</b><div class="sub">${esc(t.kind)}${o.cat === 'charm' ? ', ' + RAR[C.CHARM[o.id].r] : ''}${o.cat === 'spectacle' && C.SPECTACLES[o.id].ph ? ', a placeholder' : o.cat === 'patron' ? ', permanent for the run, a placeholder' : ''}</div>${rich(t.desc)}${o.cat === 'alt' ? traitLine(o.id) : ''}${o.daily ? '<div><b>Product of the day</b>: half price.</div>' : ''}${own && !o.sold ? `<div><b>You hold ${own.copies}</b>: buying makes a stack of ${stackTo}, for ${o.price} plus half of it per copy held.</div>` : ''}`;
       html += `<div class="abs wglyph${o.sold ? ' sold' : ''}" style="left:${x - 28}px;top:${y - 28}px;width:56px;height:56px;display:grid;place-items:center;background:${P};border-radius:50%" ${tipA(tipT)}>${reserved ? `<span style="position:absolute;inset:-2px;border-radius:50%;background:${Y}"></span>` : ''}<span style="position:relative;display:grid;place-items:center">${wareGlyph(o)}</span>${own && !o.sold ? `<span class="abs stackB" style="right:-6px;top:-4px">×${stackTo}</span>` : ''}</div>`;
-      const priceH = price === 0 && o.price ? `<s class="dim">${o.price}</s> free` : o.daily ? `<s class="dim">${o.price}</s> ${bq(price, 13)}` : bq(price, 13);
+      const list = C.listPrice(S, o), priceH = price === 0 && list ? `<s class="dim">${list}</s> free` : o.daily ? `<s class="dim">${list}</s> ${bq(price, 13)}` : bq(price, 13);
       html += `<div class="ware${o.sold ? ' sold' : ''}" style="left:${x + 34}px;top:${y - 30}px;width:230px" ${tipA(tipT)}>
         <div class="wn">${o.daily && !o.sold ? `<span class="daily">${esc(t.name)}</span>` : esc(t.name)} <span class="md" style="font-weight:400;margin-left:4px">${priceH}</span></div><div class="wd">${rich(t.desc)}</div>
         <div class="wb"><button class="buy" data-buy="${i}" ${o.sold || S.bouquets < price ? 'disabled' : ''}>${o.sold ? 'Sold' : 'Buy'}</button>${nest && !o.sold && o.cat !== 'patron' ? `<button class="rsv" data-rsv="${i}">${reserved ? 'unreserve' : 'reserve'}</button>` : ''}${reserved ? '<span class="sm dim">reserved</span>' : ''}</div></div>`;
@@ -3872,7 +3878,7 @@ const SCEN = [
       ['Clear the encounter at once', () => A().winNow()],
       ['Skip the shop: +12 bouquets', () => { const b = hooks.cashout && hooks.cashout.querySelector('[data-skipshop]'); if (b) b.click(); }],
     ] },
-  { title: 'The Twins and a stack in the shop', desc: 'Round 32 of the decisions. The Twins, a Spectacle for 24, copies a die you choose: here the D8, face for face. Twin Flame is on sale while you hold it, so its disc shows ×2, the stack buying it would make. Drag your Charms on the Charms line to reorder them. Prices are doubled and snap to die values or multiples of 6.',
+  { title: 'The Twins and a stack in the shop', desc: 'Round 32 of the decisions. The Twins, a Spectacle for 24, copies a die you choose: here the D8, face for face. Twin Flame is on sale while you hold it, so its disc shows ×2, the stack buying it would make, and it costs 12: its price of 8 plus half of it for the copy you hold. Drag your Charms on the Charms line to reorder them. Prices are doubled and snap to die values or multiples of 6.',
     steps: [
       ['Set the scene: a D8 and three D6, Twin Flame held, 60 bouquets', () => fixture({ dice: [8, 6, 6, 6], charms: ['twin'], forced: [5, 5, 1, 2], bouquets: 60 })],
       ['Clear the encounter at once', () => A().winNow()],
