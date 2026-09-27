@@ -1,5 +1,13 @@
 # Curios gameplay prototypes
 
+## v10 — Bow rewards, dice-box requests
+
+Open [curios.v10.prototype.html](curios.v10.prototype.html) in a browser by double-clicking it.
+It is V9's revue with the rules settled on the V9 playtest. A Bow pays 2 bouquets per turn left and carries Word of mouth into the next performance. Requests pay only their bonus and ask only for what the pool can make. The High die joins other acts. The shop holds six wares with a product of the day and a Patronage per cycle, and Tricks come from Juries and stack.
+Requests read as dice boxes, the current one ringed green or red, and the stage no longer sits in a box. Nudge shows arrows above the die.
+The notebook holds 19 walkthroughs. A Node balance bot sits next to the findings.
+Read the [V10 brief](../../.refinement/core-gameplay/v10/BRIEF.md) and [findings](../../.refinement/core-gameplay/v10/FINDINGS.md).
+
 ## v9 — Bow or Curtain call, in Kandinsky lines
 
 Open [curios.v9.prototype.html](curios.v9.prototype.html) in a browser by double-clicking it.
