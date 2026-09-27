@@ -146,6 +146,8 @@ button[data-tip]{cursor:pointer}
 .opx{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid #000;font-size:12px;font-weight:700;flex:none}
 #mults{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:5px;font-size:14px;min-width:118px}
 #mults>div{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#fitBtn{font-size:11.5px;font-weight:700;border:1.5px solid #000;border-radius:999px;padding:1px 9px;background:var(--paper)}
+#fitBtn:hover{background:var(--yellow)}
 #mults b{font-weight:700;display:inline-block;transition:transform .08s}
 #eclV{color:var(--blue)}
 #cascade.preview #figRows,#cascade.preview #comboName{opacity:.9}
@@ -322,7 +324,7 @@ table.t input{width:56px;font:inherit;padding:1px 3px;background:var(--paper);bo
   <div id="cascade">
     <div id="comboName">&nbsp;</div>
     <div id="figRows"></div>
-    <div id="mults"><div><span class="opx">×</span><span>Ensemble <b id="ensV">–</b></span></div><div><span class="opx">×</span><span>Éclat <b id="eclV">–</b></span></div><div><span class="opx">=</span></div></div>
+    <div id="mults"><div><span class="opx">×</span><span>Ensemble <b id="ensV">–</b></span></div><div><span class="opx">×</span><span>Éclat <b id="eclV">–</b></span></div><div><span class="opx">=</span></div><div><button id="fitBtn" style="display:none"></button></div></div>
   </div>
   <button id="commitBtn"><span id="turnTotal" class="cond"></span><span id="commitSub">Commit</span></button>
   <div id="headBtns">
@@ -366,7 +368,7 @@ function defaultTuning() {
     figs: JSON.parse(JSON.stringify(DEFAULT_FIGS)),
     // Fulfilled requests pay only their printed bonus (round 31, answer 2). A Bow pays per turn left (answer 3).
     bowPerTurn: 2, stars: [6, 12, 24], compoundShare: 0.3,
-    // Leaving the shop empty-handed pays 1 bouquet per 6 held, at most 6 (round 28, answer 6).
+    // Skipping the shop from the cleared screen pays 1 bouquet per 6 held, at most 6 (round 28, answer 6; round 32, answer 22).
     skipPer: 6, skipCap: 6, patronPrice: 12,
     // Wish / Heckle / Snub / Scandal per encounter (round 29, answer 2); the Academy takes the Jury's mix.
     typeMix: { matinee: [2, 2, 2, 0], soiree: [1, 2, 2, 1], gala: [0, 2, 2, 2], jury: [0, 2, 2, 2], academy: [0, 2, 2, 2] },
@@ -545,7 +547,7 @@ const PATRONS = {
   sleeve: { name: 'A tailor', desc: 'A third Sleeve.' },
   charmSlot: { name: 'A velvet box', desc: 'A seventh Charm slot.' },
   refresh: { name: 'The stage manager', desc: 'Shop refreshes cost 1 bouquet less.' },
-  skipCap: { name: 'A savings book', desc: 'Leaving the shop empty-handed pays up to 10 bouquets instead of 6.' },
+  skipCap: { name: 'A savings book', desc: 'Skipping the shop pays up to 10 bouquets instead of 6.' },
   levelChoice: { name: 'A critic’s circle', desc: 'Every act level offers one more act to choose from.' },
 };
 const hasPatron = (S, id) => S.patrons.includes(id);
@@ -983,13 +985,17 @@ function evaluate(S, preview) {
   base.forEach((it, i) => { if (it.wild && wi.length < 3) wi.push(i); });
   const cand = wi.length <= 2 ? Array.from({ length: 12 }, (_, i) => i + 1)
     : [...new Set(base.filter(b => !b.wild).flatMap(b => [b.v - 1, b.v, b.v + 1]).concat([1, 2, 3, 4, 5, 6, 12]))].filter(v => v >= 1 && v <= 12);
-  let best = null;
+  // The line-up is the highest-scoring arrangement. When it misses the request and another arrangement answers
+  // it, the player may switch to that one, and back (round 32, answer 23): E.ts.fit is 'request' or 'score'.
+  let best = null, bestOk = null;
   const consider = items => {
     for (const arr of arrangements(items)) {
       const c = Object.assign({}, c0);
       const r = scoreArrangement(S, arr, c);
+      r.ctx = c; r.items = items.map(it => ({ id: it.d.id, v: it.v, wild: it.wild }));
       const better = !best || r.total > best.total || (r.total === best.total && (r.ok && !best.ok || (r.ok === best.ok && r.scoring.length > best.scoring.length)));
-      if (better) { best = r; best.ctx = c; best.items = items.map(it => ({ id: it.d.id, v: it.v, wild: it.wild })); }
+      if (better) best = r;
+      if (r.ok && (!bestOk || r.total > bestOk.total || (r.total === bestOk.total && r.scoring.length > bestOk.scoring.length))) bestOk = r;
     }
   };
   const rec = k => {
@@ -997,7 +1003,10 @@ function evaluate(S, preview) {
     for (const v of cand) { base[wi[k]].v = v; rec(k + 1); }
   };
   rec(0);
-  return best;
+  if (!best || best.ok || !bestOk) return best;
+  const toRequest = S.enc && S.enc.ts && S.enc.ts.fit === 'request', pick = toRequest ? bestOk : best, other = toRequest ? best : bestOk;
+  pick.alt = { fit: toRequest ? 'score' : 'request', name: other.name, total: other.total };
+  return pick;
 }
 
 // ---------------------------------------------------------------- run setup
@@ -1129,7 +1138,7 @@ function giveAlteration(S, id, sleeve) {
 }
 
 // ---------------------------------------------------------------- encounter
-function freshTurn() { return { rerolledIds: [], tricked: [], claque: false, momentum: false, rolled: false }; }
+function freshTurn() { return { rerolledIds: [], tricked: [], claque: false, momentum: false, rolled: false, fit: null }; }
 function startEncounter(S, idx) {
   const spec = S.offers.encounters[idx];
   if (S.encounters > 0) S.tricks.forEach(t => { if (t && t.strain > 0) t.strain--; });
@@ -1615,7 +1624,6 @@ function spend(S, n, what) {
   const k = S.stats.spentOn || (S.stats.spentOn = {});
   k[what] = (k[what] || 0) + n;
 }
-// Paying for a refresh forgoes the payout for leaving empty-handed; a free refresh does not.
 function refreshShop(S) {
   const cost = refreshCost(S);
   if (S.bouquets < cost) return 'Not enough bouquets.';
@@ -1690,14 +1698,15 @@ function moveCharm(S, from, to) {
   const [J] = S.charms.splice(from, 1);
   S.charms.splice(to, 0, J);
 }
-// Leaving without buying or paying for a refresh pays 1 bouquet per 6 held, at most 6 (10 with the Patronage).
+// Only skipping the shop unseen, from the cleared screen, pays: 1 bouquet per 6 held, at most 6 (10 with the
+// Patronage). Leaving a shop you have seen pays nothing (round 32, answer 22).
 function skipPayout(S) {
-  if (!S.shop || S.shop.touched) return 0;
+  if (!S.shop) return 0;
   return Math.min(hasPatron(S, 'skipCap') ? 10 : S.tuning.skipCap, Math.floor(S.bouquets / S.tuning.skipPer));
 }
-function leaveShop(S) {
-  const pay = skipPayout(S);
-  if (pay) { S.bouquets += pay; S.stats.skipPaid += pay; log(S, `Left the shop empty-handed: +${pay} bouquets.`); }
+function leaveShop(S, skipped = false) {
+  const pay = skipped ? skipPayout(S) : 0;
+  if (pay) { S.bouquets += pay; S.stats.skipPaid += pay; log(S, `Skipped the shop: +${pay} bouquets.`); }
   S.shop = null; S.round++; openRound(S);
   return pay;
 }
@@ -2341,7 +2350,8 @@ function drawTable(dt) {
     g.globalAlpha = p > 0.75 ? (1 - p) / 0.25 : 1;
     const fs = Math.round(f.size * s2), [bg, ink] = FLOAT_KIND[f.kind];
     g.font = `700 ${fs}px ${FONT}`;
-    const w = g.measureText(f.text).width + fs * 0.9, h = fs * 1.3, x = f.x, y = f.y - p * 40;
+    // Kept inside the stage, so a count over a die in the top row is never cut off (V11 build note).
+    const w = g.measureText(f.text).width + fs * 0.9, h = fs * 1.3, x = Math.max(w / 2 + 2, Math.min(SW - w / 2 - 2, f.x)), y = Math.max(h / 2 + 2, f.y - p * 40);
     g.fillStyle = bg; g.beginPath(); rr(g, x - w / 2, y - h / 2, w, h, h / 2); g.fill();
     if (f.kind === 'i') { g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke(); }
     g.fillStyle = ink; g.fillText(f.text, x, y + fs * 0.04);
@@ -2921,6 +2931,7 @@ function flash(text) {
 // ---------------------------------------------------------------- turn flow
 function refreshPreview() {
   ui.preview = S && S.enc && ui.phase === 'choose' ? C.evaluate(S, true) : null;
+  if (!ui.preview) $('#fitBtn').style.display = 'none';
   renderControls();
   renderPerf();
   // A Trick or an Alteration that changes the line-up re-sorts the dice (V11 build note, sorting trial).
@@ -2931,6 +2942,7 @@ function setTotal(t) {
   const n = String(t).length; el.style.fontSize = n > 9 ? '17px' : n > 7 ? '21px' : n > 5 ? '27px' : n > 3 ? '33px' : '40px';
 }
 function clearCascade() {
+  $('#fitBtn').style.display = 'none';
   $('#figRows').innerHTML = ''; $('#figRows').classList.remove('small'); setText('comboName', ' '); setText('ensV', '–'); setText('eclV', '–'); setTotal('');
   $('#cascade').classList.remove('flare', 'preview');
   ui.totalShown = false; $('#commitBtn').classList.remove('counting'); setText('commitSub', 'Commit');
@@ -2947,6 +2959,17 @@ function renderPreview() {
   setText('ensV', '–'); setText('eclV', '–');
   setTotal('');
   cas.classList.remove('flare');
+  renderFit(p);
+}
+// When the best score misses the request and another line-up answers it, one button switches between them.
+function renderFit(p) {
+  const b = $('#fitBtn'), E = S && S.enc, q = E && E.requests[E.turn - 1];
+  if (!p || !p.alt || !q || ui.phase !== 'choose') { b.style.display = 'none'; return; }
+  const T = TYPE_NAMES[q.type], toReq = p.alt.fit === 'request';
+  b.style.display = '';
+  b.innerHTML = toReq ? `${I(q.type, 11)} Fit the ${esc(T)}` : 'Fit the highest score';
+  b.setAttribute('data-tip', `<b class="h">${toReq ? 'Fit the ' + esc(T) : 'Fit the highest score'}</b>${esc(p.alt.name)} would score ${fmt(p.alt.total)}${toReq ? ' and answer the ' + esc(T) : ' but miss the ' + esc(T)}. Now: ${esc(p.name)}, ${fmt(p.total)}${p.ok ? ', answering it' : ', missing it'}.`);
+  b.onclick = () => { E.ts.fit = p.alt.fit; hideTip(); refreshPreview(); };
 }
 async function newTurn() {
   ui.phase = 'rolling'; ui.preview = null; clearCascade();
@@ -3071,7 +3094,7 @@ async function tally(from, to) {
 }
 async function doCommit() {
   if (ui.phase !== 'choose' || ui.armed) return;
-  ui.phase = 'scoring'; ui.reqShown = false; hideTip();
+  ui.phase = 'scoring'; ui.reqShown = false; hideTip(); $('#fitBtn').style.display = 'none';
   playDice().forEach(d => { const v = view(d); v.sel = false; if (d.hidden) v.pop = 1; });
   renderControls();
   const before = S.enc.score, shown = ui.preview;
@@ -3307,19 +3330,19 @@ async function cashOut() {
       <h2 style="font-size:64px">Bravo! The ${esc(name)} is cleared</h2><p class="lede" style="font-size:17px;color:#000">${fmt(score)} against a goal of ${fmt(goal)}.</p>
       <div class="lines" style="margin:18px 0">${lines.map(([l, n]) => `<div><span>${esc(l)}</span><span>${n != null ? bq('+' + n, 16) : ''}</span></div>`).join('')}</div>
       <button class="disc black" data-next style="width:130px;height:130px;font-size:16px;margin-top:6px">${S.phase === 'victory' ? 'Take the final bow' : 'To the shop'}<small>${S.phase === 'victory' ? 'the run is won' : `${S.bouquets} bouquets`}</small></button>${S.phase === 'victory' ? '' : `
-      <button class="disc red" data-skipshop style="width:130px;height:130px;font-size:16px;margin:6px 0 0 18px" ${tipA(`<b class="h">Skip the shop</b>Go straight to round ${S.round + 1} without seeing the wares, and collect the payout for leaving empty-handed: 1 bouquet per ${S.tuning.skipPer} held, at most ${C.hasPatron(S, 'skipCap') ? 10 : S.tuning.skipCap}.`)}>Skip the shop<small>+${C.skipPayout(S)} bouquets</small></button>`}</div>`, 'full');
+      <button class="disc red" data-skipshop style="width:130px;height:130px;font-size:16px;margin:6px 0 0 18px" ${tipA(`<b class="h">Skip the shop</b>Go straight to round ${S.round + 1} without seeing the wares, and collect 1 bouquet per ${S.tuning.skipPer} held, at most ${C.hasPatron(S, 'skipCap') ? 10 : S.tuning.skipCap}.`)}>Skip the shop<small>+${C.skipPayout(S)} bouquets</small></button>`}</div>`, 'full');
   o.querySelector('[data-next]').onclick = async () => {
     hideOverlay();
     await processPending();
     if (S.phase === 'victory') return victory();
     showShop();
   };
-  // Skipping the shop from the bill pays the same as leaving it empty-handed (V11 build note).
+  // Skipping the shop from the bill is the only way to collect the skip payout (round 32, answers 13 and 22).
   const sk = o.querySelector('[data-skipshop]');
   if (sk) sk.onclick = async () => {
     hideOverlay();
     await processPending();
-    const pay = C.leaveShop(S); if (pay) sfx.coin();
+    const pay = C.leaveShop(S, true); if (pay) sfx.coin();
     goRound();
   };
   if (ui.stepHook) ui.stepHook('cashout', o);
@@ -3373,15 +3396,14 @@ function showShop() {
   const alts = S.sleeves.map((id, i) => id ? `<div class="sm nowrap" ${tipA(altTip(id))}>${I(id, 14)} ${esc(C.ALTERATIONS[id].name)}</div>` : `<div class="sm dim">${cap(C.SLEEVE_NAMES[i])} Sleeve, empty</div>`);
   const pats = S.patrons.map(id => `<div class="sm nowrap" ${tipA(`<b class="h">${esc(C.PATRONS[id].name)}</b>${esc(C.PATRONS[id].desc)}`)}>${I('patron', 14)} ${esc(C.PATRONS[id].name)}</div>`);
   html += `<div class="abs" style="left:880px;top:${rowY(1) - 36}px;width:230px">${held('Tricks', tricks)}${held('Alterations', alts)}${pats.length ? held('Patronage', pats) : ''}<div class="sm dim" style="margin-top:10px">Tricks come only from Juries.</div></div>`;
-  const cost = C.refreshCost(S), payout = C.skipPayout(S);
+  const cost = C.refreshCost(S);
   const perks = [sh.freeCharm > 0 ? `${sh.freeCharm === 1 ? 'one Charm is' : sh.freeCharm + ' Charms are'} free` : '', sh.freeRefresh ? 'refreshes are free' : ''].filter(Boolean).join(' and ');
   const next = S.round + 1;
   const o = showOverlay(`<svg width="1280" height="664" style="position:absolute;left:0;top:0;pointer-events:none">${svg}</svg>
     <div class="abs" style="left:40px;top:6px"><h2 style="font-size:46px">Shop</h2><div class="md dim">Between round ${S.round} and round ${next}${perks ? `. A Favour applies: ${perks}` : ''}.</div></div>
     <div class="abs ar" style="left:760px;top:8px;width:330px"><div class="cond num" style="font-size:48px;line-height:1">${I('bouquet', 40)} ${S.bouquets}</div><div class="md dim">bouquets to spend</div></div>
-    <button class="abs disc red" data-refresh style="left:1136px;top:6px;width:84px;height:84px;font-size:13px" ${S.bouquets < cost ? 'disabled' : ''} ${tipA(`<b class="h">Refresh</b>New wares and a new product of the day for ${cost} bouquets. The Patronage stays.${nest ? ' A reserved ware stays.' : ''}${cost ? ' Paying for a refresh forgoes the payout for leaving empty-handed.' : ''}`)}>Refresh<small>${cost ? cost + ' bouquets' : 'free'}</small></button>
+    <button class="abs disc red" data-refresh style="left:1136px;top:6px;width:84px;height:84px;font-size:13px" ${S.bouquets < cost ? 'disabled' : ''} ${tipA(`<b class="h">Refresh</b>New wares and a new product of the day for ${cost} bouquets. The Patronage stays.${nest ? ' A reserved ware stays.' : ''}`)}>Refresh<small>${cost ? cost + ' bouquets' : 'free'}</small></button>
     ${html}
-    <div class="abs sm ar" style="left:840px;top:590px;width:285px">${sh.touched ? '<span class="dim">You bought or paid to refresh: no payout for leaving empty-handed.</span>' : `Leave empty-handed: <b>+${payout}</b> ${I('bouquet', 13)}<br><span class="dim">1 per ${S.tuning.skipPer} held, at most ${C.hasPatron(S, 'skipCap') ? 10 : S.tuning.skipCap}.</span>`}</div>
     <button class="abs disc black" data-leave style="left:1140px;top:548px;width:108px;height:108px;font-size:15px">Leave<small>${next === 6 || next === 12 ? 'the Jury sits' : next === 18 ? 'the Academy' : 'for round ' + next}</small></button>`, 'full');
   o.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => shopBuy(+b.dataset.buy));
   o.querySelectorAll('[data-rsv]').forEach(b => b.onclick = () => { C.reserveOffer(S, +b.dataset.rsv); showShop(); });
@@ -3395,7 +3417,7 @@ function showShop() {
     el.addEventListener('drop', e => { e.preventDefault(); const from = +e.dataTransfer.getData('text/plain'); if (from !== i) { C.moveCharm(S, from, i); C.log(S, `Charm order changed: ${C.CHARM[S.charms[i].id].name} is now in slot ${i + 1}.`); renderAll(); } showShop(); });
   });
   o.querySelector('[data-refresh]').onclick = () => { const e = C.refreshShop(S); if (!e) sfx.whoosh(); showShop(); };
-  o.querySelector('[data-leave]').onclick = () => { hideOverlay(); const pay = C.leaveShop(S); if (pay) sfx.coin(); goRound(); };
+  o.querySelector('[data-leave]').onclick = () => { hideOverlay(); C.leaveShop(S); goRound(); };
   if (ui.stepHook) ui.stepHook('shop', o);
 }
 async function shopBuy(i) {
@@ -3632,7 +3654,7 @@ function stateHTML() {
     ['Next shop', [S.perks.freeCharm ? `${S.perks.freeCharm} free Charm` : '', S.perks.freeRefresh ? 'free refreshes' : ''].filter(Boolean).join(', ') || '–'],
     ['Spent in shops', `${S.stats.spent} bouquets`],
     ['Paid by Bows', `${S.stats.bowPaid} bouquets; ${S.stats.wom} Word of mouth carried`],
-    ['Paid for leaving the shop empty-handed', `${S.stats.skipPaid} bouquets`],
+    ['Paid for skipping the shop', `${S.stats.skipPaid} bouquets`],
   ];
   if (E) rows.push(
     ['Encounter', `${esc(E.name)}${E.rule ? ', ' + C.RULE[E.rule].name : ''}`],
@@ -3714,7 +3736,7 @@ function wireFree() {
 const parts = (...ps) => ({ kind: 'parts', parts: ps });
 const PAIR = { kind: 'kind', n: 2 }, THREE = { kind: 'kind', n: 3 }, STR = { kind: 'str' }, HIGH = { kind: 'high' }, EXACT_PAIR = { kind: 'kind', n: 2, exact: true };
 const clickIn = sel => { const b = document.querySelector(sel); if (b) b.click(); return !!b; };
-// Continue from the cash-out through pending choices, then leave the shop empty-handed and perform the first offer.
+// Continue from the cash-out through pending choices, then leave the shop and perform the first offer.
 const toShop = () => { const b = hooks.cashout && hooks.cashout.querySelector('[data-next]'); if (b) b.click(); };
 const leaveAndPerform = () => { clickIn('#overlay [data-leave]'); setTimeout(() => clickIn('#overlay [data-go="0"]'), 60); };
 const wish = need => ({ type: 'wish', need, bonus: { rr: 2 } });
@@ -3789,13 +3811,13 @@ const SCEN = [
       ['Use the Claque (or click it in the right column)', () => { const err = C.useAlteration(P.S, 0, []); if (err) A().flash(err); A().renderAll(); A().refreshPreview(); }],
       ['Commit: the Claque answers the Heckle', () => A().doCommit()],
     ] },
-  { title: 'Bow and Word of mouth', desc: 'The goal is 300. Four 5s score 560 on turn 1, so the goal is reached with five turns left. Bow: the Matinée’s bounty of 4, plus 2 bouquets for each of the five turns left, 10. Word of mouth carries 300 × 300 ÷ (4 × 560) = 40 into the next performance you play. A Bow earns no Ovation, and the unplayed requests stay unplayed. Leave the shop without buying and the next performance starts at 40.',
+  { title: 'Bow and Word of mouth', desc: 'The goal is 300. Four 5s score 560 on turn 1, so the goal is reached with five turns left. Bow: the Matinée’s bounty of 4, plus 2 bouquets for each of the five turns left, 10. Word of mouth carries 300 × 300 ÷ (4 × 560) = 40 into the next performance you play. A Bow earns no Ovation, and the unplayed requests stay unplayed. Leave the shop and the next performance starts at 40.',
     steps: [
       ['Set the scene: goal 300; 5 5 5 5 1', () => fixture({ dice: [6, 6, 6, 6, 6], forced: [5, 5, 5, 5, 1], goal: 300, bouquets: 0 })],
       ['Commit: the goal is reached on turn 1', () => A().doCommit()],
       ['Bow: 4 + 10 bouquets, Word of mouth 40', () => { const b = hooks.bowOffer && hooks.bowOffer.querySelector('[data-bow]'); if (b) b.click(); }],
       ['To the shop', toShop],
-      ['Leave empty-handed, then perform: the score starts at 40', leaveAndPerform],
+      ['Leave the shop, then perform: the score starts at 40', leaveAndPerform],
     ] },
   { title: 'High die joins a Pair', desc: 'Both Wishes ask for a High die, the box [↑]. Turn 1 lands 3 3 6 1: the 6 sits outside the Pair and beats every other die, so the line-up is a Pair and a High die, with Ensemble ×2, and the current request’s ring turns green. Turn 2 lands 6 6 5 2: the 5 is the highest die left out, but the 6s are higher, so there is no High die and the ring turns red.',
     steps: [
@@ -3826,12 +3848,11 @@ const SCEN = [
       ['To the shop', toShop],
       ['Leave and perform: 4 rerolls instead of 6', leaveAndPerform],
     ] },
-  { title: 'The shop', desc: 'The shop holds six wares at most: two Charms, an Alteration, an act level, a Spectacle and the cycle’s Patronage. One ware other than the Patronage is the product of the day, at half price, on a rose disc. You hold 30 bouquets; leaving without buying or paying for a refresh pays 1 bouquet per 6 held, here 5 (the bounty of 4 brings you to 34).',
+  { title: 'The shop', desc: 'The shop holds six wares at most: two Charms, an Alteration, an act level, a Spectacle and the cycle’s Patronage. One ware other than the Patronage is the product of the day, at half price, on a rose disc. You hold 30 bouquets and the bounty of 4 brings you to 34. The cleared screen offers to skip the shop before you see it, for 1 bouquet per 6 held, here 5; leaving a shop you have seen pays nothing.',
     steps: [
       ['Set the scene: 30 bouquets', () => fixture({ forced: [5, 5, 1, 2], bouquets: 30 })],
       ['Clear the encounter at once', () => A().winNow()],
-      ['To the shop', toShop],
-      ['Leave empty-handed: +5 bouquets', () => clickIn('#overlay [data-leave]')],
+      ['Skip the shop: +5 bouquets', () => { const b = hooks.cashout && hooks.cashout.querySelector('[data-skipshop]'); if (b) b.click(); }],
     ] },
   { title: 'The Twins and a stack in the shop', desc: 'Round 32 of the decisions. The Twins, a Spectacle for 24, copies a die you choose: here the d8, face for face. Twin Flame is on sale while you hold it, so its disc shows ×2, the stack buying it would make. Drag your Charms on the Charms line to reorder them. Prices are doubled and snap to die values or multiples of 6.',
     steps: [
@@ -3849,6 +3870,12 @@ const SCEN = [
       ['Momentum: upgrade the first die', () => hooks.momentum && hooks.momentum({ upgrade: dieAt(0) })],
       ['Roll turn 2: 5 5 1 1 3 3 2 6', () => rollNext([5, 5, 1, 1, 3, 3, 2, 6])],
       ['Commit: Mastery answers the Snub', () => A().doCommit()],
+    ] },
+  { title: 'Fit the request or the score', desc: 'Round 32 of the decisions. Twin Flame ×2 adds 16 Encore to each Pair. The dice land 5 5 3 4 6 and a Heckle asks for a Straight of 4 or more. The best score is a Pair of 5s and a High die, which misses the Heckle; Straight 3–6 answers it for less. The programme offers “Fit the Heckle”: press it, and “Fit the highest score” switches back.',
+    steps: [
+      ['Set the scene: Twin Flame ×2; 5 5 3 4 6 against a Heckle for a Straight', () => fixture({ dice: [6, 6, 6, 6, 6], charms: ['twin', 'twin'], forced: [5, 5, 3, 4, 6], requests: [{ type: 'heckle', need: parts(STR) }] })],
+      ['Fit the Heckle', () => clickIn('#fitBtn')],
+      ['Fit the highest score', () => clickIn('#fitBtn')],
     ] },
   { title: 'Charm order', desc: 'Loaded Die adds +0.5 Éclat and Quintessence multiplies Éclat by 3 on four of a kind. With Loaded Die first: (1 + 0.5) × 3 = 4.5, and the turn scores 2,394. Swapped, it becomes 1 × 3 + 0.5 = 3.5 and would score 1,862. The programme previews only the acts, so the total shows on commit; restart and commit after one swap to see 1,862. A fifth die sits out, so Momentum stays quiet.',
     steps: [
@@ -3939,7 +3966,7 @@ function tuningHTML() {
     <div class="nbBtns">Goal multipliers: Matinée ${num('km.matinee', T.kindMult.matinee)} Soirée ${num('km.soiree', T.kindMult.soiree)} Gala ${num('km.gala', T.kindMult.gala)} Jury ${num('km.jury', T.kindMult.jury)} Academy ${num('km.academy', T.kindMult.academy)}</div>
     <div class="nbBtns">Bounties: Matinée ${num('bo.matinee', T.bounty.matinee, 1)} Soirée ${num('bo.soiree', T.bounty.soiree, 1)} Gala ${num('bo.gala', T.bounty.gala, 1)} Jury ${num('bo.jury', T.bounty.jury, 1)}</div>
     <div class="nbBtns">Bow pays per turn left ${num('bowPerTurn', T.bowPerTurn, 1)} Patronage price ${num('patronPrice', T.patronPrice, 1)}</div>
-    <div class="nbBtns">Leaving the shop empty-handed pays 1 per ${num('skipPer', T.skipPer, 1)} held, at most ${num('skipCap', T.skipCap, 1)}</div>
+    <div class="nbBtns">Skipping the shop pays 1 per ${num('skipPer', T.skipPer, 1)} held, at most ${num('skipCap', T.skipCap, 1)}</div>
     <h3 style="font-size:17px">Request mix per encounter</h3>
     <table class="t"><tr><th>Encounter</th><th>Wish</th><th>Heckle</th><th>Snub</th><th>Scandal</th></tr>${['matinee', 'soiree', 'gala', 'jury', 'academy'].map(k => `<tr><td>${C.KIND_NAMES[k]}</td>${[0, 1, 2, 3].map(j => `<td><input data-mix="${k}.${j}" type="number" min="0" step="1" value="${T.typeMix[k][j]}"></td>`).join('')}</tr>`).join('')}</table>
     <p style="font-size:12.5px">Each row should total 6. New mixes apply from the next encounter choice.</p>
@@ -3999,7 +4026,7 @@ function notesHTML() {
     <li><span class="ph">placeholder</span> Four Spectacles (The Wheel, The Star, The Lovers, The Magician), all six Patronages, the Bow Charms Coquette and Rave Review, and the Jury’s bounty of 12.</li>
     <li><span class="ph">placeholder</span> Charm names keep their Loaded or V5 origin. Grand Finale and Last Call trigger on turn 6 only, so they reward a Curtain call.</li>
     <li><span class="ph">placeholder</span> The Twins’ name.</li>
-    <li>Assumption: the product of the day is never the Patronage, and its half price snaps down to 4, 6, 8, 10, 12, 18, 24, 30 or 36 (below 8, it halves and rounds down). A free refresh (Favour) keeps the payout for leaving empty-handed; selling a Charm does too.</li>
+    <li>Assumption: the product of the day is never the Patronage, and its half price snaps down to 4, 6, 8, 10, 12, 18, 24, 30 or 36 (below 8, it halves and rounds down).</li>
     <li>Assumption: the Patronage offered after rounds 1 to 5 is cycle 1’s, after rounds 6 to 11 cycle 2’s, after rounds 12 to 17 cycle 3’s; each is drawn once among those not yet held.</li>
     <li>Assumption: a later-turn Scandal carries over whenever the encounter ends on its turn: the last turn, or a Bow on that turn. The goal rising and bouquets withdrawn stay immediate.</li>
     <li>Assumption: Word of mouth is rounded down, replaces any unspent Word of mouth, and counts toward the new encounter’s score from its start.</li>
