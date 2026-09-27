@@ -14,6 +14,7 @@ The user's V10 playtest is recorded, grilled and committed (`c625cd8`):
 [curios.v11.prototype.html](../../prototypes/curios/curios.v11.prototype.html) is copied from V10 and has every round 32 change to the page:
 
 - Tuning `goalScale: 3, priceScale: 2`, plus a Price scale control in the Tuning tab. The goal scale was 2, raised to 3 after the user's first V11 play (round 32, answer 16): more balanced, the economy harder, still a little easy.
+- Trial layout (round 32, answer 18): `#charmArea` is a far-left column (180 × 360; `CHARM_X` is 24 and `CHARM_Y(i)` a function; cards are a grid with the icon left of the name). `#stage` and `#hint` start at x 190, 840 wide, with `SW = 840`. `#scoreCol` is the bottom-left strip (545 × 148) with a horizontal goal bar at y 100. `stampKey` was removed. Checked in `/tmp/v10/shots/v11-swap.png`; the walkthroughs were not rerun after this layout.
 - A run starts with 6 bouquets (round 32, answer 17). `fixture` keeps 4 for walkthrough scenes that set none.
 - `priceOf` snaps to `PRICE_STEPS` and `halfPrice` snaps down. `sellValue` uses the scaled price.
 - The Sixth Die Charm is removed. The Twins is a Spectacle (base 12, so 24) with `copyDie`, the `copyDieChoice` dialog, then `placeDieChoice` if the pool is full. It has a `twins` icon.

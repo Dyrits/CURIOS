@@ -82,18 +82,18 @@ button[data-tip]{cursor:pointer}
 .mk.p{background:var(--blue)}.mk.m{background:var(--red)}
 
 /* score column */
-#scoreCol{position:absolute;left:20px;top:212px;width:220px;height:360px}
+#scoreCol{position:absolute;left:0;top:572px;width:545px;height:148px}
 #encScore{display:block;line-height:1;white-space:nowrap}
 .bump{transform:scale(1.18)}
 
 /* the stage: transparent on the page, with no border (V9 playtest) */
-#stage{position:absolute;left:250px;top:212px;width:780px;height:360px;overflow:hidden}
+#stage{position:absolute;left:190px;top:212px;width:840px;height:360px;overflow:hidden}
 #table{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 #curtain{position:absolute;inset:0;z-index:4;pointer-events:none;display:flex}
 #curtain i{flex:1;transition:transform 1.1s cubic-bezier(.7,0,.3,1)}
 #curtain i:first-child{background:var(--red)}#curtain i:last-child{background:#000}
 #curtain.open i:first-child{transform:translateX(-101%)}#curtain.open i:last-child{transform:translateX(101%)}
-#hint{position:absolute;left:250px;top:214px;width:780px;min-height:26px;z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;text-align:center;font-size:13px;line-height:1.3;pointer-events:none}
+#hint{position:absolute;left:190px;top:214px;width:840px;min-height:26px;z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;text-align:center;font-size:13px;line-height:1.3;pointer-events:none}
 #hint>*{pointer-events:auto}
 #hint .warn{color:var(--red);font-weight:700}
 .mini{padding:3px 11px;border-radius:999px;border:1.5px solid #000;font-size:12.5px;background:var(--paper);display:inline-flex;align-items:center;gap:5px}
@@ -115,11 +115,12 @@ button[data-tip]{cursor:pointer}
 .hl{opacity:0}
 
 /* Charms along the bottom left */
-#charmArea{position:absolute;left:0;top:572px;width:545px;height:148px}
-#charmArea .card{width:86px;height:92px;top:34px;display:flex;flex-direction:column;align-items:center;text-align:center}
-#charmArea .card .cn{font-size:12.5px;font-weight:700;max-width:86px;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-#charmArea .card .cs{font-size:11px;max-width:86px;overflow:hidden;text-overflow:ellipsis}
-#charmArea .card .badge{position:absolute;right:10px;top:-2px;font-size:11px;font-weight:700;background:#000;color:var(--paper);border-radius:9px;padding:0 5px}
+#charmArea{position:absolute;left:6px;top:212px;width:180px;height:360px}
+#charmArea .card{left:0;width:180px;height:48px;display:grid;grid-template-columns:48px 1fr;column-gap:6px;align-items:center;text-align:left}
+#charmArea .card svg{grid-column:1;grid-row:1/3;justify-self:center}
+#charmArea .card .cn{grid-column:2;grid-row:1;align-self:end;font-size:12.5px;font-weight:700;max-width:124px;overflow:hidden;text-overflow:ellipsis}
+#charmArea .card .cs{grid-column:2;grid-row:2;align-self:start;font-size:11px;max-width:124px;overflow:hidden;text-overflow:ellipsis}
+#charmArea .card .badge{position:absolute;left:-4px;top:-4px;font-size:11px;font-weight:700;background:#000;color:var(--paper);border-radius:9px;padding:0 5px}
 #charmArea .card:hover svg{transform:translateY(-2px)}
 #charmArea .card.trig svg{animation:trig .34s}
 @keyframes trig{0%{transform:scale(1) rotate(0)}35%{transform:scale(1.18) rotate(-9deg)}70%{transform:scale(1.05) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
@@ -168,7 +169,7 @@ button[data-tip]{cursor:pointer}
 #overlay{position:absolute;left:0;right:0;z-index:20;display:none;overflow:auto}
 #overlay.on{display:block}
 #overlay.full{top:56px;bottom:0;background:var(--paper)}
-#overlay.bow{top:212px;left:250px;right:250px;height:360px;background:rgba(236,227,203,.55)}
+#overlay.bow{top:212px;left:190px;right:250px;height:360px;background:rgba(236,227,203,.55)}
 #overlay.bow .sheet{padding:0}
 #overlay.band{top:262px;height:324px;background:rgba(236,227,203,.97);border-top:1.5px solid #000;border-bottom:1.5px solid #000}
 .sheet{position:relative;min-height:100%;padding:14px 40px}
@@ -1959,7 +1960,8 @@ const sfx = {
 addEventListener('pointerdown', ensureAudio, { once: true });
 // ---------------------------------------------------------------- 3D dice (after Loaded)
 const cv = $('#table'), g = cv.getContext('2d');
-const SW = 780, SH = 360;
+// The stage widened by 60 when the Charms moved to the far left (V11 build note).
+const SW = 840, SH = 360;
 let SCALE = 1, K = 1;
 const rotAxis = (ax, ay, az, t) => { const c = Math.cos(t), s = Math.sin(t), q = 1 - c; return [c + ax * ax * q, ax * ay * q - az * s, ax * az * q + ay * s, ay * ax * q + az * s, c + ay * ay * q, ay * az * q - ax * s, az * ax * q - ay * s, az * ay * q + ax * s, c + az * az * q]; };
 const mul = (A, B) => { const R = new Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) R[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j]; return R; };
@@ -2422,10 +2424,6 @@ function reqDot(q, x, y, r, { current = false, stake = false, stamp = null, dim 
   if (mark && !stamp) s += circle(x + r * 1.05, y - r * 1.05, r * 0.72, P) + G(mark, x + r * 1.05, y - r * 1.05, mark === 'star' ? r * 1.05 : r * 1.25);
   return s + '</g>';
 }
-const stampKey = () => {
-  const it = (g, t) => `<div class="nowrap" style="display:flex;align-items:center;justify-content:flex-end;gap:4px">${t}${I(g, 13)}</div>`;
-  return `<div class="sm dim">${it('fulfilled', 'fulfilled')}${it('bymastery', 'by Mastery')}${it('warded', 'warded')}${it('failed', 'failed')}</div>`;
-};
 
 // ---------------------------------------------------------------- head: the run line
 const hist = () => S ? (S._pageHist || (S._pageHist = {})) : {};
@@ -2525,13 +2523,14 @@ function renderSide() {
   const E = S && S.enc, box = $('#scoreCol');
   if (!E) { box.innerHTML = ''; return; }
   const shown = ui.shownScore ?? E.score, frac = Math.max(0, Math.min(1.04, shown / Math.max(1, E.goal)));
-  const VX = 190, VT = 24, VB = 350, reached = shown >= E.goal;
-  let s = line(VX, VT, VX, VB, 1.2) + (frac > 0 ? line(VX, VB, VX, VB - (VB - VT) * frac, 9, R) : '') + circle(VX, VT, 7, reached ? R : P, 'stroke="#000" stroke-width="2"');
+  // Along the bottom left (V11 build note): the score and the goal bar run left to right, the goal at the bar's end.
+  const BX0 = 40, BX1 = 525, BY = 100, reached = shown >= E.goal;
+  let s = line(BX0, BY, BX1, BY, 1.2) + (frac > 0 ? line(BX0, BY, BX0 + (BX1 - BX0) * Math.min(1, frac), BY, 9, R) : '') + circle(BX1, BY, 7, reached ? R : P, 'stroke="#000" stroke-width="2"');
   const str = fmt(shown), fs = str.length > 9 ? 30 : str.length > 7 ? 40 : str.length > 5 ? 50 : 58;
-  box.innerHTML = svgBox(220, 360, s) + H(0, 10, 172, `<div class="md ar nowrap">Goal <b class="num">${fmt(E.goal)}</b></div>`)
-    + H(0, 56, 172, `<div class="ar"><span id="encScore" class="cond num" style="font-size:${fs}px">${str}</span><div class="md">${reached ? `<span style="color:${R}">goal reached</span>` : 'score'}</div>
-      <div class="sm" style="margin-top:6px">Turn <b>${Math.min(E.turn, E.maxTurns)}</b> of ${E.maxTurns}</div><div class="sm">Bounty ${bq(E.bounty, 13)}</div>${E.wom ? `<div class="sm" ${tipA(`<b class="h">Word of mouth</b>Your last Bow carried ${fmt(E.wom)} into this encounter's score.`)}>Word of mouth <b class="num">${fmt(E.wom)}</b></div>` : ''}${E.curtain ? `<div class="sm" style="color:${R};font-weight:700">Curtain call</div>` : ''}</div>`)
-    + H(0, 276, 172, stampKey());
+  box.innerHTML = svgBox(545, 148, s)
+    + H(BX0, 10, 250, `<span id="encScore" class="cond num" style="font-size:${fs}px">${str}</span><div class="md">${reached ? `<span style="color:${R}">goal reached</span>` : 'score'}</div>`)
+    + H(285, 12, 240, `<div class="ar"><div class="md nowrap">Goal <b class="num">${fmt(E.goal)}</b></div>
+      <div class="sm" style="margin-top:4px">Turn <b>${Math.min(E.turn, E.maxTurns)}</b> of ${E.maxTurns} · Bounty ${bq(E.bounty, 13)}</div>${E.wom ? `<div class="sm" ${tipA(`<b class="h">Word of mouth</b>Your last Bow carried ${fmt(E.wom)} into this encounter's score.`)}>Word of mouth <b class="num">${fmt(E.wom)}</b></div>` : ''}${E.curtain ? `<div class="sm" style="color:${R};font-weight:700">Curtain call</div>` : ''}</div>`);
 }
 
 // ---------------------------------------------------------------- right column: rerolls, wards, Tricks, Sleeves
@@ -2588,7 +2587,8 @@ function renderSleeves() {
 }
 
 // ---------------------------------------------------------------- Charms, in slot order
-const CHARM_X = i => 70 + i * (S && S.charmSlots > 6 ? 74 : 86), CHARM_Y = 60;
+// The Charms line runs down the left, first slot at the top (V11 build note).
+const CHARM_X = 24, CHARM_Y = i => 32 + i * (S && S.charmSlots > 6 ? 48 : 56);
 // An Alteration's tooltip names the face trait it grants and what that trait does (V10 playtest).
 const traitLine = id => { const t = C.ALTERATIONS[id].trait; return t ? `<div><b>${C.FACE_TRAITS[t].name}</b>: ${rich(C.FACE_TRAITS[t].desc)}</div>` : ''; };
 const altTip = id => `<b class="h">${esc(C.ALTERATIONS[id].name)}</b><div class="sub">Alteration, single use during a turn</div>${rich(C.ALTERATIONS[id].desc)}${traitLine(id)}`;
@@ -2601,15 +2601,15 @@ function renderCharms() {
   const list = S && S.enc ? S.charms : [];
   let s = '';
   if (S && S.enc) {
-    s = line(40, CHARM_Y, 525, CHARM_Y, 1.4);
-    for (let i = list.length; i < S.charmSlots; i++) s += circle(CHARM_X(i), CHARM_Y, 9, P, 'stroke="#000" stroke-dasharray="3 3"');
+    s = line(CHARM_X, 8, CHARM_X, 352, 1.4);
+    for (let i = list.length; i < S.charmSlots; i++) s += circle(CHARM_X, CHARM_Y(i), 9, P, 'stroke="#000" stroke-dasharray="3 3"');
   }
-  box.innerHTML = svgBox(545, 148, s);
+  box.innerHTML = svgBox(180, 360, s);
   for (let i = 0; i < list.length; i++) {
     const J = list[i], def = C.CHARM[J.id], el = document.createElement('div');
     el.className = 'card'; el.dataset.slot = i;
-    el.style.left = (CHARM_X(i) - 43) + 'px';
-    el.innerHTML = `<svg width="50" height="50" viewBox="0 0 24 24" style="transition:transform .12s"><circle cx="12" cy="12" r="11.6" fill="${P}"/>${charmFrag(J.id, def.r)}</svg><div class="cn">${esc(def.name)}</div>${def.state ? `<div class="cs">${esc(def.state(J, S))}</div>` : ''}${J.copies > 1 ? `<div class="badge">×${J.copies}</div>` : ''}`;
+    el.style.top = (CHARM_Y(i) - 24) + 'px';
+    el.innerHTML = `<svg width="44" height="44" viewBox="0 0 24 24" style="transition:transform .12s"><circle cx="12" cy="12" r="11.6" fill="${P}"/>${charmFrag(J.id, def.r)}</svg><div class="cn">${esc(def.name)}</div>${def.state ? `<div class="cs">${esc(def.state(J, S))}</div>` : ''}${J.copies > 1 ? `<div class="badge">×${J.copies}</div>` : ''}`;
     el.draggable = true;
     el.addEventListener('dragstart', e => { if (ui.phase === 'scoring') { e.preventDefault(); return; } e.dataTransfer.setData('text/plain', String(i)); el.classList.add('dragging'); hideTip(); });
     el.addEventListener('dragend', () => el.classList.remove('dragging'));
