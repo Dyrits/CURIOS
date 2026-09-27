@@ -1712,12 +1712,19 @@ const settings = { sound: true, speed: 1, dice: params.get('dice') === 'flat' ? 
 const wait = ms => new Promise(r => setTimeout(r, ms / settings.speed));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Parasols and Safety nets explain themselves wherever they are named (V10 playtest).
+const WARD_TIPS = {
+  Parasol: '<b class="h">Parasol</b>Wards one failed Heckle: no die decays. Spent automatically, kept until used.',
+  'Safety net': '<b class="h">Safety net</b>Wards one failed Snub: the line-up keeps its score. Spent automatically, kept until used.',
+};
+const wardWord = w => `<span data-tip="${esc(WARD_TIPS[w.startsWith('Parasol') ? 'Parasol' : 'Safety net'])}" style="text-decoration:underline dotted;text-underline-offset:3px">${w}</span>`;
 // Colours the scoring words wherever descriptions are shown.
 const rich = s => esc(s)
   .replace(/([+−×-][\d.]+ )?Applause/g, m => `<span class="tA">${m}</span>`)
   .replace(/([+−×-][\d.]+ )?Encore/g, m => `<span class="tE">${m}</span>`)
   .replace(/([+−×-][\d.]+ )?Éclat/g, m => `<span class="tX">${m}</span>`)
-  .replace(/(\d+ )?bouquets?/g, m => `<span class="tB">${m}</span>`);
+  .replace(/(\d+ )?bouquets?/g, m => `<span class="tB">${m}</span>`)
+  .replace(/\b(Parasols?|Safety nets?)\b/g, wardWord);
 
 let S = null;
 const ui = { phase: 'title', armed: null, preview: null, busy: false, stepHook: null };
@@ -2239,7 +2246,7 @@ function drawTable(dt) {
       g.beginPath();
       if (flat) g.arc(cx, cy, DIE_H * FLAT_K * 1.28, 0, 7); else g.ellipse(v.x, v.y + 2, DIE_H * 1.45, DIE_H * 0.6, 0, 0, 7);
       g.stroke();
-      if (v.pick) { g.fillStyle = B; g.font = `700 12px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(v.pick), cx + DIE_H * 1.5, cy - DIE_H * 1.3); }
+      if (v.pick && !(ui.armed && ui.armed.kind === 'trick' && S.tricks[ui.armed.slot].id === 'nudge')) { g.fillStyle = B; g.font = `700 12px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(v.pick), cx + DIE_H * 1.5, cy - DIE_H * 1.3); }
     }
     if (!v.anim && ui.phase !== 'title' && d.extra) {
       g.font = `500 11px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = GY;
@@ -2429,11 +2436,14 @@ function renderPerf() {
   const clean = E.clean !== false;
   s += `<g ${tipA(clean ? '<b class="h">Clean so far</b>Every played request fulfilled or warded. An Ovation needs all six played: Curtain call if the goal comes early.' : '<b class="h">No longer clean</b>A request failed without a ward: no Ovation this encounter.')}>${G(clean ? 'clean' : 'unclean', X1 + 34, LY, 26)}${circle(X1 + 34, LY, 15, 'transparent')}</g>`;
   if (curI >= 0) {
-    const q = tq, x = xs(curI);
-    s += `<path d="M${x - 14} ${LY + 34}L${x} ${LY + 50}L${x + 14} ${LY + 34}" fill="none" stroke="#000" stroke-width="1.2"/>`;
-    // One row only (V10 playtest): type, dice boxes, bonus and penalty; the depth is in the tooltip. The ring gives the verdict; the tooltip holds the rest.
-    h += `<div class="abs ac" style="left:250px;top:${LY + 52}px;width:780px">
-      <div class="rq-row"><span class="rq-head">${I(q.type, 16)}<b>${TYPE_NAMES[q.type]}</b></span><span ${tipA(reqTip(q, curI))}>${boxesHTML(q.need, 17)}</span>${stakesHTML(q, isLastTurn(curI, E))}</div></div>`;
+    // Under the current dot, centred (V10 playtest): the act to make, the reward below it, and the penalty only for a
+    // Scandal, whose penalty varies; a Heckle's and a Snub's never change and stay in the tooltip.
+    const q = tq, x = xs(curI), last = isLastTurn(curI, E);
+    const [bi, bt] = bonusBits(q.bonus), [pi, pt] = penaltyBits(q, last);
+    h += `<div class="abs ac" style="left:${x - 160}px;top:${LY + 36}px;width:320px" ${tipA(reqTip(q, curI))}>
+      <div>${boxesHTML(q.need, 13)}</div>
+      <div class="stk" style="margin-top:5px">${I('bonus', 16)}${bi}<b>${q.bonus.ward ? rich(bt) : esc(bt)}</b></div>
+      ${q.type === 'scandal' ? `<div class="stk" style="margin-top:3px;white-space:normal;justify-content:center">${I('penalty', 16)}${pi}<span>${esc(pt)}</span></div>` : ''}</div>`;
   }
   if (bow) {
     const left = E.maxTurns - E.turn;
@@ -2512,6 +2522,9 @@ function renderSleeves() {
 
 // ---------------------------------------------------------------- Charms, in slot order
 const CHARM_X = i => 70 + i * (S && S.charmSlots > 6 ? 74 : 86), CHARM_Y = 60;
+// An Alteration's tooltip names the face trait it grants and what that trait does (V10 playtest).
+const traitLine = id => { const t = C.ALTERATIONS[id].trait; return t ? `<div><b>${C.FACE_TRAITS[t].name}</b>: ${rich(C.FACE_TRAITS[t].desc)}</div>` : ''; };
+const altTip = id => `<b class="h">${esc(C.ALTERATIONS[id].name)}</b><div class="sub">Alteration, single use during a turn</div>${rich(C.ALTERATIONS[id].desc)}${traitLine(id)}`;
 function charmTip(J, i) {
   const def = C.CHARM[J.id];
   return `<b class="h">${esc(def.name)}</b><div class="sub">${RAR[def.r]} Charm, ${def.price} bouquets${J.copies > 1 ? `, stack of ${J.copies}` : ''}</div>${rich(def.desc)}${def.state ? `<div class="sub">Now: ${esc(def.state(J, S))}</div>` : ''}${i != null ? `<div class="sub">Slot ${i + 1} of ${S.charmSlots} in trigger order. Drag to reorder.</div>` : ''}`;
@@ -2574,6 +2587,8 @@ function renderHint() {
       msg = `${al.name}: click ${al.min ? '2 dice (the first receives)' : 'up to ' + al.max + (al.max > 1 ? ' dice' : ' die')}. ${A.picks.length} chosen.`;
       if (A.picks.length >= (al.min || 1)) btns = `<button class="mini go" data-apply>Apply</button>`;
     }
+    // Nudge with a die chosen: the arrows and the cross above the die are enough (V10 playtest).
+    if (A.kind === 'trick' && S.tricks[A.slot].id === 'nudge' && A.picks.length) { h.innerHTML = ''; return; }
     h.innerHTML = `<span>${esc(msg)}</span>${btns}<button class="mini" data-cancel>Cancel</button>`;
     h.querySelectorAll('[data-dir]').forEach(b => b.onclick = () => finishTrick(+b.dataset.dir, +b.dataset.steps || 1));
     const ap = h.querySelector('[data-apply]'); if (ap) ap.onclick = () => A.kind === 'trick' ? finishTrick(0) : finishAlt();
@@ -2785,7 +2800,7 @@ function reqVerdict(p) {
   if (!req) return '<span class="dim">No request this turn</span>';
   const T = TYPE_NAMES[req.type], gl = I(req.type, 13);
   if (p.ok) return `${gl} <span class="ok">${p.via === 'claque' ? 'The Claque answers the ' + T : p.via === 'mastery' ? 'Mastery answers the ' + T : p.via === 'star' ? 'This scoring earns the star that answers the ' + T : 'This line-up fulfils the ' + T}.</span>`;
-  if (p.absorbed) return `${gl} <span class="sv">Misses the ${T}; ${req.type === 'heckle' ? 'a Parasol' : 'a Safety net'} will take it.</span>`;
+  if (p.absorbed) return `${gl} <span class="sv">Misses the ${T}; ${req.type === 'heckle' ? 'a ' + wardWord('Parasol') : 'a ' + wardWord('Safety net')} will take it.</span>`;
   return `${gl} <span class="ko">Misses the ${T}: ${esc(C.penaltyText(req))}.</span>`;
 }
 // The pending line-up shows in the programme before scoring: acts at base value, the rest counted on Commit.
@@ -3049,7 +3064,7 @@ function altChoice(p) {
     const full = !S.sleeves.includes(null);
     const one = p.options.length === 1;
     const ov = showOverlay(`<h2>${one ? 'A ' + esc(C.ALTERATIONS[p.options[0]].name) : 'A free Alteration'}</h2><p class="lede">${one ? rich(C.ALTERATIONS[p.options[0]].desc) : 'Choose one of the two.'}${full ? ' Both Sleeves are full: the one you pick replaces the left Sleeve, or let it go.' : ''}</p>
-      <div class="chips">${p.options.map(id => choiceBtn(`data-id="${id}"`, I(id, 38), esc(C.ALTERATIONS[id].name), rich(C.ALTERATIONS[id].desc))).join('')}${choiceBtn('data-none', IF(`<circle cx="12" cy="12" r="8" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="3 3"/>`, 36), 'Let it go')}</div>`);
+      <div class="chips">${p.options.map(id => choiceBtn(`data-id="${id}" ${tipA(altTip(id))}`, I(id, 38), esc(C.ALTERATIONS[id].name), rich(C.ALTERATIONS[id].desc))).join('')}${choiceBtn('data-none', IF(`<circle cx="12" cy="12" r="8" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="3 3"/>`, 36), 'Let it go')}</div>`);
     const finish = id => { hideOverlay(); C.resolveAltChoice(S, id, full && id ? 0 : null); sfx.bell(); renderAll(); res(); };
     ov.querySelectorAll('[data-id]').forEach(b => b.onclick = () => finish(b.dataset.id));
     ov.querySelector('[data-none]').onclick = () => finish(null);
@@ -3175,11 +3190,11 @@ function showShop() {
     const list = byRow[k] || [];
     if (!list.length) html += `<div class="abs sm dim" style="left:236px;top:${y - 22}px;background:${P};padding:0 6px">${k === 'patron' ? 'Nothing this cycle: bought, or none left' : 'Nothing this visit'}</div>`;
     list.forEach(([o, i], j) => {
-      const x = 248 + j * 300, t = C.offerText(o), price = C.offerPrice(S, o), reserved = sh.reserved === i;
-      const tipT = `<b class="h">${esc(t.name)}</b><div class="sub">${esc(t.kind)}${o.cat === 'charm' ? ', ' + RAR[C.CHARM[o.id].r] : ''}${o.cat === 'spectacle' && C.SPECTACLES[o.id].ph ? ', a placeholder' : o.cat === 'patron' ? ', permanent for the run, a placeholder' : ''}</div>${rich(t.desc)}${o.daily ? '<div><b>Product of the day</b>: half price.</div>' : ''}`;
-      html += `<div class="abs wglyph${o.sold ? ' sold' : ''}" style="left:${x - 28}px;top:${y - 28}px;width:56px;height:56px;display:grid;place-items:center" ${tipA(tipT)}>${reserved || o.daily ? `<span style="position:absolute;inset:-2px;border-radius:50%;background:${o.daily ? RO : Y}"></span>` : ''}<span style="position:relative;display:grid;place-items:center">${wareGlyph(o)}</span></div>`;
+      const x = 248 + j * 330, t = C.offerText(o), price = C.offerPrice(S, o), reserved = sh.reserved === i;
+      const tipT = `<b class="h">${esc(t.name)}</b><div class="sub">${esc(t.kind)}${o.cat === 'charm' ? ', ' + RAR[C.CHARM[o.id].r] : ''}${o.cat === 'spectacle' && C.SPECTACLES[o.id].ph ? ', a placeholder' : o.cat === 'patron' ? ', permanent for the run, a placeholder' : ''}</div>${rich(t.desc)}${o.cat === 'alt' ? traitLine(o.id) : ''}${o.daily ? '<div><b>Product of the day</b>: half price.</div>' : ''}`;
+      html += `<div class="abs wglyph${o.sold ? ' sold' : ''}" style="left:${x - 28}px;top:${y - 28}px;width:56px;height:56px;display:grid;place-items:center;background:${P};border-radius:50%" ${tipA(tipT)}>${reserved || o.daily ? `<span style="position:absolute;inset:-2px;border-radius:50%;background:${o.daily ? RO : Y}"></span>` : ''}<span style="position:relative;display:grid;place-items:center">${wareGlyph(o)}</span></div>`;
       const priceH = price === 0 && o.price ? `<s class="dim">${o.price}</s> free` : o.daily ? `<s class="dim">${o.price}</s> ${bq(price, 13)}` : bq(price, 13);
-      html += `<div class="ware${o.sold ? ' sold' : ''}" style="left:${x + 30}px;top:${y - 30}px;width:250px" ${tipA(tipT)}>
+      html += `<div class="ware${o.sold ? ' sold' : ''}" style="left:${x + 34}px;top:${y - 30}px;width:230px" ${tipA(tipT)}>
         <div class="wn">${esc(t.name)} <span class="md" style="font-weight:400;margin-left:4px">${priceH}</span></div><div class="wd">${o.daily && !o.sold ? '<b style="color:#B0457A">Product of the day.</b> ' : ''}${rich(t.desc)}</div>
         <div class="wb"><button class="buy" data-buy="${i}" ${o.sold || S.bouquets < price ? 'disabled' : ''}>${o.sold ? 'Sold' : 'Buy'}</button>${nest && !o.sold && o.cat !== 'patron' ? `<button class="rsv" data-rsv="${i}">${reserved ? 'unreserve' : 'reserve'}</button>` : ''}${reserved ? '<span class="sm dim">reserved</span>' : ''}</div></div>`;
     });
@@ -3188,13 +3203,13 @@ function showShop() {
   const yC = rowY(0);
   html += `<div class="abs sm dim ar" style="left:860px;top:${yC - 50}px;width:390px">Yours, ${S.charms.length} of ${S.charmSlots} Charms</div>`;
   S.charms.forEach((J, i) => {
-    const x = 870 + i * (S.charmSlots > 6 ? 56 : 64);
+    const x = 900 + i * (S.charmSlots > 6 ? 55 : 64);
     html += `<div class="abs" style="left:${x - 18}px;top:${yC - 18}px" ${tipA(charmTip(J))}>${roundel(J.id, 36)}${J.copies > 1 ? `<span class="abs" style="right:-8px;top:-6px;font-size:10px;font-weight:700;background:#000;color:${P};border-radius:8px;padding:0 4px">×${J.copies}</span>` : ''}</div>`;
     html += `<button class="abs sell" data-sell="${i}" style="left:${x - 30}px;top:${yC + 21}px;width:60px;text-align:center">Sell ${Math.max(1, Math.floor(C.CHARM[J.id].price / 2)) * J.copies}</button>`;
   });
   const held = (title, rows) => `<div class="md" style="font-weight:700;margin-top:10px">${title}</div>${rows.join('')}`;
   const tricks = S.tricks.map(t => t ? `<div class="sm nowrap" ${tipA(`<b class="h">${esc(C.TRICKS[t.id].name)}</b>${esc(C.TRICKS[t.id].desc)}`)}>${I(t.id, 14)} ${esc(C.TRICKS[t.id].name)}${t.copies > 1 ? ' ×' + t.copies : ''}, Strain ${t.strain}</div>` : '<div class="sm dim">an empty Trick slot</div>');
-  const alts = S.sleeves.map((id, i) => id ? `<div class="sm nowrap" ${tipA(`<b class="h">${esc(C.ALTERATIONS[id].name)}</b>${rich(C.ALTERATIONS[id].desc)}`)}>${I(id, 14)} ${esc(C.ALTERATIONS[id].name)}</div>` : `<div class="sm dim">${cap(C.SLEEVE_NAMES[i])} Sleeve, empty</div>`);
+  const alts = S.sleeves.map((id, i) => id ? `<div class="sm nowrap" ${tipA(altTip(id))}>${I(id, 14)} ${esc(C.ALTERATIONS[id].name)}</div>` : `<div class="sm dim">${cap(C.SLEEVE_NAMES[i])} Sleeve, empty</div>`);
   const pats = S.patrons.map(id => `<div class="sm nowrap" ${tipA(`<b class="h">${esc(C.PATRONS[id].name)}</b>${esc(C.PATRONS[id].desc)}`)}>${I('patron', 14)} ${esc(C.PATRONS[id].name)}</div>`);
   html += `<div class="abs" style="left:880px;top:${rowY(1) - 36}px;width:230px">${held('Tricks', tricks)}${held('Alterations', alts)}${pats.length ? held('Patronage', pats) : ''}<div class="sm dim" style="margin-top:10px">Tricks come only from Juries.</div></div>`;
   const cost = C.refreshCost(S), payout = C.skipPayout(S);
