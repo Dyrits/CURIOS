@@ -2202,7 +2202,7 @@ function throwDie(d, delay, inPlace) {
     fr0: (rand() - 0.5) * 0.5, fspin: (rand() < 0.5 ? -1 : 1) * (5 + rand() * 5) };
   v.off = false; v.alpha = 1;
 }
-// Trial (V11 build note): half a second after a roll settles, the dice slide into one row per act, sorted by value,
+// Adopted in round 33, answer 5: half a second after a roll settles, the dice slide into one row per act, sorted by value,
 // and the dice outside the line-up gather in the disc at the top right. The gear menu turns it off (?sort=off).
 function sortedSpots() {
   const p = ui.preview; if (!p) return null;
@@ -2931,7 +2931,7 @@ function refreshPreview() {
   if (!ui.preview) $('#fitBtn').style.display = 'none';
   renderControls();
   renderPerf();
-  // A Trick or an Alteration that changes the line-up re-sorts the dice (V11 build note, sorting trial).
+  // A Trick or an Alteration that changes the line-up re-sorts the dice (round 33, answer 5).
   if (settings.sort && ui.sortedSig && ui.preview && !ui.armed && JSON.stringify(sortedSpots()) !== ui.sortedSig) sortAfterRoll();
 }
 function setTotal(t) {
@@ -3545,7 +3545,7 @@ function renderMenu() {
     + o('solid', 'Solids: bone, ivory, jade, lapis, gilt', IF(`<path d="M12 2 21 7V17L12 22 3 17V7Z" fill="${Y}"/><path d="M12 12 21 7M12 12V22M12 12 3 7" stroke="#000" stroke-width=".8" fill="none"/>`, 22))
     + o('flat', 'Flat shapes, one colour per size', IF(dieFrag(12, null), 22))
     + `<div class="note">Every die shows numerals. The choice is kept in the address (?dice=).</div>`
-    + `<div class="md" style="font-weight:600">Stage</div><button class="opt ${settings.sort ? 'on' : ''}" id="sortBtn"><span class="rad"></span><span>Sort</span></button><div class="note">A trial: one row per act, the rest in the disc. Kept in the address (?sort=off).</div>`
+    + `<div class="md" style="font-weight:600">Stage</div><button class="opt ${settings.sort ? 'on' : ''}" id="sortBtn"><span class="rad"></span><span>Sort</span></button><div class="note">One row per act, the rest in the disc. Kept in the address (?sort=off).</div>`
     + `<div class="md" style="font-weight:600">Sound</div><button class="opt ${settings.sound ? 'on' : ''}" id="sndBtn"><span class="rad"></span>${I(settings.sound ? 'soundOn' : 'soundOff', 20)}<span>${settings.sound ? 'Sound on' : 'Sound off'}</span></button>`
     + `<div class="row2"><button class="mini" id="figBtn">${I('acts', 14)} The Acts table</button><button class="mini" id="nbBtn">${I('book', 14)} Notebook</button></div>`;
   menu.querySelectorAll('[data-dice]').forEach(b => b.onclick = e => { e.stopPropagation(); setDice(b.dataset.dice); });
@@ -4003,7 +4003,7 @@ function render() {
     <h2>Curios V11 notebook</h2>
     <div class="q">${esc(QUESTION)}</div>
     <p><b>How a turn works.</b> Every die rolls. Click dice and press Reroll to spend the encounter’s shared reroll budget. Tricks and Alterations act on showing faces. Commit scores the single best line-up and checks the crowd’s request. Reach the goal within six turns or the run ends.</p>
-    <p><b>New in V11.</b> Goals are tripled and prices doubled (Goal scale and Price scale in the Tuning tab). A scaled price snaps to 4, 6, 8, 10, 12, 18, 24, 30 or 36; the product of the day’s half price snaps down. The Sixth Die is gone: The Twins, a Spectacle for 24, copies a die you choose, and the pool never exceeds 8 dice. The current request carries a star when Mastery answers it, and a Parasol or Safety net when one will absorb the miss. The programme shows one row per act, with Ensemble and Éclat in a column on their left. In the shop, drag your Charms to reorder them; a Charm on sale that you hold shows the stack it would make. A run starts with 6 bouquets. The cleared screen offers Skip the shop, the only way to be paid for not buying. When the line-up misses the request and another answers it, the programme offers “Fit the request”, and back. Keywords in tooltips are underlined and explained beside them. Two trials: the dice sort into one row per act after each roll (the gear turns it off), and the Charms run down the left as icons with the score along the bottom.</p>
+    <p><b>New in V11.</b> Goals are tripled and prices doubled (Goal scale and Price scale in the Tuning tab). A scaled price snaps to 4, 6, 8, 10, 12, 18, 24, 30 or 36; the product of the day’s half price snaps down. The Sixth Die is gone: The Twins, a Spectacle for 24, copies a die you choose, and the pool never exceeds 8 dice. The current request carries a star when Mastery answers it, and a Parasol or Safety net when one will absorb the miss. The programme shows one row per act, with Ensemble and Éclat in a column on their left. In the shop, drag your Charms to reorder them; a Charm on sale that you hold shows the stack it would make. A run starts with 6 bouquets. The cleared screen offers Skip the shop, the only way to be paid for not buying. When the line-up misses the request and another answers it, the programme offers “Fit the request”, and back. Keywords in tooltips are underlined and explained beside them. The dice sort into one row per act after each roll (the gear turns it off), and the Charms run down the left as icons with the score along the bottom.</p>
     <p><b>New in V10.</b> Requests read as dice boxes: <code>[?][?]</code> is exactly a Pair, <code>[?][?][+]</code> a Pair or more, <code>[5][5]</code> names values, <code>[↑]</code> asks for a High die, and <code>|</code> separates parts. They only ask for what your pool can make when they are drawn. A High die joins other acts when a die outside them shows the roll’s single highest value; it has levels, Mastery and streaks. Fulfilled requests pay only their bonus. A Bow pays 2 bouquets per turn left and carries Word of mouth, goal × goal ÷ (4 × score), into the next performance you play. A Scandal on the last turn that only touches later turns carries over. The shop holds six wares: 2 Charms, an Alteration, an act level, a Spectacle and the cycle’s Patronage; one ware is the product of the day at half price, and leaving empty-handed pays 1 bouquet per 6 held, at most 6. Tricks come only from Juries, 1 of 3, and stack.</p>
     <p><b>The interface.</b> The run line at the top shows the eighteen rounds. Below it, the performance line shows the six requests as shapes (a yellow circle for a Wish, a red triangle for a Heckle, a black bar for a Snub, a violet crescent for a Scandal) with their dice boxes. The current one opens into its boxes, a blue plus with its bonus and a red minus with its penalty, and its ring turns green or red as the line-up or Mastery fulfils it or not. The stage has no box: the dice sit on the page. Nudge shows arrows above the chosen die. On Commit, the acts shown in the programme stay and count up. The gear opens the settings.</p>
     <div class="tabs">${['Walkthroughs', 'Current state', 'Free play', 'Tuning', 'Placeholders and assumptions'].map((t, i) => `<button data-tab="${i}" class="${tab === i ? 'on' : ''}">${t}</button>`).join('')}</div>
