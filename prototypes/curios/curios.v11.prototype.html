@@ -87,13 +87,13 @@ button[data-tip]{cursor:pointer}
 .bump{transform:scale(1.18)}
 
 /* the stage: transparent on the page, with no border (V9 playtest) */
-#stage{position:absolute;left:190px;top:212px;width:840px;height:360px;overflow:hidden}
+#stage{position:absolute;left:184px;top:212px;width:846px;height:360px;overflow:hidden}
 #table{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 #curtain{position:absolute;inset:0;z-index:4;pointer-events:none;display:flex}
 #curtain i{flex:1;transition:transform 1.1s cubic-bezier(.7,0,.3,1)}
 #curtain i:first-child{background:var(--red)}#curtain i:last-child{background:#000}
 #curtain.open i:first-child{transform:translateX(-101%)}#curtain.open i:last-child{transform:translateX(101%)}
-#hint{position:absolute;left:190px;top:214px;width:840px;min-height:26px;z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;text-align:center;font-size:13px;line-height:1.3;pointer-events:none}
+#hint{position:absolute;left:184px;top:214px;width:846px;min-height:26px;z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;text-align:center;font-size:13px;line-height:1.3;pointer-events:none}
 #hint>*{pointer-events:auto}
 #hint .warn{color:var(--red);font-weight:700}
 .mini{padding:3px 11px;border-radius:999px;border:1.5px solid #000;font-size:12.5px;background:var(--paper);display:inline-flex;align-items:center;gap:5px}
@@ -169,7 +169,7 @@ button[data-tip]{cursor:pointer}
 #overlay{position:absolute;left:0;right:0;z-index:20;display:none;overflow:auto}
 #overlay.on{display:block}
 #overlay.full{top:56px;bottom:0;background:var(--paper)}
-#overlay.bow{top:212px;left:190px;right:250px;height:360px;background:rgba(236,227,203,.55)}
+#overlay.bow{top:212px;left:184px;right:250px;height:360px;background:rgba(236,227,203,.55)}
 #overlay.bow .sheet{padding:0}
 /* The band covers the Charms column, the stage and the right column, and stops above the score and the programme (V11 build note). */
 #overlay.band{top:204px;height:366px;background:rgba(236,227,203,.97);border-top:1.5px solid #000;border-bottom:1.5px solid #000}
@@ -1962,7 +1962,7 @@ addEventListener('pointerdown', ensureAudio, { once: true });
 // ---------------------------------------------------------------- 3D dice (after Loaded)
 const cv = $('#table'), g = cv.getContext('2d');
 // The stage widened by 60 when the Charms moved to the far left (V11 build note).
-const SW = 840, SH = 360;
+const SW = 846, SH = 360;
 let SCALE = 1, K = 1;
 const rotAxis = (ax, ay, az, t) => { const c = Math.cos(t), s = Math.sin(t), q = 1 - c; return [c + ax * ax * q, ax * ay * q - az * s, ax * az * q + ay * s, ay * ax * q + az * s, c + ay * ay * q, ay * az * q - ax * s, az * ax * q - ay * s, az * ay * q + ax * s, c + az * az * q]; };
 const mul = (A, B) => { const R = new Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) R[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j]; return R; };
@@ -2166,7 +2166,7 @@ function landingSpot(d) {
   const others = playDice().filter(o => o !== d).map(o => view(o)).filter(o => o.tx != null);
   let best = null, bestGap = -1;
   for (let k = 0; k < 80; k++) {
-    const x = 60 + rand() * (SW - 120), y = 84 + rand() * (SH - 124);
+    const x = 44 + rand() * (SW - 104), y = 84 + rand() * (SH - 124);
     const gap = others.reduce((m, o) => Math.min(m, Math.hypot((x - o.tx) / 88, (y - o.ty) / 70)), 9);
     if (gap >= 1) return { x, y };
     if (gap > bestGap) { bestGap = gap; best = { x, y }; }
@@ -2194,7 +2194,7 @@ function sortedSpots() {
   const rows = figs.length, top = rows > 3 ? 56 : 90, gapY = rows > 3 ? 84 : 92;
   figs.forEach((e, r) => {
     const ds = e.dice.map(id => dieById(id)).filter(Boolean).sort((a, b) => C.val(C.showing(a)) - C.val(C.showing(b)));
-    const gapX = Math.min(66, 380 / Math.max(1, ds.length)), x0 = 140;
+    const gapX = Math.min(66, 440 / Math.max(1, ds.length)), x0 = 50;
     ds.forEach((d, i) => { spots[d.id] = { x: x0 + i * gapX, y: top + r * gapY }; });
   });
   const rest = playDice().filter(d => !spots[d.id]), cx = SW * 0.8, cy = SH * 0.34 + 10;
