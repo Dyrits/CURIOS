@@ -195,9 +195,6 @@ The most demanding encounter a regular round can offer: the highest goal and bou
 The score an encounter requires within its six turns. Visible before the encounter is chosen.
 _Avoid_: Clearing line.
 
-**Overflow**:
-Twice an encounter's goal. Reaching it earns a prize set by the encounter: two die upgrades at a Matinée, a new d6 at a Soirée, a new d12 at a Gala.
-
 **Bow**:
 Stopping a performance at the end of the turn that reaches the goal, leaving the remaining requests unplayed. It earns the bounty and 1 bouquet for each turn left, but never an Ovation.
 

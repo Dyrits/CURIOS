@@ -291,3 +291,14 @@ Opened on the "Playtest feedback" section of the [V9 findings](../v9/FINDINGS.md
 10. **Tricks come from Juries only**: clearing a Jury offers a choice of 1 of 3 Tricks. Tricks stack like Charms: two Nudges nudge up to 2 up or down per use.
 11. **The Overflow returns as twice the goal.** Reaching it pays a prize by encounter: two die upgrades at a Matinée, a new d6 at a Soirée, a new d12 at a Gala. The user won a V9 run easily without fulfilling requests or rerolling, on Still Water and Double Date, so V9 is not as starved as the bot found. This partly reverses round 24, answer 1.
 12. **Fewer Wishes, more Heckles and Snubs, slightly more Scandals** in every encounter's request mix.
+
+## Round 29, 2026-09-27
+
+1. **The Overflow stays dropped**, reversing round 28, answer 11. Checked at the encounter's end, it would make the Bow useless; as a Bow prize, it would outweigh the Ovation, so nobody would call the curtain; staking it on the Curtain call was considered and set aside. What replaces it as a source of growth stays open.
+2. **Request mix (Wish / Heckle / Snub / Scandal)**: Matinée 2/2/2/0, Soirée 1/2/2/1, Gala and Jury 0/2/2/2, as a tuning control.
+3. **The run still starts with Nudge.**
+4. **A stacked Trick's use raises its Strain by one step**, whatever its copies; each extra copy adds one step or one target: Nudge and Whistle shift by one more, Echo copies onto one more die, Exchange makes one more swap.
+5. **A Trick offered with both slots full can replace a stack or be let go**, as with Charms. A copy of a held Trick always stacks.
+6. **Six Patronages to start, 12 bouquets each**, as V10 placeholders: +1 reroll per encounter, a third Sleeve, a seventh Charm slot, refreshes cost 1 less, the skip payout cap rises from 6 to 10, and one more act level to choose from.
+7. **Six Spectacles**: The Hermit, The Oracle and four placeholders, reviewed in the playtest.
+8. **Order of work**: a handoff now; V10 is built in another session on V9's file, with rounds 28 and 29, the V9 interface feedback and the updated bot.
