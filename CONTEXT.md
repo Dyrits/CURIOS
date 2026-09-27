@@ -126,7 +126,7 @@ _Avoid_: Growth.
 ### The crowd
 
 **Request**:
-The crowd's single demand for a turn, such as "the line-up should include a straight", fixed in advance by the encounter, never needing more dice than the pool holds when it is drawn, and shown by type, with the other five in turn order, before the encounter is chosen; its full text and bonus show on hover. The scored line-up fulfils it or not automatically. A fulfilled request pays 2 bouquets and the bonus it prints, which lasts for the rest of the encounter, such as a reroll.
+The crowd's single demand for a turn, such as "the line-up should include a straight", fixed in advance by the encounter, never needing more dice than the pool holds when it is drawn, and shown by type, with the other five in turn order, before the encounter is chosen; its full text and bonus show on hover. The scored line-up fulfils it or not automatically. A fulfilled request pays the bonus it prints, which lasts for the rest of the encounter, such as a reroll.
 _Avoid_: Expectation, Intent.
 
 **Depth**:
@@ -195,11 +195,12 @@ The most demanding encounter a regular round can offer: the highest goal and bou
 The score an encounter requires within its six turns. Visible before the encounter is chosen.
 _Avoid_: Clearing line.
 
-**Overflow**:
-Twice an encounter's goal, checked once, at the end of the turn that reaches the goal. Reaching it earns a prize set by the kind of encounter, such as a new d12 at a Gala, whether the player then bows or calls the curtain.
-
 **Bow**:
-Stopping a performance at the end of the turn that reaches the goal, leaving the remaining requests unplayed. It earns the bounty and 1 bouquet for each turn left, but never an Ovation.
+Stopping a performance at the end of the turn that reaches the goal, leaving the remaining requests unplayed. It earns the bounty, 2 bouquets for each turn left and Word of mouth, but never an Ovation.
+
+**Word of mouth**:
+Score carried by a Bow into the next encounter played: the goal × the goal / (4 × the score at the Bow). Bowing just at the goal carries the most; overshooting carries less. A Curtain call earns none.
+_Avoid_: Reputation.
 
 **Curtain call**:
 Choosing, at the end of the turn that reaches the goal, to play every remaining turn, taking their requests and risks, in pursuit of an Ovation. The choice cannot be undone.
@@ -248,7 +249,7 @@ A permanent run upgrade bought in the shop, after Balatro's vouchers. One is off
 _Avoid_: Voucher.
 
 **Bouquets**:
-The currency of a run, thrown by a pleased crowd: earned through bounties, fulfilled requests, and effects that grant bouquets, and spent in the shop. Dice left out of the scoring line-up earn nothing by themselves.
+The currency of a run, thrown by a pleased crowd: earned through bounties, Bows, and effects that grant bouquets, and spent in the shop. Dice left out of the scoring line-up earn nothing by themselves.
 _Avoid_: Money, coins, gold, sous.
 
 **Bounty**:

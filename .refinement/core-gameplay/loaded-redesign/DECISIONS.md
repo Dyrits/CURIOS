@@ -309,3 +309,15 @@ Opened on the user's note that bounties of 3, 4 and 5 give too little reason to 
 
 1. **The Overflow returns as twice the goal, checked once at the end of the turn that reaches the goal**, before the Bow or Curtain call choice, or on turn 6 when the goal is reached then. Its prize is won whatever the player chooses next; score made after a Curtain call does not count toward it. Neither choice is favoured by it. This reverses round 29, answer 1, and settles what replaces the Overflow prizes as growth.
 2. **Overflow prizes by encounter kind, and wider bounties.** Matinée: two die upgrades, or one level of an act of the player's choice. Soirée: a new d6, or two levels of one act of the player's choice. Gala: a new d12, or a Charm chosen from 3, where a copy of a held Charm joins its stack. Jury: the Gala prize, besides its choice of Tricks. A new die with a full pool goes through the replacement choice. Bounties: Matinée 4, Soirée 6, Gala 8, Jury 10.
+
+## Round 31, 2026-09-27
+
+Opened on the user's new idea for rewarding the Bow. It reverses round 30.
+
+1. **The Overflow is dropped again**, with its prizes. Round 30, answer 1 and the prizes of answer 2 are reversed.
+2. **Fulfilled requests no longer pay 2 bouquets**; they pay only the bonus they print.
+3. **A Bow pays 2 bouquets for each turn left**, replacing round 28, answer 5.
+4. **Word of mouth**: a Bow also carries score into the next encounter played, `goal × goal / (4 × score)`, with the score at the Bow. Bowing just at the goal carries a quarter of the goal; overshooting carries less. With goals rising each round, it always stays below the next goal, so it needs no cap. It is kept through skipped rounds. Only a Bow earns it: a Curtain call or a goal reached on turn 6 carries nothing.
+5. **Dice growth comes from the Ovation, Momentum and the two Favours that give it** ("A stagehand joins", "The luthier"); nothing else grants new dice or upgrades. The user finds new dice very powerful.
+6. **Bounties: Matinée 4, Soirée 8, Gala 12, Jury 12**, replacing round 30. The user gave 4 / 8 / 12; the Jury was not named and is set equal to the Gala as a placeholder.
+7. **Two Bow Charms, as placeholders**: Coquette, +1 bouquet for each turn left when bowing; Rave Review, Word of mouth ×2.
