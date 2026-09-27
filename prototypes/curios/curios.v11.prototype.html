@@ -1738,7 +1738,7 @@ const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;'
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const low = s => s.charAt(0).toLowerCase() + s.slice(1);
 const params = new URLSearchParams(location.search);
-const settings = { sound: true, speed: 1, dice: params.get('dice') === 'flat' ? 'flat' : 'solid' };
+const settings = { sound: true, speed: 1, dice: params.get('dice') === 'flat' ? 'flat' : 'solid', sort: params.get('sort') !== 'off' };
 const wait = ms => new Promise(r => setTimeout(r, ms / settings.speed));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -2181,6 +2181,36 @@ function throwDie(d, delay, inPlace) {
   v.anim = { type: 'roll', t: -delay, dur: reduced ? 0.25 : (inPlace ? 0.75 + rand() * 0.2 : 0.95 + rand() * 0.3), x0: fromOff ? Math.min(SW - 40, x1 + 40 + rand() * 160) : v.x, y0: fromOff ? SH + 90 : v.y, x1, y1, H: inPlace ? 130 + rand() * 40 : 110 + rand() * 60, axis: [ax / an, ay / an, az / an], th: (inPlace ? 3 : 4) * PI + rand() * 3 * PI, Rt: restRot(up, (rand() - 0.5) * 0.5, C.dieSize(d)), B: 3.5, lastB: 0,
     fr0: (rand() - 0.5) * 0.5, fspin: (rand() < 0.5 ? -1 : 1) * (5 + rand() * 5) };
   v.off = false; v.alpha = 1;
+}
+// Trial (V11 build note): a second after a roll settles, the dice slide into one row per act, sorted by value,
+// and the dice outside the line-up gather in the disc at the top right. The gear menu turns it off (?sort=off).
+function sortedSpots() {
+  const p = ui.preview; if (!p) return null;
+  const spots = {}, figs = p.events.filter(e => e.t === 'fig');
+  const rows = figs.length, top = rows > 3 ? 56 : 90, gapY = rows > 3 ? 84 : 92;
+  figs.forEach((e, r) => {
+    const ds = e.dice.map(id => dieById(id)).filter(Boolean).sort((a, b) => C.val(C.showing(a)) - C.val(C.showing(b)));
+    const gapX = Math.min(66, 380 / Math.max(1, ds.length)), x0 = 140;
+    ds.forEach((d, i) => { spots[d.id] = { x: x0 + i * gapX, y: top + r * gapY }; });
+  });
+  const rest = playDice().filter(d => !spots[d.id]), cx = SW * 0.8, cy = SH * 0.34 + 10;
+  const cols = rest.length > 4 ? 3 : 2, gx = 62, gy = 58, nr = Math.ceil(rest.length / cols);
+  rest.forEach((d, i) => { const c = i % cols, r = Math.floor(i / cols), inRow = Math.min(cols, rest.length - r * cols);
+    spots[d.id] = { x: cx + (c - (inRow - 1) / 2) * gx, y: cy + (r - (nr - 1) / 2) * gy }; });
+  return spots;
+}
+function slideDie(d, x1, y1) {
+  const v = view(d);
+  v.tx = x1; v.ty = y1;
+  v.anim = { type: 'roll', t: 0, dur: reduced ? 0.15 : 0.45, x0: v.x, y0: v.y, x1, y1, H: 12, axis: [0, 1, 0], th: 0, Rt: v.R, B: 0.999, lastB: 0, fr0: v.frot || 0, fspin: 0 };
+}
+async function sortAfterRoll() {
+  if (!settings.sort) return;
+  const token = ui.rollToken = (ui.rollToken || 0) + 1;
+  await wait(1000);
+  if (token !== ui.rollToken || ui.phase !== 'choose' || ui.armed) return;
+  const spots = sortedSpots(); if (!spots) return;
+  playDice().forEach(d => { const q = spots[d.id]; if (q && !view(d).off) slideDie(d, q.x, q.y); });
 }
 function flipDie(d) {
   const v = view(d), up = (v.upSlot + 1) % solidOf(C.dieSize(d)).length;
@@ -2921,6 +2951,7 @@ async function newTurn() {
   await animDone();
   await afterRoll(r);
   ui.phase = 'choose'; renderAll(); refreshPreview();
+  sortAfterRoll();
 }
 async function afterRoll(r) {
   if (r.flipped.length) {
@@ -2940,6 +2971,7 @@ async function doReroll() {
   await animDone();
   await afterRoll(r);
   ui.phase = 'choose'; renderAll(); refreshPreview();
+  sortAfterRoll();
   if (ui.stepHook) ui.stepHook('reroll');
 }
 function charmPop(slot, text, cls) {
@@ -3487,9 +3519,13 @@ function renderMenu() {
     + o('solid', 'Solids: bone, ivory, jade, lapis, gilt', IF(`<path d="M12 2 21 7V17L12 22 3 17V7Z" fill="${Y}"/><path d="M12 12 21 7M12 12V22M12 12 3 7" stroke="#000" stroke-width=".8" fill="none"/>`, 22))
     + o('flat', 'Flat shapes, one colour per size', IF(dieFrag(12, null), 22))
     + `<div class="note">Every die shows numerals. The choice is kept in the address (?dice=).</div>`
+    + `<div class="md" style="font-weight:600">Stage</div><button class="opt ${settings.sort ? 'on' : ''}" id="sortBtn"><span class="rad"></span><span>${settings.sort ? 'Sort the dice after each roll' : 'Leave the dice where they land'}</span></button><div class="note">A trial: one row per act, the rest in the disc. Kept in the address (?sort=off).</div>`
     + `<div class="md" style="font-weight:600">Sound</div><button class="opt ${settings.sound ? 'on' : ''}" id="sndBtn"><span class="rad"></span>${I(settings.sound ? 'soundOn' : 'soundOff', 20)}<span>${settings.sound ? 'Sound on' : 'Sound off'}</span></button>`
     + `<div class="row2"><button class="mini" id="figBtn">${I('acts', 14)} The Acts table</button><button class="mini" id="nbBtn">${I('book', 14)} Notebook</button></div>`;
   menu.querySelectorAll('[data-dice]').forEach(b => b.onclick = e => { e.stopPropagation(); setDice(b.dataset.dice); });
+  $('#sortBtn').onclick = e => { e.stopPropagation(); settings.sort = !settings.sort;
+    try { const q = new URLSearchParams(location.search); if (settings.sort) q.delete('sort'); else q.set('sort', 'off'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (err) { /* file URLs may refuse */ }
+    if (settings.sort) sortAfterRoll(); renderMenu(); };
   $('#sndBtn').onclick = e => { e.stopPropagation(); settings.sound = !settings.sound; ensureAudio(); renderMenu(); };
   $('#figBtn').onclick = () => { closeMenu(); if (ui.phase === 'scoring' || ui.phase === 'title' || ui.phase === 'over') return; figuresModal(); };
   $('#nbBtn').onclick = () => { closeMenu(); window.CuriosNotebook.open(); };
