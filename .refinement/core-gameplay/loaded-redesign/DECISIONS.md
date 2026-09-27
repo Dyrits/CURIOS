@@ -302,3 +302,10 @@ Opened on the "Playtest feedback" section of the [V9 findings](../v9/FINDINGS.md
 6. **Six Patronages to start, 12 bouquets each**, as V10 placeholders: +1 reroll per encounter, a third Sleeve, a seventh Charm slot, refreshes cost 1 less, the skip payout cap rises from 6 to 10, and one more act level to choose from.
 7. **Six Spectacles**: The Hermit, The Oracle and four placeholders, reviewed in the playtest.
 8. **Order of work**: a handoff now; V10 is built in another session on V9's file, with rounds 28 and 29, the V9 interface feedback and the updated bot.
+
+## Round 30, 2026-09-27
+
+Opened on the user's note that bounties of 3, 4 and 5 give too little reason to choose a Gala. Both answers are placeholders for now.
+
+1. **The Overflow returns as twice the goal, checked once at the end of the turn that reaches the goal**, before the Bow or Curtain call choice, or on turn 6 when the goal is reached then. Its prize is won whatever the player chooses next; score made after a Curtain call does not count toward it. Neither choice is favoured by it. This reverses round 29, answer 1, and settles what replaces the Overflow prizes as growth.
+2. **Overflow prizes by encounter kind, and wider bounties.** Matinée: two die upgrades, or one level of an act of the player's choice. Soirée: a new d6, or two levels of one act of the player's choice. Gala: a new d12, or a Charm chosen from 3, where a copy of a held Charm joins its stack. Jury: the Gala prize, besides its choice of Tricks. A new die with a full pool goes through the replacement choice. Bounties: Matinée 4, Soirée 6, Gala 8, Jury 10.
