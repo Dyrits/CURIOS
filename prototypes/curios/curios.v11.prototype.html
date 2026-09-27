@@ -3522,7 +3522,7 @@ function renderMenu() {
     + o('solid', 'Solids: bone, ivory, jade, lapis, gilt', IF(`<path d="M12 2 21 7V17L12 22 3 17V7Z" fill="${Y}"/><path d="M12 12 21 7M12 12V22M12 12 3 7" stroke="#000" stroke-width=".8" fill="none"/>`, 22))
     + o('flat', 'Flat shapes, one colour per size', IF(dieFrag(12, null), 22))
     + `<div class="note">Every die shows numerals. The choice is kept in the address (?dice=).</div>`
-    + `<div class="md" style="font-weight:600">Stage</div><button class="opt ${settings.sort ? 'on' : ''}" id="sortBtn"><span class="rad"></span><span>${settings.sort ? 'Sort the dice after each roll' : 'Leave the dice where they land'}</span></button><div class="note">A trial: one row per act, the rest in the disc. Kept in the address (?sort=off).</div>`
+    + `<div class="md" style="font-weight:600">Stage</div><button class="opt ${settings.sort ? 'on' : ''}" id="sortBtn"><span class="rad"></span><span>Sort</span></button><div class="note">A trial: one row per act, the rest in the disc. Kept in the address (?sort=off).</div>`
     + `<div class="md" style="font-weight:600">Sound</div><button class="opt ${settings.sound ? 'on' : ''}" id="sndBtn"><span class="rad"></span>${I(settings.sound ? 'soundOn' : 'soundOff', 20)}<span>${settings.sound ? 'Sound on' : 'Sound off'}</span></button>`
     + `<div class="row2"><button class="mini" id="figBtn">${I('acts', 14)} The Acts table</button><button class="mini" id="nbBtn">${I('book', 14)} Notebook</button></div>`;
   menu.querySelectorAll('[data-dice]').forEach(b => b.onclick = e => { e.stopPropagation(); setDice(b.dataset.dice); });
