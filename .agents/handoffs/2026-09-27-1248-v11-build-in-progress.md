@@ -13,14 +13,14 @@ The user's V10 playtest is recorded, grilled and committed (`c625cd8`):
 
 [curios.v11.prototype.html](../../prototypes/curios/curios.v11.prototype.html) is copied from V10 and has every round 32 change to the page:
 
-- Tuning `goalScale: 2, priceScale: 2`, plus a Price scale control in the Tuning tab.
+- Tuning `goalScale: 3, priceScale: 2`, plus a Price scale control in the Tuning tab. The goal scale was 2, raised to 3 after the user's first V11 play (round 32, answer 16): more balanced, the economy harder, still a little easy.
 - `priceOf` snaps to `PRICE_STEPS` and `halfPrice` snaps down. `sellValue` uses the scaled price.
 - The Sixth Die Charm is removed. The Twins is a Spectacle (base 12, so 24) with `copyDie`, the `copyDieChoice` dialog, then `placeDieChoice` if the pool is full. It has a `twins` icon.
 - Request marks via `mark` in `reqDot` (a star for Mastery or a star earned by this scoring, `wardOf(q)` when absorbed). `reqVerdict`, `#reqLine` and its CSS are removed.
 - `#cascade` is now a grid: `#mults` (Ensemble, Éclat, `=`) as a column on the left, then the act rows in a column that shrinks only past 4 rows (round 32, answer 10; the user moved it from the right after seeing a screenshot).
 - Shop: held Charms drag to reorder (`.heldC`, `data-ci`), and a `×N` `.stackB` badge plus a tooltip line on a held Charm for sale.
 - The label "Charms, in slot order" and the empty hint are removed.
-- Trial dice sorting (round 32, answer 15, not adopted): `sortAfterRoll` runs after `newTurn` and `doReroll`. After 0.5 s it slides each die with `slideDie` to `sortedSpots()`: act rows from `ui.preview` fig events, and leftovers in the disc at (SW × 0.8, SH × 0.34). `settings.sort` sets it, with a toggle in the gear menu and `?sort=off`. A newer roll, an armed Trick or a phase change cancels it. It was checked in screenshots (`/tmp/v10/shots/v11-sort-*.png`). Add it to the V11 playtest questions.
+- Trial dice sorting (round 32, answer 15, not adopted): `sortAfterRoll` runs after `newTurn` and `doReroll`. After 0.5 s it slides each die with `slideDie` to `sortedSpots()`: act rows from `ui.preview` fig events, and leftovers in the disc at (SW × 0.8, SH × 0.34). `settings.sort` sets it, with a toggle in the gear menu and `?sort=off`. A newer roll, an armed Trick or a phase change cancels it. `refreshPreview` sorts again when `sortedSpots()` differs from `ui.sortedSig`, which covers Tricks and Alterations; this was checked with a Nudge from 4 4 2 1 to 4 3 2 1. It was checked in screenshots (`/tmp/v10/shots/v11-sort-*.png`). Add it to the V11 playtest questions.
 - Keyword glossary (round 32, answer 14): `GLOSS` holds the definitions. `showTip` runs `markKeywords` over the tooltip's text nodes, underlining them with `.kw`, and fills `#tip2` beside it. It was checked headless on a Heckle tooltip. Add terms to `GLOSS` as needed.
 - `cashOut` runs the Ovation's choice, and any `placeDie` it opens, before showing the bill (round 32, answer 12). The "Curtain call and Ovation" walkthrough was reordered to match.
 - The bill has a red "Skip the shop" disc (`data-skipshop`) that runs the pending choices, then `C.leaveShop` and `goRound` (round 32, answer 13). It was checked headless: 34 bouquets became 39, and the page went straight to round 2 without errors.
@@ -39,6 +39,10 @@ Checked in headless Comet: all 19 V10-era walkthroughs passed with no errors aft
 2. Write the V11 bot in `.refinement/core-gameplay/v11/balance-bot.mjs`, starting from the V10 bot, following round 32, answer 8. It should reroll toward the current request while it can be met, otherwise keep scoring dice and reroll toward the largest act, and buy what raises its score (×Éclat Charms, levels of its main act), selling the weakest Charm when full. There is no win-rate target: record its results as a reading only, next to the V10 bot's at the new defaults. The bot extracts the first `<script>`, which must stay DOM-free.
 3. Write `.refinement/core-gameplay/v11/BRIEF.md` and `FINDINGS.md` in the V10 layout: what changed, interface, verified, balance signal, assumptions, placeholders, questions for the playtest. Add a V11 section to [prototypes/curios/README.md](../../prototypes/curios/README.md).
 4. Commit on `main` and push, then hand off for the V11 playtest.
+
+## Open defect
+
+The user saw the page score a High die 4 alone while showing 4, 3, 2 and 1 (the screenshot is in the conversation, not in the repo). The model scores 4 3 2 1 as a Straight of 4, and a Nudge reproduction re-sorts correctly. What they did first is not known yet, so ask. Suspects: the displayed faces drifting from the model's `d.up`, or the sorting trial.
 
 ## Facts a fresh agent would not guess
 
