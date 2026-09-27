@@ -355,3 +355,24 @@ Opened on the "Playtest feedback" section of the [V10 findings](../v10/FINDINGS.
 27. **The Bow or Curtain call choice opens as a band** like Momentum and the Heckle: full width, from the top of the Charms column to above the score, with its two halves centred.
 28. **A Charm's effect pops to the right of its icon**, not above it, in a gap left between the Charms column and the stage; the stage gives back 76 of the width answer 26 gave it.
 29. **The line-up's name leaves the programme**: the act rows say it all. Names stay in the rules, where Repertoire counts distinct line-ups by name, in the log and in the "Fit" tooltip.
+
+## Round 33, 2026-09-27: V11 playtest
+
+Opened on the "Questions for the playtest" in the [V11 findings](../v11/FINDINGS.md). The user played V11 at goal scale 3.
+
+1. **Goal scale 3 stays**: the run seems alright now.
+2. **Bounties: Matinée 6, Soirée 12, Gala 18, Jury 24**, replacing round 31, answer 6. Bouquets ran a bit short.
+3. **Skip the shop pays 2 bouquets per full 6 held**, replacing 1 per 6. It is not 1 per 3: 11 bouquets held pay 2, 12 pay 4. The user had not skipped a shop so far.
+4. **Skip the shop pays at most 12**, reached at 36 bouquets held, as the old cap of 6 was.
+5. **Sorting the dice after each roll is adopted**: on by default, and the gear menu still turns it off. This closes the trial of round 32, answer 15.
+6. **The Charms on the left and the score at the bottom are adopted**, closing the trial of round 32, answer 18, with answers 26 to 28.
+7. **The request marks and the act rows say enough** without labels or the line-up's name (round 32, answers 20 and 29).
+8. **Keyword definitions move into the tooltip**: the second popup goes, and the definitions follow at the bottom of the tooltip itself. The yellow underline goes too. The user found the second popup too much.
+9. **Fit the request or the score stays as it is** (round 32, answer 23). The user has not met the button in play yet.
+10. **The Twins stays at 24.**
+11. **Round 33 goes into V11 in place**, one change per commit, as round 32 did.
+12. **Prototyping ends after one more playtest.** The user plays V11 with round 33 in it and gives a last round of feedback; the specification is then written from these decisions, and the real implementation starts. Prototypes after that answer narrow questions only.
+13. **Platforms: web and mobile first, Steam later.** One TypeScript web build, wrapped for iOS and Android with Capacitor and for desktop with Tauri. React Native and Flutter are set aside.
+14. **The rules engine is plain TypeScript with no framework**, so the interface choice stays reversible and the balance bot keeps running it.
+15. **The interface framework is decided by a spike**: one encounter screen in Foldkit, the canvas stage included, before committing to it.
+16. **Code is written for humans and structured for agents**: domain names from CONTEXT.md, strict types, exhaustive handling of every message, deep modules, tests named in the domain's words, tuning as data. Answers 13 to 16 are recorded in an architecture decision record.

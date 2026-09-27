@@ -368,14 +368,14 @@ function defaultTuning() {
     // Round 32, answer 1: prices double; answer 16: goals triple (twice V10's, then 150% of that).
     goalScale: 3, priceScale: 2,
     kindMult: { matinee: 1, soiree: 1.5, gala: 2, jury: 2.5, academy: 3.75 },
-    // Round 31, answer 6: 4 / 8 / 12; the Jury's 12 is a placeholder equal to the Gala.
-    bounty: { matinee: 4, soiree: 8, gala: 12, jury: 12, academy: 0 },
+    // Round 33, answer 1: 6 / 12 / 18 / 24, replacing round 31, answer 6.
+    bounty: { matinee: 6, soiree: 12, gala: 18, jury: 24, academy: 0 },
     rerolls: 6, turns: 6, eclatScale: 1, refreshBase: 2, refreshStep: 1,
     figs: JSON.parse(JSON.stringify(DEFAULT_FIGS)),
     // Fulfilled requests pay only their printed bonus (round 31, answer 2). A Bow pays per turn left (answer 3).
     bowPerTurn: 2, stars: [6, 12, 24], compoundShare: 0.3,
-    // Skipping the shop from the cleared screen pays 1 bouquet per 6 held, at most 6 (round 28, answer 6; round 32, answer 22).
-    skipPer: 6, skipCap: 6, patronPrice: 12,
+    // Skipping the shop from the cleared screen pays 2 bouquets per full 6 held, at most 12 (round 33, answers 2 and 6).
+    skipGain: 2, skipPer: 6, skipCap: 12, patronPrice: 12,
     // Wish / Heckle / Snub / Scandal per encounter (round 29, answer 2); the Academy takes the Jury's mix.
     typeMix: { matinee: [2, 2, 2, 0], soiree: [1, 2, 2, 1], gala: [0, 2, 2, 2], jury: [0, 2, 2, 2], academy: [0, 2, 2, 2] },
     // Share of General, Qualified and Exact requests per cycle, before the encounter's lean.
@@ -553,7 +553,7 @@ const PATRONS = {
   sleeve: { name: 'A tailor', desc: 'A third Sleeve.' },
   charmSlot: { name: 'A velvet box', desc: 'A seventh Charm slot.' },
   refresh: { name: 'The stage manager', desc: 'Shop refreshes cost 1 bouquet less.' },
-  skipCap: { name: 'A savings book', desc: 'Skipping the shop pays up to 10 bouquets instead of 6.' },
+  skipCap: { name: 'A savings book', desc: 'Skipping the shop pays up to 20 bouquets instead of 12.' },
   levelChoice: { name: 'A critic’s circle', desc: 'Every act level offers one more act to choose from.' },
 };
 const hasPatron = (S, id) => S.patrons.includes(id);
@@ -1032,7 +1032,7 @@ function newRun(seed, tuning) {
     stats: { best: 0, fulfilled: 0, failed: 0, ovations: 0, clean: 0, spent: 0, byMastery: 0, starsAt: {}, bowPaid: 0, wom: 0, skipPaid: 0, tricksOffered: 0 },
   };
   for (let i = 0; i < 4; i++) S.dice.push(newDie(S));
-  log(S, 'A new run: four d6s, 4 bouquets, Nudge in a Trick slot.');
+  log(S, `A new run: four d6s, ${S.bouquets} bouquets, Nudge in a Trick slot.`);
   openRound(S);
   return S;
 }
@@ -1704,11 +1704,14 @@ function moveCharm(S, from, to) {
   const [J] = S.charms.splice(from, 1);
   S.charms.splice(to, 0, J);
 }
-// Only skipping the shop unseen, from the cleared screen, pays: 1 bouquet per 6 held, at most 6 (10 with the
-// Patronage). Leaving a shop you have seen pays nothing (round 32, answer 22).
+// Only skipping the shop unseen, from the cleared screen, pays: 2 bouquets per full 6 held, at most 12 (20 with the
+// Patronage). Leaving a shop you have seen pays nothing (round 32, answer 22; round 33, answers 2 and 6).
 function skipPayout(S) {
   if (!S.shop) return 0;
-  return Math.min(hasPatron(S, 'skipCap') ? 10 : S.tuning.skipCap, Math.floor(S.bouquets / S.tuning.skipPer));
+  return Math.min(skipCap(S), S.tuning.skipGain * Math.floor(S.bouquets / S.tuning.skipPer));
+}
+function skipCap(S) {
+  return hasPatron(S, 'skipCap') ? S.tuning.skipCap + 8 : S.tuning.skipCap;
 }
 function leaveShop(S, skipped = false) {
   const pay = skipped ? skipPayout(S) : 0;
@@ -1727,7 +1730,7 @@ function offerText(o) {
 
 return {
   POWER, FIG_ORDER, FIG_NAMES, DEFAULT_FIGS, KIND_NAMES, CHARMS, CHARM, TRICKS, FACE_TRAITS, DIE_TRAITS, ALTERATIONS, JURY, RULE, SCANDALS, FAVOURS,
-  DEPTHS, TRAIT_ALTS, SPECTACLES, PATRONS, hasPatron, gainPatron, applySpectacle, skipPayout, bow, bowRewards, gainTrick, resolveTrickChoice, levelOptions, poolReach, feasible, SLEEVE_NAMES,
+  DEPTHS, TRAIT_ALTS, SPECTACLES, PATRONS, hasPatron, gainPatron, applySpectacle, skipPayout, skipCap, bow, bowRewards, gainTrick, resolveTrickChoice, levelOptions, poolReach, feasible, SLEEVE_NAMES,
   defaultTuning, momentumOptions, newRun, newDie, newFace, openRound, skipRound, startEncounter, startTurn, reroll, useTrick, trickCost, useAlteration,
   evaluate, commit, resolveHeckle, resolveMomentum, endTurn, takeCurtainCall, ovationEarned, finishEncounter, addDie, resolvePlaceDie, MAX_DICE, chooseLevel, gainCharm,
   ovationOptions, resolveOvation, resolveUpgrade, resolveAltChoice, giveAlteration, applyFavour, claqueBlocked,
@@ -3340,7 +3343,7 @@ async function cashOut() {
       <h2 style="font-size:64px">Bravo! The ${esc(name)} is cleared</h2><p class="lede" style="font-size:17px;color:#000">${fmt(score)} against a goal of ${fmt(goal)}.</p>
       <div class="lines" style="margin:18px 0">${lines.map(([l, n]) => `<div><span>${esc(l)}</span><span>${n != null ? bq('+' + n, 16) : ''}</span></div>`).join('')}</div>
       <button class="disc black" data-next style="width:130px;height:130px;font-size:16px;margin-top:6px">${S.phase === 'victory' ? 'Take the final bow' : 'To the shop'}<small>${S.phase === 'victory' ? 'the run is won' : `${S.bouquets} bouquets`}</small></button>${S.phase === 'victory' ? '' : `
-      <button class="disc red" data-skipshop style="width:130px;height:130px;font-size:16px;margin:6px 0 0 18px" ${tipA(`<b class="h">Skip the shop</b>Go straight to round ${S.round + 1} without seeing the wares, and collect 1 bouquet per ${S.tuning.skipPer} held, at most ${C.hasPatron(S, 'skipCap') ? 10 : S.tuning.skipCap}.`)}>Skip the shop<small>+${C.skipPayout(S)} bouquets</small></button>`}</div>`, 'full');
+      <button class="disc red" data-skipshop style="width:130px;height:130px;font-size:16px;margin:6px 0 0 18px" ${tipA(`<b class="h">Skip the shop</b>Go straight to round ${S.round + 1} without seeing the wares, and collect ${S.tuning.skipGain} bouquets per full ${S.tuning.skipPer} held, at most ${C.skipCap(S)}.`)}>Skip the shop<small>+${C.skipPayout(S)} bouquets</small></button>`}</div>`, 'full');
   o.querySelector('[data-next]').onclick = async () => {
     hideOverlay();
     await processPending();
@@ -3821,11 +3824,11 @@ const SCEN = [
       ['Use the Claque (or click it in the right column)', () => { const err = C.useAlteration(P.S, 0, []); if (err) A().flash(err); A().renderAll(); A().refreshPreview(); }],
       ['Commit: the Claque answers the Heckle', () => A().doCommit()],
     ] },
-  { title: 'Bow and Word of mouth', desc: 'The goal is 300. Four 5s score 560 on turn 1, so the goal is reached with five turns left. Bow: the Matinée’s bounty of 4, plus 2 bouquets for each of the five turns left, 10. Word of mouth carries 300 × 300 ÷ (4 × 560) = 40 into the next performance you play. A Bow earns no Ovation, and the unplayed requests stay unplayed. Leave the shop and the next performance starts at 40.',
+  { title: 'Bow and Word of mouth', desc: 'The goal is 300. Four 5s score 560 on turn 1, so the goal is reached with five turns left. Bow: the Matinée’s bounty of 6, plus 2 bouquets for each of the five turns left, 10. Word of mouth carries 300 × 300 ÷ (4 × 560) = 40 into the next performance you play. A Bow earns no Ovation, and the unplayed requests stay unplayed. Leave the shop and the next performance starts at 40.',
     steps: [
       ['Set the scene: goal 300; 5 5 5 5 1', () => fixture({ dice: [6, 6, 6, 6, 6], forced: [5, 5, 5, 5, 1], goal: 300, bouquets: 0 })],
       ['Commit: the goal is reached on turn 1', () => A().doCommit()],
-      ['Bow: 4 + 10 bouquets, Word of mouth 40', () => { const b = hooks.bowOffer && hooks.bowOffer.querySelector('[data-bow]'); if (b) b.click(); }],
+      ['Bow: 6 + 10 bouquets, Word of mouth 40', () => { const b = hooks.bowOffer && hooks.bowOffer.querySelector('[data-bow]'); if (b) b.click(); }],
       ['To the shop', toShop],
       ['Leave the shop, then perform: the score starts at 40', leaveAndPerform],
     ] },
@@ -3858,11 +3861,11 @@ const SCEN = [
       ['To the shop', toShop],
       ['Leave and perform: 4 rerolls instead of 6', leaveAndPerform],
     ] },
-  { title: 'The shop', desc: 'The shop holds six wares at most: two Charms, an Alteration, an act level, a Spectacle and the cycle’s Patronage. One ware other than the Patronage is the product of the day, at half price, on a rose disc. You hold 30 bouquets and the bounty of 4 brings you to 34. The cleared screen offers to skip the shop before you see it, for 1 bouquet per 6 held, here 5; leaving a shop you have seen pays nothing.',
+  { title: 'The shop', desc: 'The shop holds six wares at most: two Charms, an Alteration, an act level, a Spectacle and the cycle’s Patronage. One ware other than the Patronage is the product of the day, at half price, on a rose disc. You hold 30 bouquets and the bounty of 6 brings you to 36. The cleared screen offers to skip the shop before you see it, for 2 bouquets per full 6 held, at most 12, here 12; leaving a shop you have seen pays nothing.',
     steps: [
       ['Set the scene: 30 bouquets', () => fixture({ forced: [5, 5, 1, 2], bouquets: 30 })],
       ['Clear the encounter at once', () => A().winNow()],
-      ['Skip the shop: +5 bouquets', () => { const b = hooks.cashout && hooks.cashout.querySelector('[data-skipshop]'); if (b) b.click(); }],
+      ['Skip the shop: +12 bouquets', () => { const b = hooks.cashout && hooks.cashout.querySelector('[data-skipshop]'); if (b) b.click(); }],
     ] },
   { title: 'The Twins and a stack in the shop', desc: 'Round 32 of the decisions. The Twins, a Spectacle for 24, copies a die you choose: here the D8, face for face. Twin Flame is on sale while you hold it, so its disc shows ×2, the stack buying it would make. Drag your Charms on the Charms line to reorder them. Prices are doubled and snap to die values or multiples of 6.',
     steps: [
@@ -3976,7 +3979,7 @@ function tuningHTML() {
     <div class="nbBtns">Goal multipliers: Matinée ${num('km.matinee', T.kindMult.matinee)} Soirée ${num('km.soiree', T.kindMult.soiree)} Gala ${num('km.gala', T.kindMult.gala)} Jury ${num('km.jury', T.kindMult.jury)} Academy ${num('km.academy', T.kindMult.academy)}</div>
     <div class="nbBtns">Bounties: Matinée ${num('bo.matinee', T.bounty.matinee, 1)} Soirée ${num('bo.soiree', T.bounty.soiree, 1)} Gala ${num('bo.gala', T.bounty.gala, 1)} Jury ${num('bo.jury', T.bounty.jury, 1)}</div>
     <div class="nbBtns">Bow pays per turn left ${num('bowPerTurn', T.bowPerTurn, 1)} Patronage price ${num('patronPrice', T.patronPrice, 1)}</div>
-    <div class="nbBtns">Skipping the shop pays 1 per ${num('skipPer', T.skipPer, 1)} held, at most ${num('skipCap', T.skipCap, 1)}</div>
+    <div class="nbBtns">Skipping the shop pays ${num('skipGain', T.skipGain, 1)} per full ${num('skipPer', T.skipPer, 1)} held, at most ${num('skipCap', T.skipCap, 1)}</div>
     <h3 style="font-size:17px">Request mix per encounter</h3>
     <table class="t"><tr><th>Encounter</th><th>Wish</th><th>Heckle</th><th>Snub</th><th>Scandal</th></tr>${['matinee', 'soiree', 'gala', 'jury', 'academy'].map(k => `<tr><td>${C.KIND_NAMES[k]}</td>${[0, 1, 2, 3].map(j => `<td><input data-mix="${k}.${j}" type="number" min="0" step="1" value="${T.typeMix[k][j]}"></td>`).join('')}</tr>`).join('')}</table>
     <p style="font-size:12.5px">Each row should total 6. New mixes apply from the next encounter choice.</p>
