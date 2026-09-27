@@ -1004,7 +1004,8 @@ function log(S, text) { S.log.unshift(text); if (S.log.length > 60) S.log.length
 function newRun(seed, tuning) {
   const S = {
     rs: seed | 0, seed: seed | 0, nid: 1, tuning: tuning || defaultTuning(),
-    round: 1, phase: 'round', bouquets: 4, dice: [], removed: [], charms: [],
+    // A run starts with 6 bouquets (round 32, answer 17).
+    round: 1, phase: 'round', bouquets: 6, dice: [], removed: [], charms: [],
     tricks: [{ id: 'nudge', strain: 0, copies: 1 }, null], sleeves: [null, null], charmSlots: 6,
     patrons: [], patronOffer: {}, wordOfMouth: 0, carry: { rr: 0, ecl: 0, fright: false },
     levels: Object.fromEntries(FIG_ORDER.map(t => [t, { lvl: 1, count: 0 }])),
@@ -3721,7 +3722,8 @@ function fixture(o) {
   S.dice = [];
   (o.dice || [6, 6, 6, 6]).forEach(sz => S.dice.push(C.newDie(S, sz)));
   (o.charms || []).forEach(id => C.gainCharm(S, id));
-  if (o.bouquets != null) S.bouquets = o.bouquets;
+  // Walkthrough scenes keep V10's 4 starting bouquets, which their descriptions count on.
+  S.bouquets = o.bouquets ?? 4;
   if (o.round) S.round = o.round;
   S.parasols = o.parasols || 0; S.nets = o.nets || 0;
   if (o.tricks) S.tricks = o.tricks.map(t => t && Object.assign({ strain: 0, copies: 1 }, t));
