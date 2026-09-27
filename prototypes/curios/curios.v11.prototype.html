@@ -472,7 +472,7 @@ const DIE_TRAITS = {
   eager: { name: 'Eager', desc: 'Counts as scoring for Momentum even when left out.' },
   frugal: { name: 'Frugal', desc: 'Earns 1 bouquet on a turn it does not score.' },
   tempered: { name: 'Tempered', desc: '+2 Applause per Trick that targeted it this encounter.' },
-  weathered: { name: 'Weathered', desc: '+4 Applause while it is a d4.' },
+  weathered: { name: 'Weathered', desc: '+4 Applause while it is a D4.' },
   metronome: { name: 'Metronome', desc: 'Its act counts its streak one step longer.' },
 };
 
@@ -522,7 +522,7 @@ const FAVOURS = {
   alteration: { name: 'A gift from the wings', desc: 'A free Alteration, chosen from 2.' },
   level: { name: 'A word from a critic', desc: 'An act level, chosen from 3.' },
   rerolls: { name: 'A patient crowd', desc: '+2 rerolls in the next encounter.' },
-  d6: { name: 'A stagehand joins', desc: 'A permanent d6; with a full pool, it may replace a die.' },
+  d6: { name: 'A stagehand joins', desc: 'A permanent D6; with a full pool, it may replace a die.' },
   upgrade: { name: 'The luthier', desc: 'Upgrade a die of your choice.' },
   claque: { name: 'Friends in the stalls', desc: 'A Claque in a Sleeve.' },
   freeCharm: { name: 'A patron’s credit', desc: 'Next shop: one Charm is free.' },
@@ -566,7 +566,7 @@ const showing = d => d.faces[d.up];
 const val = f => f.tmpV ?? f.v;
 
 // ADR-0001, amended by DECISIONS round 21: downgrade hides the highest-value active faces,
-// so a decayed d6 reads 1 2 3 4; nothing is chosen or discarded.
+// so a decayed D6 reads 1 2 3 4; nothing is chosen or discarded.
 function downgrade(S, d) {
   if (dieSize(d) <= 4) {
     S.dice = S.dice.filter(x => x !== d);
@@ -593,7 +593,7 @@ function upgrade(S, d) {
 }
 function describeDie(d) {
   const act = activeFaces(d).map(val), dorm = d.faces.filter(f => !f.on).map(val);
-  return `d${dieSize(d)} [${act.join(' ')}]` + (dorm.length ? ` dormant [${dorm.join(' ')}]` : '');
+  return `D${dieSize(d)} [${act.join(' ')}]` + (dorm.length ? ` dormant [${dorm.join(' ')}]` : '');
 }
 
 // ---------------------------------------------------------------- charms
@@ -1419,12 +1419,12 @@ function resolveHeckle(S, choice) {
     const d = S.dice.find(x => x.id === choice);
     const r = downgrade(S, d);
     out = { die: d.id, removed: r === 'removed' };
-    log(S, r === 'removed' ? 'The Heckle destroys a d4; it leaves the pool.' : `The Heckle decays a die to ${describeDie(d)}.`);
+    log(S, r === 'removed' ? 'The Heckle destroys a D4; it leaves the pool.' : `The Heckle decays a die to ${describeDie(d)}.`);
   }
   if (E.aftercareDue) { E.aftercareDue = false; S.parasols++; log(S, 'Aftercare grants 1 Parasol.'); }
   return out;
 }
-// Ovation: 6 bouquets, a new d6 (replacing a die when the pool is full), or 2 die upgrades.
+// Ovation: 6 bouquets, a new D6 (replacing a die when the pool is full), or 2 die upgrades.
 function ovationOptions(S) { return { die: true, full: S.dice.length >= MAX_DICE, upgrades: S.dice.some(d => dieSize(d) < 12) }; }
 function resolveOvation(S, choice) {
   S.pending = S.pending.filter(p => p.type !== 'ovation' || p.done);
@@ -1980,7 +1980,7 @@ const TILT = -0.6, SIN_T = Math.sin(0.6);
 const VIEW = rotAxis(1, 0, 0, TILT);
 const LIGHT = (() => { const l = [-0.4, 0.55, 0.75], n = Math.hypot(...l); return l.map(x => x / n); })();
 // One convex solid per die size. Each face carries its centre, normal, text axes (u right,
-// v down), its outline in face coordinates and its inradius, so a face draws like a d6 face.
+// v down), its outline in face coordinates and its inradius, so a face draws like a D6 face.
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -2039,7 +2039,7 @@ const SOLIDS = (() => {
 const solidOf = size => SOLIDS[size] || SOLIDS[6];
 const restRot = (i, yaw, size = 6) => { const F = solidOf(size); return mul(rotAxis(0, 0, 1, yaw), F[i % F.length].rest); };
 // Body material by size, recoloured to the palette (mock-up C): light, dark, edge, numeral.
-// Bone d4, ivory d6, jade d8, lapis d10, gilt d12.
+// Bone D4, ivory D6, jade D8, lapis D10, gilt D12.
 const SIZEMAT = { 4: ['#F4EBD2', '#D9C89B', '#9E8B5E', '#1b1407'], 6: ['#FFFDF7', '#E8DFC9', '#B4A887', '#000'], 8: ['#63B585', '#2E7A4E', '#1A4F31', '#F6F0DF'], 10: ['#4D6ED4', '#1C3F9C', '#0F2766', '#F6F0DF'], 12: ['#FFD949', '#F2B705', '#A07800', '#000'] };
 const TRAITMAT = { gilded: ['#ffe083', '#d99a1e'], glass: ['rgba(215,240,255,.7)', 'rgba(130,185,230,.55)'], bright: ['#dcecff', '#88b5f0'], fervent: ['#ffe0d6', '#ef8a74'], steel: ['#d5dbe2', '#7e8895'], etched: null, sheltering: null, wild: null };
 const TRAITDOT = { gilded: '#F2B705', glass: '#8cc7ef', bright: '#1C3F9C', fervent: '#D52B1E', wild: '#6B3D99', steel: '#72695A', etched: '#000', sheltering: '#2E7A4E' };
@@ -2102,7 +2102,7 @@ function drawDie(c, d, v, cx, cy, h, alpha) {
   c.globalAlpha = 1;
   c.setTransform(1, 0, 0, 1, 0, 0);
 }
-// Flat Kandinsky dice (mock-up C): yellow triangle d4, red square d6, blue diamond d8, green kite d10, black pentagon d12.
+// Flat Kandinsky dice (mock-up C): yellow triangle D4, red square D6, blue diamond D8, green kite D10, black pentagon D12.
 const FLATPOLY = (() => {
   const reg = (n, r, rot, dy = 0) => Array.from({ length: n }, (_, i) => { const a = rot + i * 2 * PI / n; return [r * Math.cos(a), r * Math.sin(a) + dy]; });
   return { 4: reg(3, 1.22, -PI / 2, 0.12), 6: [[-0.82, -0.82], [0.82, -0.82], [0.82, 0.82], [-0.82, 0.82]], 8: [[0, -1.12], [0.84, 0], [0, 1.12], [-0.84, 0]], 10: [[0, -1.12], [0.86, -0.22], [0, 1.14], [-0.86, -0.22]], 12: reg(5, 1.02, -PI / 2, 0.04) };
@@ -2715,13 +2715,13 @@ const GLOSS = {
   'line-up': 'The set of acts a turn scores, chosen automatically as the highest-scoring arrangement of the roll.',
   'High die': 'An act of one die outside every other act, showing a value higher than every other die of the roll.',
   'Mastery': 'Up to three stars for an act, earned after 6, 12 and 24 scorings in the run. A request its Mastery covers is answered without the roll.',
-  'Momentum': 'When every die in the pool scores: upgrade a die, revive a removed die as a d4, or take 4 bouquets.',
+  'Momentum': 'When every die in the pool scores: upgrade a die, revive a removed die as a D4, or take 4 bouquets.',
   'streak': 'The consecutive turns an act has scored in this encounter. Each step adds 2 to its Encore.',
   'Wish': 'A request with a larger bonus and no penalty when missed.',
-  'Heckle': 'A request whose failure decays one of your dice by a size; a d4 is removed instead.',
+  'Heckle': 'A request whose failure decays one of your dice by a size; a D4 is removed instead.',
   'Snub': 'A request whose failure makes the line-up score nothing.',
   'Scandal': 'A request whose failure has the effect printed on it.',
-  'Ovation': 'The reward for playing all six requests, each fulfilled or warded: 6 bouquets, a new d6 or two die upgrades.',
+  'Ovation': 'The reward for playing all six requests, each fulfilled or warded: 6 bouquets, a new D6 or two die upgrades.',
   'Parasol': 'Wards one failed Heckle: no die decays. Spent automatically, kept until used.',
   'Safety net': 'Wards one failed Snub: the line-up keeps its score. Spent automatically, kept until used.',
   'Claque': 'An Alteration used before Commit: the turn\'s request counts as fulfilled whatever the line-up.',
@@ -2735,7 +2735,7 @@ const GLOSS = {
   'Retrigger': 'Score the die again, with every effect on it.',
   'Wild': 'A face that counts as any value when the line-up is chosen.',
   'face trait': 'A property on one face of a die, such as Gilded or Glass. A face can carry two.',
-  'removed die': 'A die destroyed by a Heckle below d4. Momentum can revive it as a d4.',
+  'removed die': 'A die destroyed by a Heckle below D4. Momentum can revive it as a D4.',
   'Spectacle': 'A shop ware applied when bought rather than kept.',
   'Patronage': 'A permanent upgrade for the run, one offered per cycle.',
   'product of the day': 'One ware per shop at half price.',
@@ -2809,7 +2809,7 @@ function dieTip(d) {
   const traitsSeen = [...new Set(d.faces.flatMap(f => f.traits))];
   const kind = { 4: 'bone tetrahedron', 6: 'ivory cube', 8: 'jade octahedron', 10: 'lapis trapezohedron', 12: 'gilt dodecahedron' }[size];
   const shape = { 4: 'yellow triangle', 6: 'red square', 8: 'blue diamond', 10: 'green kite', 12: 'black pentagon' }[size];
-  return `<b class="h">${d.extra ? 'Extra plain d6' : 'Curio'}: d${size}, power ${C.power(d)}</b><div class="sub">${flat ? shape : kind}</div>` +
+  return `<b class="h">${d.extra ? 'Extra plain D6' : 'Curio'}: D${size}, power ${C.power(d)}</b><div class="sub">${flat ? shape : kind}</div>` +
     `<div class="faces">${act.slice().sort((a, b) => C.val(a) - C.val(b)).map(f => tile(f, true)).join('')}${dorm.map(f => tile(f, false)).join('')}</div>` +
     `<div class="sub">Showing ${d.hidden ? 'a hidden face' : faceLine(sf)}.${dorm.length ? ' Faded faces are dormant until an upgrade.' : ''}</div>` +
     traitsSeen.map(t => `<div class="sub">${IF(`<circle cx="12" cy="12" r="7" fill="${TRAITDOT[t]}"/>`, 10)} ${C.FACE_TRAITS[t].name}: ${esc(C.FACE_TRAITS[t].desc)}</div>`).join('') +
@@ -3146,15 +3146,17 @@ async function processPending() {
 const overlay = $('#overlay');
 function showOverlay(html, mode = 'band') { overlay.className = mode; overlay.innerHTML = `<div class="sheet">${html}</div>`; overlay.classList.add('on'); overlay.scrollTop = 0; hideTip(); closeMenu(); return overlay; }
 function hideOverlay() { overlay.classList.remove('on'); overlay.innerHTML = ''; }
-function dieLabel(d) { return `d${C.dieSize(d)} showing ${C.val(C.showing(d))}`; }
+// A die in a choice reads by its size only; its showing face is on the glyph and every face in its tooltip.
+const dieName = d => `D${C.dieSize(d) || 4}`;
+const dieAttrs = (attr, d) => `${attr} ${tipA(dieTip(d))}`;
 const dieGlyph = (d, s = 40) => IF(dieFrag(C.dieSize(d) || 4, d.hidden ? '?' : C.val(C.showing(d))), s);
 const choiceBtn = (attrs, glyph, name, desc = '', dis = false) => `<button class="choice" ${attrs} ${dis ? 'disabled' : ''}><span class="cg">${glyph}</span><b>${name}</b>${desc ? `<span class="dim">${desc}</span>` : ''}</button>`;
 function heckleChoice() {
   return new Promise(res => {
     const E = S.enc;
     const rainy = C.copies(S, 'rainy') > 0 && !E.rainyUsed && S.bouquets >= 5;
-    const o = showOverlay(`<h2>Heckled</h2><p class="lede">The crowd jeers. Choose the die that decays: its two highest active faces go dormant. A d4 is destroyed.</p>
-      <div class="chips">${S.dice.map(d => choiceBtn(`data-id="${d.id}"`, dieGlyph(d), dieLabel(d), (C.dieSize(d) <= 4 ? `<span style="color:${R};font-weight:700">destroyed</span>` : 'becomes d' + (C.dieSize(d) - 2)) + '<br>' + esc(C.describeDie(d)))).join('')}</div>
+    const o = showOverlay(`<h2>Heckled</h2><p class="lede">The crowd jeers. Choose the die that decays: its two highest active faces go dormant. A D4 is destroyed.</p>
+      <div class="chips">${S.dice.map(d => choiceBtn(dieAttrs(`data-id="${d.id}"`, d), dieGlyph(d), C.dieSize(d) <= 4 ? `D4 → <span style="color:${R}">destroyed</span>` : `${dieName(d)} → D${C.dieSize(d) - 2}`)).join('')}</div>
       ${rainy ? `<div class="center"><button class="pill black" data-rainy>Rainy Day<small>pay 5 bouquets instead</small></button></div>` : ''}`);
     const finish = async choice => {
       hideOverlay();
@@ -3178,9 +3180,9 @@ function momentumChoice(p) {
     const mo = C.momentumOptions(S), ups = S.dice.filter(d => mo.ups.includes(d.id));
     if (!ups.length && !mo.canRevive) { C.resolveMomentum(S, { bouquets: true }); floatText(SW / 2, 90, 'Momentum: +4 bouquets', 'b', 22); sfx.coin(); res(); return; }
     p = Object.assign({}, p, { canRevive: mo.canRevive });
-    const o = showOverlay(`<h2>Momentum</h2><p class="lede">Every die scored. Upgrade one die a size, or revive a removed die as a d4.</p>
-      <div class="chips">${ups.map(d => choiceBtn(`data-up="${d.id}"`, dieGlyph(d), dieLabel(d), `becomes d${C.dieSize(d) + 2}<br>${esc(C.describeDie(d))}`)).join('')}
-      ${p.canRevive ? choiceBtn('data-revive', IF(dieFrag(4, 4), 40), 'Revive', 'a removed die returns as a d4') : ''}</div>`);
+    const o = showOverlay(`<h2>Momentum</h2><p class="lede">Every die scored. Upgrade one die a size, or revive a removed die as a D4.</p>
+      <div class="chips">${ups.map(d => choiceBtn(dieAttrs(`data-up="${d.id}"`, d), dieGlyph(d), `${dieName(d)} → D${C.dieSize(d) + 2}`)).join('')}
+      ${p.canRevive ? choiceBtn('data-revive', IF(dieFrag(4, 4), 40), 'Revive', 'a removed die returns as a D4') : ''}</div>`);
     const finish = async choice => { hideOverlay(); const r = C.resolveMomentum(S, choice); sfx.bell(); renderAll(); await wait(300); res(r); };
     o.querySelectorAll('[data-up]').forEach(b => b.onclick = () => finish({ upgrade: +b.dataset.up }));
     const rv = o.querySelector('[data-revive]'); if (rv) rv.onclick = () => finish({ revive: true });
@@ -3199,7 +3201,7 @@ function ovationChoice() {
     const o = C.ovationOptions(S);
     const ov = showOverlay(`<h2>Ovation!</h2><p class="lede">Every request was answered: a clean performance. The house is on its feet. Choose your reward.</p>
       <div class="chips">${choiceBtn('data-c="bouquets"', I('bouquet', 40), '6 bouquets', 'thrown from the stalls')}
-      ${choiceBtn('data-c="die"', IF(dieFrag(6, 6), 40), 'A new d6', o.full ? 'replaces a die of your choice' : 'joins the pool')}
+      ${choiceBtn('data-c="die"', IF(dieFrag(6, 6), 40), 'A new D6', o.full ? 'replaces a die of your choice' : 'joins the pool')}
       ${choiceBtn('data-c="upgrades"', I('upgrade', 40), 'Two die upgrades', 'choose the dice next', !o.upgrades)}</div>`);
     const finish = c => { hideOverlay(); C.resolveOvation(S, c); sfx.bell(); sfx.applause(1.2); renderAll(); res(); };
     ov.querySelectorAll('[data-c]').forEach(b => b.onclick = () => finish(b.dataset.c));
@@ -3209,7 +3211,7 @@ function ovationChoice() {
 function upgradeChoice(p) {
   return new Promise(res => {
     const ov = showOverlay(`<h2>${esc(p.why)}: upgrade a die</h2><p class="lede">${p.n > 1 ? p.n + ' upgrades left. ' : ''}The die grows a size; dormant faces return first.</p>
-      <div class="chips">${S.dice.map(d => choiceBtn(`data-id="${d.id}"`, dieGlyph(d), `d${C.dieSize(d)} to d${Math.min(12, C.dieSize(d) + 2)}`, esc(C.describeDie(d)), C.dieSize(d) >= 12)).join('')}</div>`);
+      <div class="chips">${S.dice.map(d => choiceBtn(dieAttrs(`data-id="${d.id}"`, d), dieGlyph(d), `${dieName(d)} → D${Math.min(12, C.dieSize(d) + 2)}`, '', C.dieSize(d) >= 12)).join('')}</div>`);
     const finish = id => { hideOverlay(); C.resolveUpgrade(S, id); sfx.bell(); renderAll(); res(); };
     ov.querySelectorAll('[data-id]').forEach(b => b.onclick = () => finish(+b.dataset.id));
     if (ui.stepHook) ui.stepHook('upgrade', finish);
@@ -3231,7 +3233,7 @@ const letGo = (attr, sub) => choiceBtn(attr, IF(`<circle cx="12" cy="12" r="8" f
 function copyDieChoice() {
   return new Promise(res => {
     const o = showOverlay(`<h2>The Twins: which die?</h2><p class="lede">Gain an exact copy: its size, face upgrades and traits.${S.dice.length >= C.MAX_DICE ? ` The pool holds ${C.MAX_DICE} dice, so the copy then takes the place of a die you discard.` : ''}</p>
-      <div class="chips">${S.dice.map(d => choiceBtn(`data-id="${d.id}"`, dieGlyph(d, 36), `Copy a d${C.dieSize(d)}`, esc(C.describeDie(d)))).join('')}${choiceBtn('data-none', '', 'Cancel')}</div>`);
+      <div class="chips">${S.dice.map(d => choiceBtn(dieAttrs(`data-id="${d.id}"`, d), dieGlyph(d, 36), dieName(d))).join('')}${choiceBtn('data-none', '', 'Cancel')}</div>`);
     o.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { hideOverlay(); res(+b.dataset.id); });
     o.querySelector('[data-none]').onclick = () => { hideOverlay(); res(null); };
     if (ui.stepHook) ui.stepHook('copyDie', res);
@@ -3241,7 +3243,7 @@ function copyDieChoice() {
 function placeDieChoice(p) {
   return new Promise(res => {
     const ov = showOverlay(`<h2>${esc(p.why)}: no room in the pool</h2><p class="lede">The pool holds ${C.MAX_DICE} dice. The new ${esc(C.describeDie(p.die))} may take the place of a die you discard, or you may let it go.</p>
-      <div class="chips">${S.dice.map(d => choiceBtn(`data-id="${d.id}"`, dieGlyph(d, 36), `Discard a d${C.dieSize(d)}`, esc(C.describeDie(d)))).join('')}${letGo('data-none', 'keep your dice')}</div>`);
+      <div class="chips">${S.dice.map(d => choiceBtn(dieAttrs(`data-id="${d.id}"`, d), dieGlyph(d, 36), dieName(d))).join('')}${letGo('data-none', 'keep your dice')}</div>`);
     const finish = id => { hideOverlay(); C.resolvePlaceDie(S, id); sfx.bell(); renderAll(); res(); };
     ov.querySelectorAll('[data-id]').forEach(b => b.onclick = () => finish(+b.dataset.id));
     ov.querySelector('[data-none]').onclick = () => finish(null);
@@ -3300,7 +3302,7 @@ function bowOffer() {
       <button class="pill black" data-bow style="margin-top:10px">Bow<small>${br.pay + E.bounty} bouquets and ${fmt(br.wom)} carried</small></button></div>
     <div style="position:absolute;left:404px;top:24px;width:376px;height:312px;background:#000;color:${P};padding:20px 24px">
       <h2 style="text-align:left;font-size:48px;color:${P}">Curtain call</h2><p class="md" style="margin-top:8px">Play ${esc(nextTxt)} to the end, with their risks. The bounty ${bq(E.bounty)} only: no pay for turns left, no Word of mouth.</p>
-      <p class="md" style="margin-top:6px">${possible ? 'All fulfilled or warded earns an Ovation: 6 bouquets, a new d6, or two die upgrades.' : 'A request has already failed: no Ovation is possible this time.'}</p>
+      <p class="md" style="margin-top:6px">${possible ? 'All fulfilled or warded earns an Ovation: 6 bouquets, a new D6, or two die upgrades.' : 'A request has already failed: no Ovation is possible this time.'}</p>
       <button class="pill red" data-go style="margin-top:10px">Curtain call<small>play turns ${E.turn + 1} to ${E.maxTurns}</small></button></div>
     <svg width="780" height="360" style="position:absolute;left:0;top:0;pointer-events:none">${line(390, 0, 390, 360, 1.4)}</svg>`, 'bow');
   o.querySelector('[data-go]').onclick = () => { ui.bowing = false; hideOverlay(); C.takeCurtainCall(S); renderAll(); afterTurn('next'); };
@@ -3695,7 +3697,7 @@ function freeHTML() {
     <div class="nbBtns"><button data-a="para">+1 Parasol</button><button data-a="net">+1 Safety net</button>
     <select id="fpFig">${opt(C.FIG_ORDER, t => C.FIG_NAMES[t])}</select><button data-a="mast">+6 Mastery scorings</button>
     <select id="fpFav">${opt(Object.keys(C.FAVOURS), f => C.FAVOURS[f].name)}</select><button data-a="fav">Grant Favour</button></div>
-    <div class="nbBtns"><button data-a="d6">Add a d6</button><select id="fpDie">${dice}</select><button data-a="up">Upgrade</button><button data-a="down">Decay</button>
+    <div class="nbBtns"><button data-a="d6">Add a D6</button><select id="fpDie">${dice}</select><button data-a="up">Upgrade</button><button data-a="down">Decay</button>
     <select id="fpDT">${opt(Object.keys(C.DIE_TRAITS), id => C.DIE_TRAITS[id].name)}</select><button data-a="dt">Give die trait</button>
     value <input id="fpVal" type="number" min="1" max="12" value="6"><button data-a="set">Set showing value</button></div>`;
 }
@@ -3717,10 +3719,10 @@ function wireFree() {
     if (a === 'trick') { C.gainTrick(S, $('#fpTrick').value, 1); C.log(S, `Free play: ${C.TRICKS[$('#fpTrick').value].name} given.`); }
     if (a === 'patron') { const id = $('#fpPat').value; if (C.hasPatron(S, id)) return alert('Already held.'); C.gainPatron(S, id); }
     if (a === 'wom') { S.wordOfMouth += 500; C.log(S, 'Free play: +500 Word of mouth for the next performance.'); }
-    if (a === 'd6') { if (S.dice.length >= C.MAX_DICE) return alert(`The pool holds ${C.MAX_DICE} dice.`); S.dice.push(C.newDie(S)); C.log(S, 'Free play: a d6 joins the pool (it rolls from the next turn).'); }
+    if (a === 'd6') { if (S.dice.length >= C.MAX_DICE) return alert(`The pool holds ${C.MAX_DICE} dice.`); S.dice.push(C.newDie(S)); C.log(S, 'Free play: a D6 joins the pool (it rolls from the next turn).'); }
     const d = S.dice.find(x => x.id === dieId);
     if (a === 'up' && d) { C.upgrade(S, d); C.log(S, `Free play: upgraded to ${C.describeDie(d)}.`); }
-    if (a === 'down' && d) { const r = C.downgrade(S, d); C.log(S, r === 'removed' ? 'Free play: a d4 is destroyed.' : `Free play: decayed to ${C.describeDie(d)}.`); }
+    if (a === 'down' && d) { const r = C.downgrade(S, d); C.log(S, r === 'removed' ? 'Free play: a D4 is destroyed.' : `Free play: decayed to ${C.describeDie(d)}.`); }
     if (a === 'dt' && d) { const t = $('#fpDT').value; if (!d.traits.includes(t)) { d.traits.push(t); if (d.traits.length > 2) d.traits.shift(); } C.log(S, `Free play: die trait ${C.DIE_TRAITS[t].name}.`); }
     if (a === 'set' && d) {
       const v = Math.max(1, Math.min(12, +$('#fpVal').value || 1));
@@ -3775,9 +3777,9 @@ const SCEN = [
     steps: [
       ['Set the scene: five d6s land 5 5 5 2 2', () => fixture({ dice: [6, 6, 6, 6, 6], forced: [5, 5, 5, 2, 2] })],
       ['Commit the turn', () => A().doCommit()],
-      ['Momentum: upgrade a die showing 2 to a d8', () => hooks.momentum && hooks.momentum({ upgrade: dieAt(3) })],
+      ['Momentum: upgrade a die showing 2 to a D8', () => hooks.momentum && hooks.momentum({ upgrade: dieAt(3) })],
     ] },
-  { title: 'Dice by size', desc: 'Each size has its own solid: a bone d4 tetrahedron, the ivory d6 cube, a jade d8 octahedron, a lapis d10 trapezohedron and a gilt d12 dodecahedron. In the settings menu (the gear), the flat setting draws them as a yellow triangle, a red square, a blue diamond, a green kite and a black pentagon. Every face shows a numeral; 6 and 9 are underlined.',
+  { title: 'Dice by size', desc: 'Each size has its own solid: a bone D4 tetrahedron, the ivory D6 cube, a jade D8 octahedron, a lapis D10 trapezohedron and a gilt D12 dodecahedron. In the settings menu (the gear), the flat setting draws them as a yellow triangle, a red square, a blue diamond, a green kite and a black pentagon. Every face shows a numeral; 6 and 9 are underlined.',
     steps: [
       ['Set the scene: one die of each size', () => fixture({ dice: [4, 6, 8, 10, 12], forced: [3, 5, 7, 9, 11] })],
       ['Reroll them all to watch them tumble', () => { P.S.forced = []; A().selectDice(P.S.dice.map(d => d.id)); A().doReroll(); }],
@@ -3854,18 +3856,18 @@ const SCEN = [
       ['Clear the encounter at once', () => A().winNow()],
       ['Skip the shop: +5 bouquets', () => { const b = hooks.cashout && hooks.cashout.querySelector('[data-skipshop]'); if (b) b.click(); }],
     ] },
-  { title: 'The Twins and a stack in the shop', desc: 'Round 32 of the decisions. The Twins, a Spectacle for 24, copies a die you choose: here the d8, face for face. Twin Flame is on sale while you hold it, so its disc shows ×2, the stack buying it would make. Drag your Charms on the Charms line to reorder them. Prices are doubled and snap to die values or multiples of 6.',
+  { title: 'The Twins and a stack in the shop', desc: 'Round 32 of the decisions. The Twins, a Spectacle for 24, copies a die you choose: here the D8, face for face. Twin Flame is on sale while you hold it, so its disc shows ×2, the stack buying it would make. Drag your Charms on the Charms line to reorder them. Prices are doubled and snap to die values or multiples of 6.',
     steps: [
-      ['Set the scene: a d8 and three d6, Twin Flame held, 60 bouquets', () => fixture({ dice: [8, 6, 6, 6], charms: ['twin'], forced: [5, 5, 1, 2], bouquets: 60 })],
+      ['Set the scene: a D8 and three D6, Twin Flame held, 60 bouquets', () => fixture({ dice: [8, 6, 6, 6], charms: ['twin'], forced: [5, 5, 1, 2], bouquets: 60 })],
       ['Clear the encounter at once', () => A().winNow()],
       ['To the shop', toShop],
       ['Stock The Twins and Twin Flame', () => { const S = P.S; S.shop.offers.forEach(o => { o.daily = false; if (o.cat === 'spectacle') { o.id = 'twins'; o.price = C.priceOf(S, 12); } }); const c = S.shop.offers.find(o => o.cat === 'charm'); c.id = 'twin'; c.price = C.priceOf(S, C.CHARM.twin.price); A().showShop(); }],
       ['Buy The Twins', () => clickIn(`#overlay [data-buy="${P.S.shop.offers.findIndex(o => o.id === 'twins')}"]`)],
-      ['Copy the d8', () => hooks.copyDie && hooks.copyDie(dieAt(0))],
+      ['Copy the D8', () => hooks.copyDie && hooks.copyDie(dieAt(0))],
     ] },
   { title: 'Four acts and the request marks', desc: 'Round 32 of the decisions. Eight dice land 2 2 3 3 5 5 6 6: four Pairs, one row each in the programme, with Ensemble and Éclat in a column on their left. Turn 1 is a Heckle for a Straight; you hold a Parasol, so the Heckle carries a Parasol at its top right before you commit. Turn 2 is a Snub for a Pair, which Mastery answers: it carries a star.',
     steps: [
-      ['Set the scene: eight d6, a Parasol, Pair at 6 scorings', () => fixture({ dice: [6, 6, 6, 6, 6, 6, 6, 6], parasols: 1, counts: { pair: 6 }, forced: [2, 2, 3, 3, 5, 5, 6, 6], requests: [{ type: 'heckle', need: parts(STR) }, { type: 'snub', need: parts(PAIR) }] })],
+      ['Set the scene: eight D6, a Parasol, Pair at 6 scorings', () => fixture({ dice: [6, 6, 6, 6, 6, 6, 6, 6], parasols: 1, counts: { pair: 6 }, forced: [2, 2, 3, 3, 5, 5, 6, 6], requests: [{ type: 'heckle', need: parts(STR) }, { type: 'snub', need: parts(PAIR) }] })],
       ['Commit: the Parasol takes the Heckle', () => A().doCommit()],
       ['Momentum: upgrade the first die', () => hooks.momentum && hooks.momentum({ upgrade: dieAt(0) })],
       ['Roll turn 2: 5 5 1 1 3 3 2 6', () => rollNext([5, 5, 1, 1, 3, 3, 2, 6])],
@@ -3884,7 +3886,7 @@ const SCEN = [
       ['Swap them back', () => { C.moveCharm(P.S, 0, 1); C.log(P.S, 'Walkthrough: Loaded Die triggers first again.'); A().renderAll(); A().refreshPreview(); }],
       ['Commit and watch Éclat build', () => A().doCommit()],
     ] },
-  { title: 'Curtain call and Ovation', desc: 'The goal of 300 falls on turn 1, with five turns left. Call the curtain: every remaining turn is played, and each Wish asks for a Pair. When all six requests are answered, the Ovation offers its choice. The pool already holds 8 dice, so a new d6 must replace one of them.',
+  { title: 'Curtain call and Ovation', desc: 'The goal of 300 falls on turn 1, with five turns left. Call the curtain: every remaining turn is played, and each Wish asks for a Pair. When all six requests are answered, the Ovation offers its choice. The pool already holds 8 dice, so a new D6 must replace one of them.',
     steps: [
       ['Set the scene: a full pool of 8 d6s, goal 300; 5 5 5 5 1 3 6 6', () => fixture({ dice: [6, 6, 6, 6, 6, 6, 6, 6], forced: [5, 5, 5, 5, 1, 3, 6, 6], goal: 300 })],
       ['Commit: the goal is reached on turn 1', () => A().doCommit()],
@@ -3899,7 +3901,7 @@ const SCEN = [
       ['Commit turn 5: its Wish for a Pair is answered', () => A().doCommit()],
       ['Roll turn 6: 3 3 1 2 4 6 1 2', () => rollNext([3, 3, 1, 2, 4, 6, 1, 2])],
       ['Commit turn 6: its Wish for a Pair is answered', () => A().doCommit()],
-      ['The Ovation offers its choice: a new d6, though the pool is full', () => hooks.ovation && hooks.ovation('die')],
+      ['The Ovation offers its choice: a new D6, though the pool is full', () => hooks.ovation && hooks.ovation('die')],
       ['Discard the first die for it', () => hooks.placeDie && hooks.placeDie(dieAt(0))],
       ['To the shop', toShop],
     ] },
@@ -3907,9 +3909,9 @@ const SCEN = [
     steps: [
       ['Set the scene: round 2, Stage Door held', () => { close(); A().startRun(77); const S = P.S; C.gainCharm(S, 'stagedoor'); A().jumpRound(2); S.offers.favour = 'double'; A().goRound(); }],
       ['Skip round 2', () => { const b = document.querySelector('#overlay [data-skip]'); if (b) b.click(); }],
-      ['Make round 3’s Favour a d6, then skip it', () => { P.S.offers.favour = 'd6'; A().goRound(); setTimeout(() => { const b = document.querySelector('#overlay [data-skip]'); if (b) b.click(); }, 50); }],
+      ['Make round 3’s Favour a D6, then skip it', () => { P.S.offers.favour = 'd6'; A().goRound(); setTimeout(() => { const b = document.querySelector('#overlay [data-skip]'); if (b) b.click(); }, 50); }],
     ] },
-  { title: 'Momentum', desc: 'Momentum triggers when every die in the pool scores. Two pair from 3 3 6 6 uses all four dice. Choose an upgrade: a d6 has no dormant faces, so the d8 gains new faces 7 and 8.',
+  { title: 'Momentum', desc: 'Momentum triggers when every die in the pool scores. Two pair from 3 3 6 6 uses all four dice. Choose an upgrade: a D6 has no dormant faces, so the D8 gains new faces 7 and 8.',
     steps: [
       ['Set the scene: 3 3 6 6', () => fixture({ forced: [3, 3, 6, 6] })],
       ['Commit: every die scores', () => A().doCommit()],
