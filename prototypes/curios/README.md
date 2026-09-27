@@ -1,5 +1,13 @@
 # Curios gameplay prototypes
 
+## v11 — Harder goals, Skip the shop, less text
+
+Open [curios.v11.prototype.html](curios.v11.prototype.html) in a browser by double-clicking it.
+It is V10 with the rules and interface settled on the V10 playtest and the user's live play of V11 (DECISIONS round 32). Goals are three times V10's, prices double and snap to die values or multiples of 6, and a run starts with 6 bouquets. Only Skip the shop, from the cleared screen, pays for not buying. The Twins copies a die, and the pool stops at 8 dice. A "Fit the request" button switches to a line-up that answers a request the highest score misses.
+Requests carry marks instead of labels, the programme shows one row per act, and keywords in tooltips explain themselves. Two trials are on: the dice sort into rows after each roll, and the Charms run down the left with the score along the bottom.
+The notebook holds 22 walkthroughs. A Node balance bot that plays for requests sits next to the findings.
+Read the [V11 brief](../../.refinement/core-gameplay/v11/BRIEF.md) and [findings](../../.refinement/core-gameplay/v11/FINDINGS.md).
+
 ## v10 — Bow rewards, dice-box requests
 
 Open [curios.v10.prototype.html](curios.v10.prototype.html) in a browser by double-clicking it.
