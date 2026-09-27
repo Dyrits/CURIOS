@@ -321,3 +321,17 @@ Opened on the user's new idea for rewarding the Bow. It reverses round 30.
 5. **Dice growth comes from the Ovation, Momentum and the two Favours that give it** ("A stagehand joins", "The luthier"); nothing else grants new dice or upgrades. The user finds new dice very powerful.
 6. **Bounties: Matinée 4, Soirée 8, Gala 12, Jury 12**, replacing round 30. The user gave 4 / 8 / 12; the Jury was not named and is set equal to the Gala as a placeholder.
 7. **Two Bow Charms, as placeholders**: Coquette, +1 bouquet for each turn left when bowing; Rave Review, Word of mouth ×2.
+
+## Round 32, 2026-09-27: V10 playtest
+
+Opened on the "Playtest feedback" section of the [V10 findings](../v10/FINDINGS.md). Its interface points are adopted as written there, with the details below.
+
+1. **Goals and prices double**, as two tuning controls: the goal scale goes to 2 and a new price scale to 2. Bow pay stays at 2 bouquets per turn left; it is the next lever if bouquets still pile up.
+2. **Prices are die values or multiples of 6**: a scaled price snaps to the nearest of 4, 6, 8, 10, 12, 18, 24, 30 and 36, ties rounding up. The product of the day's half price snaps down to the same set.
+3. **The Sixth Die becomes a Spectacle** priced 24: the player chooses a die of the pool and gains an exact copy, with its size, face upgrades and traits. It is a normal die that can be Heckled. With a full pool it goes through the replacement choice. It is an exception to round 31, answer 5. Its name is a placeholder.
+4. **The pool never holds more than 8 dice**, so a line-up has at most 4 acts.
+5. **The request symbol carries a mark at its top right**: a star when Mastery answers it, whether held already or earned by this scoring, and a Parasol or Safety net when one will absorb the miss. A Claque or a fulfilled line-up adds no mark; the green or red ring stays. The verdict line under the acts goes.
+6. **The acts box shows one row per act**, up to 4, with Ensemble, Éclat and the total in a column on the right.
+7. **The shop lets Charms be dragged to reorder them**, and a Charm on sale that is already held shows the stack size buying it would make, such as `×2`.
+8. **The bot plays like a human**: it rerolls toward the current request while it can be met, otherwise keeps its scoring dice and rerolls toward the largest act, and buys what raises its score. Its results are a reading, with no target win rate.
+9. **Order of work**: V11 is built from V10's file.

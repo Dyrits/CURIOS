@@ -118,3 +118,24 @@ The user won a V9 run easily without fulfilling requests or rerolling, so this b
 - Is a Patronage worth 12 bouquets? Which one did you buy first?
 - Does the High die feel right as a full act, now that its Mastery comes quickly?
 - Does the run still feel as easy as V9 did for you, or does the first Jury bite?
+
+## Playtest feedback
+
+The user's first V10 playtest, 2026-09-27. Rule questions went to DECISIONS round 32.
+
+Rules:
+
+- The game is too easy. The user had far more bouquets than they could spend, and reached the goal on turn 1 or 2 of every encounter, Galas included.
+- The bot loses too easily next to a human. The user plays for the requests and maximizes score when no request needs answering.
+- The Sixth Die should not take the pool past 8 dice. It should instead offer a copy of a die already held, so it is worth buying.
+- Prices should be die values or multiples of 6 where possible.
+
+Interface:
+
+- Charms should be reorderable in the shop too, by dragging.
+- A Charm on sale that the player already holds should show that buying it makes a stack.
+- "Charms, in slot order" and the empty-area hint are unnecessary.
+- The verdict line under the acts ("Misses the Heckle; a Parasol will take it") repeats what the request above already shows. A Parasol that will absorb the miss should instead mark the request symbol at its top right, and Mastery answering the request should mark it with a star. A Claque needs no mark: the player plays it by hand.
+- The acts should take one row each, up to 4, with Ensemble and Éclat on the right instead of one row for everything.
+
+The other playtest questions (Bow or Curtain call, dice boxes, rings, Nudge arrows, the shop, Patronages, High die) drew no complaint: "seems quite good".
