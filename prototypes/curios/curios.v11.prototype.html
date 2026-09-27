@@ -171,7 +171,8 @@ button[data-tip]{cursor:pointer}
 #overlay.full{top:56px;bottom:0;background:var(--paper)}
 #overlay.bow{top:212px;left:190px;right:250px;height:360px;background:rgba(236,227,203,.55)}
 #overlay.bow .sheet{padding:0}
-#overlay.band{top:262px;height:324px;background:rgba(236,227,203,.97);border-top:1.5px solid #000;border-bottom:1.5px solid #000}
+/* The band covers the Charms column, the stage and the right column, and stops above the score and the programme (V11 build note). */
+#overlay.band{top:204px;height:366px;background:rgba(236,227,203,.97);border-top:1.5px solid #000;border-bottom:1.5px solid #000}
 .sheet{position:relative;min-height:100%;padding:14px 40px}
 #overlay.band .sheet{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 30px}
 .sheet h2{font-family:"Futura Condensed ExtraBold","Futura-CondensedExtraBold",var(--f);font-stretch:condensed;font-weight:800;font-size:40px;line-height:1.05}
