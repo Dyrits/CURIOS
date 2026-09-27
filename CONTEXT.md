@@ -149,15 +149,11 @@ A request whose failure imposes an encounter-specific effect, written in full on
 _Avoid_: Hex.
 
 **Ovation**:
-The reward for a clean performance: an encounter played through all six requests, each fulfilled or its failure absorbed by a Parasol or a Safety net. A performance stopped at the goal cannot earn one. Each Ovation offers a choice of 6 bouquets, a new d6, or two die upgrades.
+The reward for a clean performance: an encounter played through all six requests, each fulfilled or its failure absorbed by a Parasol. A performance stopped at the goal cannot earn one. Each Ovation offers a choice of 6 bouquets, a new d6, or two die upgrades.
 
 **Parasol**:
-A ward against one failed Heckle: the die does not decay. Units are spent automatically and last until used.
-_Avoid_: Block, Aegis.
-
-**Safety net**:
-A ward against one failed Snub: the line-up keeps its score. Units are spent automatically and last until used.
-_Avoid_: Block, Aegis.
+A ward against one failed Heckle or Snub: no die decays, or the line-up keeps its score. Units are spent automatically and last until used. It absorbed the former Safety net, which warded Snubs only.
+_Avoid_: Block, Aegis, Safety net.
 
 **Claque**:
 An item held in a Sleeve and used before commitment to fulfil the turn's request whatever the line-up, paying its bouquets and bonus. Named after the hired applauders of Paris theatres.

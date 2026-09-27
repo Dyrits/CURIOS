@@ -439,7 +439,7 @@ const CHARMS = [
   { id: 'charmer', name: 'Snake Charmer', r: 2, price: 9, icon: '§', desc: 'Every face showing 1 is Wild.' },
   { id: 'house', name: 'House Edge', r: 2, price: 8, icon: '♛', init: { n: 0 }, desc: 'Gains ×0.2 Éclat per encounter cleared.', state: J => `×${fx(1 + 0.2 * J.s.n)}`, hand: (S, c, J, k) => J.s.n > 0 && { eclx: Math.pow(1 + 0.2 * J.s.n, k) } },
   // Batch 2, V5 Charms after the rework
-  { id: 'soft', name: 'Soft Landing', r: 0, price: 4, icon: '☁', desc: 'A Three of a kind grants 1 Safety net, once per encounter.', fig: (S, c, f, J, k) => f.type === 'three' && !(S.enc && S.enc.used.soft) && { net: k, src: 'soft' } },
+  { id: 'soft', name: 'Soft Landing', r: 0, price: 4, icon: '☁', desc: 'A Three of a kind grants 1 Parasol, once per encounter.', fig: (S, c, f, J, k) => f.type === 'three' && !(S.enc && S.enc.used.soft) && { para: k, src: 'soft' } },
   { id: 'doubletake', name: 'Double Take', r: 2, price: 9, icon: '⧉', desc: 'Any even-sized n of a kind also counts as n ÷ 2 Pairs for Ensemble and Pair effects.' },
   { id: 'polished', name: 'Polished Edges', r: 1, price: 6, icon: '◇', desc: '+1 Encore to an act for each of its dice rerolled this turn.', fig: (S, c, f, J, k) => { const n = f.items.filter(it => c.rerolledIds.includes(it.d.id)).length; return n > 0 && { E: n * k }; } },
   { id: 'patient', name: 'Patient Hands', r: 0, price: 4, icon: '⌛', desc: '1 Parasol if no die was rerolled this turn, once per encounter.', hand: (S, c, J, k) => !c.rerolledAny && !(S.enc && S.enc.used.patient) && { para: k, src: 'patient' } },
@@ -547,7 +547,7 @@ const SPECTACLES = {
   oracle: { name: 'The Oracle', price: 5, desc: 'Level 2 random acts.' },
   wheel: { name: 'The Wheel', price: 4, desc: '+3 rerolls in the next encounter.', ph: true },
   star: { name: 'The Star', price: 5, desc: '+4 scorings toward the Mastery of the act you have scored most.', ph: true },
-  lovers: { name: 'The Lovers', price: 5, desc: 'A Parasol and a Safety net.', ph: true },
+  lovers: { name: 'The Lovers', price: 5, desc: 'Two Parasols.', ph: true },
   magician: { name: 'The Magician', price: 4, desc: 'Every Trick’s Strain drops to 0.', ph: true },
   // The Sixth Die as a Spectacle (round 32, answer 3): priced 12 before the price scale, 24 by default. Name is a placeholder.
   twins: { name: 'The Twins', price: 12, desc: 'Gain an exact copy of a die you choose.', ph: true },
@@ -812,14 +812,13 @@ function drawDepth(S, kind) {
 const LEAN = { matinee: [1.5, 1, 0.5], soiree: [1, 1, 1], gala: [0.5, 1, 1.5], jury: [0.5, 1, 1.5], academy: [0.3, 1, 1.7] };
 // Request bonuses last for the rest of the encounter (DECISIONS round 17, answer 3).
 function makeBonus(S, wish) {
-  if (wish) return pick(S, [{ rr: 2 }, { ward: 'parasol' }, { ward: 'net' }, { alt: 1 }]);
+  if (wish) return pick(S, [{ rr: 2 }, { ward: 'parasol' }, { alt: 1 }]);
   return pick(S, [{ rr: 1 }, { strain: 1 }]);
 }
 function bonusText(b) {
   if (b.rr) return `+${b.rr} reroll${b.rr > 1 ? 's' : ''}`;
   if (b.strain) return '−1 Strain on a Trick';
   if (b.ward === 'parasol') return 'a Parasol';
-  if (b.ward === 'net') return 'a Safety net';
   if (b.alt) return 'a free Alteration if a Sleeve is empty';
   return '';
 }
@@ -892,13 +891,12 @@ function scoreArrangement(S, arr, c) {
   // The High die counts toward the Ensemble like any act (DECISIONS round 28, answer 2).
   const ens = !figs.length ? 1 : figs.reduce((a, f) => a + (dt && f.kind && f.n >= 4 && f.n % 2 === 0 ? f.n / 2 : 1), 0);
   let bq = 0, si = 0;
-  const wards = { para: 0, net: 0, src: [] };
+  const wards = { para: 0, src: [] };
   const grant = (fxo, src) => {
     if (fxo.src && wards.src.includes(fxo.src)) return;
     if (fxo.para) wards.para += fxo.para;
-    if (fxo.net) wards.net += fxo.net;
     if (fxo.src && !wards.src.includes(fxo.src)) wards.src.push(fxo.src);
-    ev.push(Object.assign({ t: 'ward', kind: fxo.para ? 'Parasol' : 'Safety net', amt: fxo.para || fxo.net }, src));
+    ev.push(Object.assign({ t: 'ward', kind: 'Parasol', amt: fxo.para }, src));
   };
   let shelterGiven = false;
 
@@ -910,7 +908,7 @@ function scoreArrangement(S, arr, c) {
       if (fxo.E) { f.E += fxo.E; ev.push(Object.assign({ t: 'E', fi, amt: fxo.E, A: f.A, E: f.E }, src)); }
       if (fxo.Ex) { f.E *= fxo.Ex; ev.push(Object.assign({ t: 'Ex', fi, mul: fxo.Ex, A: f.A, E: f.E }, src)); }
       if (fxo.bq) { bq += fxo.bq; ev.push(Object.assign({ t: 'bq', fi, amt: fxo.bq }, src)); }
-      if (fxo.para || fxo.net) grant(fxo, Object.assign({ fi }, src));
+      if (fxo.para) grant(fxo, Object.assign({ fi }, src));
     };
     for (const it of f.items) {
       const d = it.d, face = showing(d);
@@ -957,7 +955,7 @@ function scoreArrangement(S, arr, c) {
     if (r.leadA && figs.length) { const f = figs[lead]; f.A += r.leadA; ev.push({ t: 'A', fi: lead, amt: r.leadA, A: f.A, E: f.E, charm: x.slot }); }
     if (r.ecl) { ecl += r.ecl; ev.push({ t: 'ecl', amt: r.ecl, ecl, charm: x.slot }); }
     if (r.eclx) { ecl *= r.eclx; ev.push({ t: 'eclx', mul: r.eclx, ecl, charm: x.slot }); }
-    if (r.para || r.net) grant(r, { charm: x.slot });
+    if (r.para) grant(r, { charm: x.slot });
   });
   if (E && E.eclPenalty) { ecl = Math.max(0.1, ecl - E.eclPenalty); ev.push({ t: 'ecl', amt: -E.eclPenalty, ecl, label: 'Whispers' }); }
 
@@ -976,10 +974,9 @@ function scoreArrangement(S, arr, c) {
     ok = !!via;
   }
   let absorbed = false, zero = null;
-  if (c.req && !ok && c.req.type === 'snub') {
-    if (S.nets + wards.net > 0) absorbed = true; else zero = 'Snubbed';
-  }
-  if (c.req && !ok && c.req.type === 'heckle' && S.parasols + wards.para > 0) absorbed = true;
+  // A Parasol wards a failed Heckle or Snub; the Safety net is merged into it (round 33, answer 28).
+  if (c.req && !ok && (c.req.type === 'heckle' || c.req.type === 'snub') && S.parasols + wards.para > 0) absorbed = true;
+  if (c.req && !ok && c.req.type === 'snub' && !absorbed) zero = 'Snubbed';
   if (rule === 'eye' && E && E.combos.includes(name)) zero = 'The Eye: already scored';
   if (c.req) ev.push({ t: 'req', ok, via, type: c.req.type, absorbed });
   if (zero) { total = 0; ev.push({ t: 'zero', why: zero }); }
@@ -1034,7 +1031,7 @@ function newRun(seed, tuning) {
     tricks: [{ id: 'nudge', strain: 0, copies: 1 }, null], sleeves: [null, null], charmSlots: 6,
     patrons: [], patronOffer: {}, wordOfMouth: 0, carry: { rr: 0, ecl: 0, fright: false },
     levels: Object.fromEntries(FIG_ORDER.map(t => [t, { lvl: 1, count: 0 }])),
-    parasols: 0, nets: 0, altUsed: 0, levelsBought: 0, cleared: 0, encounters: 0, skipped: 0,
+    parasols: 0, altUsed: 0, levelsBought: 0, cleared: 0, encounters: 0, skipped: 0,
     jury: {}, juryUsed: [], nextRR: 0, enc: null, shop: null, offers: null, pending: [], log: [],
     favoursSeen: [], favourDouble: false, perks: { freeCharm: 0, freeRefresh: false },
     stats: { best: 0, fulfilled: 0, failed: 0, ovations: 0, clean: 0, spent: 0, byMastery: 0, starsAt: {}, bowPaid: 0, wom: 0, skipPaid: 0, tricksOffered: 0 },
@@ -1326,7 +1323,6 @@ function applyBonus(S, q, notes) {
     else notes.push('No Trick carries Strain to ease.');
   }
   if (b.ward === 'parasol') S.parasols++;
-  if (b.ward === 'net') S.nets++;
   if (b.alt) {
     if (S.sleeves.includes(null)) { const id = pick(S, TRAIT_ALTS); giveAlteration(S, id); notes.push(`${ALTERATIONS[id].name} lands in a Sleeve.`); }
     else notes.push('Both Sleeves are full, so the Alteration is lost.');
@@ -1347,10 +1343,9 @@ function commit(S) {
   S.stats.best = Math.max(S.stats.best, res.total);
   if (res.bq) { S.bouquets += res.bq; notes.push(`Gilded faces throw ${res.bq} bouquet${res.bq > 1 ? 's' : ''}.`); }
   // wards granted by this scoring, once per encounter per source; they may absorb this very request
-  S.parasols += res.wards.para; S.nets += res.wards.net;
+  S.parasols += res.wards.para;
   res.wards.src.forEach(k => { E.used[k] = true; });
   if (res.wards.para) notes.push(`+${res.wards.para} Parasol.`);
-  if (res.wards.net) notes.push(`+${res.wards.net} Safety net.`);
   // request
   if (req) {
     if (res.ok) {
@@ -1364,7 +1359,7 @@ function commit(S) {
       S.stats.failed++;
       if (req.type === 'wish') { req.result = 'ko'; E.clean = false; notes.push('The Wish goes unanswered: no penalty, but no Ovation this time.'); }
       else if (req.type === 'snub') {
-        if (res.absorbed) { S.nets--; req.result = 'saved'; notes.push('A Safety net catches the Snub; the score stands.'); }
+        if (res.absorbed) { S.parasols--; req.result = 'saved'; notes.push('A Parasol shelters the line-up from the Snub; the score stands.'); }
         else { req.result = 'ko'; E.clean = false; notes.push('Snubbed: the turn scores nothing.'); }
       } else if (req.type === 'heckle') {
         if (S.parasols > 0) { S.parasols--; req.result = 'saved'; notes.push('A Parasol shelters the dice from the Heckle.'); }
@@ -1666,7 +1661,7 @@ function applySpectacle(S, id, dieId) {
   if (id === 'oracle') { shuffle(S, FIG_ORDER).slice(0, 2).forEach(t => { S.levels[t].lvl++; }); S.levelsBought += 2; log(S, 'The Oracle levels 2 random acts.'); }
   if (id === 'wheel') { S.nextRR += 3; log(S, 'The Wheel: +3 rerolls in the next encounter.'); }
   if (id === 'star') { const t = FIG_ORDER.slice().sort((a, b) => S.levels[b].count - S.levels[a].count)[0]; S.levels[t].count += 4; log(S, `The Star: ${FIG_NAMES[t]} gains 4 scorings toward its Mastery.`); }
-  if (id === 'lovers') { S.parasols++; S.nets++; log(S, 'The Lovers: a Parasol and a Safety net.'); }
+  if (id === 'lovers') { S.parasols += 2; log(S, 'The Lovers: two Parasols.'); }
   if (id === 'magician') { S.tricks.forEach(t => { if (t) t.strain = 0; }); log(S, 'The Magician: every Trick’s Strain drops to 0.'); }
   if (id === 'twins') { const d = S.dice.find(x => x.id === dieId); if (d) addDie(S, copyDie(S, d), 'The Twins'); }
 }
@@ -1777,19 +1772,18 @@ const settings = { sound: true, speed: 1, dice: params.get('dice') === 'flat' ? 
 const wait = ms => new Promise(r => setTimeout(r, ms / settings.speed));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Parasols and Safety nets explain themselves wherever they are named (V10 playtest).
+// Parasols explain themselves wherever they are named (V10 playtest).
 const WARD_TIPS = {
-  Parasol: '<b class="h">Parasol</b>Wards one failed Heckle: no die decays. Spent automatically, kept until used.',
-  'Safety net': '<b class="h">Safety net</b>Wards one failed Snub: the line-up keeps its score. Spent automatically, kept until used.',
+  Parasol: '<b class="h">Parasol</b>Wards one failed Heckle or Snub: no die decays, or the line-up keeps its score. Spent automatically, kept until used.',
 };
-const wardWord = w => `<span data-tip="${esc(WARD_TIPS[w.startsWith('Parasol') ? 'Parasol' : 'Safety net'])}" style="text-decoration:underline dotted;text-underline-offset:3px">${w}</span>`;
+const wardWord = w => `<span data-tip="${esc(WARD_TIPS.Parasol)}" style="text-decoration:underline dotted;text-underline-offset:3px">${w}</span>`;
 // Colours the scoring words wherever descriptions are shown.
 const rich = s => esc(s)
   .replace(/([+−×-][\d.]+ )?Applause/g, m => `<span class="tA">${m}</span>`)
   .replace(/([+−×-][\d.]+ )?Encore/g, m => `<span class="tE">${m}</span>`)
   .replace(/([+−×-][\d.]+ )?Éclat/g, m => `<span class="tX">${m}</span>`)
   .replace(/(\d+ )?bouquets?/g, m => `<span class="tB">${m}</span>`)
-  .replace(/\b(Parasols?|Safety nets?)\b/g, wardWord);
+  .replace(/\bParasols?\b/g, wardWord);
 
 let S = null;
 const ui = { phase: 'title', armed: null, preview: null, busy: false, stepHook: null };
@@ -1812,7 +1806,6 @@ const GL = {
   snub: `<rect x="2" y="8.6" width="20" height="6.8" fill="#000"/>`,
   scandal: `<path d="M15 3.2A9 9 0 1 0 15 20.8A10 10 0 0 1 15 3.2Z" fill="${V}"/>`,
   parasol: `<path d="M2.2 12.6A9.8 9.8 0 0 1 21.8 12.6Z" fill="${B}"/><path d="M12 12.6V19.4A2.3 2.3 0 0 1 7.4 19.4" fill="none" stroke="#000" stroke-width="1.9"/>`,
-  net: `<path d="M5.4 6 9.6 16.4M12 5.2V17.6M18.6 6 14.4 16.4M2.6 10.4H21.4" stroke="#000" stroke-width="1.3" fill="none"/><path d="M2 6.2Q12 26 22 6.2" fill="none" stroke="${R}" stroke-width="2.4"/>`,
   clean: `<circle cx="12" cy="12" r="10" fill="${R}"/><circle cx="12" cy="12" r="5.2" fill="${Y}"/><circle cx="12" cy="12" r="1.9" fill="#000"/>`,
   unclean: `<circle cx="12" cy="12" r="9" fill="none" stroke="#000" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="${GY}"/><path d="M3 21 21 3" stroke="#000" stroke-width="2"/>`,
   bouquet: `<path d="M12 23 6 9M12 23 12.4 5.5M12 23 18.6 9.5" stroke="#000" stroke-width="1.4" fill="none"/><circle cx="5.8" cy="8.4" r="3.8" fill="${R}"/><circle cx="12.4" cy="4.8" r="3.8" fill="${Y}"/><circle cx="18.8" cy="9.4" r="3.8" fill="${B}"/>`,
@@ -2227,9 +2220,11 @@ function throwDie(d, delay, inPlace) {
 function sortedSpots() {
   const p = ui.preview; if (!p) return null;
   const spots = {}, figs = p.events.filter(e => e.t === 'fig');
+  // A Wild sorts by the value it counts as in the line-up, not its printed face (round 33, answer 26).
+  const counted = d => { const it = (p.items || []).find(x => x.id === d.id); return it ? it.v : C.val(C.showing(d)); };
   const rows = figs.length, top = rows > 3 ? 56 : 90, gapY = rows > 3 ? 84 : 92;
   figs.forEach((e, r) => {
-    const ds = e.dice.map(id => dieById(id)).filter(Boolean).sort((a, b) => C.val(C.showing(a)) - C.val(C.showing(b)));
+    const ds = e.dice.map(id => dieById(id)).filter(Boolean).sort((a, b) => counted(a) - counted(b));
     const gapX = Math.min(66, 440 / Math.max(1, ds.length)), x0 = 50;
     ds.forEach((d, i) => { spots[d.id] = { x: x0 + i * gapX, y: top + r * gapY }; });
   });
@@ -2415,7 +2410,6 @@ function bonusBits(b) {
   if (b.rr) return [I('reroll', 16), `+${b.rr} reroll${b.rr > 1 ? 's' : ''}`];
   if (b.strain) return [I('strainDown', 16), '−1 Strain'];
   if (b.ward === 'parasol') return [I('parasol', 18), 'a Parasol'];
-  if (b.ward === 'net') return [I('net', 18), 'a Safety net'];
   if (b.alt) return [I('altAny', 16), 'an Alteration'];
   return ['', ''];
 }
@@ -2437,9 +2431,9 @@ function stampOf(q) {
   if (q.result === 'unplayed') return 'unplayed';
   return null;
 }
-const wardOf = q => q.type === 'heckle' ? 'parasol' : 'net';
+const wardOf = () => 'parasol';
 function stampText(q, st = stampOf(q)) {
-  return { fulfilled: 'Fulfilled by the roll', mastery: 'Fulfilled by Mastery', claque: 'Answered by the Claque', warded: `Failed, warded by a ${wardOf(q) === 'net' ? 'Safety net' : 'Parasol'}`, failed: 'Failed', unplayed: 'Unplayed' }[st] || '';
+  return { fulfilled: 'Fulfilled by the roll', mastery: 'Fulfilled by Mastery', claque: 'Answered by the Claque', warded: 'Failed, warded by a Parasol', failed: 'Failed', unplayed: 'Unplayed' }[st] || '';
 }
 function masteryHTML(q, withNote = true) {
   const T = S ? S.tuning : C.defaultTuning();
@@ -2466,7 +2460,7 @@ function reqDot(q, x, y, r, { current = false, stake = false, stamp = null, dim 
   if (stamp === 'warded' || stamp === 'failed') s += `<path d="M${x - r * 1.2} ${y - r * 1.2}L${x + r * 1.2} ${y + r * 1.2}M${x + r * 1.2} ${y - r * 1.2}L${x - r * 1.2} ${y + r * 1.2}" stroke="#000" stroke-width="${stamp === 'failed' ? 2.8 : 1.3}"/>`;
   if (stamp === 'warded') s += circle(x + r * 1.05, y + r * 1.0, r * 0.72, P) + G(wardOf(q), x + r * 1.05, y + r * 1.0, r * 1.25);
   if (stamp === 'unplayed') s += circle(x, y, r * 1.4, 'none', `stroke="${GY}" stroke-width="1.4" stroke-dasharray="2 3"`);
-  // Before it is played: a star when Mastery answers it, a Parasol or Safety net when one will absorb the miss.
+  // Before it is played: a star when Mastery answers it, a Parasol when one will absorb the miss.
   if (mark && !stamp) s += circle(x + r * 1.05, y - r * 1.05, r * 0.72, P) + G(mark, x + r * 1.05, y - r * 1.05, mark === 'star' ? r * 1.05 : r * 1.25);
   return s + '</g>';
 }
@@ -2595,8 +2589,7 @@ function renderWards() {
   const box = $('#wardArea');
   if (!S || !S.enc) { box.innerHTML = ''; return; }
   const item = (g, x, n, name, desc) => `<g ${tipA(`<b class="h">${name} ×${n}</b>${esc(desc)}`)}${n ? '' : ' opacity=".35"'}>${G(g, x, 76, 26)}${circle(x + 8, 76, 18, 'transparent')}<text x="${x + 18}" y="83" font-family='${FONT}' font-weight="700" font-size="14">${n}</text></g>`;
-  box.innerHTML = svgBox(250, 360, item('parasol', 44, S.parasols, 'Parasol', 'Wards one failed Heckle: the die does not decay. Spent automatically, kept until used.')
-    + item('net', 114, S.nets, 'Safety net', 'Wards one failed Snub: the line-up keeps its score. Spent automatically, kept until used.'));
+  box.innerHTML = svgBox(250, 360, item('parasol', 44, S.parasols, 'Parasol', 'Wards one failed Heckle or Snub: no die decays, or the line-up keeps its score. Spent automatically, kept until used.'));
 }
 function renderTricks() {
   const box = $('#trickArea'); box.innerHTML = '';
@@ -2759,8 +2752,7 @@ const GLOSS = {
   'Snub': 'A request whose failure makes the line-up score nothing.',
   'Scandal': 'A request whose failure has the effect printed on it.',
   'Ovation': 'The reward for playing all six requests, each fulfilled or warded: 6 bouquets, a new D6 or two die upgrades.',
-  'Parasol': 'Wards one failed Heckle: no die decays. Spent automatically, kept until used.',
-  'Safety net': 'Wards one failed Snub: the line-up keeps its score. Spent automatically, kept until used.',
+  'Parasol': 'Wards one failed Heckle or Snub: no die decays, or the line-up keeps its score. Spent automatically, kept until used.',
   'Claque': 'An Alteration used before Commit: the turn\'s request counts as fulfilled whatever the line-up.',
   'Strain': 'A Trick\'s usage level. A use is free at Strain 0 and costs 2^Strain bouquets otherwise, then Strain rises by one; each encounter lowers it by one.',
   'Trick': 'An ability you use on purpose, in one of two slots. Juries offer them; copies stack.',
@@ -3669,7 +3661,7 @@ function stateHTML() {
     ['Jury rules', Object.entries(S.jury).map(([r, id]) => `round ${r}: ${C.RULE[id].name}`).join('; ') || '–'],
     ['Bouquets', String(S.bouquets)],
     ['Ovations', `${S.stats.ovations} earned`],
-    ['Wards', `${S.parasols} Parasol${S.parasols === 1 ? '' : 's'}, ${S.nets} Safety net${S.nets === 1 ? '' : 's'}`],
+    ['Wards', `${S.parasols} Parasol${S.parasols === 1 ? '' : 's'}`],
     ['Rounds skipped', String(S.skipped) + (S.favourDouble ? '; the next Favour is doubled' : '')],
     ['Word of mouth waiting', String(S.wordOfMouth || 0)],
     ['Scandal carried over', [S.carry.rr ? `−${S.carry.rr} rerolls` : '', S.carry.ecl ? `−${S.carry.ecl} Éclat` : '', S.carry.fright ? 'a hidden die on turn 1' : ''].filter(Boolean).join(', ') || '–'],
@@ -3716,7 +3708,7 @@ function freeHTML() {
     <select id="fpAlt">${opt(Object.keys(C.ALTERATIONS), id => C.ALTERATIONS[id].name)}</select><button data-a="alt">Give Alteration</button>
     <select id="fpTrick">${opt(Object.keys(C.TRICKS), id => C.TRICKS[id].name)}</select><button data-a="trick">Give Trick (stacks)</button></div>
     <div class="nbBtns"><select id="fpPat">${opt(Object.keys(C.PATRONS), id => C.PATRONS[id].name + ': ' + C.PATRONS[id].desc)}</select><button data-a="patron">Give Patronage</button><button data-a="wom">+500 Word of mouth</button></div>
-    <div class="nbBtns"><button data-a="para">+1 Parasol</button><button data-a="net">+1 Safety net</button>
+    <div class="nbBtns"><button data-a="para">+1 Parasol</button>
     <select id="fpFig">${opt(C.FIG_ORDER, t => C.FIG_NAMES[t])}</select><button data-a="mast">+6 Mastery scorings</button>
     <select id="fpFav">${opt(Object.keys(C.FAVOURS), f => C.FAVOURS[f].name)}</select><button data-a="fav">Grant Favour</button></div>
     <div class="nbBtns"><button data-a="d6">Add a D6</button><select id="fpDie">${dice}</select><button data-a="up">Upgrade</button><button data-a="down">Decay</button>
@@ -3731,7 +3723,6 @@ function wireFree() {
     if (!need()) return;
     if (a === 'bq') { S.bouquets += 10; C.log(S, 'Free play: +10 bouquets.'); }
     if (a === 'para') { S.parasols++; C.log(S, 'Free play: +1 Parasol.'); }
-    if (a === 'net') { S.nets++; C.log(S, 'Free play: +1 Safety net.'); }
     if (a === 'mast') { const t = $('#fpFig').value; S.levels[t].count += 6; C.log(S, `Free play: ${C.FIG_NAMES[t]} at ${S.levels[t].count} scorings.`); }
     if (a === 'fav') { C.applyFavour(S, $('#fpFav').value); C.log(S, `Free play: Favour ${C.FAVOURS[$('#fpFav').value].name}.`); if (S.pending.length && P.ui.phase !== 'scoring') { close(); A().processPending().then(() => { if (P.ui.phase === 'select') A().goRound(); else if (P.ui.phase === 'shop') A().showShop(); }); } }
     if (a === 'win') { if (!S.enc) return alert('No encounter is running.'); close(); A().winNow(); return; }
@@ -3772,7 +3763,7 @@ function fixture(o) {
   // Walkthrough scenes keep V10's 4 starting bouquets, which their descriptions count on.
   S.bouquets = o.bouquets ?? 4;
   if (o.round) S.round = o.round;
-  S.parasols = o.parasols || 0; S.nets = o.nets || 0;
+  S.parasols = o.parasols || 0;
   if (o.tricks) S.tricks = o.tricks.map(t => t && Object.assign({ strain: 0, copies: 1 }, t));
   Object.entries(o.counts || {}).forEach(([t, n]) => { S.levels[t].count = n; });
   (o.sleeves || []).forEach((id, i) => { S.sleeves[i] = id; });
@@ -3815,12 +3806,12 @@ const SCEN = [
       ['Decay the die showing 3', () => hooks.heckle && hooks.heckle(dieAt(2))],
       ['Upgrade that die, as the shop would', () => { const d = P.S.dice[2]; C.upgrade(P.S, d); C.log(P.S, `Walkthrough: upgraded back to ${C.describeDie(d)}.`); A().renderAll(); open(); tab = 1; render(); }],
     ] },
-  { title: 'Parasol and Safety net', desc: 'Turn 1 is a Heckle for a Straight. Patient Hands grants a Parasol when you commit without rerolling, once per encounter, and that Parasol shelters the dice at once. Turn 2 is a Snub for a Three of a kind; you hold one Safety net from the start, and it keeps the score. Both failures are warded, so the performance stays clean.',
+  { title: 'Parasols', desc: 'Turn 1 is a Heckle for a Straight. Patient Hands grants a Parasol when you commit without rerolling, once per encounter, and that Parasol shelters the dice at once. Turn 2 is a Snub for a Three of a kind; you hold one Parasol from the start, and it keeps the score. Both failures are warded, so the performance stays clean.',
     steps: [
-      ['Set the scene: Patient Hands, 1 Safety net; dice land 2 2 5 6', () => fixture({ charms: ['patient'], nets: 1, forced: [2, 2, 5, 6], requests: [{ type: 'heckle', need: parts(STR) }, { type: 'snub', need: parts(THREE) }] })],
+      ['Set the scene: Patient Hands, 1 Parasol; dice land 2 2 5 6', () => fixture({ charms: ['patient'], parasols: 1, forced: [2, 2, 5, 6], requests: [{ type: 'heckle', need: parts(STR) }, { type: 'snub', need: parts(THREE) }] })],
       ['Commit without rerolling: a Parasol takes the Heckle', () => A().doCommit()],
       ['Roll turn 2: 2 2 5 6 again', () => rollNext([2, 2, 5, 6])],
-      ['Commit: the Safety net catches the Snub', () => A().doCommit()],
+      ['Commit: the other Parasol keeps the score', () => A().doCommit()],
     ] },
   { title: 'Mastery answers requests', desc: 'Pair has been scored 14 times: one star, so it answers General requests naming it. Turn 1 is a Snub for “a Pair”; it shows as covered before you roll, and even 1 3 5 6 keeps its score. Turn 2 asks for two Pairs, a Qualified request that needs two stars. Pair stands at 27 scorings; scoring a Pair now earns the twenty-eighth and the second star, which answers the request on the spot.',
     steps: [
@@ -4028,7 +4019,7 @@ function render() {
     <h2>Curios V11 notebook</h2>
     <div class="q">${esc(QUESTION)}</div>
     <p><b>How a turn works.</b> Every die rolls. Click dice and press Reroll to spend the encounter’s shared reroll budget. Tricks and Alterations act on showing faces. Commit scores the single best line-up and checks the crowd’s request. Reach the goal within six turns or the run ends.</p>
-    <p><b>New in V11.</b> Goals are tripled and prices doubled (Goal scale and Price scale in the Tuning tab). A scaled price snaps to 4, 6, 8, 10, 12, 18, 24, 30 or 36; the product of the day’s half price snaps down. The Sixth Die is gone: The Twins, a Spectacle for 24, copies a die you choose, and the pool never exceeds 8 dice. The current request carries a star when Mastery answers it, and a Parasol or Safety net when one will absorb the miss. The programme shows one row per act, with Ensemble and Éclat in a column on their left. In the shop, drag your Charms to reorder them; a Charm on sale that you hold shows the stack it would make. A run starts with 6 bouquets. The cleared screen offers Skip the shop, the only way to be paid for not buying. When the line-up misses the request and another answers it, the programme offers “Fit the request”, and back. Keywords in tooltips are underlined and explained beside them. The dice sort into one row per act after each roll (the gear turns it off), and the Charms run down the left as icons with the score along the bottom.</p>
+    <p><b>New in V11.</b> Goals are tripled and prices doubled (Goal scale and Price scale in the Tuning tab). A scaled price snaps to 4, 6, 8, 10, 12, 18, 24, 30 or 36; the product of the day’s half price snaps down. The Sixth Die is gone: The Twins, a Spectacle for 24, copies a die you choose, and the pool never exceeds 8 dice. The current request carries a star when Mastery answers it, and a Parasol when one will absorb the miss. The programme shows one row per act, with Ensemble and Éclat in a column on their left. In the shop, drag your Charms to reorder them; a Charm on sale that you hold shows the stack it would make. A run starts with 6 bouquets. The cleared screen offers Skip the shop, the only way to be paid for not buying. When the line-up misses the request and another answers it, the programme offers “Fit the request”, and back. Keywords in tooltips are underlined and explained beside them. The dice sort into one row per act after each roll (the gear turns it off), and the Charms run down the left as icons with the score along the bottom.</p>
     <p><b>New in V10.</b> Requests read as dice boxes: <code>[?][?]</code> is exactly a Pair, <code>[?][?][+]</code> a Pair or more, <code>[5][5]</code> names values, <code>[↑]</code> asks for a High die, and <code>|</code> separates parts. They only ask for what your pool can make when they are drawn. A High die joins other acts when a die outside them shows the roll’s single highest value; it has levels, Mastery and streaks. Fulfilled requests pay only their bonus. A Bow pays 2 bouquets per turn left and carries Word of mouth, goal × goal ÷ (4 × score), into the next performance you play. A Scandal on the last turn that only touches later turns carries over. The shop holds six wares: 2 Charms, an Alteration, an act level, a Spectacle and the cycle’s Patronage; one ware is the product of the day at half price, and leaving empty-handed pays 1 bouquet per 6 held, at most 6. Tricks come only from Juries, 1 of 3, and stack.</p>
     <p><b>The interface.</b> The run line at the top shows the eighteen rounds. Below it, the performance line shows the six requests as shapes (a yellow circle for a Wish, a red triangle for a Heckle, a black bar for a Snub, a violet crescent for a Scandal) with their dice boxes. The current one opens into its boxes, a blue plus with its bonus and a red minus with its penalty, and its ring turns green or red as the line-up or Mastery fulfils it or not. The stage has no box: the dice sit on the page. Nudge shows arrows above the chosen die. On Commit, the acts shown in the programme stay and count up. The gear opens the settings.</p>
     <div class="tabs">${['Walkthroughs', 'Current state', 'Free play', 'Tuning', 'Placeholders and assumptions'].map((t, i) => `<button data-tab="${i}" class="${tab === i ? 'on' : ''}">${t}</button>`).join('')}</div>
@@ -4056,7 +4047,7 @@ function notesHTML() {
     <li>Assumption: Word of mouth is rounded down, replaces any unspent Word of mouth, and counts toward the new encounter’s score from its start.</li>
     <li>Assumption: “two acts” may be a Pair and a High die; “at least 4 dice score” and act counts still need an act other than a High die.</li>
     <li>Assumption: “two Pairs” and “two Three of a kinds” are counts, so they are Qualified and need two stars on that act.</li>
-    <li>Assumption: Parasols and Safety nets granted by a turn’s scoring (Patient Hands, Sheltering, Soft Landing) can ward that same turn’s request.</li>
+    <li>Assumption: Parasols granted by a turn’s scoring (Patient Hands, Sheltering, Soft Landing) can ward that same turn’s request.</li>
     <li>Assumption: “−1 Strain on a Trick” eases the Trick with the most Strain. A Wish’s free Alteration is lost when both Sleeves are full.</li>
     <li>Assumption: the Claque is sold among Alterations at the same price, and the Alteration Favour never offers it.</li>
     <li>Assumption: Aftercare’s Parasol comes only after a Heckle actually decays a die.</li>
