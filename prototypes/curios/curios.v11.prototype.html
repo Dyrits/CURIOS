@@ -137,8 +137,9 @@ button[data-tip]{cursor:pointer}
 
 /* the programme: the line-up, at base values, counted on Commit */
 #cascade{position:absolute;left:560px;top:576px;width:566px;height:140px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;column-gap:18px}
-#comboName{grid-column:1/-1}
-#comboName{font-size:21px;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:23px}
+/* The line-up's name stays in the rules (Repertoire counts by it), the log and the Fit tooltip, but not on screen (V11 build note). */
+#comboName{grid-column:1/-1;display:none}
+#comboName{font-size:21px;font-weight:700;line-height:1.1;padding-bottom:4px;margin-bottom:-4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:23px}
 #figRows{grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:5px;font-size:14px;overflow:hidden;min-width:0}
 #figRows.small{font-size:12.5px}
 .frow{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}

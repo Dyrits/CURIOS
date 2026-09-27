@@ -354,3 +354,4 @@ Opened on the "Playtest feedback" section of the [V10 findings](../v10/FINDINGS.
 26. **The Charms column shows icons only**: names and states move to the tooltip, and the stage widens into the space, from just right of the icons to the right column.
 27. **The Bow or Curtain call choice opens as a band** like Momentum and the Heckle: full width, from the top of the Charms column to above the score, with its two halves centred.
 28. **A Charm's effect pops to the right of its icon**, not above it, in a gap left between the Charms column and the stage; the stage gives back 76 of the width answer 26 gave it.
+29. **The line-up's name leaves the programme**: the act rows say it all. Names stay in the rules, where Repertoire counts distinct line-ups by name, in the log and in the "Fit" tooltip.

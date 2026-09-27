@@ -6,11 +6,11 @@ Supersedes: [2026-09-27-1742-v11-playtested-interface-settled.md](2026-09-27-174
 
 ## Resume here
 
-V11 is [curios.v11.prototype.html](../../prototypes/curios/curios.v11.prototype.html), on `main` at `87c8b0b`. The user played it live all afternoon and asked for changes one at a time. Each one is an answer in round 32 of [DECISIONS.md](../../.refinement/core-gameplay/loaded-redesign/DECISIONS.md), answers 1 to 28. That round is the spec for V11. The last fix, Nudge arrows following the stage, was a defect and is not in DECISIONS.
+V11 is [curios.v11.prototype.html](../../prototypes/curios/curios.v11.prototype.html), on `main` (the latest commit touching it). The user played it live all afternoon and asked for changes one at a time. Each one is an answer in round 32 of [DECISIONS.md](../../.refinement/core-gameplay/loaded-redesign/DECISIONS.md), answers 1 to 29. That round is the spec for V11. Two later fixes are defects, not in DECISIONS: the Nudge arrows follow the stage, and the programme's text no longer clips descenders.
 
 - **Trials:** answers 15 (sorting the dice after each roll) and 18 (Charms in a left column, the score along the bottom). The next playtest keeps or drops them. Everything else is adopted.
 - **Balance:** goal scale 3, price scale 2, 6 starting bouquets (answers 1, 16 and 17). At goal scale 2 the user called it "more balanced, economy more challenging, still a little easy". They have not played at 3 yet.
-- **Layout:** the Charms are icons only (`#charmArea` 52 wide), with their effects popping to the right. The stage runs from x 140 and is 890 wide (`SW = 890`). The score strip is at the bottom left. Every choice, the Bow included, is a band from y 204, 366 tall.
+- **Layout:** the Charms are icons only (`#charmArea` 52 wide), with their effects popping to the right. The programme shows no line-up name, only act rows and the multipliers (answer 29; `#comboName` is hidden but still set). The stage runs from x 140 and is 890 wide (`SW = 890`). The score strip is at the bottom left. Every choice, the Bow included, is a band from y 204, 366 tall.
 
 ## Next
 
