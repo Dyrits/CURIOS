@@ -2465,14 +2465,15 @@ function renderPerf() {
   const clean = E.clean !== false;
   s += `<g ${tipA(clean ? '<b class="h">Clean so far</b>Every played request fulfilled or warded. An Ovation needs all six played: Curtain call if the goal comes early.' : '<b class="h">No longer clean</b>A request failed without a ward: no Ovation this encounter.')}>${G(clean ? 'clean' : 'unclean', X1 + 34, LY, 26)}${circle(X1 + 34, LY, 15, 'transparent')}</g>`;
   if (curI >= 0) {
-    // Under the current dot, centred (V10 playtest): the act to make, the reward below it, and the penalty only for a
+    // Under the current dot, centred (V10 playtest): the act to make, the reward below it, and on its own line below that
+    // (V11 build note) the penalty, only for a
     // Scandal, whose penalty varies; a Heckle's and a Snub's never change and stay in the tooltip.
     const q = tq, x = xs(curI), last = isLastTurn(curI, E);
     const [bi, bt] = bonusBits(q.bonus), [pi, pt] = penaltyBits(q, last);
     h += `<div class="abs ac" style="left:${x - 160}px;top:${LY + 36}px;width:320px" ${tipA(reqTip(q, curI))}>
       <div>${boxesHTML(q.need, 13)}</div>
-      <div class="stk" style="margin-top:5px">${I('bonus', 16)}${bi}<b>${q.bonus.ward ? rich(bt) : esc(bt)}</b></div>
-      ${q.type === 'scandal' ? `<div class="stk" style="margin-top:3px;white-space:normal;justify-content:center">${I('penalty', 16)}${pi}<span>${esc(pt)}</span></div>` : ''}</div>`;
+      <div class="stk" style="display:flex;justify-content:center;margin-top:5px">${I('bonus', 16)}${bi}<b>${q.bonus.ward ? rich(bt) : esc(bt)}</b></div>
+      ${q.type === 'scandal' ? `<div class="stk" style="display:flex;margin-top:3px;white-space:normal;justify-content:center">${I('penalty', 16)}${pi}<span>${esc(pt)}</span></div>` : ''}</div>`;
   }
   if (bow) {
     const left = E.maxTurns - E.turn;

@@ -336,3 +336,4 @@ Opened on the "Playtest feedback" section of the [V10 findings](../v10/FINDINGS.
 8. **The bot plays like a human**: it rerolls toward the current request while it can be met, otherwise keeps its scoring dice and rerolls toward the largest act, and buys what raises its score. Its results are a reading, with no target win rate.
 9. **Order of work**: V11 is built from V10's file.
 10. **Ensemble and Éclat sit in a column on the left of the act rows**, replacing answer 6's right column. The user saw it while V11 was being built: on the right, the column stood too far from short rows, and it holds more fixed content than the act rows, so it reads better first.
+11. **A Scandal's penalty sits on its own line below the bonus** under the current request, instead of beside it.

@@ -20,6 +20,7 @@ The user's V10 playtest is recorded, grilled and committed (`c625cd8`):
 - `#cascade` is now a grid: `#mults` (Ensemble, Éclat, `=`) as a column on the left, then the act rows in a column that shrinks only past 4 rows (round 32, answer 10; the user moved it from the right after seeing a screenshot).
 - Shop: held Charms drag to reorder (`.heldC`, `data-ci`), and a `×N` `.stackB` badge plus a tooltip line on a held Charm for sale.
 - The label "Charms, in slot order" and the empty hint are removed.
+- Under the current request, a Scandal's penalty sits on its own line below the bonus (round 32, answer 11). It was not rechecked in a screenshot.
 - The combo name "Four pairs" is added to the rules model.
 - Version strings, notebook "New in V11", placeholders and the assumption on half prices.
 - Two new walkthroughs: "The Twins and a stack in the shop" and "Four acts and the request marks".
