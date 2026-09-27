@@ -199,7 +199,7 @@ Score carried by a Bow into the next encounter played: the goal × the goal / (4
 _Avoid_: Reputation.
 
 **Curtain call**:
-Choosing, at the end of the turn that reaches the goal, to play every remaining turn, taking their requests and risks, in pursuit of an Ovation. The choice cannot be undone.
+Choosing, at the end of the turn that reaches the goal, to play every remaining request, taking its risks, in pursuit of an Ovation. It ends with the last request, so a turn beyond the requests, such as Another Hand's, is not played. The choice cannot be undone.
 
 **Defeat**:
 The end of the run, occurring when an encounter's goal is not reached within its six turns or when the dice pool is empty. Losing dice short of the last one does not end the run.
