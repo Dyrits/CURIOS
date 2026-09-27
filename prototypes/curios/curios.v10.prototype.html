@@ -2487,7 +2487,7 @@ function renderTricks() {
     el.className = 'card trick' + (armed ? ' armed' : '');
     el.style.cssText = `left:14px;top:${y - 20}px;width:230px;height:42px`;
     const k = t.copies || 1;
-    el.innerHTML = svgBox(44, 40, `<circle class="hl" cx="17" cy="20" r="19" fill="${Y}"/><path d="M6 4L36 20L6 36Z" fill="${i ? R : B}"/>`) + `<div style="margin-left:46px"><div class="cn">${esc(def.name)}${k > 1 ? ` <span style="font-size:12px;background:#000;color:${P};border-radius:8px;padding:0 5px">×${k}</span>` : ''} ${I(t.id, 15)}</div><div class="cs">Strain ${strainDots(t.strain)} · ${cost === 0 ? 'next use free' : `next use ${cost} bouquets`}</div></div>`;
+    el.innerHTML = svgBox(44, 40, `<circle class="hl" cx="17" cy="20" r="19" fill="${Y}"/><path d="M6 4L36 20L6 36Z" fill="${i ? R : B}"/>`) + `<div style="margin-left:46px"><div class="cn">${esc(def.name)}${k > 1 ? ` <span style="font-size:12px;background:#000;color:${P};border-radius:8px;padding:0 5px">×${k}</span>` : ''} ${I(t.id, 15)}</div><div class="cs">Strain ${strainDots(t.strain)} · ${cost === 0 ? 'free' : bq(cost, 12)}</div></div>`;
     el.onclick = () => armTrick(i);
     hoverTip(el, () => `<b class="h">${esc(def.name)}${k > 1 ? ' ×' + k : ''}</b><div class="sub">Trick. Strain ${t.strain}: this use costs ${cost ? cost + ' bouquets' : 'nothing'}, then Strain rises by 1. Each new encounter lowers Strain by 1.</div>${esc(def.desc)}${k > 1 ? `<div>Stack of ${k}: each copy past the first adds ${esc(def.more)} per use.</div>` : ''}`);
     box.appendChild(el);
