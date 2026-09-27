@@ -813,11 +813,12 @@ const LEAN = { matinee: [1.5, 1, 0.5], soiree: [1, 1, 1], gala: [0.5, 1, 1.5], j
 // Request bonuses last for the rest of the encounter (DECISIONS round 17, answer 3).
 function makeBonus(S, wish) {
   if (wish) return pick(S, [{ rr: 2 }, { ward: 'parasol' }, { alt: 1 }]);
-  return pick(S, [{ rr: 1 }, { strain: 1 }]);
+  // Each Trick held adds its own Strain bonus to the pool (round 33, answer 27).
+  return pick(S, [{ rr: 1 }].concat(S.tricks.filter(Boolean).map(t => ({ strain: 1, trick: t.id }))));
 }
 function bonusText(b) {
   if (b.rr) return `+${b.rr} reroll${b.rr > 1 ? 's' : ''}`;
-  if (b.strain) return '−1 Strain on a Trick';
+  if (b.strain) return b.trick ? `−1 Strain on ${TRICKS[b.trick].name}` : '−1 Strain on a Trick';
   if (b.ward === 'parasol') return 'a Parasol';
   if (b.alt) return 'a free Alteration if a Sleeve is empty';
   return '';
@@ -1318,9 +1319,9 @@ function applyBonus(S, q, notes) {
   const E = S.enc, b = q.bonus;
   if (b.rr) E.rerolls += b.rr;
   if (b.strain) {
-    const t = S.tricks.filter(Boolean).sort((x, y) => y.strain - x.strain)[0];
+    const t = b.trick ? S.tricks.find(x => x && x.id === b.trick) : S.tricks.filter(Boolean).sort((x, y) => y.strain - x.strain)[0];
     if (t && t.strain > 0) { t.strain--; notes.push(`${TRICKS[t.id].name} eases to Strain ${t.strain}.`); }
-    else notes.push('No Trick carries Strain to ease.');
+    else notes.push(b.trick ? `${TRICKS[b.trick].name} carries no Strain to ease.` : 'No Trick carries Strain to ease.');
   }
   if (b.ward === 'parasol') S.parasols++;
   if (b.alt) {
@@ -1848,6 +1849,8 @@ const GL = {
   decay: `<path d="M3.5 3.5H20.5V20.5H3.5Z" fill="${R}"/><path d="M12 7V16M8 12.5 12 17 16 12.5" stroke="${P}" stroke-width="2.2" fill="none"/>`,
   zero: `<circle cx="12" cy="12" r="8.5" fill="none" stroke="#000" stroke-width="2.4"/><path d="M5 19 19 5" stroke="${R}" stroke-width="2.2"/>`,
   strainDown: `<path d="M6 4L20 12L6 20Z" fill="${B}"/><path d="M2 12H10" stroke="${P}" stroke-width="2.2"/>`,
+  // A Trick's own Strain bonus, in the Trick's colour (round 33, answer 27).
+  ...Object.fromEntries([['nudge', B], ['echo', R], ['exchange', Y], ['whistle', '#000']].map(([id, c]) => ['strainDown_' + id, `<path d="M6 4L20 12L6 20Z" fill="${c}"/><path d="M2 12H10" stroke="${P}" stroke-width="2.2"/>`])),
   altAny: `<path d="${DIA}" fill="${P}" stroke="#000" stroke-width="1.6"/><path d="M12 7V17M7 12H17" stroke="#000" stroke-width="1.6"/>`,
   // shop specials
   hermit: `<circle cx="9" cy="12" r="7.5" fill="${Y}"/><circle cx="15" cy="12" r="7.5" fill="${R}" style="mix-blend-mode:multiply"/>`,
@@ -2408,7 +2411,7 @@ const shortNeed = q => cap(C.needText(q.need).replace(/^include /, ''));
 // The bonus and the penalty: a symbol with the reward beside it.
 function bonusBits(b) {
   if (b.rr) return [I('reroll', 16), `+${b.rr} reroll${b.rr > 1 ? 's' : ''}`];
-  if (b.strain) return [I('strainDown', 16), '−1 Strain'];
+  if (b.strain) return [I(b.trick ? 'strainDown_' + b.trick : 'strainDown', 16), '−1 Strain'];
   if (b.ward === 'parasol') return [I('parasol', 18), 'a Parasol'];
   if (b.alt) return [I('altAny', 16), 'an Alteration'];
   return ['', ''];
