@@ -21,6 +21,7 @@ The user's V10 playtest is recorded, grilled and committed (`c625cd8`):
 - Shop: held Charms drag to reorder (`.heldC`, `data-ci`), and a `×N` `.stackB` badge plus a tooltip line on a held Charm for sale.
 - The label "Charms, in slot order" and the empty hint are removed.
 - `cashOut` runs the Ovation's choice, and any `placeDie` it opens, before showing the bill (round 32, answer 12). The "Curtain call and Ovation" walkthrough was reordered to match.
+- The bill has a red "Skip the shop" disc (`data-skipshop`) that runs the pending choices, then `C.leaveShop` and `goRound` (round 32, answer 13). It was checked headless: 34 bouquets became 39, and the page went straight to round 2 without errors.
 - Under the current request, a Scandal's penalty sits on its own line below the bonus (round 32, answer 11). It was not rechecked in a screenshot.
 - The combo name "Four pairs" is added to the rules model.
 - Version strings, notebook "New in V11", placeholders and the assumption on half prices.

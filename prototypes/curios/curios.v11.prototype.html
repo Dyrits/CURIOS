@@ -3193,12 +3193,21 @@ async function cashOut() {
     <div style="position:relative;padding:40px 0 0 60px;width:720px">
       <h2 style="font-size:64px">Bravo! The ${esc(name)} is cleared</h2><p class="lede" style="font-size:17px;color:#000">${fmt(score)} against a goal of ${fmt(goal)}.</p>
       <div class="lines" style="margin:18px 0">${lines.map(([l, n]) => `<div><span>${esc(l)}</span><span>${n != null ? bq('+' + n, 16) : ''}</span></div>`).join('')}</div>
-      <button class="disc black" data-next style="width:130px;height:130px;font-size:16px;margin-top:6px">${S.phase === 'victory' ? 'Take the final bow' : 'To the shop'}<small>${S.phase === 'victory' ? 'the run is won' : `${S.bouquets} bouquets`}</small></button></div>`, 'full');
+      <button class="disc black" data-next style="width:130px;height:130px;font-size:16px;margin-top:6px">${S.phase === 'victory' ? 'Take the final bow' : 'To the shop'}<small>${S.phase === 'victory' ? 'the run is won' : `${S.bouquets} bouquets`}</small></button>${S.phase === 'victory' ? '' : `
+      <button class="disc red" data-skipshop style="width:130px;height:130px;font-size:16px;margin:6px 0 0 18px" ${tipA(`<b class="h">Skip the shop</b>Go straight to round ${S.round + 1} without seeing the wares, and collect the payout for leaving empty-handed: 1 bouquet per ${S.tuning.skipPer} held, at most ${C.hasPatron(S, 'skipCap') ? 10 : S.tuning.skipCap}.`)}>Skip the shop<small>+${C.skipPayout(S)} bouquets</small></button>`}</div>`, 'full');
   o.querySelector('[data-next]').onclick = async () => {
     hideOverlay();
     await processPending();
     if (S.phase === 'victory') return victory();
     showShop();
+  };
+  // Skipping the shop from the bill pays the same as leaving it empty-handed (V11 build note).
+  const sk = o.querySelector('[data-skipshop]');
+  if (sk) sk.onclick = async () => {
+    hideOverlay();
+    await processPending();
+    const pay = C.leaveShop(S); if (pay) sfx.coin();
+    goRound();
   };
   if (ui.stepHook) ui.stepHook('cashout', o);
 }
