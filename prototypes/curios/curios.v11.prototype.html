@@ -3181,6 +3181,13 @@ async function cashOut() {
   const lines = C.finishEncounter(S);
   views.clear(); ghosts = [];
   renderAll();
+  // The Ovation's choice comes before the bill (V11 build note), with the replacement choice it may open.
+  if (S.pending.some(p => p.type === 'ovation')) {
+    S.pending = S.pending.filter(p => p.type === 'ovation').concat(S.pending.filter(p => p.type !== 'ovation'));
+    await ovationChoice(); renderAll();
+    const pd = S.pending.find(p => p.type === 'placeDie');
+    if (pd) { await placeDieChoice(pd); renderAll(); }
+  }
   const [col, ink] = KIND_COL[kind] || KIND_COL.matinee;
   const o = showOverlay(`<svg width="1280" height="664" style="position:absolute;left:0;top:0;pointer-events:none">${circle(1010, 250, 170, col, 'opacity=".9"')}${circle(1150, 470, 46, '#000')}${line(700, 620, 1260, 90, 1.2)}${circle(860, 120, 10, R)}</svg>
     <div style="position:relative;padding:40px 0 0 60px;width:720px">
@@ -3738,9 +3745,9 @@ const SCEN = [
       ['Commit turn 5: its Wish for a Pair is answered', () => A().doCommit()],
       ['Roll turn 6: 3 3 1 2 4 6 1 2', () => rollNext([3, 3, 1, 2, 4, 6, 1, 2])],
       ['Commit turn 6: its Wish for a Pair is answered', () => A().doCommit()],
-      ['Continue: the Ovation offers its choice', () => { const b = hooks.cashout && hooks.cashout.querySelector('[data-next]'); if (b) b.click(); }],
-      ['Choose a new d6: the pool is full', () => hooks.ovation && hooks.ovation('die')],
+      ['The Ovation offers its choice: a new d6, though the pool is full', () => hooks.ovation && hooks.ovation('die')],
       ['Discard the first die for it', () => hooks.placeDie && hooks.placeDie(dieAt(0))],
+      ['To the shop', toShop],
     ] },
   { title: 'Skipping for Favours', desc: 'Round 2 offers “an encore of favour”: the next Favour is doubled. Skip it, then skip round 3, whose Favour is a permanent d6: two d6s join the pool. Stage Door, which you hold, grows with each skipped round (×1.5 Éclat after two).',
     steps: [

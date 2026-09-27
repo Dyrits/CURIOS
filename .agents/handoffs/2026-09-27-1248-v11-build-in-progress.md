@@ -20,6 +20,7 @@ The user's V10 playtest is recorded, grilled and committed (`c625cd8`):
 - `#cascade` is now a grid: `#mults` (Ensemble, Éclat, `=`) as a column on the left, then the act rows in a column that shrinks only past 4 rows (round 32, answer 10; the user moved it from the right after seeing a screenshot).
 - Shop: held Charms drag to reorder (`.heldC`, `data-ci`), and a `×N` `.stackB` badge plus a tooltip line on a held Charm for sale.
 - The label "Charms, in slot order" and the empty hint are removed.
+- `cashOut` runs the Ovation's choice, and any `placeDie` it opens, before showing the bill (round 32, answer 12). The "Curtain call and Ovation" walkthrough was reordered to match.
 - Under the current request, a Scandal's penalty sits on its own line below the bonus (round 32, answer 11). It was not rechecked in a screenshot.
 - The combo name "Four pairs" is added to the rules model.
 - Version strings, notebook "New in V11", placeholders and the assumption on half prices.
@@ -27,11 +28,11 @@ The user's V10 playtest is recorded, grilled and committed (`c625cd8`):
 
 Updated 2026-09-27 after the user's note on the multipliers column: it moved to the left and was not rechecked in a screenshot.
 
-Checked in headless Comet: all 19 V10-era walkthroughs passed with no errors after the model and shop edits. The two new walkthroughs ran without errors through `/tmp/v10/v11shots.mjs`, and their screenshots looked right (`/tmp/v10/shots/v11-*.png`). **Not done**: a full `walks.mjs` pass after the last edits, which were the "Four pairs" name and the Momentum step added to "Four acts". The user interrupted that run to ask for this handoff.
+Checked in headless Comet: all 19 V10-era walkthroughs passed with no errors after the model and shop edits. The two new walkthroughs ran without errors through `/tmp/v10/v11shots.mjs`, and their screenshots looked right (`/tmp/v10/shots/v11-*.png`). After the Ovation move, a full `walks.mjs` pass ran all 21 walkthroughs to their last step with no console errors.
 
 ## Next
 
-1. Rerun `node /tmp/v10/walks.mjs <v11 file>` (21 walkthroughs) and `runs.mjs <file> 3 0.3`.
+1. Run `runs.mjs <file> 3 0.3`, and take screenshots of the left multipliers column and the penalty on its own line.
 2. Write the V11 bot in `.refinement/core-gameplay/v11/balance-bot.mjs`, starting from the V10 bot, following round 32, answer 8. It should reroll toward the current request while it can be met, otherwise keep scoring dice and reroll toward the largest act, and buy what raises its score (×Éclat Charms, levels of its main act), selling the weakest Charm when full. There is no win-rate target: record its results as a reading only, next to the V10 bot's at the new defaults. The bot extracts the first `<script>`, which must stay DOM-free.
 3. Write `.refinement/core-gameplay/v11/BRIEF.md` and `FINDINGS.md` in the V10 layout: what changed, interface, verified, balance signal, assumptions, placeholders, questions for the playtest. Add a V11 section to [prototypes/curios/README.md](../../prototypes/curios/README.md).
 4. Commit on `main` and push, then hand off for the V11 playtest.

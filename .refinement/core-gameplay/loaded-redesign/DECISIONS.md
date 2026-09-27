@@ -337,3 +337,4 @@ Opened on the "Playtest feedback" section of the [V10 findings](../v10/FINDINGS.
 9. **Order of work**: V11 is built from V10's file.
 10. **Ensemble and Éclat sit in a column on the left of the act rows**, replacing answer 6's right column. The user saw it while V11 was being built: on the right, the column stood too far from short rows, and it holds more fixed content than the act rows, so it reads better first.
 11. **A Scandal's penalty sits on its own line below the bonus** under the current request, instead of beside it.
+12. **The Ovation's choice comes before the "cleared" screen**, with the replacement choice it may open for a full pool. A Jury's Trick choice still follows that screen, so a Jury cleared with an Ovation now offers the Ovation first, reversing the V10 assumption that the Trick came first.
