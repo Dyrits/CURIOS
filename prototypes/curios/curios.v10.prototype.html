@@ -2431,9 +2431,9 @@ function renderPerf() {
   if (curI >= 0) {
     const q = tq, x = xs(curI);
     s += `<path d="M${x - 14} ${LY + 34}L${x} ${LY + 50}L${x + 14} ${LY + 34}" fill="none" stroke="#000" stroke-width="1.2"/>`;
-    // One row only (V10 playtest): type, depth, dice boxes, bonus and penalty. The ring gives the verdict; the tooltip holds the rest.
+    // One row only (V10 playtest): type, dice boxes, bonus and penalty; the depth is in the tooltip. The ring gives the verdict; the tooltip holds the rest.
     h += `<div class="abs ac" style="left:250px;top:${LY + 52}px;width:780px">
-      <div class="rq-row"><span class="rq-head">${I(q.type, 16)}<b>${TYPE_NAMES[q.type]}</b><span class="dim">${C.DEPTHS[q.depth - 1]}</span></span><span ${tipA(reqTip(q, curI))}>${boxesHTML(q.need, 17)}</span>${stakesHTML(q, isLastTurn(curI, E))}</div></div>`;
+      <div class="rq-row"><span class="rq-head">${I(q.type, 16)}<b>${TYPE_NAMES[q.type]}</b></span><span ${tipA(reqTip(q, curI))}>${boxesHTML(q.need, 17)}</span>${stakesHTML(q, isLastTurn(curI, E))}</div></div>`;
   }
   if (bow) {
     const left = E.maxTurns - E.turn;

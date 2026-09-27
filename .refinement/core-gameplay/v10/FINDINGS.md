@@ -25,7 +25,7 @@ Rules (DECISIONS rounds 28 to 31):
 ## Interface
 
 - Requests read as dice boxes: `[?][?]` for exactly a Pair, a dashed `[+]` for "or more", arrows between the boxes of a Straight, `|` between parts, numerals for named values, and a black `[↑]` box for a High die. "Two acts" shows two ACT boxes and "at least 4 dice score" shows four dot boxes and a `[+]`.
-- The current request opens into one row: its type, depth, boxes, a blue plus with its bonus and a red minus with its penalty. Its ring turns green when the current line-up or Mastery fulfils it and red when it does not. The printed Mastery and the full wording are in its tooltip. After the user's first look on 2026-09-27, the turn count, the verdict and Mastery row, and the stage's default hint were removed as too much information.
+- The current request opens into one row: its type, boxes, a blue plus with its bonus and a red minus with its penalty. Its ring turns green when the current line-up or Mastery fulfils it and red when it does not. The printed Mastery and the full wording are in its tooltip. After the user's first look on 2026-09-27, the turn count, the depth, the verdict and Mastery row, and the stage's default hint were removed as too much information.
 - The stage has no fill and no border above or below. The request takes about 60 pixels less, and the stage, score column and right column start that much higher.
 - Nudge shows down and up arrows and a cancel cross just above the chosen die. A stack of 2 adds double arrows.
 - The Commit disc shows no question mark.
