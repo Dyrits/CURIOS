@@ -2694,7 +2694,9 @@ function renderNudge() {
   const v = view(d), k = t.copies || 1, cur = C.val(C.showing(d)), faces = C.activeFaces(d).map(C.val);
   const can = dir => faces.some(x => dir > 0 ? x > cur : x < cur);
   const top = settings.dice === 'flat' ? DIE_H * FLAT_K + 10 : DIE_H * 1.55;
-  el.style.left = (250 + v.x) + 'px'; el.style.top = (212 + v.y - (DIE_H + 18) * SIN_T - top) + 'px';
+  // Placed from the stage's own position, which moved with the V11 layout.
+  const st = $('#stage');
+  el.style.left = (st.offsetLeft + v.x) + 'px'; el.style.top = (st.offsetTop + v.y - (DIE_H + 18) * SIN_T - top) + 'px';
   let b = '';
   for (let st = k; st >= 1; st--) b += `<button data-dir="-1" data-steps="${st}" ${can(-1) ? '' : 'disabled'} aria-label="Lower by ${st}">${'▼'.repeat(st)}</button>`;
   for (let st = 1; st <= k; st++) b += `<button data-dir="1" data-steps="${st}" ${can(1) ? '' : 'disabled'} aria-label="Higher by ${st}">${'▲'.repeat(st)}</button>`;

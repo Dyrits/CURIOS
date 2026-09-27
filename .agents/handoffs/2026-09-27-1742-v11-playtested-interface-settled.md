@@ -27,6 +27,10 @@ The line-ups that dropped a straight were the rule working: the search keeps the
 
 Answer 25 capitalised die sizes in every visible string with a guarded regex. It caught one identifier, `buildSolid(d10, …)`, which was reverted by hand. When adding text, write D6. When writing code, keep identifiers such as `d10` and the favour key `'d6'` lowercase.
 
+## Layout offsets
+
+The Nudge arrows were placed from the stage's old left edge (x 250) and drifted off the die after the layout moved. They now read `#stage.offsetLeft` and `offsetTop`. Any other overlay placed from stage coordinates should do the same.
+
 ## Facts a fresh agent would not guess
 
 - The user reports feedback live, in small steps with screenshots. They interrupted long tool runs twice (a full walkthrough run and a commit) to add feedback, so keep checks short and commit often.
