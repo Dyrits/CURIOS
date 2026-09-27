@@ -9,6 +9,9 @@ Rules (DECISIONS round 32):
 
 - Goals are three times V10's (goal scale 3, answers 1 and 16). Prices double (price scale 2). The Bow still pays 2 bouquets per turn left.
 - Bounties are Matinée 6, Soirée 12, Gala 18 and Jury 24 (round 33, answer 2).
+- A new act table: Encore is the number of dice in the act and Applause doubles with each die, from High die 6 / 1 to Eight of a kind 768 / 8 and from Straight of 4 36 / 4 to Straight of 8 576 / 8. Six, Seven and Eight of a kind and Straights of 6, 7 and 8 are separate acts. A level adds the base again (round 33, answers 20 and 21).
+- Mastery gives a star every so many scorings, from 16 for a High die to 2 for Eight of a kind (round 33, answer 22).
+- The line-up is the arrangement with the highest sum of Applause × Encore, before Ensemble and Éclat, so a straight keeps its top die (round 33, answer 23).
 - A scaled price snaps to the nearest of 4, 6, 8, 10, 12, 18, 24, 30 and 36, ties rounding up. The product of the day's half price snaps down to the same set (answer 2).
 - The Sixth Die is gone. The Twins, a Spectacle for 24, gives an exact copy of a die the player chooses, with its size, face upgrades and traits (answer 3). The name is a placeholder.
 - The pool never holds more than 8 dice, so a line-up has at most 4 acts (answer 4).
@@ -88,6 +91,21 @@ These readings rest on placeholder numbers and a heuristic bot. They are not pro
 - **Early defeats barely move.** 87 runs still end in rounds 1 to 5. The gain shows at and after the first Jury, once the extra bouquets have bought levels and Charms.
 - **The bot still never skips the shop.** It skips only when it cannot afford the cheapest Charm, below 6 bouquets, where the payout is 0. Its skip rule was not changed, so the new payout is untested by the bot.
 
+### After the new act table
+
+200 runs at goal scale 3 and price scale 2, after round 33, answers 20 to 23. The bot's rules are unchanged.
+
+| Policy at the goal | clean | always bow | always curtain |
+| --- | --- | --- | --- |
+| Runs won | 7 | 1 | 7 |
+| Requests answered by Mastery per run | 7.8 | 0.9 | 8.8 |
+| Ovations per cleared encounter | 33.1% | 0.8% | 35.2% |
+
+- **The run is harder**: 7 wins against 17 with the old table, and 29 against 60 at goal scale 2.
+- **Mastery carries far less**: 7.8 requests per run, against 18.7. Pair earns its first star in 55% of runs, at a median of round 4; High die in 65%, at round 5. Straight of 4 reaches a star in 8% of runs, and no act past Straight of 6 reaches one.
+- **The big kinds lost Encore**: Four of a kind went from Encore 7 to 4 and Five of a kind from 12 to 5, so they score about half what they did. This, more than Mastery, may explain the lower win rate.
+- **The 1 2 3 4 5 6 7 roll the user reported** now plays as a Straight of 7 for 2,415, where the split into Straight of 6 and High die had played for 1,760.
+
 ## Assumptions made for the prototype
 
 - The product of the day's half price, when below 8, halves and rounds down.
@@ -139,6 +157,9 @@ Process:
 - The user asked when prototyping ends, since the prototypes were becoming the implementation. One more V11 playtest closes it; the specification and the real implementation follow (round 33, answers 12 to 16).
 
 ## Questions for the last playtest
+
+- With the new act table, is the run too hard now? Does Pair play feel too strong once levelled?
+- Do the Mastery stars come at a good pace?
 
 - With bounties of 6, 12, 18 and 24, do bouquets still run short, or do they pile up again?
 - Do you skip the shop now that it pays 2 per 6? At how many bouquets?

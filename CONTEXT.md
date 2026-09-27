@@ -63,7 +63,7 @@ The action that ends a turn's rerolls and scores its line-up.
 The resolution of a committed turn, showing each act's Applause and Encore, then each Charm's effect in slot order, then Ensemble and Éclat.
 
 **Line-up**:
-The single named set of acts a turn scores, chosen automatically as the highest-scoring way to arrange the roll into acts, such as Pair, Full house (a three of a kind and a pair), or a straight together with a pair. Common sets carry invented names; others are named after their acts.
+The single named set of acts a turn scores, chosen automatically as the way to arrange the roll into acts with the highest sum of Applause × Encore over its acts, before Ensemble and Éclat, such as Pair, Full house (a three of a kind and a pair), or a straight together with a pair. Common sets carry invented names; others are named after their acts.
 _Avoid_: combination, hand type.
 
 **Act**:
@@ -113,11 +113,11 @@ _Avoid_: multiplicator, global Mult.
 The count of preceding consecutive turns in which an act scored, resetting on a turn without that act or at a new encounter. Each step adds 2 to that act's Encore.
 
 **Act level**:
-A run-long raise of an act's base Applause and Encore, bought in the shop or granted by a Favour. Every line-up containing that act benefits.
+A run-long raise of an act's Applause and Encore, each level adding its base again, bought in the shop or granted by a Favour. Every line-up containing that act benefits.
 _Avoid_: Combination level, Line-up level.
 
 **Mastery**:
-An act's standing with the crowd, shown as up to three stars earned after 6, 12, and 24 scorings of that act during the run. A request prints the Mastery that fulfils it without the roll: one or two acts, each needing the stars its depth sets. A request so covered shows as complete when its turn begins. Mastery adds no act level, and bought levels do not count toward it.
+An act's standing with the crowd, shown as up to three stars, one every so many scorings of that act during the run: fewer for rarer acts, from 16 for a High die down to 2 for an Eight of a kind. A request prints the Mastery that fulfils it without the roll: one or two acts, each needing the stars its depth sets. A request so covered shows as complete when its turn begins. Mastery adds no act level, and bought levels do not count toward it.
 
 **Momentum**:
 A once-per-turn reward earned when every die in the pool scores in the turn's line-up, resolved at turn end. It offers a permanent-die upgrade or a revival, or 4 bouquets when neither is possible.
