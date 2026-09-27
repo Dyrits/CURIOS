@@ -2494,8 +2494,8 @@ function renderPerf() {
     s += circle(x, LY, isCur ? 31 : 21, P);
     s += reqDot(q, x, LY, isCur ? 20 : 13, { current: isCur, stake, stamp, dim: noTurn, covered, tip: reqTip(q, i), ring, mark });
     if (!isCur) {
-      const under = stamp ? stampText(q, stamp) : noTurn ? 'No turn for it' : stake ? 'At stake if you stay' : covered ? 'Mastery covers it' : i === ti && !bow ? 'This turn' : 'To come';
-      h += `<div class="plab" style="left:${(x - 95).toFixed(0)}px;top:${LY + 22}px" ${tipA(reqTip(q, i))}>${boxesHTML(q.need)}<div class="dim">${under}</div></div>`;
+      // No label under the other requests (V11 build note): the marks on the dot say how each went; the tooltip says it in words.
+      h += `<div class="plab" style="left:${(x - 95).toFixed(0)}px;top:${LY + 22}px" ${tipA(reqTip(q, i))}>${boxesHTML(q.need)}</div>`;
     }
   });
   const clean = E.clean !== false;
