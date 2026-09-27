@@ -2313,9 +2313,16 @@ function buildStage() {
 const floats = [], parts = [];
 // Floating counts: a coloured pill with its number (Applause yellow, Encore red, Éclat blue, bouquets rose).
 const FLOAT_KIND = { a: [Y, '#000'], e: [R, P], x: [B, P], b: [RO, '#000'], i: [P, '#000'], k: ['#000', P], ko: [R, P] };
-function floatText(x, y, text, kind = 'i', size = 22) {
+// A count may end with an icon instead of a word, such as "+1" and a bouquet (round 33, answer 24).
+const FLOAT_ICONS = {};
+function floatIcon(name) {
+  if (!FLOAT_ICONS[name]) { const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96">${frag(name)}</svg>`); FLOAT_ICONS[name] = im; }
+  return FLOAT_ICONS[name];
+}
+floatIcon('bouquet');
+function floatText(x, y, text, kind = 'i', size = 22, icon = null) {
   const n = floats.filter(f => Math.abs(f.x - x) < 40 && f.t < 0.45).length;
-  floats.push({ x, y: y - n * 26, text, kind: FLOAT_KIND[kind] ? kind : 'i', size, t: 0 });
+  floats.push({ x, y: y - n * 26, text, kind: FLOAT_KIND[kind] ? kind : 'i', size, t: 0, icon: icon && floatIcon(icon) });
 }
 function burst(x, y, color, n = 14, spd = 220, petal = false) {
   for (let i = 0; i < n; i++) { const a = rand() * PI * 2, s = spd * (0.3 + rand()); parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 90, t: 0, life: 0.6 + rand() * 0.6, color: Array.isArray(color) ? color[i % color.length] : color, r: 2 + rand() * 3, petal, rot: rand() * 7, spin: (rand() - 0.5) * 10 }); }
@@ -2372,10 +2379,11 @@ function drawTable(dt) {
     const fs = Math.round(f.size * s2), [bg, ink] = FLOAT_KIND[f.kind];
     g.font = `700 ${fs}px ${FONT}`;
     // Kept inside the stage, so a count over a die in the top row is never cut off (V11 build note).
-    const w = g.measureText(f.text).width + fs * 0.9, h = fs * 1.3, x = Math.max(w / 2 + 2, Math.min(SW - w / 2 - 2, f.x)), y = Math.max(h / 2 + 2, f.y - p * 40);
+    const tw = g.measureText(f.text).width, iw = f.icon ? fs * 1.05 : 0, w = tw + iw + fs * 0.9, h = fs * 1.3, x = Math.max(w / 2 + 2, Math.min(SW - w / 2 - 2, f.x)), y = Math.max(h / 2 + 2, f.y - p * 40);
     g.fillStyle = bg; g.beginPath(); rr(g, x - w / 2, y - h / 2, w, h, h / 2); g.fill();
     if (f.kind === 'i') { g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke(); }
-    g.fillStyle = ink; g.fillText(f.text, x, y + fs * 0.04);
+    g.fillStyle = ink; g.fillText(f.text, x - iw / 2, y + fs * 0.04);
+    if (f.icon && f.icon.complete) g.drawImage(f.icon, x + tw / 2 - iw / 2 + fs * 0.1, y - fs * 0.5, fs, fs);
   }
   g.globalAlpha = 1;
 }
@@ -3013,14 +3021,14 @@ async function doReroll() {
   sortAfterRoll();
   if (ui.stepHook) ui.stepHook('reroll');
 }
-function charmPop(slot, text, cls) {
+function charmPop(slot, text, cls, icon) {
   const el = document.querySelector(`#charmArea .card[data-slot="${slot}"]`); if (!el) return;
   el.classList.remove('trig'); void el.offsetWidth; el.classList.add('trig');
-  const p = document.createElement('div'); p.className = 'pop ' + cls; p.textContent = text; el.appendChild(p);
+  const p = document.createElement('div'); p.className = 'pop ' + cls; p.textContent = text; if (icon) p.insertAdjacentHTML('beforeend', ' ' + I(icon, 12)); el.appendChild(p);
   setTimeout(() => p.remove(), 800 / settings.speed);
 }
 function dieById(id) { return playDice().find(d => d.id === id); }
-function atDie(id, text, kind, size) { const d = dieById(id); if (!d) return; const p = dieScreen(view(d)); floatText(p.cx, p.cy - 44, text, kind, size); }
+function atDie(id, text, kind, size, icon) { const d = dieById(id); if (!d) return; const p = dieScreen(view(d)); floatText(p.cx, p.cy - 44, text, kind, size, icon); }
 function addRow(e) {
   const el = document.createElement('div'); el.className = 'frow'; el.dataset.fi = e.fi;
   el.innerHTML = `${I(figGlyph(e.type), 14)}<span class="fn">${esc(e.name)}</span><span class="nv pa num">${fmt(e.A)}</span><span class="x">×</span><span class="nv pe num">${fx(e.E)}</span>${starHTML(e.type)}${e.lvl > 1 ? ` <small class="dim">lv ${e.lvl}</small>` : ''}${e.streak ? ` <small style="color:${R}">streak ${e.streak}</small>` : ''}`;
@@ -3043,11 +3051,11 @@ async function playCascade(res, shown) {
   $('#commitBtn').classList.add('counting'); setText('commitSub', 'this turn'); setTotal('');
   setText('comboName', res.name);
   let pitch = 0;
-  const where = (e, text, cls) => {
-    if (e.die != null) atDie(e.die, text, cls);
-    else if (e.charm != null) charmPop(e.charm, text, cls);
-    else floatText(SW / 2, 64, (e.label ? e.label + ' ' : '') + text, cls, 20);
-    if (e.charm != null && e.die != null) charmPop(e.charm, text, cls);
+  const where = (e, text, cls, icon) => {
+    if (e.die != null) atDie(e.die, text, cls, undefined, icon);
+    else if (e.charm != null) charmPop(e.charm, text, cls, icon);
+    else floatText(SW / 2, 64, (e.label ? e.label + ' ' : '') + text, cls, 20, icon);
+    if (e.charm != null && e.die != null) charmPop(e.charm, text, cls, icon);
   };
   for (const e of res.events) {
     if (e.t === 'fig') {
@@ -3064,7 +3072,7 @@ async function playCascade(res, shown) {
       setRow(e.fi, e.A, e.E, 'e'); where(e, '×' + fx(e.mul), 'e'); sfx.xmult(pitch++); shakeApp(); await wait(380);
     } else if (e.t === 'bq') {
       const d = e.die != null && dieById(e.die); if (d) { const p = dieScreen(view(d)); burst(p.cx, p.cy, [R, Y, B], 12, 180, true); }
-      where(e, '+' + e.amt + ' bouquet', 'b'); sfx.coin(); await wait(220);
+      where(e, '+' + e.amt, 'b', 'bouquet'); sfx.coin(); await wait(220);
     } else if (e.t === 'ward') {
       where(e, '+' + e.amt + ' ' + e.kind, 'i'); sfx.select(); await wait(220);
     } else if (e.t === 'again') {
