@@ -360,4 +360,4 @@ type Action =
 - **Balance signal**: the bot wins about 3 to 8 of 200 runs at goal scale 3 after the new act table, against 17 before it; the big kinds lost most of their Encore. The user has not reacted to this. The user plays far better than the bot and called the game's difficulty right at goal scale 3.
 - **The last V11 playtest** (round 33, answer 12) has not happened as a separate session; the live play of answers 17 to 31 served as it, and the user named answer 29 the last change before implementation.
 - **An earlier draft**, [next/specification-draft.md](next/specification-draft.md), describes the pre-Loaded redesign and is superseded by this one.
-- **Next steps**: the Foldkit spike, then the engine test-first through its one seam, then the interface. `/to-tickets` can split this specification into issues under `.refinement/core-gameplay/issues/`.
+- **Next steps**: the Foldkit spike, then the engine test-first through its one seam, then the interface. The draft tickets are in [issues/](issues/), numbered 01 to 21 in dependency order.
