@@ -234,7 +234,7 @@ A single-use item kept in a Sleeve and used during an encounter, such as giving 
 _Avoid_: Consumable, Potion, Glyph.
 
 **Shop**:
-A place between encounters where the player spends bouquets on at most six randomized wares: Charms, an Alteration, an act level chosen among three, a Spectacle, and the cycle's Patronage. One ware is the product of the day, at half price. Leaving without buying or refreshing pays 1 bouquet for every 6 held, at most 6.
+A place between encounters where the player spends bouquets on at most six randomized wares: Charms, an Alteration, an act level chosen among three, a Spectacle, and the cycle's Patronage. One ware is the product of the day, at half price. Skipping the shop from the cleared screen, before seeing it, pays 2 bouquets for every full 6 held, at most 12; leaving a shop once seen pays nothing.
 
 **Spectacle**:
 A shop ware applied on purchase rather than kept, such as doubling the player's bouquets.
