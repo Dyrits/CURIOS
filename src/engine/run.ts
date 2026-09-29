@@ -2,7 +2,7 @@
 
 import type { Action } from './actions';
 import { newD6, rollDice } from './dice';
-import { commit, reroll } from './encounter';
+import { commit, fit, reroll } from './encounter';
 import { seededGenerator } from './random';
 import type { Encounter, RunState } from './state';
 import { rejected, type Applied, type Step } from './step';
@@ -60,6 +60,8 @@ function applyDuringEncounter(state: RunState, action: Action): Step {
       return reroll(state, action.dice);
     case 'commit':
       return commit(state);
+    case 'fit':
+      return fit(state, action.toRequest);
     default:
       return unhandled(action);
   }

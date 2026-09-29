@@ -1,6 +1,7 @@
 // The state of a run: everything the rules need to continue it, as immutable data.
 
 import type { Generator } from './random';
+import type { Request } from './request';
 import type { Tuning } from './tuning';
 
 export type DieId = number;
@@ -26,6 +27,10 @@ export interface Encounter {
   readonly turns: number;
   // Rerolls are shared across the encounter's turns.
   readonly rerollsLeft: number;
+  // What the crowd asks of this turn's line-up, if it asks anything.
+  readonly request?: Request;
+  // Whether the player chose Fit this turn, which lasts until the turn is committed.
+  readonly fitted?: boolean;
 }
 
 export type DefeatReason = 'goalMissed';

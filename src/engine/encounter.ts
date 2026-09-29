@@ -2,7 +2,7 @@
 
 import { rollDice } from './dice';
 import type { GameEvent } from './events';
-import { previewLineUp } from './line-up';
+import { previewFit, previewLineUp } from './line-up';
 import type { DieId, RunState } from './state';
 import { rejected, type Applied, type Step } from './step';
 
@@ -23,6 +23,16 @@ export function reroll(state: RunState, dice: readonly DieId[]): Step {
       { type: 'rerollSpent', rerollsLeft },
       { type: 'diceRolled', rolls: roll.rolls },
     ],
+  };
+}
+
+// Switches the turn's line-up as Fit offers, for the rest of the turn.
+export function fit(state: RunState, toRequest: boolean): Step {
+  if (previewFit(state)?.toRequest !== toRequest) return rejected('fitUnavailable');
+  return {
+    kind: 'applied',
+    state: { ...state, encounter: { ...state.encounter, fitted: toRequest } },
+    events: [{ type: 'fitChosen', toRequest }],
   };
 }
 
@@ -57,7 +67,7 @@ export function commit(state: RunState): Applied {
   const roll = rollDice(state.pool, new Set(state.pool.map((die) => die.id)), state.generator);
   return {
     kind: 'applied',
-    state: { ...state, pool: roll.pool, generator: roll.generator, encounter: { ...encounter, turn: turn + 1 } },
+    state: { ...state, pool: roll.pool, generator: roll.generator, encounter: { ...encounter, turn: turn + 1, fitted: false } },
     events: [...cascade, { type: 'turnStarted', turn: turn + 1 }, { type: 'diceRolled', rolls: roll.rolls }],
   };
 }

@@ -11,6 +11,7 @@ export type GameEvent =
   | { readonly type: 'turnStarted'; readonly turn: number }
   | { readonly type: 'diceRolled'; readonly rolls: readonly Roll[] }
   | { readonly type: 'rerollSpent'; readonly rerollsLeft: number }
+  | { readonly type: 'fitChosen'; readonly toRequest: boolean }
   // The cascade of a committed turn: each act, then the Ensemble, then the turn's score.
   | {
       readonly type: 'actScored';
