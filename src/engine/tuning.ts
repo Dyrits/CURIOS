@@ -50,6 +50,10 @@ export interface Tuning {
   readonly acts: Readonly<Record<ActKind, ActValues>>;
   // The Encore an act gains for each preceding consecutive turn it scored.
   readonly streakEncore: number;
+  // The most dice the pool holds.
+  readonly poolLimit: number;
+  // What Momentum pays when there is no die to upgrade or revive.
+  readonly momentumBouquets: number;
 }
 
 // One rule makes the act table: Encore equals the number of dice, and Applause doubles with each die.
@@ -63,6 +67,8 @@ export function defaultTuning(): Tuning {
     bounty: { matinee: 6, soiree: 12, gala: 18, jury: 24, academy: 0 },
     twoOffersChance: 0.35,
     skipShop: { gain: 2, per: 6, cap: 12 },
+    poolLimit: 8,
+    momentumBouquets: 4,
     acts: {
       highDie: act(6, 1),
       pair: act(12, 2),

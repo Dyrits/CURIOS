@@ -3,6 +3,8 @@
 import { rollDice } from './dice';
 import type { GameEvent } from './events';
 import { previewFit, previewLineUp } from './line-up';
+import { momentum } from './momentum';
+import { applied } from './pool';
 import { clearEncounter } from './round';
 import type { DieId, RunState } from './state';
 import { rejected, type Applied, type Step } from './step';
@@ -37,14 +39,14 @@ export function fit(state: RunState, toRequest: boolean): Step {
   };
 }
 
-// Scores the line-up, then ends the run when no die is left, wins the encounter at the goal, loses it after the last turn, or starts the next turn.
+
+// Scores the line-up, then Momentum if every die scored, and carries on to the turn's end once no choice is pending.
 export function commit(state: RunState): Applied {
   const lineUp = previewLineUp(state);
   const score = state.encounter.score + lineUp.score;
-  const { goal, turn, turns } = state.encounter;
   // An act scored again extends its streak by a turn; an act missing from the line-up loses it.
   const streaks = Object.fromEntries(lineUp.acts.map(({ act, streak }) => [act, streak + 1]));
-  const encounter = { ...state.encounter, score, streaks };
+  const scored = { ...state, encounter: { ...state.encounter, score, streaks } };
   const cascade: GameEvent[] = [
     ...lineUp.acts.map(
       ({ act, dice, applause, encore, level, streak }): GameEvent => ({
@@ -62,29 +64,40 @@ export function commit(state: RunState): Applied {
     { type: 'eclatCounted', eclat: lineUp.eclat },
     { type: 'turnScored', score: lineUp.score, encounterScore: score },
   ];
+  const paid = momentum(scored, lineUp);
+  const events = [...cascade, ...paid.events];
+  return paid.state.phase.kind === 'pending' ? applied(paid.state, events) : conclude(paid.state, events);
+}
 
+// Ends a scored turn once its choices are made: ends the run when no die is left, clears the encounter at the goal, loses it after the last turn, or starts the next turn.
+export function conclude(state: RunState, events: readonly GameEvent[]): Applied {
+  const { goal, score, turn, turns } = state.encounter;
   if (state.pool.length === 0) {
-    return {
-      kind: 'applied',
-      state: { ...state, encounter, phase: { kind: 'defeat', reason: 'emptyPool' } },
-      events: [...cascade, { type: 'defeat', reason: 'emptyPool' }],
-    };
+    return applied({ ...state, phase: { kind: 'defeat', reason: 'emptyPool' } }, [
+      ...events,
+      { type: 'defeat', reason: 'emptyPool' },
+    ]);
   }
   if (score >= goal) {
-    const cleared = clearEncounter({ ...state, encounter });
-    return { kind: 'applied', state: cleared.state, events: [...cascade, { type: 'encounterWon', score, goal }, ...cleared.events] };
+    const cleared = clearEncounter(state);
+    return applied(cleared.state, [...events, { type: 'encounterWon', score, goal }, ...cleared.events]);
   }
   if (turn >= turns) {
-    return {
-      kind: 'applied',
-      state: { ...state, encounter, phase: { kind: 'defeat', reason: 'goalMissed' } },
-      events: [...cascade, { type: 'encounterLost', score, goal }, { type: 'defeat', reason: 'goalMissed' }],
-    };
+    return applied({ ...state, phase: { kind: 'defeat', reason: 'goalMissed' } }, [
+      ...events,
+      { type: 'encounterLost', score, goal },
+      { type: 'defeat', reason: 'goalMissed' },
+    ]);
   }
   const roll = rollDice(state.pool, new Set(state.pool.map((die) => die.id)), state.generator);
-  return {
-    kind: 'applied',
-    state: { ...state, pool: roll.pool, generator: roll.generator, encounter: { ...encounter, turn: turn + 1, fitted: false } },
-    events: [...cascade, { type: 'turnStarted', turn: turn + 1 }, { type: 'diceRolled', rolls: roll.rolls }],
-  };
+  return applied(
+    {
+      ...state,
+      pool: roll.pool,
+      generator: roll.generator,
+      phase: { kind: 'encounter' },
+      encounter: { ...state.encounter, turn: turn + 1, fitted: false },
+    },
+    [...events, { type: 'turnStarted', turn: turn + 1 }, { type: 'diceRolled', rolls: roll.rolls }],
+  );
 }

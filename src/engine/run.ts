@@ -1,6 +1,7 @@
 // A run's entry points: starting one from a seed, and applying the player's actions to it.
 
 import type { Action } from './actions';
+import { answer } from './choices';
 import { newD6 } from './dice';
 import { commit, fit, reroll } from './encounter';
 import { seededGenerator } from './random';
@@ -10,11 +11,14 @@ import { rejected, type Applied, type Step } from './step';
 import { defaultTuning, type Tuning } from './tuning';
 
 export function startRun(seed: number, tuning: Tuning = defaultTuning()): Applied {
+  const dice = [1, 2, 3, 4].map(newD6);
   const start: RunState = {
     seed,
     tuning,
     generator: seededGenerator(seed),
-    pool: [1, 2, 3, 4].map(newD6),
+    pool: dice,
+    removed: [],
+    nextDieId: dice.length + 1,
     actLevels: {},
     bouquets: tuning.startingBouquets,
     tricks: [{ id: 'nudge', copies: 1, strain: 0 }, null],
@@ -36,6 +40,8 @@ export function apply(state: RunState, action: Action): Step {
       return applyDuringRoundChoice(state, state.phase, action);
     case 'encounter':
       return applyDuringEncounter(state, action);
+    case 'pending':
+      return action.type === 'answer' ? answer(state, state.phase.choices, action.choice) : rejected('choicePending');
     case 'cleared':
       return applyWhenCleared(state, action);
     case 'victory':
@@ -54,6 +60,7 @@ function applyDuringRoundChoice(state: RunState, phase: { readonly offers: reado
     case 'commit':
     case 'fit':
     case 'skipShop':
+    case 'answer':
       return rejected('outOfPhase');
     default:
       return unhandled(action);
@@ -68,6 +75,7 @@ function applyWhenCleared(state: RunState, action: Action): Step {
     case 'reroll':
     case 'commit':
     case 'fit':
+    case 'answer':
       return rejected('outOfPhase');
     default:
       return unhandled(action);
@@ -84,6 +92,7 @@ function applyDuringEncounter(state: RunState, action: Action): Step {
       return fit(state, action.toRequest);
     case 'chooseEncounter':
     case 'skipShop':
+    case 'answer':
       return rejected('outOfPhase');
     default:
       return unhandled(action);

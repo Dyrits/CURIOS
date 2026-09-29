@@ -6,14 +6,28 @@ import type { ActKind, EncounterKind, Tuning } from './tuning';
 
 export type DieId = number;
 
+// Names a die trait or a face trait; the traits themselves come with the trait catalogue.
+export type TraitId = string;
+
+// One physical face of a die.
 export interface Face {
+  // Between 1 and 12.
   readonly value: number;
+  // Up to two face traits, dormant while the face is inactive.
+  readonly traits: readonly TraitId[];
+  // A face that a downgrade deactivated is kept, inactive, until an upgrade reactivates it.
+  readonly active: boolean;
+  // The die size at which the face joined the die, which decides which upgrades reactivate it.
+  readonly appearedAt: number;
 }
 
 // A Curio: a playable die, with its face set and the face it shows.
 export interface Curio {
   readonly id: DieId;
+  // Every physical face the die has ever had, active or not; the active ones make its size.
   readonly faces: readonly Face[];
+  // Up to two die traits.
+  readonly traits: readonly TraitId[];
   // The index in faces of the face showing.
   readonly showing: number;
 }
@@ -47,8 +61,8 @@ export interface Offer {
   readonly bounty: number;
 }
 
-// Where bouquets came from: a line of a cleared bill, or a gain between encounters.
-export type IncomeSource = 'bounty' | 'skipShop';
+// Where bouquets came from: a line of a cleared bill, or a gain outside one, during a turn or between encounters.
+export type IncomeSource = 'bounty' | 'momentum' | 'skipShop';
 
 export interface BillLine {
   readonly source: IncomeSource;
@@ -85,12 +99,26 @@ export interface CharmStack {
   readonly copies: number;
 }
 
+// What a die reward gives, held by the choice that asks which die makes room for it.
+export type DieReward =
+  | { readonly kind: 'newDie'; readonly size: number }
+  | { readonly kind: 'revival'; readonly die: DieId };
+
+// A question the player must answer before anything else; each kind of choice has its own type and its own answers.
+export type PendingChoice =
+  // Every die scored: upgrade a die, or revive a removed die, whichever is possible.
+  | { readonly type: 'momentum'; readonly canUpgrade: boolean; readonly canRevive: boolean }
+  // A die reward with a full pool: discard a die for it, or decline.
+  | { readonly type: 'fullPool'; readonly reward: DieReward };
+
 // Where the run stands, which decides the actions it accepts.
 export type Phase =
   // The round's encounters are on offer, and the player picks one.
   | { readonly kind: 'roundChoice'; readonly offers: readonly Offer[] }
   // A turn of the encounter is under way: the dice show, and the player may reroll or commit.
   | { readonly kind: 'encounter' }
+  // The player must answer the first choice, and only its answers are legal.
+  | { readonly kind: 'pending'; readonly choices: readonly PendingChoice[] }
   // The encounter's goal was reached and its choices are made; its bill is paid.
   | { readonly kind: 'cleared'; readonly bill: Bill }
   // The run is over: the Academy of round 18 was cleared.
@@ -114,6 +142,10 @@ export interface RunState {
   // The current round, counted from 1 to 18.
   readonly round: number;
   readonly cycle: Cycle;
+  // Dice a Heckle destroyed below D4, waiting for a revival; the latest removed is revived first.
+  readonly removed: readonly Curio[];
+  // The id the next new die takes, so that no die of the run shares an id with another.
+  readonly nextDieId: DieId;
   readonly phase: Phase;
   // The encounter being played, or the last one played while between encounters.
   readonly encounter: Encounter;

@@ -2,7 +2,7 @@
 
 import type { Roll } from './dice';
 import type { ActDie } from './line-up';
-import type { DefeatReason, IncomeSource, Offer } from './state';
+import type { DefeatReason, DieId, IncomeSource, Offer } from './state';
 import type { ActKind } from './tuning';
 
 export type GameEvent =
@@ -28,6 +28,16 @@ export type GameEvent =
   | { readonly type: 'ensembleCounted'; readonly ensemble: number }
   | { readonly type: 'eclatCounted'; readonly eclat: number }
   | { readonly type: 'turnScored'; readonly score: number; readonly encounterScore: number }
+  // Every die scored in the line-up.
+  | { readonly type: 'momentumTriggered' }
+  // Sizes are the die's number of active faces, before and after.
+  | { readonly type: 'dieUpgraded'; readonly die: DieId; readonly from: number; readonly to: number }
+  | { readonly type: 'dieDecayed'; readonly die: DieId; readonly from: number; readonly to: number }
+  | { readonly type: 'dieRemoved'; readonly die: DieId }
+  | { readonly type: 'dieRevived'; readonly die: DieId }
+  | { readonly type: 'dieGained'; readonly die: DieId; readonly size: number }
+  | { readonly type: 'dieDiscarded'; readonly die: DieId }
+  | { readonly type: 'rewardDeclined' }
   | { readonly type: 'encounterWon'; readonly score: number; readonly goal: number }
   | { readonly type: 'bouquetsGained'; readonly source: IncomeSource; readonly bouquets: number }
   | { readonly type: 'encounterLost'; readonly score: number; readonly goal: number }

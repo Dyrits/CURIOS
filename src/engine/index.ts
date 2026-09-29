@@ -4,7 +4,7 @@ export { apply, startRun } from './run';
 export { previewFit, previewLineUp } from './line-up';
 export type { ActDie, Fit, ScoredAct, ScoredLineUp } from './line-up';
 export type { Request, RequestPart, RequestType } from './request';
-export type { Action, Rejection } from './actions';
+export type { Action, PendingAnswer, Rejection } from './actions';
 export type { Roll } from './dice';
 export type { GameEvent } from './events';
 export type { Generator } from './random';
@@ -16,12 +16,15 @@ export type {
   Cycle,
   DefeatReason,
   DieId,
+  DieReward,
   Encounter,
   Face,
   IncomeSource,
   Offer,
+  PendingChoice,
   Phase,
   RunState,
+  TraitId,
   TrickStack,
 } from './state';
 export type { Applied, Rejected, Step } from './step';

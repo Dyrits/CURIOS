@@ -121,7 +121,7 @@ describe('choosing an encounter', () => {
 
   it('starts a fresh encounter: score, turn and rerolls begin again', () => {
     const played = anEncounter({ showing: [5, 5, 5, 5], turn: 2, rerollsLeft: 1, goal: 100 });
-    const cleared = applied(apply(played, commit)).state;
+    const cleared = aClearedEncounter(played);
     expect(cleared.encounter.score).toBeGreaterThan(0);
 
     const nextRound = applied(apply(cleared, skipShop)).state;
@@ -151,7 +151,8 @@ describe('choosing an encounter', () => {
 
 describe('clearing an encounter', () => {
   it('pays the bounty and shows a cleared bill itemising it', () => {
-    const state = anEncounter({ showing: [5, 5, 5, 5], goal: 100 });
+    // The 1 left out of the Four of a kind keeps Momentum away.
+    const state = anEncounter({ showing: [5, 5, 5, 5, 1], goal: 100 });
     const bounty = state.encounter.bounty;
 
     const { state: cleared, events } = applied(apply(state, commit));
@@ -172,9 +173,26 @@ describe('clearing an encounter', () => {
   });
 
   it('goes straight from the winning commit to the cleared bill when no choice is left', () => {
-    const state = anEncounter({ showing: [5, 5, 5, 5], goal: 100 });
+    const state = anEncounter({ showing: [5, 5, 5, 5, 1], goal: 100 });
 
     expect(applied(apply(state, commit)).state.phase.kind).toBe('cleared');
+  });
+
+  it('holds the bill back until the choices the winning turn left are made', () => {
+    // Every die scores, so Momentum asks for an upgrade before the encounter is cleared.
+    const state = anEncounter({ showing: [5, 5, 5, 5], goal: 100 });
+    const bounty = state.encounter.bounty;
+
+    const won = applied(apply(state, commit));
+
+    expect(won.state.phase.kind).toBe('pending');
+    expect(won.state.bouquets).toBe(6);
+    expect(won.events.map((event) => event.type)).not.toContain('encounterWon');
+
+    const answered = applied(apply(won.state, { type: 'answer', choice: { kind: 'momentum', upgrade: 1 } }));
+
+    expect(answered.state.phase).toEqual({ kind: 'cleared', bill: { lines: [{ source: 'bounty', bouquets: bounty }], total: bounty } });
+    expect(answered.events.map((event) => event.type)).toEqual(['dieUpgraded', 'encounterWon', 'bouquetsGained']);
   });
 });
 
@@ -244,7 +262,9 @@ describe('the end of a run', () => {
   it('does not come while at least one die remains', () => {
     const state = anEncounter({ showing: [4], goal: 100_000 });
 
-    const next = applied(apply(state, commit)).state;
+    // The lone die scores, so Momentum asks for its upgrade first.
+    const scored = applied(apply(state, commit)).state;
+    const next = applied(apply(scored, { type: 'answer', choice: { kind: 'momentum', upgrade: 1 } })).state;
 
     expect(next.phase.kind).toBe('encounter');
     expect(next.encounter.turn).toBe(2);
@@ -269,6 +289,7 @@ function actionsOfEveryType(state: RunState): Action[] {
     { type: 'reroll', dice: state.pool.slice(0, 1).map((die) => die.id) },
     commit,
     skipShop,
+    { type: 'answer', choice: { kind: 'fullPool', decline: true } },
   ];
 }
 

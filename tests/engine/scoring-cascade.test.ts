@@ -9,14 +9,14 @@ import {
   type GameEvent,
   type RunState,
 } from '../../src/engine';
+import { newDie } from '../../src/engine/dice';
 import { anEncounter, applied } from './fixture';
 
 const commit = { type: 'commit' } as const;
 
 // A die of the given size showing the given value, its faces running from 1 up to its size.
 function dieShowing(id: number, sizeOfDie: 4 | 6 | 8 | 10 | 12, value: number): Curio {
-  const faces = Array.from({ length: sizeOfDie }, (_, index) => ({ value: index + 1 }));
-  return { id, faces, showing: value - 1 };
+  return { ...newDie(id, sizeOfDie), showing: value - 1 };
 }
 
 // The encounter's pool replaced by these dice, given as [size, showing value].
@@ -183,8 +183,8 @@ describe('an act’s streak', () => {
   });
 
   it('counts an act once a turn even when it scores twice', () => {
-    // Two Pairs on turn 1 and again on turn 2: each Pair earns the same one streak step.
-    const state = anEncounter({ showing: [2, 5, 2, 5], rolls: [2, 5, 2, 5], goal: 100_000 });
+    // Two Pairs on turn 1 and again on turn 2: each Pair earns the same one streak step, and the 1 left out keeps Momentum away.
+    const state = anEncounter({ showing: [2, 5, 2, 5, 1], rolls: [2, 5, 2, 5, 1], goal: 100_000 });
 
     const turn1 = applied(apply(state, commit));
     const turn2 = applied(apply(turn1.state, commit));
