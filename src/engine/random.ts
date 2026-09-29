@@ -48,3 +48,9 @@ export function rollFace(
   const next = nextFraction(data);
   return { face: Math.floor(next.fraction * faceValues.length), generator: wrap(next.data) };
 }
+
+// Draws a fraction in [0, 1) for the engine's own choices, such as which encounters a round offers.
+export function drawFraction(generator: Generator): { fraction: number; generator: Generator } {
+  const next = nextFraction(unwrap(generator));
+  return { fraction: next.fraction, generator: wrap(next.data) };
+}

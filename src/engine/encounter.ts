@@ -3,6 +3,7 @@
 import { rollDice } from './dice';
 import type { GameEvent } from './events';
 import { previewLineUp } from './line-up';
+import { clearEncounter } from './round';
 import type { DieId, RunState } from './state';
 import { rejected, type Applied, type Step } from './step';
 
@@ -26,7 +27,7 @@ export function reroll(state: RunState, dice: readonly DieId[]): Step {
   };
 }
 
-// Scores the line-up, then wins the encounter at the goal, loses it after the last turn, or starts the next turn.
+// Scores the line-up, then ends the run when no die is left, wins the encounter at the goal, loses it after the last turn, or starts the next turn.
 export function commit(state: RunState): Applied {
   const lineUp = previewLineUp(state);
   const score = state.encounter.score + lineUp.score;
@@ -40,12 +41,16 @@ export function commit(state: RunState): Applied {
     { type: 'turnScored', score: lineUp.score, encounterScore: score },
   ];
 
-  if (score >= goal) {
+  if (state.pool.length === 0) {
     return {
       kind: 'applied',
-      state: { ...state, encounter, phase: { kind: 'cleared' } },
-      events: [...cascade, { type: 'encounterWon', score, goal }],
+      state: { ...state, encounter, phase: { kind: 'defeat', reason: 'emptyPool' } },
+      events: [...cascade, { type: 'defeat', reason: 'emptyPool' }],
     };
+  }
+  if (score >= goal) {
+    const cleared = clearEncounter({ ...state, encounter });
+    return { kind: 'applied', state: cleared.state, events: [...cascade, { type: 'encounterWon', score, goal }, ...cleared.events] };
   }
   if (turn >= turns) {
     return {

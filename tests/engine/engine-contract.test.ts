@@ -2,11 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apply, previewLineUp, startRun, type Action, type Applied, type RunState } from '../../src/engine';
 import { anEncounter, applied } from './fixture';
 
-// Plays a whole encounter from a seed: each turn rerolls, while rerolls remain, the dice outside the line-up, then commits.
+// Plays a whole encounter from a seed, choosing the round's first offer: each turn rerolls, while rerolls remain, the dice outside the line-up, then commits.
 function playEncounter(seed: number): { actions: Action[]; steps: Applied[] } {
-  const steps: Applied[] = [startRun(seed)];
-  const actions: Action[] = [];
-  let state: RunState = steps[0]!.state;
+  const started = startRun(seed);
+  const choose: Action = { type: 'chooseEncounter', index: 0 };
+  const entered = applied(apply(started.state, choose));
+  const steps: Applied[] = [started, entered];
+  const actions: Action[] = [choose];
+  let state: RunState = entered.state;
   while (state.phase.kind === 'encounter') {
     const scoring = new Set(previewLineUp(state).acts.flatMap((act) => act.dice.map((die) => die.die)));
     const idle = state.pool.filter((die) => !scoring.has(die.id)).map((die) => die.id);
