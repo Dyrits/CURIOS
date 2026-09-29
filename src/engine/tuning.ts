@@ -35,6 +35,10 @@ export interface Tuning {
   readonly rerolls: number;
   readonly goal: GoalTuning;
   readonly acts: Readonly<Record<ActKind, ActValues>>;
+  // The most dice the pool holds.
+  readonly poolLimit: number;
+  // What Momentum pays when there is no die to upgrade or revive.
+  readonly momentumBouquets: number;
 }
 
 // One rule makes the act table: Encore equals the number of dice, and Applause doubles with each die.
@@ -44,6 +48,8 @@ export function defaultTuning(): Tuning {
   return {
     turns: 6,
     rerolls: 6,
+    poolLimit: 8,
+    momentumBouquets: 4,
     acts: {
       highDie: act(6, 1),
       pair: act(12, 2),

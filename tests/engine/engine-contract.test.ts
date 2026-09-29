@@ -2,18 +2,32 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apply, previewLineUp, startRun, type Action, type Applied, type RunState } from '../../src/engine';
 import { anEncounter, applied } from './fixture';
 
+// Answers the pending choice the simple way: upgrade the first die that can grow, else revive, else decline.
+function answerTo(state: RunState): Action {
+  const choice = state.phase.kind === 'pending' ? state.phase.choices[0] : undefined;
+  if (choice?.type === 'momentum') {
+    const growing = state.pool.find((die) => die.faces.filter((face) => face.active).length < 12);
+    return growing === undefined
+      ? { type: 'answer', choice: { kind: 'momentum', revive: true } }
+      : { type: 'answer', choice: { kind: 'momentum', upgrade: growing.id } };
+  }
+  return { type: 'answer', choice: { kind: 'fullPool', decline: true } };
+}
+
 // Plays a whole encounter from a seed: each turn rerolls, while rerolls remain, the dice outside the line-up, then commits.
 function playEncounter(seed: number): { actions: Action[]; steps: Applied[] } {
   const steps: Applied[] = [startRun(seed)];
   const actions: Action[] = [];
   let state: RunState = steps[0]!.state;
-  while (state.phase.kind === 'encounter') {
+  while (state.phase.kind === 'encounter' || state.phase.kind === 'pending') {
     const scoring = new Set(previewLineUp(state).acts.flatMap((act) => act.dice.map((die) => die.die)));
     const idle = state.pool.filter((die) => !scoring.has(die.id)).map((die) => die.id);
     const action: Action =
-      idle.length > 0 && state.encounter.rerollsLeft > 0 && actions.at(-1)?.type !== 'reroll'
-        ? { type: 'reroll', dice: idle }
-        : { type: 'commit' };
+      state.phase.kind === 'pending'
+        ? answerTo(state)
+        : idle.length > 0 && state.encounter.rerollsLeft > 0 && actions.at(-1)?.type !== 'reroll'
+          ? { type: 'reroll', dice: idle }
+          : { type: 'commit' };
     const step = applied(apply(state, action));
     actions.push(action);
     steps.push(step);

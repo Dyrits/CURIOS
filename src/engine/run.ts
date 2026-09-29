@@ -1,6 +1,7 @@
 // A run's entry points: starting one from a seed, and applying the player's actions to it.
 
 import type { Action } from './actions';
+import { answer } from './choices';
 import { newD6, rollDice } from './dice';
 import { commit, reroll } from './encounter';
 import { seededGenerator } from './random';
@@ -31,7 +32,17 @@ export function startRun(seed: number, tuning: Tuning = defaultTuning()): Applie
   const roll = rollDice(dice, new Set(dice.map((die) => die.id)), seededGenerator(seed));
   return {
     kind: 'applied',
-    state: { seed, tuning, generator: roll.generator, pool: roll.pool, phase: { kind: 'encounter' }, encounter },
+    state: {
+      seed,
+      tuning,
+      generator: roll.generator,
+      pool: roll.pool,
+      removed: [],
+      nextDieId: dice.length + 1,
+      bouquets: 0,
+      phase: { kind: 'encounter' },
+      encounter,
+    },
     events: [
       { type: 'runStarted', seed },
       { type: 'encounterStarted', goal: encounter.goal, turns: encounter.turns, rerolls: encounter.rerollsLeft },
@@ -46,6 +57,10 @@ export function apply(state: RunState, action: Action): Step {
   switch (state.phase.kind) {
     case 'encounter':
       return applyDuringEncounter(state, action);
+    case 'pending':
+      return action.type === 'answer'
+        ? answer(state, state.phase.choices, action.choice)
+        : rejected('choicePending');
     case 'cleared':
     case 'defeat':
       return rejected('outOfPhase');
@@ -60,6 +75,8 @@ function applyDuringEncounter(state: RunState, action: Action): Step {
       return reroll(state, action.dice);
     case 'commit':
       return commit(state);
+    case 'answer':
+      return rejected('outOfPhase');
     default:
       return unhandled(action);
   }
