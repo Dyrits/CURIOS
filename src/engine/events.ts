@@ -11,15 +11,20 @@ export type GameEvent =
   | { readonly type: 'turnStarted'; readonly turn: number }
   | { readonly type: 'diceRolled'; readonly rolls: readonly Roll[] }
   | { readonly type: 'rerollSpent'; readonly rerollsLeft: number }
-  // The cascade of a committed turn: each act, then the Ensemble, then the turn's score.
+  // The cascade of a committed turn: each act, the Lead act, the Ensemble, the Éclat, then the turn's score.
   | {
       readonly type: 'actScored';
       readonly act: ActKind;
       readonly dice: readonly ActDie[];
       readonly applause: number;
       readonly encore: number;
+      readonly level: number;
+      readonly streak: number;
     }
+  // The position among the acts told before it of the Lead act.
+  | { readonly type: 'leadActFound'; readonly lead: number }
   | { readonly type: 'ensembleCounted'; readonly ensemble: number }
+  | { readonly type: 'eclatCounted'; readonly eclat: number }
   | { readonly type: 'turnScored'; readonly score: number; readonly encounterScore: number }
   | { readonly type: 'encounterWon'; readonly score: number; readonly goal: number }
   | { readonly type: 'encounterLost'; readonly score: number; readonly goal: number }

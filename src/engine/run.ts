@@ -22,6 +22,7 @@ function firstEncounter(tuning: Tuning): Encounter {
     turn: 1,
     turns: tuning.turns,
     rerollsLeft: tuning.rerolls,
+    streaks: {},
   };
 }
 
@@ -31,7 +32,7 @@ export function startRun(seed: number, tuning: Tuning = defaultTuning()): Applie
   const roll = rollDice(dice, new Set(dice.map((die) => die.id)), seededGenerator(seed));
   return {
     kind: 'applied',
-    state: { seed, tuning, generator: roll.generator, pool: roll.pool, phase: { kind: 'encounter' }, encounter },
+    state: { seed, tuning, generator: roll.generator, pool: roll.pool, actLevels: {}, phase: { kind: 'encounter' }, encounter },
     events: [
       { type: 'runStarted', seed },
       { type: 'encounterStarted', goal: encounter.goal, turns: encounter.turns, rerolls: encounter.rerollsLeft },

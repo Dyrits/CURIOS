@@ -35,6 +35,8 @@ export interface Tuning {
   readonly rerolls: number;
   readonly goal: GoalTuning;
   readonly acts: Readonly<Record<ActKind, ActValues>>;
+  // The Encore an act gains for each preceding consecutive turn it scored.
+  readonly streakEncore: number;
 }
 
 // One rule makes the act table: Encore equals the number of dice, and Applause doubles with each die.
@@ -59,6 +61,7 @@ export function defaultTuning(): Tuning {
       straightOf7: act(288, 7),
       straightOf8: act(576, 8),
     },
+    streakEncore: 2,
     goal: {
       ante: [200, 550, 1400, 3500, 7500, 14000, 24000, 36000],
       scale: 3,

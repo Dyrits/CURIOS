@@ -31,12 +31,24 @@ export function commit(state: RunState): Applied {
   const lineUp = previewLineUp(state);
   const score = state.encounter.score + lineUp.score;
   const { goal, turn, turns } = state.encounter;
-  const encounter = { ...state.encounter, score };
+  // An act scored again extends its streak by a turn; an act missing from the line-up loses it.
+  const streaks = Object.fromEntries(lineUp.acts.map(({ act, streak }) => [act, streak + 1]));
+  const encounter = { ...state.encounter, score, streaks };
   const cascade: GameEvent[] = [
     ...lineUp.acts.map(
-      ({ act, dice, applause, encore }): GameEvent => ({ type: 'actScored', act, dice, applause, encore }),
+      ({ act, dice, applause, encore, level, streak }): GameEvent => ({
+        type: 'actScored',
+        act,
+        dice,
+        applause,
+        encore,
+        level,
+        streak,
+      }),
     ),
+    ...(lineUp.lead === undefined ? [] : [{ type: 'leadActFound', lead: lineUp.lead } as const]),
     { type: 'ensembleCounted', ensemble: lineUp.ensemble },
+    { type: 'eclatCounted', eclat: lineUp.eclat },
     { type: 'turnScored', score: lineUp.score, encounterScore: score },
   ];
 

@@ -1,7 +1,7 @@
 // The state of a run: everything the rules need to continue it, as immutable data.
 
 import type { Generator } from './random';
-import type { Tuning } from './tuning';
+import type { ActKind, Tuning } from './tuning';
 
 export type DieId = number;
 
@@ -26,6 +26,8 @@ export interface Encounter {
   readonly turns: number;
   // Rerolls are shared across the encounter's turns.
   readonly rerollsLeft: number;
+  // For each act scored on the preceding turn, the consecutive turns it has scored so far; an act missing from it has no streak.
+  readonly streaks: Readonly<Partial<Record<ActKind, number>>>;
 }
 
 export type DefeatReason = 'goalMissed';
@@ -44,6 +46,8 @@ export interface RunState {
   readonly tuning: Tuning;
   readonly generator: Generator;
   readonly pool: readonly Curio[];
+  // The level each act has reached over the run; an act missing from it is at level 1.
+  readonly actLevels: Readonly<Partial<Record<ActKind, number>>>;
   readonly phase: Phase;
   readonly encounter: Encounter;
 }

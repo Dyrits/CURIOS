@@ -1,8 +1,9 @@
 // The line-up: the acts a turn scores, found automatically from the showing values, and its score.
 
-import { power, showingValue } from './dice';
+import { showingValue } from './dice';
+import { scoreLineUp } from './scoring';
 import type { Curio, DieId, RunState } from './state';
-import type { ActKind, Tuning } from './tuning';
+import type { ActKind } from './tuning';
 
 // A die taking part in an act, with the value it counts as.
 export interface ActDie {
@@ -15,17 +16,24 @@ export interface ScoredAct {
   readonly dice: readonly ActDie[];
   readonly applause: number;
   readonly encore: number;
+  readonly level: number;
+  // The preceding consecutive turns the act scored, each adding to its Encore.
+  readonly streak: number;
 }
 
 export interface ScoredLineUp {
   // Highest Applause × Encore first.
   readonly acts: readonly ScoredAct[];
+  // The position in acts of the Lead act, which receives the hand-wide bonuses; there is none without acts.
+  readonly lead: number | undefined;
   // The number of acts, multiplying the score.
   readonly ensemble: number;
+  // Starts at 1 and multiplies the score once Charms change it.
+  readonly eclat: number;
   readonly score: number;
 }
 
-interface Act {
+export interface Act {
   readonly act: ActKind;
   readonly dice: readonly Curio[];
 }
@@ -64,25 +72,7 @@ function findActs(pool: readonly Curio[]): Act[] {
   return acts;
 }
 
-function scoreAct(tuning: Tuning, { act, dice }: Act): ScoredAct {
-  const base = tuning.acts[act];
-  const faces = dice.reduce((sum, die) => sum + showingValue(die) * power(die), 0);
-  return {
-    act,
-    dice: dice.map((die) => ({ die: die.id, value: showingValue(die) })),
-    applause: base.applause + faces,
-    encore: base.encore,
-  };
-}
-
-const worth = (act: ScoredAct): number => act.applause * act.encore;
-
 // The line-up the showing dice would score if the turn were committed now.
 export function previewLineUp(state: RunState): ScoredLineUp {
-  const acts = findActs(state.pool)
-    .map((act) => scoreAct(state.tuning, act))
-    .sort((a, b) => worth(b) - worth(a));
-  const ensemble = acts.length;
-  const score = acts.reduce((sum, act) => sum + worth(act), 0) * ensemble;
-  return { acts, ensemble, score };
+  return scoreLineUp(state, findActs(state.pool));
 }

@@ -20,7 +20,8 @@ describe('committing a turn', () => {
 
     const { events } = applied(apply(state, commit));
 
-    expect(events.slice(0, 4)).toEqual([
+    const told = events.filter((event) => ['actScored', 'ensembleCounted', 'turnScored'].includes(event.type));
+    expect(told).toEqual([
       {
         type: 'actScored',
         act: 'pair',
@@ -30,8 +31,18 @@ describe('committing a turn', () => {
         ],
         applause: 18,
         encore: 2,
+        level: 1,
+        streak: 0,
       },
-      { type: 'actScored', act: 'highDie', dice: [{ die: second, value: 6 }], applause: 12, encore: 1 },
+      {
+        type: 'actScored',
+        act: 'highDie',
+        dice: [{ die: second, value: 6 }],
+        applause: 12,
+        encore: 1,
+        level: 1,
+        streak: 0,
+      },
       { type: 'ensembleCounted', ensemble: 2 },
       { type: 'turnScored', score: 96, encounterScore: 196 },
     ]);
