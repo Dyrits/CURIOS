@@ -2,7 +2,7 @@
 
 import type { Generator } from './random';
 import type { Request } from './request';
-import type { ActKind, Tuning } from './tuning';
+import type { ActKind, EncounterKind, Tuning } from './tuning';
 
 export type DieId = number;
 
@@ -20,7 +20,10 @@ export interface Curio {
 
 // A performance of several turns before a crowd, played toward a goal.
 export interface Encounter {
+  readonly kind: EncounterKind;
   readonly goal: number;
+  // The bouquets clearing it pays, fixed when it was offered.
+  readonly bounty: number;
   readonly score: number;
   // The current turn, counted from 1.
   readonly turn: number;
@@ -35,14 +38,63 @@ export interface Encounter {
   readonly fitted?: boolean;
 }
 
-export type DefeatReason = 'goalMissed';
+export type DefeatReason = 'goalMissed' | 'emptyPool';
+
+// An encounter a round offers, with what the player sees before choosing it.
+export interface Offer {
+  readonly kind: EncounterKind;
+  readonly goal: number;
+  readonly bounty: number;
+}
+
+// Where bouquets came from: a line of a cleared bill, or a gain between encounters.
+export type IncomeSource = 'bounty' | 'skipShop';
+
+export interface BillLine {
+  readonly source: IncomeSource;
+  readonly bouquets: number;
+}
+
+// A cleared encounter's itemised income, final once every choice the encounter left is made.
+export interface Bill {
+  readonly lines: readonly BillLine[];
+  readonly total: number;
+}
+
+// The cycle the current round belongs to; its Jury is known from the cycle's first round.
+export interface Cycle {
+  // 1, 2 or 3.
+  readonly number: number;
+  // The round that closes the cycle: 6, 12 or 18.
+  readonly juryRound: number;
+  // The final cycle closes on the Academy.
+  readonly jury: 'jury' | 'academy';
+}
+
+// A Trick held in a Trick slot; copies of one Trick stack in a slot.
+export interface TrickStack {
+  readonly id: 'nudge';
+  readonly copies: number;
+  // The Trick's run-long usage level: a use costs nothing at 0 and 2^Strain bouquets otherwise.
+  readonly strain: number;
+}
+
+// A Charm stack occupies one of the Charm slots; the Charm framework gives it its rules.
+export interface CharmStack {
+  readonly id: string;
+  readonly copies: number;
+}
 
 // Where the run stands, which decides the actions it accepts.
 export type Phase =
+  // The round's encounters are on offer, and the player picks one.
+  | { readonly kind: 'roundChoice'; readonly offers: readonly Offer[] }
   // A turn of the encounter is under way: the dice show, and the player may reroll or commit.
   | { readonly kind: 'encounter' }
-  // The encounter's goal was reached.
-  | { readonly kind: 'cleared' }
+  // The encounter's goal was reached and its choices are made; its bill is paid.
+  | { readonly kind: 'cleared'; readonly bill: Bill }
+  // The run is over: the Academy of round 18 was cleared.
+  | { readonly kind: 'victory' }
   // The run is over.
   | { readonly kind: 'defeat'; readonly reason: DefeatReason };
 
@@ -53,6 +105,16 @@ export interface RunState {
   readonly pool: readonly Curio[];
   // The level each act has reached over the run; an act missing from it is at level 1.
   readonly actLevels: Readonly<Partial<Record<ActKind, number>>>;
+  readonly bouquets: number;
+  // Two Trick slots, each empty or holding a stack.
+  readonly tricks: readonly [TrickStack | null, TrickStack | null];
+  readonly charms: readonly CharmStack[];
+  // Two Sleeves, left and right, each empty or holding an Alteration.
+  readonly sleeves: readonly [string | null, string | null];
+  // The current round, counted from 1 to 18.
+  readonly round: number;
+  readonly cycle: Cycle;
   readonly phase: Phase;
+  // The encounter being played, or the last one played while between encounters.
   readonly encounter: Encounter;
 }

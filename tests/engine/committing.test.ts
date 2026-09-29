@@ -66,14 +66,14 @@ describe('the end of an encounter', () => {
 
     const next = applied(apply(state, commit));
 
-    expect(next.state.phase).toEqual({ kind: 'cleared' });
-    expect(next.events.at(-1)).toEqual({ type: 'encounterWon', score: 372, goal: 372 });
+    expect(next.state.phase.kind).toBe('cleared');
+    expect(next.events).toContainEqual({ type: 'encounterWon', score: 372, goal: 372 });
   });
 
   it('is won when the goal is reached on the last turn', () => {
     const state = anEncounter({ showing: [5, 5, 5, 5], goal: 200, turn: 6 });
 
-    expect(applied(apply(state, commit)).state.phase).toEqual({ kind: 'cleared' });
+    expect(applied(apply(state, commit)).state.phase.kind).toBe('cleared');
   });
 
   it('is not lost while turns remain', () => {

@@ -24,15 +24,28 @@ export interface ActValues {
 }
 
 export interface GoalTuning {
-  // The goal curve's anchor points, one every 17/7 rounds, before the kind multiplier and the goal scale.
+  // The goal curve's anchor points, spread evenly over the run's 18 rounds, before the kind multiplier and the goal scale.
   readonly ante: readonly number[];
   readonly scale: number;
   readonly kindMultiplier: Readonly<Record<EncounterKind, number>>;
 }
 
+// Skipping the shop from the cleared screen pays `gain` bouquets for every full `per` held, at most `cap`.
+export interface SkipShopTuning {
+  readonly gain: number;
+  readonly per: number;
+  readonly cap: number;
+}
+
 export interface Tuning {
   readonly turns: number;
   readonly rerolls: number;
+  readonly startingBouquets: number;
+  // The bouquets clearing an encounter of each kind pays.
+  readonly bounty: Readonly<Record<EncounterKind, number>>;
+  // The chance that a regular round offers two of its three encounters instead of all three.
+  readonly twoOffersChance: number;
+  readonly skipShop: SkipShopTuning;
   readonly goal: GoalTuning;
   readonly acts: Readonly<Record<ActKind, ActValues>>;
   // The Encore an act gains for each preceding consecutive turn it scored.
@@ -46,6 +59,10 @@ export function defaultTuning(): Tuning {
   return {
     turns: 6,
     rerolls: 6,
+    startingBouquets: 6,
+    bounty: { matinee: 6, soiree: 12, gala: 18, jury: 24, academy: 0 },
+    twoOffersChance: 0.35,
+    skipShop: { gain: 2, per: 6, cap: 12 },
     acts: {
       highDie: act(6, 1),
       pair: act(12, 2),

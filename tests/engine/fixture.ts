@@ -1,7 +1,7 @@
 // Test-only helpers: the fixture builder that sets up a state with forced dice, and readers of the state.
 // None of this is part of the engine's public interface.
 
-import { startRun, type Action, type Applied, type RunState, type Step, type Tuning } from '../../src/engine';
+import { apply, startRun, type Action, type Applied, type RunState, type Step, type Tuning } from '../../src/engine';
 import { withForcedValues } from '../../src/engine/random';
 
 export interface EncounterFixture {
@@ -19,7 +19,7 @@ export interface EncounterFixture {
 
 // A run in the middle of an encounter, with its dice forced to the given values.
 export function anEncounter(fixture: EncounterFixture = {}): RunState {
-  const { state } = startRun(fixture.seed ?? 1, fixture.tuning);
+  const { state } = enteringAnEncounter(startRun(fixture.seed ?? 1, fixture.tuning).state);
   const pool = (fixture.showing ?? showingValues(state)).map((value, index) => {
     const id = index + 1;
     const faces = [1, 2, 3, 4, 5, 6].map((faceValue) => ({ value: faceValue }));
@@ -69,4 +69,27 @@ export function rerollDiceAt(state: RunState, ...positions: number[]): Action & 
       return die.id;
     }),
   };
+}
+
+// The round's Matinée when it is on offer, otherwise its first encounter, chosen and started.
+export function enteringAnEncounter(state: RunState): Applied {
+  if (state.phase.kind !== 'roundChoice') throw new Error('The run is not at a round choice.');
+  const matinee = state.phase.offers.findIndex((offer) => offer.kind === 'matinee');
+  return applied(apply(state, { type: 'chooseEncounter', index: Math.max(0, matinee) }));
+}
+
+// The cleared screen after winning the encounter the state is in, whatever its goal.
+export function aClearedEncounter(state: RunState): RunState {
+  const next = applied(apply({ ...state, encounter: { ...state.encounter, goal: 1 } }, { type: 'commit' })).state;
+  if (next.phase.kind !== 'cleared') throw new Error(`Expected a cleared encounter, found ${next.phase.kind}.`);
+  return next;
+}
+
+// A run at the choice of round `round`, reached by winning every earlier round's first offer and skipping each shop.
+export function aRunAtRound(round: number, seed = 1): RunState {
+  let state = startRun(seed).state;
+  while (state.round < round) {
+    state = applied(apply(aClearedEncounter(enteringAnEncounter(state).state), { type: 'skipShop' })).state;
+  }
+  return state;
 }
