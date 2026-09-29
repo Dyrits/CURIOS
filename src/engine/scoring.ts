@@ -1,7 +1,9 @@
 // Scoring a line-up: each act's Applause and Encore, the Lead act, the Ensemble and the Éclat, and the score they make.
 
 import { power, showingValue } from './dice';
-import type { Act, ScoredAct, ScoredLineUp } from './line-up';
+import type { ScoredAct, ScoredLineUp } from './line-up';
+import type { Act } from './line-up-search';
+import { lineUpName } from './naming';
 import type { RunState } from './state';
 
 // An act's Applause is its base times its level plus each die's face × power; its Encore is its base times its level plus a step per preceding turn it scored.
@@ -38,5 +40,5 @@ export function scoreLineUp(state: RunState, acts: readonly Act[]): ScoredLineUp
   const ensemble = scored.length;
   const eclat = 1;
   const score = Math.floor(scored.reduce((sum, act) => sum + worth(act), 0) * ensemble * eclat);
-  return { acts: scored, lead: leadOf(scored), ensemble, eclat, score };
+  return { name: lineUpName(scored.map((act) => act.act)), acts: scored, lead: leadOf(scored), ensemble, eclat, score };
 }

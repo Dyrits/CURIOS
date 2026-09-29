@@ -1,6 +1,7 @@
 // The state of a run: everything the rules need to continue it, as immutable data.
 
 import type { Generator } from './random';
+import type { Request } from './request';
 import type { ActKind, Tuning } from './tuning';
 
 export type DieId = number;
@@ -28,6 +29,10 @@ export interface Encounter {
   readonly rerollsLeft: number;
   // For each act scored on the preceding turn, the consecutive turns it has scored so far; an act missing from it has no streak.
   readonly streaks: Readonly<Partial<Record<ActKind, number>>>;
+  // What the crowd asks of this turn's line-up, if it asks anything.
+  readonly request?: Request;
+  // Whether the player chose Fit this turn, which lasts until the turn is committed.
+  readonly fitted?: boolean;
 }
 
 export type DefeatReason = 'goalMissed';

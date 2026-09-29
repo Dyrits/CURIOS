@@ -1,9 +1,12 @@
 // The line-up: the acts a turn scores, found automatically from the showing values, and its score.
 
-import { showingValue } from './dice';
+import { arrangements, type Arrangement } from './line-up-search';
+import { fulfils } from './request';
 import { scoreLineUp } from './scoring';
-import type { Curio, DieId, RunState } from './state';
+import type { DieId, RunState } from './state';
 import type { ActKind } from './tuning';
+
+export type { Act, Arrangement } from './line-up-search';
 
 // A die taking part in an act, with the value it counts as.
 export interface ActDie {
@@ -22,6 +25,8 @@ export interface ScoredAct {
 }
 
 export interface ScoredLineUp {
+  // Its common name, such as Full house, or else its acts' names.
+  readonly name: string;
   // Highest Applause × Encore first.
   readonly acts: readonly ScoredAct[];
   // The position in acts of the Lead act, which receives the hand-wide bonuses; there is none without acts.
@@ -33,46 +38,58 @@ export interface ScoredLineUp {
   readonly score: number;
 }
 
-export interface Act {
-  readonly act: ActKind;
-  readonly dice: readonly Curio[];
+// An arrangement scored with the state's levels and streaks, with what ranks it against the others.
+interface Candidate {
+  readonly lineUp: ScoredLineUp;
+  // The sum of Applause × Encore over its acts, before the Ensemble.
+  readonly total: number;
+  readonly fulfilsRequest: boolean;
 }
 
-const SAME_VALUE_ACTS: readonly ActKind[] = [
-  'pair',
-  'threeOfAKind',
-  'fourOfAKind',
-  'fiveOfAKind',
-  'sixOfAKind',
-  'sevenOfAKind',
-  'eightOfAKind',
-];
-
-function sameValueAct(count: number): ActKind | undefined {
-  return SAME_VALUE_ACTS[count - 2];
+function candidate(state: RunState, arrangement: Arrangement): Candidate {
+  const lineUp = scoreLineUp(state, arrangement);
+  const { request } = state.encounter;
+  return {
+    lineUp,
+    total: lineUp.acts.reduce((sum, act) => sum + act.applause * act.encore, 0),
+    fulfilsRequest: request !== undefined && fulfils(request, lineUp.acts),
+  };
 }
 
-// Each value's dice form at most one n of a kind, highest value first.
-// A die outside every act adds a High die when it alone shows the top value of the roll.
-function findActs(pool: readonly Curio[]): Act[] {
-  const byValue = new Map<number, Curio[]>();
-  for (const die of pool) {
-    const value = showingValue(die);
-    byValue.set(value, [...(byValue.get(value) ?? []), die]);
-  }
-  const values = [...byValue.keys()].sort((a, b) => b - a);
-  const acts: Act[] = [];
-  for (const value of values) {
-    const dice = byValue.get(value) ?? [];
-    const act = sameValueAct(dice.length);
-    if (act !== undefined) acts.push({ act, dice });
-  }
-  const top = byValue.get(values[0] ?? 0) ?? [];
-  if (top.length === 1) acts.push({ act: 'highDie', dice: top });
-  return acts;
+const diceIn = (option: Candidate): number => option.lineUp.acts.reduce((sum, act) => sum + act.dice.length, 0);
+
+// Every arrangement of the showing dice, best first: the highest sum of Applause × Encore with levels and streaks, ties favouring the request, then more dice.
+function ranked(state: RunState): Candidate[] {
+  return arrangements(state.pool)
+    .map((arrangement) => candidate(state, arrangement))
+    .sort(
+      (a, b) =>
+        b.total - a.total || Number(b.fulfilsRequest) - Number(a.fulfilsRequest) || diceIn(b) - diceIn(a),
+    );
 }
 
-// The line-up the showing dice would score if the turn were committed now.
+// The line-up the showing dice would score if the turn were committed now: the best one, or the best answering the request once Fit was chosen.
 export function previewLineUp(state: RunState): ScoredLineUp {
-  return scoreLineUp(state, findActs(state.pool));
+  const options = ranked(state);
+  const chosen = state.encounter.fitted === true ? options.find((option) => option.fulfilsRequest) : undefined;
+  const line = chosen ?? options[0];
+  if (line === undefined) throw new Error('No dice show, so there is no line-up.');
+  return line.lineUp;
+}
+
+// A switch on offer: to the best arrangement answering the request, or back to the best score.
+export interface Fit {
+  readonly toRequest: boolean;
+  readonly lineUp: ScoredLineUp;
+}
+
+// What Fit would switch to, offered only when the best line-up misses the request and an arrangement answers it.
+export function previewFit(state: RunState): Fit | undefined {
+  const options = ranked(state);
+  const best = options[0];
+  const answering = options.find((option) => option.fulfilsRequest);
+  if (best === undefined || answering === undefined || best.fulfilsRequest) return undefined;
+  return state.encounter.fitted === true
+    ? { toRequest: false, lineUp: best.lineUp }
+    : { toRequest: true, lineUp: answering.lineUp };
 }
