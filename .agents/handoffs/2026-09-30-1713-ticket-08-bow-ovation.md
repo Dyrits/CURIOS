@@ -1,8 +1,8 @@
 # Ticket 08 Bow, Curtain call and Ovation done, 12 next
 
-Prepared 2026-09-30 18:00 Europe/Paris.
+Prepared 2026-09-30 17:13 Europe/Paris.
 
-Supersedes: [2026-09-30-1725-ticket-07-mastery.md](2026-09-30-1725-ticket-07-mastery.md).
+Supersedes: [2026-09-30-1709-ticket-07-mastery.md](2026-09-30-1709-ticket-07-mastery.md).
 
 ## Resume here
 

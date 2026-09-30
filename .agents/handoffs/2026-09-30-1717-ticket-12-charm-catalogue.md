@@ -1,8 +1,8 @@
 # Ticket 12 mostly done, 14 next
 
-Prepared 2026-09-30 18:50 Europe/Paris.
+Prepared 2026-09-30 17:17 Europe/Paris.
 
-Supersedes: [2026-09-30-1800-ticket-08-bow-ovation.md](2026-09-30-1800-ticket-08-bow-ovation.md).
+Supersedes: [2026-09-30-1713-ticket-08-bow-ovation.md](2026-09-30-1713-ticket-08-bow-ovation.md).
 
 ## Resume here
 

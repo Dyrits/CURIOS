@@ -1,6 +1,6 @@
 # Implement-all: engine half merged, seven tickets left
 
-Prepared 2026-09-30 17:10 Europe/Paris.
+Prepared 2026-09-30 17:05 Europe/Paris.
 
 Supersedes: [2026-09-28-0731-tickets-drafted.md](2026-09-28-0731-tickets-drafted.md). Its "Facts a fresh agent would not guess" (via the 0726 handoff) still hold.
 
