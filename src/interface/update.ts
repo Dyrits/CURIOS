@@ -214,6 +214,27 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
       model: whenIdle(model, () => perform(model, { type: 'useAlteration', sleeve, dice: model.selected })),
     }),
 
+    ClickedUseTrick: ({ slot, direction }) => ({
+      model: whenIdle(model, () => {
+        const stack = model.state.tricks[slot]
+        if (stack === null || stack === undefined) return perform(model, { type: 'useTrick', slot, targets: { trick: 'nudge', die: 0, direction } })
+        const [first = 0, ...rest] = model.selected
+        const pairs = Array.makeBy(Math.floor(model.selected.length / 2), index => [model.selected[2 * index] ?? 0, model.selected[2 * index + 1] ?? 0] as const)
+        return perform(model, {
+          type: 'useTrick',
+          slot,
+          targets:
+            stack.id === 'nudge'
+              ? { trick: 'nudge', die: first, direction }
+              : stack.id === 'echo'
+                ? { trick: 'echo', source: first, targets: rest }
+                : stack.id === 'exchange'
+                  ? { trick: 'exchange', swaps: pairs }
+                  : { trick: 'whistle', direction },
+        })
+      }),
+    }),
+
     ClickedUseClaque: ({ sleeve }) => ({ model: whenIdle(model, () => perform(model, { type: 'useClaque', sleeve })) }),
 
     ChoseSleeveReplaced: ({ sleeve }) => ({

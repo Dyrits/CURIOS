@@ -62,6 +62,8 @@ export const Shown = Schema.Struct({
   turn: Schema.Number,
   turns: Schema.Number,
   rerollsLeft: Schema.Number,
+  // The rerolls the encounter started with, which the dots show the rest of.
+  rerolls: Schema.Number,
   goal: Schema.Number,
   score: Schema.Number,
 })
@@ -70,6 +72,7 @@ export type Shown = typeof Shown.Type
 export const Cascade = Schema.Struct({
   acts: Schema.Array(ScoredActRow),
   ensemble: Schema.Option(Schema.Number),
+  eclat: Schema.Option(Schema.Number),
   turnScore: Schema.Option(Schema.Number),
 })
 export type Cascade = typeof Cascade.Type
@@ -92,9 +95,9 @@ export const Model = Schema.Struct({
 })
 export type Model = typeof Model.Type
 
-export const emptyCascade: Cascade = { acts: [], ensemble: Option.none(), turnScore: Option.none() }
+export const emptyCascade: Cascade = { acts: [], ensemble: Option.none(), eclat: Option.none(), turnScore: Option.none() }
 
-export const initialShown: Shown = { turn: 1, turns: 0, rerollsLeft: 0, goal: 0, score: 0 }
+export const initialShown: Shown = { turn: 1, turns: 0, rerollsLeft: 0, rerolls: 0, goal: 0, score: 0 }
 
 // A run's opening: the engine's first state and the events that led to it, still to be replayed.
 export const modelForSeed = (seed: number): Model => {

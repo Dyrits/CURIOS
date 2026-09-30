@@ -4,43 +4,14 @@ import { Array, Match, Option, Order, pipe } from 'effect'
 import { Canvas } from 'foldkit'
 import type { Document, Html, HtmlBuilder } from 'foldkit/html'
 
-import { charmById, currentRequest, diceBoxes, favourCatalogue, previewLineUp, refreshCost, trickCatalogue, warePrice, type ActKind, type Offer, type FavourId, type PendingChoice } from '../engine'
+import { charmById, favourCatalogue, previewLineUp, refreshCost, trickCatalogue, warePrice, type Offer, type FavourId, type PendingChoice } from '../engine'
 import { Message } from './message'
-import type { Model, ScoredActRow } from './model'
+import type { Model } from './model'
 import { hasLanded, isIdle } from './playback'
+import { charmsView, commitView, hasEncounter, hintView, isPerforming, performanceLineView, programmeView, runLineView, scoreView, showsPreview, sideView } from './regions'
 import { ACT_COLOURS, stageShapes } from './stage-shapes'
 import { STAGE_HEIGHT, STAGE_WIDTH } from './stage'
-
-const ACT_NAMES: Readonly<Record<ActKind, string>> = {
-  highDie: 'High die',
-  pair: 'Pair',
-  threeOfAKind: 'Three of a kind',
-  fourOfAKind: 'Four of a kind',
-  fiveOfAKind: 'Five of a kind',
-  sixOfAKind: 'Six of a kind',
-  sevenOfAKind: 'Seven of a kind',
-  eightOfAKind: 'Eight of a kind',
-  straightOf4: 'Straight of 4',
-  straightOf5: 'Straight of 5',
-  straightOf6: 'Straight of 6',
-  straightOf7: 'Straight of 7',
-  straightOf8: 'Straight of 8',
-}
-
-const actName = (act: string): string => ACT_NAMES[act as ActKind] ?? act
-
-const isPerforming = (model: Model): boolean => model.state.phase.kind === 'encounter'
-
-// The line-up the dice would score now, in the same rows the cascade fills once the turn is committed.
-const previewRows = (model: Model): ReadonlyArray<ScoredActRow> =>
-  Array.map(previewLineUp(model.state).acts, ({ act, dice, applause, encore }) => ({
-    act,
-    values: Array.map(dice, die => die.value),
-    applause,
-    encore,
-  }))
-
-const showsPreview = (model: Model): boolean => isPerforming(model) && isIdle(model)
+import { actName } from './text'
 
 const ringColours = (model: Model): ReadonlyMap<number, string> =>
   showsPreview(model)
@@ -50,33 +21,6 @@ const ringColours = (model: Model): ReadonlyMap<number, string> =>
         ),
       )
     : new Map()
-
-const dots = (filled: number, total: number, h: HtmlBuilder<Message>): Html =>
-  h.span(
-    [h.Class('dots'), h.AriaHidden(true)],
-    Array.makeBy(total, index => h.span([h.Class(index < filled ? 'dot dot-on' : 'dot')])),
-  )
-
-const headerView = (model: Model, h: HtmlBuilder<Message>): Html =>
-  h.header(
-    [h.Class('topline')],
-    [
-      h.h1([], ['Curios']),
-      ...(model.shown.turns === 0
-        ? []
-        : [
-        h.p(
-          [h.Class('counter')],
-          [h.span([h.Class('label')], ['Turn']), `${model.shown.turn} of ${model.shown.turns}`, dots(model.shown.turn, model.shown.turns, h)],
-        ),
-        h.p(
-          [h.Class('counter')],
-          [h.span([h.Class('label')], ['Rerolls']), `${model.shown.rerollsLeft}`, dots(model.shown.rerollsLeft, 6, h)],
-        ),
-        ]),
-      h.p([h.Class('seed')], [`Seed ${model.state.seed}`]),
-    ],
-  )
 
 const dieLabel = (size: number): string => `D${size}`
 
@@ -436,142 +380,25 @@ const trayView = (model: Model, h: HtmlBuilder<Message>): Html => {
   )
 }
 
-// What the crowd asks of the turn, as dice boxes, when it asks anything.
-const requestView = (model: Model, h: HtmlBuilder<Message>): Html =>
-  pipe(
-    Option.fromNullishOr(currentRequest(model.state.encounter)),
-    Option.match({
-      onNone: () => h.empty,
-      onSome: request =>
-        h.p([h.Class('hint'), h.AriaLabel('The crowd asks')], [`The crowd asks (${request.type}): ${diceBoxes(request)}`]),
-    }),
-  )
-
-const hintView = (model: Model, h: HtmlBuilder<Message>): Html =>
-  h.p(
-    [h.Class('hint'), h.AriaLive('polite')],
-    [
-      pipe(
-        model.rejection,
-        Option.orElse(() =>
-          Option.flatMap(model.hovered, id => Array.findFirst(model.dice, die => die.id === id)).pipe(
-            Option.map(die => `Die ${die.id}: a D${die.size} showing ${die.value}.`),
-          ),
-        ),
-        Option.getOrElse(() => 'Choose the dice to reroll, or commit the line-up.'),
-      ),
-    ],
-  )
-
-const scoreView = (model: Model, h: HtmlBuilder<Message>): Html => {
-  const shownScore = Math.round(model.scoreCounter)
-  const fill = model.shown.goal === 0 ? 0 : Math.min(100, (model.scoreCounter / model.shown.goal) * 100)
-  return h.section(
-    [h.Class('score')],
-    [
-      h.p([h.Class('score-number')], [h.span([h.Class('label')], ['Score']), `${shownScore}`]),
-      h.p([h.Class('goal-number')], [h.span([h.Class('label')], ['Goal']), `${model.shown.goal}`]),
-      h.div(
-        [
-          h.Class('goal-bar'),
-          h.Role('progressbar'),
-          h.AriaLabel('Progress toward the goal'),
-          h.AriaValuemin(0),
-          h.AriaValuemax(model.shown.goal),
-          h.AriaValuenow(shownScore),
-        ],
-        [h.div([h.Class('goal-fill'), h.Style({ width: `${fill}%` })])],
-      ),
-    ],
-  )
-}
-
-const actRowView = (row: ScoredActRow, index: number, h: HtmlBuilder<Message>): Html =>
-  h.keyed('li')(
-    `${index}`,
-    [h.Class('act-row'), h.Style({ borderLeftColor: ACT_COLOURS[index % ACT_COLOURS.length] ?? '#000' })],
-    [
-      h.span([h.Class('act-name')], [actName(row.act)]),
-      h.span([h.Class('act-dice')], [row.values.join(' ')]),
-      h.span([h.Class('act-numbers')], [h.span([h.Class('applause')], [`${row.applause}`]), ' × ', h.span([h.Class('encore')], [`${row.encore}`])]),
-    ],
-  )
-
-const programmeView = (model: Model, h: HtmlBuilder<Message>): Html => {
-  const preview = showsPreview(model)
-  const rows = preview ? previewRows(model) : model.cascade.acts
-  const lineUp = preview ? previewLineUp(model.state) : undefined
-  const ensemble = lineUp === undefined ? Option.getOrElse(model.cascade.ensemble, () => 0) : lineUp.ensemble
-  const total = lineUp === undefined ? Option.getOrElse(model.cascade.turnScore, () => 0) : lineUp.score
-  return h.section(
-    [h.Class('programme')],
-    [
-      h.p([h.Class('label')], [preview ? 'Line-up if committed now' : 'Scoring']),
-      Array.match(rows, {
-        onEmpty: () => h.p([h.Class('muted')], ['The dice are rolling.']),
-        onNonEmpty: nonEmpty =>
-          h.ul([h.Class('acts')], Array.map(nonEmpty, (row, index) => actRowView(row, index, h))),
-      }),
-      ensemble > 0
-        ? h.p(
-            [h.Class('programme-total')],
-            [
-              h.span([h.Class('ensemble')], [`Ensemble × ${ensemble}`]),
-              h.span([h.Class('turn-score')], [preview ? `Score ${total}` : total > 0 ? `Turn score ${total}` : '']),
-            ],
-          )
-        : h.empty,
-    ],
-  )
-}
-
-const actionsView = (model: Model, h: HtmlBuilder<Message>): Html => {
-  const canAct = isIdle(model) && isPerforming(model)
-  const chosen = model.selected.length
-  return h.section(
-    [h.Class('actions')],
-    [
-      h.button(
-        [h.Class('pill'), h.Disabled(!canAct), h.OnClick(Message.ClickedReroll())],
-        [chosen === 0 ? 'Reroll' : `Reroll ${chosen} ${chosen === 1 ? 'die' : 'dice'}`],
-      ),
-      h.button(
-        [h.Class('pill'), h.Disabled(!canAct), h.OnClick(Message.ClickedFit({ toRequest: model.state.encounter.fitted !== true }))],
-        [model.state.encounter.fitted === true ? 'Best score' : 'Fit to the request'],
-      ),
-      ...Array.flatMap(model.state.sleeves, (held, sleeve) =>
-        held === null
-          ? []
-          : [
-              h.button(
-                [
-                  h.Class('pill'),
-                  h.Disabled(!canAct),
-                  h.OnClick(held === 'claque' ? Message.ClickedUseClaque({ sleeve }) : Message.ClickedUseAlteration({ sleeve })),
-                ],
-                [held === 'claque' ? 'Claque' : `${held} on ${chosen} ${chosen === 1 ? 'die' : 'dice'}`],
-              ),
-            ],
-      ),
-      h.button(
-        [h.Class('commit'), h.Disabled(!canAct), h.OnClick(Message.ClickedCommit())],
-        ['Commit'],
-      ),
-    ],
-  )
-}
-
 export const view = (model: Model, h: HtmlBuilder<Message>): Document => ({
   title: 'Curios',
   body: h.main(
     [h.Class('screen')],
     [
-      headerView(model, h),
-      stageView(model, h),
-      trayView(model, h),
-      isPerforming(model) ? requestView(model, h) : h.empty,
-      hintView(model, h),
-      h.div([h.Class('bottom')], [scoreView(model, h), programmeView(model, h), actionsView(model, h)]),
+      h.div(
+        [h.Class('frame')],
+        [
+          runLineView(model, h),
+          hasEncounter(model) ? performanceLineView(model, h) : h.empty,
+          charmsView(model, h),
+          stageView(model, h),
+          sideView(model, h),
+          hasEncounter(model) ? h.div([h.Class('bottom')], [scoreView(model, h), programmeView(model, h)]) : h.empty,
+          hasEncounter(model) ? commitView(model, h) : h.empty,
+          hintView(model, h),
+          trayView(model, h),
+        ],
+      ),
     ],
   ),
 })

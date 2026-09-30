@@ -3,12 +3,12 @@
 
 import { Array, Option, pipe } from 'effect'
 
-export const STAGE_WIDTH = 1200
-export const STAGE_HEIGHT = 520
-export const DIE_SIZE = 100
+export const STAGE_WIDTH = 940
+export const STAGE_HEIGHT = 360
+export const DIE_SIZE = 76
 export const FLIGHT_MS = 700
 
-const MARGIN = 90
+const MARGIN = 62
 const SPIN_TURNS_MIN = 1
 const SPIN_TURNS_MAX = 3
 const TAU = Math.PI * 2

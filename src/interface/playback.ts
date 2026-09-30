@@ -129,7 +129,7 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       }),
       encounterStarted: ({ goal, turns, rerolls }) => ({
         model: modifyFields(model, {
-          shown: () => ({ goal, turns, rerollsLeft: rerolls, turn: 1, score: 0 }),
+          shown: () => ({ goal, turns, rerollsLeft: rerolls, rerolls, turn: 1, score: 0 }),
         }),
       }),
       turnStarted: ({ turn }) => ({
@@ -193,8 +193,8 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
           dice: Array.map(die => (Array.contains(ids, die.id) ? modifyFields(die, { lit: () => true }) : die)),
           cascade: cascade => ({ ...cascade, acts: [...cascade.acts, row] }),
         })
-        const withApplause = float(lit, middle.x - 46, middle.y - 76, `+${applause}`, 'applause')
-        return { model: holdFor(float(withApplause, middle.x + 46, middle.y - 76, `×${encore}`, 'encore'), ACT_MS) }
+        const withApplause = float(lit, middle.x - 40, middle.y - 58, `+${applause}`, 'applause')
+        return { model: holdFor(float(withApplause, middle.x + 40, middle.y - 58, `×${encore}`, 'encore'), ACT_MS) }
       },
       leadActFound: () => ({ model }),
       ensembleCounted: ({ ensemble }) => ({
@@ -202,7 +202,7 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
           float(
             modifyFields(model, { cascade: cascade => ({ ...cascade, ensemble: Option.some(ensemble) }) }),
             STAGE_CENTRE.x,
-            STAGE_CENTRE.y - 70,
+            STAGE_CENTRE.y - 50,
             `×${ensemble}`,
             'ensemble',
           ),
@@ -211,7 +211,13 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       }),
       eclatCounted: ({ eclat }) => ({
         model: holdFor(
-          float(model, STAGE_CENTRE.x, STAGE_CENTRE.y - 70, `×${eclat}`, 'eclat'),
+          float(
+            modifyFields(model, { cascade: cascade => ({ ...cascade, eclat: Option.some(eclat) }) }),
+            STAGE_CENTRE.x,
+            STAGE_CENTRE.y - 50,
+            `×${eclat}`,
+            'eclat',
+          ),
           ENSEMBLE_MS,
         ),
       }),

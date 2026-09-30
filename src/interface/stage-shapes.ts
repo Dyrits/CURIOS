@@ -26,14 +26,14 @@ export const ACT_COLOURS: ReadonlyArray<string> = [PALETTE.red, PALETTE.blue, PA
 
 const FONT = '"Futura", "Futura PT", "Century Gothic", "Avenir Next", "Trebuchet MS", sans-serif'
 const HALF = DIE_SIZE / 2
-const CORNER = 18
-const SELECTED_LIFT = 16
-const HOP_HEIGHT = 70
+const CORNER = 14
+const SELECTED_LIFT = 12
+const HOP_HEIGHT = 56
 const NUMERAL_VISIBLE_FROM = 0.8
 const FLOATER_RISE = 70
 const FLOATER_FADE_FROM = 0.65
-const FLOATER_INSET_X = 90
-const FLOATER_INSET_Y = 60
+const FLOATER_INSET_X = 70
+const FLOATER_INSET_Y = 44
 
 const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value))
 
@@ -58,19 +58,19 @@ const roundedSquare = (fill: string, stroke: string, lineWidth: number): Canvas.
 
 const backdrop: ReadonlyArray<Canvas.Shape> = [
   Canvas.Rect({ x: 0, y: 0, width: STAGE_WIDTH, height: STAGE_HEIGHT, fill: PALETTE.paperDeep }),
-  Canvas.Circle({ x: 990, y: 170, radius: 210, fill: PALETTE.paperDeeper }),
-  Canvas.Circle({ x: 990, y: 170, radius: 210, stroke: PALETTE.ink, lineWidth: 2 }),
+  Canvas.Circle({ x: 760, y: 130, radius: 120, fill: PALETTE.paperDeeper }),
+  Canvas.Circle({ x: 760, y: 130, radius: 120, stroke: PALETTE.ink, lineWidth: 2 }),
   Canvas.Path({
     instructions: [
-      Canvas.MoveTo({ x: 70, y: STAGE_HEIGHT - 40 }),
-      Canvas.LineTo({ x: 190, y: STAGE_HEIGHT - 40 }),
-      Canvas.LineTo({ x: 130, y: STAGE_HEIGHT - 130 }),
+      Canvas.MoveTo({ x: 40, y: STAGE_HEIGHT - 24 }),
+      Canvas.LineTo({ x: 130, y: STAGE_HEIGHT - 24 }),
+      Canvas.LineTo({ x: 85, y: STAGE_HEIGHT - 92 }),
       Canvas.Close(),
     ],
     fill: PALETTE.red,
   }),
   Canvas.Path({
-    instructions: [Canvas.MoveTo({ x: 0, y: 60 }), Canvas.LineTo({ x: STAGE_WIDTH, y: 20 })],
+    instructions: [Canvas.MoveTo({ x: 0, y: 46 }), Canvas.LineTo({ x: STAGE_WIDTH, y: 14 })],
     stroke: PALETTE.ink,
     lineWidth: 3,
   }),
@@ -112,16 +112,16 @@ const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, 
             x: 0,
             y: 4,
             content: `${die.value}`,
-            font: `700 ${die.value >= 10 ? 46 : 58}px ${FONT}`,
+            font: `700 ${die.value >= 10 ? 36 : 46}px ${FONT}`,
             fill: PALETTE.ink,
             align: 'Center',
             baseline: 'Middle',
           }),
           Canvas.Text({
-            x: HALF - 12,
-            y: HALF - 9,
+            x: HALF - 9,
+            y: HALF - 7,
             content: `D${die.size}`,
-            font: `700 15px ${FONT}`,
+            font: `700 12px ${FONT}`,
             fill: PALETTE.grey,
             align: 'Right',
             baseline: 'Bottom',
@@ -156,7 +156,7 @@ const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, 
 const toneFill = (tone: Tone): string =>
   tone === 'applause' ? PALETTE.yellow : tone === 'encore' ? PALETTE.red : tone === 'ensemble' || tone === 'eclat' ? PALETTE.blue : PALETTE.paper
 
-const toneSize = (tone: Tone): number => (tone === 'score' ? 72 : tone === 'note' ? 34 : 46)
+const toneSize = (tone: Tone): number => (tone === 'score' ? 58 : tone === 'note' ? 26 : 38)
 
 const floaterShape = (clock: number, floater: Floater): Canvas.Shape => {
   const age = clamp((clock - floater.bornAt) / FLOATER_LIFE_MS, 0, 1)
