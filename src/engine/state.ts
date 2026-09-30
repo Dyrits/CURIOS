@@ -19,6 +19,8 @@ export interface Face {
   readonly active: boolean;
   // The die size at which the face joined the die, which decides which upgrades reactivate it.
   readonly appearedAt: number;
+  // A value an Echo or an Exchange lent the face until the encounter ends, which it shows in place of its own.
+  readonly borrowed?: number;
 }
 
 // A Curio: a playable die, with its face set and the face it shows.
@@ -70,6 +72,10 @@ export interface Encounter {
   readonly rerolled: readonly DieId[];
   // The names of the distinct line-ups the encounter has scored so far.
   readonly lineUps: readonly string[];
+  // The dice a Trick targeted this turn, forgotten when the next turn starts.
+  readonly tricked?: readonly DieId[];
+  // How many Trick uses this encounter did not raise Strain, by Sleight.
+  readonly strainSpared?: number;
   // Whether a Claque fulfils this turn's request, whatever the line-up; it lasts for the turn.
   readonly claqued?: boolean;
   // Whether Mastery already covers this turn's request, which a Claque cannot then be used on; set when the turn begins.
@@ -132,8 +138,10 @@ export interface Cycle {
 }
 
 // A Trick held in a Trick slot; copies of one Trick stack in a slot.
+export type TrickId = 'nudge' | 'echo' | 'exchange' | 'whistle';
+
 export interface TrickStack {
-  readonly id: 'nudge';
+  readonly id: TrickId;
   readonly copies: number;
   // The Trick's run-long usage level: a use costs nothing at 0 and 2^Strain bouquets otherwise.
   readonly strain: number;
@@ -168,6 +176,8 @@ export type PendingChoice =
   | { readonly type: 'charmSlot'; readonly charm: string }
   // A failed Heckle: a die of the player's choice decays, or is destroyed at D4.
   | { readonly type: 'heckle' }
+  // A Trick gained with both Trick slots full: replace a stack, discarding its copies, or let the Trick go.
+  | { readonly type: 'trickSlot'; readonly trick: TrickId }
   // A clean performance: take 6 bouquets, a new D6, or two die upgrades (when a die can grow).
   | { readonly type: 'ovation'; readonly canUpgrade: boolean }
   // An item arriving with both Sleeves full: replace the item of one Sleeve with it, or let it go.

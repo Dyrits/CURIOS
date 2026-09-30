@@ -4,7 +4,7 @@ import { Array, Match, Option, Order, pipe } from 'effect'
 import { Canvas } from 'foldkit'
 import type { Document, Html, HtmlBuilder } from 'foldkit/html'
 
-import { charmById, currentRequest, diceBoxes, favourCatalogue, previewLineUp, type ActKind, type Offer, type FavourId, type PendingChoice } from '../engine'
+import { charmById, currentRequest, diceBoxes, favourCatalogue, previewLineUp, trickCatalogue, type ActKind, type Offer, type FavourId, type PendingChoice } from '../engine'
 import { Message } from './message'
 import type { Model, ScoredActRow } from './model'
 import { hasLanded, isIdle } from './playback'
@@ -226,6 +226,28 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
               Array.map(pool, die =>
                 h.button([h.Class('pill'), h.OnClick(Message.ChoseHeckleDie({ die: die.id }))], [`Die ${die.id}: ${dieLabel(die.size)}`]),
               ),
+              h,
+            ),
+          ],
+        ),
+      trickSlot: ({ trick }) =>
+        h.div(
+          [h.Class('banner'), h.Role('group'), h.AriaLabel('Both Trick slots are full')],
+          [
+            h.p([h.Class('banner-title')], ['Both Trick slots are full']),
+            h.p([], [`${trickCatalogue[trick].name} arrived. Choose the stack to replace.`]),
+            buttonRow(
+              [
+                ...Array.map(model.state.tricks, (stack, slot) =>
+                  stack === null
+                    ? h.empty
+                    : h.button(
+                        [h.Class('pill'), h.OnClick(Message.ChoseTrickReplaced({ slot: slot === 0 ? 0 : 1 }))],
+                        [`Replace ${trickCatalogue[stack.id].name} ×${stack.copies}`],
+                      ),
+                ),
+                h.button([h.Class('pill'), h.OnClick(Message.DeclinedTrick())], ['Let it go']),
+              ],
               h,
             ),
           ],

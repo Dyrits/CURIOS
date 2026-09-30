@@ -5,6 +5,7 @@ import { conclude } from './encounter';
 import { afterHeckle, payRansom, replaceCharm } from './charms';
 import { applied, decayDie, grantDie, openChoice, placeDie, reviveDie, upgradeDie } from './pool';
 import { fillSleeve } from './sleeves';
+import { answerTrickSlot } from './tricks';
 import { answerFavourChoice } from './taking-favours';
 import type { PendingChoice, RunState } from './state';
 import { rejected, type Step } from './step';
@@ -45,6 +46,9 @@ function resolve(state: RunState, choice: PendingChoice, given: PendingAnswer): 
     }
     case 'ovation':
       return given.kind === 'ovation' ? takeOvation(state, choice, given.take) : rejected('wrongAnswer');
+    case 'trickSlot':
+      if (given.kind !== 'trickSlot') return rejected('wrongAnswer');
+      return answerTrickSlot(state, choice.trick, 'decline' in given ? undefined : given.replace);
     case 'alteration':
     case 'actLevel':
     case 'dieUpgrade':

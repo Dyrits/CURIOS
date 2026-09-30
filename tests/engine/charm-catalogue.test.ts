@@ -133,7 +133,7 @@ describe('the Charm catalogue', () => {
   it('marks the Charms whose effect waits for a rule the engine does not have yet', () => {
     const waiting = [...charmCatalogue.values()].filter((charm) => charm.awaiting !== undefined).map((charm) => charm.id);
 
-    expect(waiting.sort()).toEqual(['improvisation', 'nestEgg', 'sleight']);
+    expect(waiting.sort()).toEqual(['nestEgg']);
   });
 });
 
@@ -724,22 +724,17 @@ describe('Weighted Soul', () => {
 
 describe('a Charm that waits for a rule not built yet', () => {
   it('is in the catalogue with its name, rarity, price and description, and says what it waits for', () => {
-    expect(charmById('sleight')).toMatchObject({
-      name: 'Sleight',
-      rarity: 'uncommon',
-      price: 6,
-      description: 'The first Trick use each encounter does not raise Strain.',
+    expect(charmById('nestEgg')).toMatchObject({
+      name: 'Nest Egg',
+      rarity: 'common',
+      price: 4,
+      description: 'Reserve 1 shop offer across refreshes.',
     });
-    expect(charmById('sleight').awaiting).toMatch(/Tricks/);
     expect(charmById('nestEgg').awaiting).toMatch(/shop/);
   });
 
   it('does nothing yet, so holding it changes no score', () => {
-    const without = previewLineUp(aTurn([3, 3, 3, 1]));
-
-    for (const id of ['sleight', 'improvisation', 'nestEgg']) {
-      expect(previewLineUp(aTurn([3, 3, 3, 1], id)).score).toBe(without.score);
-    }
+    expect(previewLineUp(aTurn([3, 3, 3, 1], 'nestEgg')).score).toBe(previewLineUp(aTurn([3, 3, 3, 1])).score);
   });
 });
 

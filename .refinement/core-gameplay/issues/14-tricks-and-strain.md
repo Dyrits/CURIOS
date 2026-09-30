@@ -9,8 +9,8 @@ Category: enhancement
 
 **Status:** draft
 
-- [ ] Two Trick slots; a copy of a held Trick always stacks; a new Trick with full slots replaces a stack or is let go
-- [ ] Each Trick's effect, with copies, matches V11
-- [ ] Strain cost and decay follow the rule; a use without enough bouquets is rejected
-- [ ] A Strain bonus from a request eases its named Trick only
-- [ ] Whistle shifts a request's named values one up or down without wrapping
+- [x] Two Trick slots; a copy of a held Trick always stacks; a new Trick with full slots replaces a stack or is let go
+- [x] Each Trick's effect, with copies, matches V11
+- [x] Strain cost and decay follow the rule; a use without enough bouquets is rejected
+- [x] A Strain bonus from a request eases its named Trick only
+- [x] Whistle shifts a request's named values one up or down without wrapping

@@ -133,7 +133,7 @@ function startNextTurn(state: RunState, events: readonly GameEvent[]): Applied {
     pool: turned.pool,
     generator: roll.generator,
     phase: { kind: 'encounter' },
-    encounter: { ...state.encounter, turn: state.encounter.turn + 1, fitted: false, claqued: false, carrying: [], rerolled: [] },
+    encounter: { ...state.encounter, turn: state.encounter.turn + 1, fitted: false, claqued: false, carrying: [], rerolled: [], tricked: [] },
   });
   const begun = beginTurn(frightened.state);
   return applied(begun.state, [

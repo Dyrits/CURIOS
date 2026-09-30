@@ -409,7 +409,7 @@ const CHARMS: readonly Charm[] = [
     rarity: 'uncommon',
     price: 6,
     description: 'The first Trick use each encounter does not raise Strain.',
-    awaiting: 'Tricks and Strain',
+    // The core makes it a rule, as Tricks read it: each copy spares the Strain of one use each encounter.
   },
   {
     id: 'improvisation',
@@ -417,7 +417,7 @@ const CHARMS: readonly Charm[] = [
     rarity: 'uncommon',
     price: 6,
     description: 'A die targeted by a Trick this turn doubles its face × power.',
-    awaiting: 'Tricks and Strain',
+    // The core makes it a rule, as scoring reads it: copies add nothing.
   },
   {
     id: 'emptyChair',

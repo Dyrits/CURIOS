@@ -39,6 +39,8 @@ export const Message = defineMessageUnion({
   ChoseCharmReplaced: { slot: Schema.Number },
   DeclinedCharm: {},
   ChoseHeckleDie: { die: Schema.Number },
+  ChoseTrickReplaced: { slot: Schema.Literals([0, 1]) },
+  DeclinedTrick: {},
   MovedCharm: { from: Schema.Number, to: Schema.Number },
   ClickedUseAlteration: { sleeve: Schema.Number },
   ClickedUseClaque: { sleeve: Schema.Number },

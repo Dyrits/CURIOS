@@ -59,6 +59,8 @@ describe('the engine', () => {
       'previewFit',
       'previewLineUp',
       'startRun',
+      'trickCatalogue',
+      'trickCost',
     ]);
   });
 

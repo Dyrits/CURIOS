@@ -6,7 +6,7 @@ import { Array, Match, Option, pipe } from 'effect'
 import type { Update } from 'foldkit'
 import { modifyFields } from 'foldkit/struct'
 
-import { charmById, favourCatalogue, type GameEvent } from '../engine'
+import { charmById, favourCatalogue, trickCatalogue, type GameEvent } from '../engine'
 import { PlaceDice } from './command'
 import type { Message } from './message'
 import { emptyCascade, initialShown, STAGE_CENTRE, type DieSprite, type Model, type Tone } from './model'
@@ -147,6 +147,11 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       fitChosen: () => ({ model }),
       // The requests' outcomes are only noted for now; the counts they change are read from the events.
       requestFulfilled: ({ via }) => ({ model: note(model, via === 'mastery' ? 'Request fulfilled by Mastery' : 'Request fulfilled') }),
+      trickUsed: ({ trick, cost }) => ({ model: note(model, `${trickCatalogue[trick].name} used${cost > 0 ? ` for ${cost} bouquets` : ''}`) }),
+      dieShowsValue: ({ to }) => ({ model: note(model, `A die now shows ${to}`) }),
+      requestWhistled: () => ({ model: note(model, 'Whistle shifts the request') }),
+      trickGained: ({ trick }) => ({ model: note(model, `${trickCatalogue[trick].name} learned`) }),
+      trickReplaced: ({ trick }) => ({ model: note(model, `${trickCatalogue[trick].name} takes the slot`) }),
       ransomPaid: ({ bouquets }) => ({ model: note(model, `Rainy Day: ${bouquets} bouquets paid instead of a decay`) }),
       requestCovered: () => ({ model: note(model, 'Mastery covers this request') }),
       starEarned: ({ stars }) => ({ model: note(model, `Mastery star ${stars}`) }),

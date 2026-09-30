@@ -85,7 +85,7 @@ export function showingValues(state: RunState): number[] {
   return state.pool.map((die) => {
     const face = die.faces[die.showing];
     if (face === undefined) throw new Error(`Die ${die.id} shows no face.`);
-    return face.value;
+    return face.borrowed ?? face.value;
   });
 }
 

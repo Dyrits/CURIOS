@@ -5,7 +5,7 @@ import type { FavourId } from './favours';
 import type { ActDie } from './line-up';
 import type { FulfilledBy, RequestType, ScandalId } from './request';
 import type { AlterationId, SleeveItem } from './sleeves';
-import type { DefeatReason, DieId, IncomeSource, Offer } from './state';
+import type { DefeatReason, DieId, IncomeSource, Offer, TrickId } from './state';
 import type { TraitEffectValue, TraitId } from './traits';
 import type { ActKind } from './tuning';
 
@@ -67,6 +67,14 @@ export type GameEvent =
   | { readonly type: 'requestWarded'; readonly turn: number; readonly request: RequestType }
   | { readonly type: 'requestFailed'; readonly turn: number; readonly request: RequestType }
   | { readonly type: 'parasolGained'; readonly parasols: number }
+  // A Trick was used: what it cost in bouquets and the Strain it now stands at.
+  | { readonly type: 'trickUsed'; readonly slot: number; readonly trick: TrickId; readonly cost: number; readonly strain: number }
+  // A die's showing value changed by a Trick, which counts as that value from now on.
+  | { readonly type: 'dieShowsValue'; readonly die: DieId; readonly from: number; readonly to: number; readonly cause: 'nudge' | 'echo' | 'exchange' }
+  // A Whistle shifted the values the turn's request names.
+  | { readonly type: 'requestWhistled'; readonly turn: number; readonly by: number }
+  | { readonly type: 'trickGained'; readonly trick: TrickId; readonly slot: number; readonly copies: number }
+  | { readonly type: 'trickReplaced'; readonly slot: number; readonly trick: TrickId; readonly discarded: TrickId; readonly discardedCopies: number }
   // A Charm let the player pay bouquets instead of a Heckle's decay.
   | { readonly type: 'ransomPaid'; readonly charm: string; readonly bouquets: number }
   | { readonly type: 'parasolSpent'; readonly parasols: number }

@@ -46,7 +46,11 @@ export function showingFace(die: Curio): Face {
   return face;
 }
 
-export const showingValue = (die: Curio): number => showingFace(die).value;
+// The value the showing face counts as: the one an Echo or an Exchange lent it, else its own.
+export const showingValue = (die: Curio): number => {
+  const face = showingFace(die);
+  return face.borrowed ?? face.value;
+};
 
 // The die with its showing face changed, and every other face as it was.
 export const changeShowingFace = (die: Curio, change: (face: Face) => Face): Curio => ({

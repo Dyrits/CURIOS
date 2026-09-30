@@ -16,7 +16,7 @@ Category: enhancement
 
 ## Notes
 
-Sleight, Improvisation and Nest Egg exist as records marked `awaiting` (Tricks and Strain, then the shop); they get their effects with tickets 14 and 15, which is why the first two boxes stay open until then.
+Nest Egg exists as a record marked `awaiting` the shop; it gets its effect with ticket 15, which is why the first two boxes stay open until then. Sleight and Improvisation work since ticket 14.
 
 Disagreements between V11 and the ledger, for the user:
 

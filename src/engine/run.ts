@@ -8,6 +8,7 @@ import { bow, commit, curtainCall, fit, reroll } from './encounter';
 import { seededGenerator } from './random';
 import { chooseEncounter, cycleOf, noEncounterYet, openRound, skipShop } from './round';
 import { useAlteration, useClaque } from './sleeves';
+import { useTrick } from './tricks';
 import { skipRound } from './taking-favours';
 import type { BowChoice, RoundChoice, RunState } from './state';
 import { rejected, type Applied, type Step } from './step';
@@ -79,6 +80,7 @@ function applyDuringRoundChoice(state: RunState, phase: RoundChoice, action: Act
     case 'fit':
     case 'useAlteration':
     case 'useClaque':
+    case 'useTrick':
     case 'skipShop':
     case 'bow':
     case 'curtainCall':
@@ -102,6 +104,7 @@ function applyWhenCleared(state: RunState, action: Action): Step {
     case 'fit':
     case 'useAlteration':
     case 'useClaque':
+    case 'useTrick':
     case 'bow':
     case 'curtainCall':
     case 'answer':
@@ -126,6 +129,7 @@ function applyAtBowChoice(state: RunState, phase: BowChoice, action: Action): St
     case 'moveCharm':
     case 'useAlteration':
     case 'useClaque':
+    case 'useTrick':
     case 'skipShop':
     case 'answer':
       return rejected('outOfPhase');
@@ -148,6 +152,8 @@ function applyDuringEncounter(state: RunState, action: Action): Step {
       return useAlteration(state, action.sleeve, action.dice);
     case 'useClaque':
       return useClaque(state, action.sleeve);
+    case 'useTrick':
+      return useTrick(state, action.slot, action.targets);
     case 'chooseEncounter':
     case 'skipRound':
     case 'skipShop':

@@ -1,18 +1,21 @@
 // Scoring a line-up: each act's Applause and Encore with the traits that build it, the Charms that act on them, the Lead act, the Ensemble and the Éclat, and the score they make.
 
 import { shapeOf } from './acts';
-import { doubleTakeHeld, triggersOf, type ActInfo, type Bonus, type DieContext, type LineUpInfo } from './charms';
+import { copiesHeld, doubleTakeHeld, triggersOf, type ActInfo, type Bonus, type DieContext, type LineUpInfo } from './charms';
 import { SMALLEST_SIZE, power, showingFace, size } from './dice';
 import type { CharmEvent } from './events';
 import type { ActDie, ScoredAct, ScoredLineUp } from './line-up';
 import type { Act, Counted } from './line-up-search';
 import { lineUpName } from './naming';
-import type { Encounter, RunState } from './state';
+import type { RunState } from './state';
 import { activeFaceTraits, carriesDieTrait, isMuted, type TraitEffect } from './traits';
 
-// What a die adds to its act's Applause each time it scores: the value it counts as times its power, or nothing when its face is muted.
-const facesOf = (encounter: Encounter, { die, value }: Counted): number =>
-  isMuted(encounter, showingFace(die)) ? 0 : value * power(die);
+// What a die adds to its act's Applause each time it scores: the value it counts as times its power, doubled by Improvisation when a Trick targeted the die this turn, or nothing when its face is muted.
+const facesOf = ({ encounter, ...state }: RunState, { die, value }: Counted): number => {
+  if (isMuted(encounter, showingFace(die))) return 0;
+  const improvised = (encounter.tricked ?? []).includes(die.id) && copiesHeld({ ...state, encounter }, 'improvisation') > 0;
+  return value * power(die) * (improvised ? 2 : 1);
+};
 
 // An act as the cascade builds it: its dice, the trait effects that built it, and the Applause and Encore it has so far.
 interface Staged {
@@ -53,7 +56,7 @@ function stage(state: RunState, { act, dice }: Act, doubleTake: boolean): Staged
   for (const counted of dice) {
     const { die } = counted;
     if (isMuted(encounter, showingFace(die))) continue;
-    applause += facesOf(encounter, counted);
+    applause += facesOf(state, counted);
     const trigger = (trait: TraitEffect['trait'], effect: TraitEffect['effect']) => effects.push({ trait, die: die.id, effect });
     if (carriesDieTrait(die, 'weathered') && size(die) === SMALLEST_SIZE) {
       applause += traits.weathered;
@@ -164,7 +167,7 @@ export function scoreLineUp(state: RunState, acts: readonly Act[]): ScoredLineUp
         const again = charm.retrigger?.(context, copies, memory) ?? 0;
         if (again <= 0) continue;
         events.push({ type: 'charmTriggered', slot, charm: charm.id, effect: 'retrigger', count: again, act: index, die: told.die });
-        const applause = facesOf(encounter, counted);
+        const applause = facesOf(state, counted);
         for (let repeat = 0; repeat < again; repeat++) {
           act.applause += applause;
           events.push({ type: 'dieScoredAgain', act: index, die: told.die, applause });

@@ -9,7 +9,7 @@ import { beginTurn } from './mastery';
 import { drawFraction, type Generator } from './random';
 import { drawRequests } from './request-draw';
 import { carryOver, hideIfFrightened, landCarried } from './scandal';
-import type { BillLine, Cycle, Encounter, Offer, RoundChoice, RunState, TrickStack } from './state';
+import type { BillLine, Curio, Cycle, Encounter, Offer, RoundChoice, RunState, TrickStack } from './state';
 import { rejected, type Applied, type Step } from './step';
 import type { EncounterKind, Tuning } from './tuning';
 
@@ -132,6 +132,11 @@ export function chooseEncounter(state: RunState, phase: RoundChoice, index: numb
   };
 }
 
+const unborrowed = (die: Curio): Curio => ({
+  ...die,
+  faces: die.faces.map(({ borrowed: _lent, ...face }) => face),
+});
+
 // Pays a won encounter's bounty and what its Charms pay, and shows the bill; clearing the Academy wins the run instead.
 // Every choice the encounter leaves is made before this point, so the bill is final.
 // A Scandal struck on the turn that ended the encounter carries over to the next one.
@@ -149,7 +154,8 @@ export function clearEncounter(cleared: RunState): { state: RunState; events: re
   const lines: readonly BillLine[] = [...bountyLines, ...bowLines, ...earnedLines, ...charmIncome.map(({ line }) => line)];
   const bill = { lines, total: lines.reduce((sum, line) => sum + line.bouquets, 0) };
   const after = afterEncounter({ ...state, bouquets: state.bouquets + bill.total, wordOfMouth: bowed ? rewards.wordOfMouth : state.wordOfMouth });
-  const paid = after.state;
+  // Values an Echo or an Exchange lent to faces last until the encounter ends.
+  const paid = { ...after.state, pool: after.state.pool.map(unborrowed) };
   const gained: readonly GameEvent[] = [
     ...carried.events,
     ...[...bountyLines, ...bowLines, ...earnedLines].map((line): GameEvent => ({ type: 'bouquetsGained', ...line })),

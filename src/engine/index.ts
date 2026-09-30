@@ -17,7 +17,8 @@ export type {
   RequestType,
   ScandalId,
 } from './request';
-export type { Action, PendingAnswer, Rejection } from './actions';
+export type { Action, PendingAnswer, Rejection, TrickTargets } from './actions';
+export { trickCatalogue, trickCost } from './tricks';
 export { charmById } from './charms';
 export type { Charm, CharmRarity } from './charms';
 export type { Roll } from './dice';
@@ -43,6 +44,7 @@ export type {
   RoundChoice,
   RunState,
   Tally,
+  TrickId,
   TrickStack,
 } from './state';
 export type { Applied, Rejected, Step } from './step';

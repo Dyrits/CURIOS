@@ -44,6 +44,11 @@ const rejectionText = (reason: Rejection): string =>
     Match.when('noRequest', () => 'The crowd asks nothing of this turn.'),
     Match.when('claqueSpent', () => 'A Claque already answers this turn.'),
     Match.when('requestCovered', () => 'Mastery already covers this request.'),
+    Match.when('noSuchTrick', () => 'There is no Trick there.'),
+    Match.when('trickNeedsBouquets', () => 'This use costs more bouquets than you hold.'),
+    Match.when('wrongTargets', () => 'Choose different dice for this Trick.'),
+    Match.when('noFaceThatWay', () => 'No active face lies that way.'),
+    Match.when('requestNamesNoValues', () => 'This request names no values to shift.'),
     Match.when('curtainUnavailable', () => 'No request is left to play: only the Bow is open.'),
     Match.when('noRansom', () => 'No Charm lets you pay instead of the decay.'),
     Match.exhaustive,
@@ -100,6 +105,14 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
     ClickedCommit: () => ({ model: whenIdle(model, () => perform(model, { type: 'commit' })) }),
 
     ClickedOffer: ({ index }) => ({ model: whenIdle(model, () => perform(model, { type: 'chooseEncounter', index })) }),
+
+    ChoseTrickReplaced: ({ slot }) => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'trickSlot', replace: slot } })),
+    }),
+
+    DeclinedTrick: () => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'trickSlot', decline: true } })),
+    }),
 
     ClickedBow: () => ({ model: whenIdle(model, () => perform(model, { type: 'bow' })) }),
 
