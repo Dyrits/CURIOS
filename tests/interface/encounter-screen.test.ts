@@ -6,7 +6,7 @@ import { Array, Option } from 'effect'
 import { Command, given, message, model, story } from 'foldkit/story'
 import { describe, expect, test } from 'vitest'
 
-import { PlaceDice } from '../../src/interface/command'
+import { PlaceDice, SaveText } from '../../src/interface/command'
 import { Message } from '../../src/interface/message'
 import { modelForSeed, type Model } from '../../src/interface/model'
 import { isIdle, shownDice } from '../../src/interface/playback'
@@ -39,10 +39,15 @@ describe('opening a run', () => {
     const uniforms = Array.makeBy(800, index => ((index * 37) % 101) / 101)
     story(
       update,
-      given(offeredWith(SEED)),
+      // Sound is muted here, so that the only Commands are the ones this test is about.
+      given({ ...offeredWith(SEED), settings: { ...offeredWith(SEED).settings, muted: true }, dirty: false }),
       message(Message.ClickedOffer({ index: 0 })),
-      // encounterStarted, turnStarted, diceRolled
-      ...Array.makeBy(3, () => message(Message.TickedFrame({ deltaTime: FRAME_MS }))),
+      // The first frame after an action saves the run.
+      message(Message.TickedFrame({ deltaTime: FRAME_MS })),
+      Command.expectHas(SaveText),
+      Command.resolve(SaveText, Message.CompletedSave()),
+      // turnStarted, diceRolled (encounterStarted was replayed by the first frame)
+      ...Array.makeBy(2, () => message(Message.TickedFrame({ deltaTime: FRAME_MS }))),
       Command.expectHas(PlaceDice),
       Command.resolve(PlaceDice, Message.CompletedPlaceDice({ placements: scatter([1, 2, 3, 4], [], uniforms) })),
       // A throw takes 700 ms to land.

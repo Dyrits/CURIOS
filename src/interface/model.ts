@@ -4,7 +4,8 @@
 import { DragAndDrop } from '@foldkit/ui'
 import { Option, Schema } from 'effect'
 
-import { type GameEvent, type RunState, startRun } from '../engine'
+import { type Action, type GameEvent, type RunState, startRun } from '../engine'
+import { defaultSettings, Settings } from './settings'
 import { STAGE_HEIGHT, STAGE_WIDTH } from './stage'
 
 // The engine's state is plain TypeScript; the Model must be a Schema, so the state enters it opaquely.
@@ -16,6 +17,11 @@ const isGameEvent = (value: unknown): value is GameEvent =>
 
 export const EngineState = Schema.declare<RunState>(isRunState)
 export const EngineEvent = Schema.declare<GameEvent>(isGameEvent)
+
+const isAction = (value: unknown): value is Action =>
+  typeof value === 'object' && value !== null && typeof (value as { type?: unknown }).type === 'string'
+
+export const EngineAction = Schema.declare<Action>(isAction)
 
 export const DieSprite = Schema.Struct({
   id: Schema.Number,
@@ -118,6 +124,14 @@ export const Model = Schema.Struct({
   dragAndDrop: DragAndDrop.Model,
   // A ware whose purchase waits for a choice: the Charm stack to replace, the die The Twins copies, or the die it discards.
   shopChoice: Schema.Option(ShopChoice),
+  settings: Settings,
+  settingsOpen: Schema.Boolean,
+  // The actions the player has taken in this run, which the save replays.
+  actions: Schema.Array(EngineAction),
+  // Whether the run changed since it was last saved.
+  dirty: Schema.Boolean,
+  // The saved run found when the page opened, as written, if it still replays: the title offers to continue it.
+  saved: Schema.Option(Schema.String),
 })
 export type Model = typeof Model.Type
 
@@ -126,7 +140,7 @@ export const emptyCascade: Cascade = { acts: [], ensemble: Option.none(), eclat:
 export const initialShown: Shown = { turn: 1, turns: 0, rerollsLeft: 0, rerolls: 0, goal: 0, score: 0 }
 
 // A run's opening: the engine's first state and the events that led to it, still to be replayed.
-export const modelForSeed = (seed: number): Model => {
+export const modelForSeed = (seed: number, settings: Settings = defaultSettings(false)): Model => {
   const started = startRun(seed)
   return {
     state: started.state,
@@ -149,6 +163,28 @@ export const modelForSeed = (seed: number): Model => {
     logOpen: false,
     dragAndDrop: DragAndDrop.init({ id: 'charms', orientation: 'Horizontal' }),
     shopChoice: Option.none(),
+    settings,
+    settingsOpen: false,
+    actions: [],
+    dirty: false,
+    saved: Option.none(),
+  }
+}
+
+// A saved run resumed: the state its actions replay to, shown at once, with the dice thrown again onto the stage.
+export const restoredModel = (seed: number, state: RunState, actions: ReadonlyArray<Action>, settings: Settings): Model => {
+  const base = modelForSeed(seed, settings)
+  const { encounter, phase } = state
+  const onStage = phase.kind === 'encounter' || phase.kind === 'pending' || phase.kind === 'bowChoice'
+  return {
+    ...base,
+    state,
+    actions,
+    queue: onStage ? [{ type: 'diceRolled', rolls: state.pool.map(die => ({ die: die.id, value: die.faces[die.showing]?.borrowed ?? die.faces[die.showing]?.value ?? 0 })) }] : [],
+    shown: onStage || phase.kind === 'cleared' || phase.kind === 'shop' ? { turn: encounter.turn, turns: encounter.turns, rerollsLeft: encounter.rerollsLeft, rerolls: state.tuning.rerolls, goal: encounter.goal, score: encounter.score } : initialShown,
+    scoreCounter: onStage ? encounter.score : 0,
+    log: ['The run is resumed from where it was left.'],
+    started: true,
   }
 }
 

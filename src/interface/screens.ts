@@ -64,7 +64,15 @@ export const titleView = (model: Model, h: H): Html =>
     [
       h.h1([h.Class('title-name')], ['Curios']),
       h.p([h.Class('title-line')], ['A dice revue in eighteen rounds']),
-      pill('Raise the curtain', Message.ClickedRaiseCurtain(), h, { className: 'big-pill' }),
+      h.div(
+        [h.Class('title-buttons')],
+        [
+          ...(Option.isSome(model.saved) ? [pill('Continue the run', Message.ClickedContinue(), h, { className: 'big-pill' })] : []),
+          pill(Option.isSome(model.saved) ? 'Start a new run' : 'Raise the curtain', Message.ClickedRaiseCurtain(), h, {
+            className: Option.isSome(model.saved) ? 'big-pill big-pill-ghost' : 'big-pill',
+          }),
+        ],
+      ),
       h.p([h.Class('title-seed')], [`Seed ${model.state.seed}`]),
       h.div([h.Class('title-art')], [h.div([h.Class('art-yellow')]), h.div([h.Class('art-blue')]), h.div([h.Class('art-red')]), h.div([h.Class('art-triangle')])]),
     ],
@@ -489,6 +497,32 @@ export const endView = (model: Model, h: H): Html => {
     ],
   )
 }
+
+// ------------------------------------------------------------------ the settings
+
+const SETTING_TEXT: ReadonlyArray<{ readonly setting: 'sortDice' | 'flatDice' | 'muted' | 'reducedMotion'; readonly label: string; readonly on: string; readonly off: string }> = [
+  { setting: 'sortDice', label: 'Sort the dice', on: 'into one row for each act, half a second after they settle', off: 'they stay where they land' },
+  { setting: 'flatDice', label: 'Dice as', on: 'flat coloured shapes', off: 'solids' },
+  { setting: 'muted', label: 'Sound', on: 'muted', off: 'on' },
+  { setting: 'reducedMotion', label: 'Motion', on: 'reduced: everything happens at once', off: 'full' },
+]
+
+export const settingsView = (model: Model, h: H): Html =>
+  model.settingsOpen
+    ? h.aside(
+        [h.Class('settings'), h.Role('group'), h.AriaLabel('Settings')],
+        [
+          h.p([h.Class('held-title')], ['Settings']),
+          ...Array.map(SETTING_TEXT, ({ setting, label, on, off }) =>
+            h.keyed('button')(
+              setting,
+              [h.Class('setting'), h.AriaPressed(model.settings[setting] ? 'true' : 'false'), h.OnClick(Message.ToggledSetting({ setting }))],
+              [h.span([h.Class('setting-label')], [label]), h.span([h.Class('setting-value')], [model.settings[setting] ? on : off])],
+            ),
+          ),
+        ],
+      )
+    : h.empty
 
 // ------------------------------------------------------------------ the run log
 

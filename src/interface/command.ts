@@ -26,3 +26,36 @@ export const DrawSeed = Command.define('DrawSeed', {
     return Message.CompletedDrawSeed({ seed })
   }),
 })
+
+// Writes to the browser's storage, where the saved run and the settings live; a full or refused storage is not the game's concern.
+const store = (key: string, text: string): void => {
+  try {
+    globalThis.localStorage.setItem(key, text)
+  } catch {
+    // Saving is a comfort, not a rule.
+  }
+}
+
+export const SaveText = Command.define('SaveText', {
+  args: { key: Schema.String, text: Schema.String },
+  messages: [Message.CompletedSave],
+  execute: ({ key, text }) =>
+    Effect.sync(() => {
+      store(key, text)
+      return Message.CompletedSave()
+    }),
+})
+
+export const ForgetKey = Command.define('ForgetKey', {
+  args: { key: Schema.String },
+  messages: [Message.CompletedSave],
+  execute: ({ key }) =>
+    Effect.sync(() => {
+      try {
+        globalThis.localStorage.removeItem(key)
+      } catch {
+        // Nothing to forget.
+      }
+      return Message.CompletedSave()
+    }),
+})

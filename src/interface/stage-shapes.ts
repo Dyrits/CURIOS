@@ -55,6 +55,71 @@ const roundedSquare = (fill: string, stroke: string, lineWidth: number): Canvas.
     lineWidth,
   })
 
+// Each size has its own silhouette: a D4 is a triangle, a D6 a square, a D8 a diamond, a D10 a kite, a D12 a pentagon.
+export type DieSilhouette = 'triangle' | 'square' | 'diamond' | 'kite' | 'pentagon'
+
+export const silhouetteOf = (size: number): DieSilhouette =>
+  size <= 4 ? 'triangle' : size <= 6 ? 'square' : size <= 8 ? 'diamond' : size <= 10 ? 'kite' : 'pentagon'
+
+// The corners of a silhouette around the die's centre.
+export const cornersOf = (silhouette: DieSilhouette): ReadonlyArray<readonly [number, number]> => {
+  switch (silhouette) {
+    case 'triangle':
+      return [[0, -HALF], [HALF, HALF * 0.78], [-HALF, HALF * 0.78]]
+    case 'square':
+      return []
+    case 'diamond':
+      return [[0, -HALF], [HALF, 0], [0, HALF], [-HALF, 0]]
+    case 'kite':
+      return [[0, -HALF], [HALF * 0.86, -HALF * 0.12], [0, HALF], [-HALF * 0.86, -HALF * 0.12]]
+    case 'pentagon':
+      return Array.makeBy(5, (index): readonly [number, number] => [Math.sin((index * 2 * Math.PI) / 5) * HALF, -Math.cos((index * 2 * Math.PI) / 5) * HALF])
+  }
+}
+
+// Flat dice are one colour each: yellow, red, blue, green and black.
+const FLAT_COLOURS: Readonly<Record<DieSilhouette, string>> = {
+  triangle: PALETTE.yellow,
+  square: PALETTE.red,
+  diamond: PALETTE.blue,
+  kite: PALETTE.green,
+  pentagon: PALETTE.ink,
+}
+
+// Solid dice are tinted: bone, ivory, jade, lapis and gilt.
+const SOLID_TINTS: Readonly<Record<DieSilhouette, string>> = {
+  triangle: '#E6DBBE',
+  square: PALETTE.paper,
+  diamond: '#BFD9C6',
+  kite: '#BDC8E8',
+  pentagon: '#E5CE7E',
+}
+
+const bodyOf = (silhouette: DieSilhouette, fill: string, stroke: string, lineWidth: number): Canvas.Shape => {
+  const corners = cornersOf(silhouette)
+  const [first, ...rest] = corners
+  return first === undefined
+    ? roundedSquare(fill, stroke, lineWidth)
+    : Canvas.Path({
+        instructions: [
+          Canvas.MoveTo({ x: first[0], y: first[1] }),
+          ...Array.map(rest, ([x, y]) => Canvas.LineTo({ x, y })),
+          Canvas.Close(),
+        ],
+        fill,
+        stroke,
+        lineWidth,
+      })
+}
+
+// Lines across a solid's face that suggest its facets.
+const facetsOf = (silhouette: DieSilhouette): ReadonlyArray<Canvas.Shape> => {
+  const corners = cornersOf(silhouette)
+  return Array.map(corners, ([x, y]) =>
+    Canvas.Path({ instructions: [Canvas.MoveTo({ x: x * 0.42, y: y * 0.42 }), Canvas.LineTo({ x, y })], stroke: 'rgba(0,0,0,0.22)', lineWidth: 2 }),
+  )
+}
+
 const backdrop: ReadonlyArray<Canvas.Shape> = [
   Canvas.Rect({ x: 0, y: 0, width: STAGE_WIDTH, height: STAGE_HEIGHT, fill: PALETTE.paperDeep }),
   Canvas.Circle({ x: 760, y: 130, radius: 120, fill: PALETTE.paperDeeper }),
@@ -82,7 +147,11 @@ const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, 
   const isSelected = Array.contains(model.selected, die.id)
   const isHovered = Option.contains(model.hovered, die.id)
   const lift = isSelected ? SELECTED_LIFT : 0
-  const body = die.lit ? PALETTE.yellow : isSelected ? '#F6E7A6' : PALETTE.paper
+  const silhouette = silhouetteOf(die.size)
+  const flat = model.settings.flatDice
+  // A lit die turns yellow and a chosen one pale yellow; otherwise a flat die has its colour and a solid its tint.
+  const body = die.lit ? PALETTE.yellow : isSelected ? '#F6E7A6' : flat ? FLAT_COLOURS[silhouette] : SOLID_TINTS[silhouette]
+  const faceInk = flat && !die.lit && !isSelected && (silhouette === 'pentagon' || silhouette === 'diamond' || silhouette === 'square') ? PALETTE.paper : PALETTE.ink
   const outline = isSelected ? PALETTE.blue : isHovered ? PALETTE.blue : PALETTE.ink
   const numeral: ReadonlyArray<Canvas.Shape> =
     at.progress >= NUMERAL_VISIBLE_FROM
@@ -92,7 +161,7 @@ const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, 
             y: 4,
             content: `${die.value}`,
             font: `700 ${die.value >= 10 ? 36 : 46}px ${FONT}`,
-            fill: PALETTE.ink,
+            fill: faceInk,
             align: 'Center',
             baseline: 'Middle',
           }),
@@ -109,12 +178,16 @@ const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, 
                 }),
               ]
             : []),
+          // A 6 and a 9 are underlined, so that the two are told apart.
+          ...(die.value === 6 || die.value === 9
+            ? [Canvas.Path({ instructions: [Canvas.MoveTo({ x: -13, y: 28 }), Canvas.LineTo({ x: 13, y: 28 })], stroke: faceInk, lineWidth: 4 })]
+            : []),
           Canvas.Text({
             x: HALF - 9,
             y: HALF - 7,
             content: `D${die.size}`,
             font: `700 12px ${FONT}`,
-            fill: PALETTE.grey,
+            fill: faceInk === PALETTE.ink ? PALETTE.grey : PALETTE.paper,
             align: 'Right',
             baseline: 'Bottom',
           }),
@@ -142,13 +215,13 @@ const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, 
           translate: { x: at.x + 8, y: at.y + 10 },
           rotate: at.angle,
           opacity: 0.22,
-          shapes: [roundedSquare(PALETTE.ink, PALETTE.ink, 0)],
+          shapes: [bodyOf(silhouette, PALETTE.ink, PALETTE.ink, 0)],
         }),
         ...ring,
         Canvas.Group({
           translate: { x: at.x, y: at.y - lift },
           rotate: at.angle,
-          shapes: [roundedSquare(body, outline, isSelected || isHovered ? 7 : 5), ...numeral],
+          shapes: [bodyOf(silhouette, body, outline, isSelected || isHovered ? 7 : 5), ...(flat ? [] : facetsOf(silhouette)), ...numeral],
         }),
       ],
     }),

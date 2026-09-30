@@ -10,7 +10,7 @@ import type { Model } from './model'
 import { hasLanded, isIdle } from './playback'
 import { charmsView, commitView, dieTipView, hasEncounter, hintView, isPerforming, performanceLineView, programmeView, runLineView, scoreView, showsPreview, sideView } from './regions'
 import { ACT_COLOURS, stageShapes } from './stage-shapes'
-import { clearedView, curtainView, endView, logView, roundChoiceView, shopView, titleView } from './screens'
+import { clearedView, curtainView, endView, logView, roundChoiceView, settingsView, shopView, titleView } from './screens'
 import { STAGE_HEIGHT, STAGE_WIDTH } from './stage'
 import { actName } from './text'
 import { withTip } from './tooltip'
@@ -406,6 +406,7 @@ export const view = (model: Model, h: HtmlBuilder<Message>): Document => ({
           ...(model.started ? [runLineView(model, h)] : []),
           ...body(model, h),
           logView(model, h),
+          settingsView(model, h),
           curtainView(model, h),
         ],
       ),

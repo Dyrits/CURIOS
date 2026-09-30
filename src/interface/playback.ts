@@ -9,6 +9,8 @@ import { modifyFields } from 'foldkit/struct'
 import { RULES, charmById, favourCatalogue, previewLineUp, trickCatalogue, type GameEvent } from '../engine'
 import { PlaceDice } from './command'
 import { logLine } from './log'
+import { REDUCED_MOTION_SPEED } from './settings'
+import { PlaySound, soundOf } from './sound'
 import type { Message } from './message'
 import { emptyCascade, initialShown, STAGE_CENTRE, type DieSprite, type Model, type Tone } from './model'
 import { FLIGHT_MS, SORT_DELAY_MS, SORT_MS, arrange, shownAt } from './stage'
@@ -35,6 +37,7 @@ export const isIdle = (model: Model): boolean => Array.isReadonlyArrayEmpty(mode
 const isEncounter = (model: Model): boolean => model.state.phase.kind === 'encounter'
 
 const sortDone = (model: Model): boolean =>
+  !model.settings.sortDice ||
   Option.match(model.arrangedAt, { onNone: () => false, onSome: at => model.clock >= at + SORT_DELAY_MS + SORT_MS })
 
 // The dice as the stage draws them now, at rest, in flight or sliding into their rows.
@@ -52,6 +55,7 @@ export const shownDice = (model: Model): ReadonlyArray<{ readonly id: number; re
 export const isAnimating = (model: Model): boolean =>
   !isIdle(model) ||
   (isEncounter(model) && !sortDone(model)) ||
+  model.dirty ||
   Array.isReadonlyArrayNonEmpty(model.floaters) ||
   Math.abs(model.shown.score - model.scoreCounter) > COUNTER_SNAP
 
@@ -60,18 +64,20 @@ const followScore = (counter: number, target: number, deltaTime: number): number
   return Math.abs(gap) <= COUNTER_SNAP ? target : counter + gap * (1 - Math.pow(0.5, deltaTime / COUNTER_HALF_LIFE_MS))
 }
 
+// With motion reduced the clock runs fast, so every throw, slide and count is over at once.
 export const advanceClock = (model: Model, deltaTime: number): Model => {
-  const clock = model.clock + Math.min(deltaTime, MAX_FRAME_MS)
+  const step = Math.min(deltaTime, MAX_FRAME_MS) * (model.settings.reducedMotion ? REDUCED_MOTION_SPEED : 1)
+  const clock = model.clock + step
   return modifyFields(model, {
     clock: () => clock,
-    scoreCounter: counter => followScore(counter, model.shown.score, Math.min(deltaTime, MAX_FRAME_MS)),
+    scoreCounter: counter => followScore(counter, model.shown.score, step),
     floaters: Array.filter(floater => clock - floater.bornAt < FLOATER_LIFE_MS),
   })
 }
 
 // Once the screen has been idle a moment the dice sort into the line-up's act rows; when something moves again, they stay where they are.
 export const arranged = (model: Model): Model => {
-  if (isEncounter(model) && isIdle(model) && Array.isReadonlyArrayNonEmpty(model.dice)) {
+  if (model.settings.sortDice && isEncounter(model) && isIdle(model) && Array.isReadonlyArrayNonEmpty(model.dice)) {
     if (Option.isSome(model.arrangedAt)) return model
     const rows = Array.map(previewLineUp(model.state).acts, act => Array.map(act.dice, die => die.die))
     const inRows = Array.flatten(rows)
@@ -333,6 +339,12 @@ const withLogged = (model: Model, event: GameEvent): Model =>
     onSome: line => modifyFields(model, { log: log => Array.takeRight([...log, line], LOG_LIMIT) }),
   })
 
+// An event that makes a sound adds the command that plays it, unless sound is muted.
+const sounding = (model: Model, event: GameEvent, played: Update.Return<Model, Message>): Update.Return<Model, Message> => {
+  const kind = soundOf(event)
+  return kind === undefined || model.settings.muted ? played : { ...played, commands: [...(played.commands ?? []), PlaySound({ kind })] }
+}
+
 // Replays the next queued event once the previous one has had its time.
 export const replayNext = (model: Model): Update.Return<Model, Message> =>
   canReplay(model)
@@ -340,7 +352,7 @@ export const replayNext = (model: Model): Update.Return<Model, Message> =>
         Array.head(model.queue),
         Option.match({
           onNone: () => ({ model }),
-          onSome: event => playEvent(withLogged(modifyFields(model, { queue: Array.drop(1) }), event), event),
+          onSome: event => sounding(model, event, playEvent(withLogged(modifyFields(model, { queue: Array.drop(1) }), event), event)),
         }),
       )
     : { model }

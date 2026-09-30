@@ -24,7 +24,7 @@ const shopOf = (state: RunState) => {
 
 describe('the title', () => {
   test('shows the name and a button that raises the curtain, and nothing of the run before it', () => {
-    const { model } = init({ seed: 7 })
+    const { model } = init({ seed: 7, saved: Option.none(), settings: Option.none(), prefersReducedMotion: false })
     scene(
       { update, view },
       given(model),
@@ -37,7 +37,7 @@ describe('the title', () => {
   })
 
   test('leaves the run untouched while it waits', () => {
-    const { model } = init({ seed: 7 })
+    const { model } = init({ seed: 7, saved: Option.none(), settings: Option.none(), prefersReducedMotion: false })
 
     check(model.started).toBe(false)
     check(model.state.phase.kind).toBe('roundChoice')

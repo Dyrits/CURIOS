@@ -7,17 +7,31 @@ import { Subscription, Update } from 'foldkit'
 import { modifyFields } from 'foldkit/struct'
 
 import { apply, type Action, type ActKind, type Rejection } from '../engine'
-import { DrawSeed } from './command'
+import { DrawSeed, ForgetKey, SaveText } from './command'
 import { Message } from './message'
-import { modelForSeed, type DieSprite, type Model } from './model'
+import { modelForSeed, restoredModel, type DieSprite, type Model } from './model'
 import { advanceClock, arranged, hasLanded, isAnimating, isIdle, replayNext, shownDice } from './playback'
+import { SAVE_KEY, decodeSave, encodeSave, resume } from './save'
+import { SETTINGS_KEY, decodeSettings, encodeSettings } from './settings'
 import { dieAt } from './stage'
 
-export const Flags = Schema.Struct({ seed: Schema.Number })
+export const Flags = Schema.Struct({
+  seed: Schema.Number,
+  // What the browser's storage held: the saved run and the settings, as written.
+  saved: Schema.Option(Schema.String),
+  settings: Schema.Option(Schema.String),
+  prefersReducedMotion: Schema.Boolean,
+})
 export type Flags = typeof Flags.Type
 
-// The run opens on the title, its curtain down, until the player raises it.
-export const init = (flags: Flags): Update.Return<Model, Message> => ({ model: modifyFields(modelForSeed(flags.seed), { started: () => false }) })
+// The run opens on the title, its curtain down, until the player raises it; a saved run that still replays can be continued from there.
+export const init = (flags: Flags): Update.Return<Model, Message> => {
+  const settings = decodeSettings(flags.settings, flags.prefersReducedMotion)
+  const replays = Option.isSome(Option.flatMap(decodeSave(flags.saved), resume))
+  return {
+    model: modifyFields(modelForSeed(flags.seed, settings), { started: () => false, saved: () => (replays ? flags.saved : Option.none()) }),
+  }
+}
 
 const rejectionText = (reason: Rejection): string =>
   Match.value(reason).pipe(
@@ -74,6 +88,8 @@ const perform = (model: Model, action: Action): Model => {
           queue: queue => [...queue, ...applied.events],
           selected: () => [],
           rejection: () => Option.none(),
+          actions: actions => [...actions, action],
+          dirty: () => true,
         }),
       rejected: rejected => modifyFields(model, { rejection: () => Option.some(rejectionText(rejected.reason)) }),
     }),
@@ -81,6 +97,12 @@ const perform = (model: Model, action: Action): Model => {
 }
 
 // The player may act only once the previous action's events have been shown; the engine decides whether the action is legal.
+// The command that keeps the run: its seed and actions, or nothing once it has ended.
+const persist = (model: Model) => {
+  const ended = model.state.phase.kind === 'defeat' || model.state.phase.kind === 'victory'
+  return ended ? ForgetKey({ key: SAVE_KEY }) : SaveText({ key: SAVE_KEY, text: encodeSave(model.state.seed, model.actions) })
+}
+
 const whenIdle = (model: Model, act: () => Model): Model => (isIdle(model) ? act() : model)
 
 // The dice at rest, where the stage draws them, so a click meets a die where the player sees it.
@@ -119,7 +141,34 @@ const foldDragAndDrop = Update.foldChild({
 
 export const update = (model: Model, message: Message): Update.Return<Model, Message> =>
   Message.match<Update.Return<Model, Message>>(message, {
-    TickedFrame: ({ deltaTime }) => replayNext(arranged(advanceClock(model, deltaTime))),
+    TickedFrame: ({ deltaTime }) => {
+      const ticked = replayNext(arranged(advanceClock(model, deltaTime)))
+      // The run is saved once after each action, the moment its first frame ticks; an ended run is forgotten.
+      return model.dirty ? { ...ticked, model: modifyFields(ticked.model, { dirty: () => false }), commands: [...(ticked.commands ?? []), persist(model)] } : ticked
+    },
+
+    CompletedSound: () => ({ model }),
+
+    CompletedSave: () => ({ model }),
+
+    ClickedContinue: () =>
+      pipe(
+        Option.flatMap(model.saved, text => Option.flatMap(decodeSave(Option.some(text)), save => Option.map(resume(save), resumed => ({ save, resumed })))),
+        Option.match({
+          onNone: () => ({ model: modifyFields(model, { saved: () => Option.none() }) }),
+          onSome: ({ save, resumed }) => ({ model: restoredModel(save.seed, resumed.state, resumed.actions, model.settings) }),
+        }),
+      ),
+
+    ClickedSettings: () => ({ model: modifyFields(model, { settingsOpen: open => !open }) }),
+
+    ToggledSetting: ({ setting }) => {
+      const settings = { ...model.settings, [setting]: !model.settings[setting] }
+      return {
+        model: modifyFields(model, { settings: () => settings, arrangedAt: arrangedAt => (setting === 'sortDice' ? Option.none() : arrangedAt), slots: slots => (setting === 'sortDice' ? [] : slots) }),
+        commands: [SaveText({ key: SETTINGS_KEY, text: encodeSettings(settings) })],
+      }
+    },
 
     ClickedStage: ({ x, y }) =>
       pipe(
@@ -292,7 +341,7 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
 
     ClickedNewRun: () => ({ model, commands: [DrawSeed()] }),
 
-    CompletedDrawSeed: ({ seed }) => ({ model: modelForSeed(seed) }),
+    CompletedDrawSeed: ({ seed }) => ({ model: modifyFields(modelForSeed(seed, model.settings), { dirty: () => true }) }),
 
     CompletedPlaceDice: ({ placements }) => ({
       model: modifyFields(model, {
