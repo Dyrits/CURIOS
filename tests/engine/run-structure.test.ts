@@ -232,7 +232,7 @@ describe('the end of a run', () => {
   it('is a victory once the Academy of round 18 is cleared', () => {
     const academy = enteringAnEncounter(aRunAtRound(18)).state;
 
-    const { state, events } = applied(apply({ ...academy, encounter: { ...academy.encounter, goal: 1 } }, commit));
+    const { state, events } = applied(apply({ ...academy, encounter: { ...academy.encounter, goal: 1, requests: [] } }, commit));
 
     expect(state.phase).toEqual({ kind: 'victory' });
     expect(events.at(-1)).toEqual({ type: 'runWon' });
@@ -272,8 +272,8 @@ describe('the end of a run', () => {
 
   it('accepts no further action', () => {
     const academy = enteringAnEncounter(aRunAtRound(18)).state;
-    const victory = applied(apply({ ...academy, encounter: { ...academy.encounter, goal: 1 } }, commit)).state;
-    const defeat = applied(apply(anEncounter({ goal: 100_000, turn: 6 }), commit)).state;
+    const victory = applied(apply({ ...academy, encounter: { ...academy.encounter, goal: 1, requests: [] } }, commit)).state;
+    const defeat = applied(apply(anEncounter({ showing: [1, 3, 4, 6], goal: 100_000, turn: 6 }), commit)).state;
 
     for (const over of [victory, defeat]) {
       for (const action of actionsOfEveryType(over)) {

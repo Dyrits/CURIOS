@@ -2,7 +2,7 @@
 
 import type { CharmEvent } from './events';
 import { arrangements, type Arrangement } from './line-up-search';
-import { fulfils } from './request';
+import { currentRequest, fulfils } from './request';
 import { scoreLineUp } from './scoring';
 import type { DieId, RunState } from './state';
 import type { ActKind } from './tuning';
@@ -54,7 +54,7 @@ interface Candidate {
 
 function candidate(state: RunState, arrangement: Arrangement): Candidate {
   const lineUp = scoreLineUp(state, arrangement);
-  const { request } = state.encounter;
+  const request = currentRequest(state.encounter);
   return {
     lineUp,
     total: lineUp.acts.reduce((sum, act) => sum + act.applause * act.encore, 0),

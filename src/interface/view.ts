@@ -4,7 +4,7 @@ import { Array, Match, Option, Order, pipe } from 'effect'
 import { Canvas } from 'foldkit'
 import type { Document, Html, HtmlBuilder } from 'foldkit/html'
 
-import { charmById, favourCatalogue, previewLineUp, type ActKind, type Offer, type FavourId, type PendingChoice } from '../engine'
+import { charmById, currentRequest, diceBoxes, favourCatalogue, previewLineUp, type ActKind, type Offer, type FavourId, type PendingChoice } from '../engine'
 import { Message } from './message'
 import type { Model, ScoredActRow } from './model'
 import { hasLanded, isIdle } from './playback'
@@ -216,6 +216,20 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
             ),
           ],
         ),
+      heckle: () =>
+        h.div(
+          [h.Class('banner'), h.Role('group'), h.AriaLabel('A failed Heckle')],
+          [
+            h.p([h.Class('banner-title')], ['A failed Heckle']),
+            h.p([], ['Choose the die that decays.']),
+            buttonRow(
+              Array.map(pool, die =>
+                h.button([h.Class('pill'), h.OnClick(Message.ChoseHeckleDie({ die: die.id }))], [`Die ${die.id}: ${dieLabel(die.size)}`]),
+              ),
+              h,
+            ),
+          ],
+        ),
       fullPool: ({ reward }) =>
         h.div(
           [h.Class('banner'), h.Role('group'), h.AriaLabel('The pool is full')],
@@ -322,6 +336,17 @@ const trayView = (model: Model, h: HtmlBuilder<Message>): Html => {
   )
 }
 
+// What the crowd asks of the turn, as dice boxes, when it asks anything.
+const requestView = (model: Model, h: HtmlBuilder<Message>): Html =>
+  pipe(
+    Option.fromNullishOr(currentRequest(model.state.encounter)),
+    Option.match({
+      onNone: () => h.empty,
+      onSome: request =>
+        h.p([h.Class('hint'), h.AriaLabel('The crowd asks')], [`The crowd asks (${request.type}): ${diceBoxes(request)}`]),
+    }),
+  )
+
 const hintView = (model: Model, h: HtmlBuilder<Message>): Html =>
   h.p(
     [h.Class('hint'), h.AriaLive('polite')],
@@ -411,6 +436,10 @@ const actionsView = (model: Model, h: HtmlBuilder<Message>): Html => {
         [chosen === 0 ? 'Reroll' : `Reroll ${chosen} ${chosen === 1 ? 'die' : 'dice'}`],
       ),
       h.button(
+        [h.Class('pill'), h.Disabled(!canAct), h.OnClick(Message.ClickedFit({ toRequest: model.state.encounter.fitted !== true }))],
+        [model.state.encounter.fitted === true ? 'Best score' : 'Fit to the request'],
+      ),
+      h.button(
         [h.Class('commit'), h.Disabled(!canAct), h.OnClick(Message.ClickedCommit())],
         ['Commit'],
       ),
@@ -426,6 +455,7 @@ export const view = (model: Model, h: HtmlBuilder<Message>): Document => ({
       headerView(model, h),
       stageView(model, h),
       trayView(model, h),
+      isPerforming(model) ? requestView(model, h) : h.empty,
       hintView(model, h),
       h.div([h.Class('bottom')], [scoreView(model, h), programmeView(model, h), actionsView(model, h)]),
     ],

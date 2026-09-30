@@ -53,7 +53,9 @@ const playedOut = (start: Model): Model => {
           ? first.canUpgrade
             ? Message.ChoseUpgrade({ die: screen.state.pool[0]?.id ?? 0 })
             : Message.ChoseRevive()
-          : Message.ChoseDecline()
+          : first.type === 'heckle'
+            ? Message.ChoseHeckleDie({ die: screen.state.pool[0]?.id ?? 0 })
+            : Message.ChoseDecline()
     screen = settled(dispatch(screen, send))
   }
   return screen
@@ -190,7 +192,7 @@ describe('committing a turn', () => {
 
   test('leaves a choice to the engine and goes on once it is answered', () => {
     // On this seed the first turn scores every die, so Momentum opens a choice.
-    const committed = settled(dispatch(openedWith(10), Message.ClickedCommit()))
+    const committed = settled(dispatch(openedWith(5), Message.ClickedCommit()))
     expect(phaseOf(committed)).toBe('pending')
     const refused = dispatch(committed, Message.ClickedCommit())
     expect(refused.state).toBe(committed.state)

@@ -98,7 +98,7 @@ describe('the end of an encounter', () => {
   });
 
   it('reads the last turn from the tuning table', () => {
-    const state = anEncounter({ tuning: { ...defaultTuning(), turns: 2 }, goal: 100_000, turn: 2 });
+    const state = anEncounter({ tuning: { ...defaultTuning(), turns: 2 }, showing: [1, 3, 4, 6], goal: 100_000, turn: 2 });
 
     expect(applied(apply(state, commit)).state.phase).toEqual({ kind: 'defeat', reason: 'goalMissed' });
   });

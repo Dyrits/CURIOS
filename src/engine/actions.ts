@@ -16,7 +16,9 @@ export type PendingAnswer =
   | { readonly kind: 'dieUpgrade'; readonly die: DieId }
   | { readonly kind: 'dieUpgrade'; readonly decline: true }
   | { readonly kind: 'charmSlot'; readonly replace: number }
-  | { readonly kind: 'charmSlot'; readonly decline: true };
+  | { readonly kind: 'charmSlot'; readonly decline: true }
+  // The die a failed Heckle decays.
+  | { readonly kind: 'heckle'; readonly die: DieId };
 
 export type Action =
   // Picks one of the round's offered encounters, by its position in the offers, and starts it.

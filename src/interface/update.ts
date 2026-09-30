@@ -142,6 +142,12 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
       model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'charmSlot', decline: true } })),
     }),
 
+    ChoseHeckleDie: ({ die }) => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'heckle', die } })),
+    }),
+
+    ClickedFit: ({ toRequest }) => ({ model: whenIdle(model, () => perform(model, { type: 'fit', toRequest })) }),
+
     MovedCharm: ({ from, to }) => ({ model: whenIdle(model, () => perform(model, { type: 'moveCharm', from, to })) }),
 
     ClickedNewRun: () => ({ model, commands: [DrawSeed()] }),

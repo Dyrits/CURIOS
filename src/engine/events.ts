@@ -3,6 +3,7 @@
 import type { Roll } from './dice';
 import type { FavourId } from './favours';
 import type { ActDie } from './line-up';
+import type { RequestType, ScandalId } from './request';
 import type { DefeatReason, DieId, IncomeSource, Offer } from './state';
 import type { ActKind } from './tuning';
 
@@ -50,6 +51,27 @@ export type GameEvent =
   | { readonly type: 'dieScoredAgain'; readonly act: number; readonly die: DieId; readonly applause: number }
   | { readonly type: 'eclatCounted'; readonly eclat: number }
   | { readonly type: 'turnScored'; readonly score: number; readonly encounterScore: number }
+  // How the turn's request went, told after the cascade and before the turn's score.
+  | { readonly type: 'requestFulfilled'; readonly turn: number; readonly request: RequestType }
+  // A Parasol absorbed the failure of a Heckle or a Snub.
+  | { readonly type: 'requestWarded'; readonly turn: number; readonly request: RequestType }
+  | { readonly type: 'requestFailed'; readonly turn: number; readonly request: RequestType }
+  | { readonly type: 'parasolGained'; readonly parasols: number }
+  | { readonly type: 'parasolSpent'; readonly parasols: number }
+  // What a fulfilled request paid; the counts are those the player holds afterwards.
+  | { readonly type: 'rerollsGained'; readonly count: number; readonly rerollsLeft: number }
+  | { readonly type: 'strainEased'; readonly trick: string; readonly strain: number }
+  | { readonly type: 'alterationGained'; readonly sleeve: number; readonly alteration: string }
+  // A failed Snub: the turn's line-up scores nothing.
+  | { readonly type: 'lineUpVoided' }
+  | { readonly type: 'scandalStruck'; readonly scandal: ScandalId }
+  | { readonly type: 'rerollsLost'; readonly count: number; readonly rerollsLeft: number }
+  | { readonly type: 'eclatDimmed'; readonly amount: number; readonly penalty: number }
+  | { readonly type: 'bouquetsLost'; readonly bouquets: number }
+  | { readonly type: 'goalRaised'; readonly goal: number }
+  | { readonly type: 'dieHidden'; readonly die: DieId }
+  // A Scandal that only touches later turns struck on the turn the encounter ended, so it lands on the next encounter played.
+  | { readonly type: 'scandalCarried'; readonly scandal: ScandalId }
   // Every die scored in the line-up.
   | { readonly type: 'momentumTriggered' }
   // Sizes are the die's number of active faces, before and after.
