@@ -33,6 +33,8 @@ export const Message = defineMessageUnion({
     discard: Schema.optional(Schema.Number),
   },
   ClickedRaiseCurtain: {},
+  WantedShopChoice: { ware: Schema.Number, need: Schema.Literals(['replaceCharm', 'copyDie', 'discardDie']), copy: Schema.optional(Schema.Number) },
+  DroppedShopChoice: {},
   ToggledLog: {},
   GotDragAndDropMessage: { message: DragAndDrop.Message },
   ClickedSell: { slot: Schema.Number },

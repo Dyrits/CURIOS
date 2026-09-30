@@ -102,7 +102,10 @@ const foldDragAndDropOutMessage = DragAndDrop.OutMessage.match({
   Reordered:
     ({ fromIndex, toIndex }: { readonly fromIndex: number; readonly toIndex: number }) =>
     (model: Model): Update.Return<Model, Message> =>
-      isIdle(model) ? { model: perform(model, { type: 'moveCharm', from: fromIndex, to: toIndex }) } : { model },
+      // A drop past the last Charm puts it last; a drop on its own place changes nothing.
+      isIdle(model) && fromIndex !== Math.min(toIndex, model.state.charms.length - 1)
+        ? { model: perform(model, { type: 'moveCharm', from: fromIndex, to: Math.min(toIndex, model.state.charms.length - 1) }) }
+        : { model },
   Cancelled: () => (model: Model): Update.Return<Model, Message> => ({ model }),
 })
 
@@ -152,7 +155,7 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
 
     ClickedBuy: ({ ware, act, replaceCharm, copy, discard }) => ({
       model: whenIdle(model, () =>
-        perform(model, {
+        perform(modifyFields(model, { shopChoice: () => Option.none() }), {
           type: 'buy',
           ware,
           ...(act === undefined ? {} : { act: act as ActKind }),
@@ -162,6 +165,12 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
         }),
       ),
     }),
+
+    WantedShopChoice: ({ ware, need, copy }) => ({
+      model: modifyFields(model, { shopChoice: () => Option.some({ ware, need, ...(copy === undefined ? {} : { copy }) }), rejection: () => Option.none() }),
+    }),
+
+    DroppedShopChoice: () => ({ model: modifyFields(model, { shopChoice: () => Option.none() }) }),
 
     ClickedRaiseCurtain: () => ({ model: modifyFields(model, { started: () => true }) }),
 

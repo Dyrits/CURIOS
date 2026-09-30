@@ -4,12 +4,13 @@ import { Array, Match, Option, Order, pipe } from 'effect'
 import { Canvas } from 'foldkit'
 import type { Document, Html, HtmlBuilder } from 'foldkit/html'
 
-import { charmById, favourCatalogue, previewLineUp, refreshCost, trickCatalogue, warePrice, type Offer, type FavourId, type PendingChoice } from '../engine'
+import { charmById, previewLineUp, trickCatalogue, type PendingChoice } from '../engine'
 import { Message } from './message'
 import type { Model } from './model'
 import { hasLanded, isIdle } from './playback'
 import { charmsView, commitView, dieTipView, hasEncounter, hintView, isPerforming, performanceLineView, programmeView, runLineView, scoreView, showsPreview, sideView } from './regions'
 import { ACT_COLOURS, stageShapes } from './stage-shapes'
+import { clearedView, curtainView, endView, logView, roundChoiceView, shopView, titleView } from './screens'
 import { STAGE_HEIGHT, STAGE_WIDTH } from './stage'
 import { actName } from './text'
 import { withTip } from './tooltip'
@@ -37,31 +38,6 @@ const decayLabel = (die: ChoiceDie): string => `${die.value} · ${dieLabel(die.s
 const discardLabel = (die: ChoiceDie): string => `${die.value} · ${dieLabel(die.size)} → discarded`
 
 const buttonRow = (buttons: ReadonlyArray<Html>, h: HtmlBuilder<Message>): Html => h.div([h.Class('band-buttons')], buttons)
-
-const skipButton = (favour: FavourId, h: HtmlBuilder<Message>): Html => {
-  const { name, description } = favourCatalogue[favour]
-  return h.button([h.Class('pill'), h.OnClick(Message.ClickedSkipRound())], [`Skip the round: ${name} (${description})`])
-}
-
-const offersBand = (offers: ReadonlyArray<Offer>, favour: FavourId | undefined, h: HtmlBuilder<Message>): Html =>
-  h.div(
-    [h.Class('banner'), h.Role('group'), h.AriaLabel('Encounters on offer')],
-    [
-      h.p([h.Class('banner-title')], ['Choose a performance']),
-      buttonRow(
-        [
-          ...Array.map(offers, (offer, index) =>
-            h.button(
-              [h.Class('pill offer'), h.OnClick(Message.ClickedOffer({ index }))],
-              [`${offer.kind}: goal ${offer.goal}, ${offer.bounty} bouquets`],
-            ),
-          ),
-          ...(favour === undefined ? [] : [skipButton(favour, h)]),
-        ],
-        h,
-      ),
-    ],
-  )
 
 const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>): Html => {
   const pool: ReadonlyArray<ChoiceDie> = model.state.pool.map(die => ({
@@ -279,11 +255,6 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
   )
 }
 
-const endBand = (title: string, text: string, buttons: ReadonlyArray<Html>, h: HtmlBuilder<Message>): Html =>
-  h.div([h.Class('banner'), h.Role('status')], [h.p([h.Class('banner-title')], [title]), h.p([], [text]), buttonRow(buttons, h)])
-
-const newRunButton = (h: HtmlBuilder<Message>): Html => h.button([h.Class('pill'), h.OnClick(Message.ClickedNewRun())], ['New run'])
-
 // Whatever the engine's phase asks of the player once the replay is done, laid over the stage.
 const bannerView = (model: Model, h: HtmlBuilder<Message>): Html => {
   const phase = model.state.phase
@@ -292,7 +263,7 @@ const bannerView = (model: Model, h: HtmlBuilder<Message>): Html => {
     : Match.value(phase).pipe(
         Match.discriminatorsExhaustive('kind')({
           encounter: () => h.empty,
-          roundChoice: ({ offers, favour }) => offersBand(offers, favour, h),
+          roundChoice: () => h.empty,
           pending: ({ choices }) =>
             pipe(
               Array.head(choices),
@@ -341,45 +312,10 @@ const bannerView = (model: Model, h: HtmlBuilder<Message>): Html => {
               ],
             )
           },
-          shop: ({ shop }) =>
-            endBand(
-              'The shop',
-              `You hold ${model.state.bouquets} bouquets.`,
-              [
-                ...Array.flatMap(shop.wares, (ware, index) =>
-                  ware.sold
-                    ? []
-                    : ware.kind === 'level'
-                      ? Array.map(ware.options ?? [], act =>
-                          h.button([h.Class('pill'), h.OnClick(Message.ClickedBuy({ ware: index, act }))], [`Level ${actName(act)}: ${warePrice(model.state, shop, ware)}`]),
-                        )
-                      : [h.button([h.Class('pill'), h.OnClick(Message.ClickedBuy({ ware: index }))], [`${ware.kind} ${ware.id}: ${warePrice(model.state, shop, ware)}`])],
-                ),
-                h.button([h.Class('pill'), h.OnClick(Message.ClickedRefresh())], [`Refresh: ${refreshCost(model.state, shop)}`]),
-                h.button([h.Class('pill'), h.OnClick(Message.ClickedLeaveShop())], ['Leave the shop']),
-              ],
-              h,
-            ),
-          cleared: ({ bill }) =>
-            endBand(
-              'Encounter cleared',
-              `The goal of ${model.shown.goal} is reached. Income: ${bill.total} bouquets.`,
-              [
-                h.button([h.Class('pill'), h.OnClick(Message.ClickedToShop())], ['Enter the shop']),
-                h.button([h.Class('pill'), h.OnClick(Message.ClickedSkipShop())], ['Skip the shop']),
-              ],
-              h,
-            ),
-          victory: () => endBand('Victory', 'The Academy is cleared.', [newRunButton(h)], h),
-          defeat: ({ reason }) =>
-            endBand(
-              'Defeat',
-              reason === 'goalMissed'
-                ? `The goal of ${model.shown.goal} was not reached in ${model.shown.turns} turns.`
-                : 'The dice pool is empty.',
-              [newRunButton(h)],
-              h,
-            ),
+          shop: () => h.empty,
+          cleared: () => h.empty,
+          victory: () => h.empty,
+          defeat: () => h.empty,
         }),
       )
 }
@@ -430,6 +366,35 @@ const trayView = (model: Model, h: HtmlBuilder<Message>): Html => {
   )
 }
 
+// The encounter's own frame: the stage with its regions, for the phases that happen on it.
+const encounterFrame = (model: Model, h: HtmlBuilder<Message>): ReadonlyArray<Html> => [
+  hasEncounter(model) ? performanceLineView(model, h) : h.empty,
+  charmsView(model, h),
+  stageView(model, h),
+  sideView(model, h),
+  hasEncounter(model) ? h.div([h.Class('bottom')], [scoreView(model, h), programmeView(model, h)]) : h.empty,
+  hasEncounter(model) ? commitView(model, h) : h.empty,
+  hintView(model, h),
+  trayView(model, h),
+]
+
+// Each phase of the run has its screen; the encounter's phases share the stage.
+const body = (model: Model, h: HtmlBuilder<Message>): ReadonlyArray<Html> =>
+  !model.started
+    ? [titleView(model, h)]
+    : Match.value(model.state.phase).pipe(
+        Match.discriminatorsExhaustive('kind')({
+          roundChoice: () => [roundChoiceView(model, h)],
+          encounter: () => encounterFrame(model, h),
+          pending: () => encounterFrame(model, h),
+          bowChoice: () => encounterFrame(model, h),
+          cleared: () => [clearedView(model, h)],
+          shop: () => [shopView(model, h)],
+          victory: () => [endView(model, h)],
+          defeat: () => [endView(model, h)],
+        }),
+      )
+
 export const view = (model: Model, h: HtmlBuilder<Message>): Document => ({
   title: 'Curios',
   body: h.main(
@@ -438,15 +403,10 @@ export const view = (model: Model, h: HtmlBuilder<Message>): Document => ({
       h.div(
         [h.Class('frame')],
         [
-          runLineView(model, h),
-          hasEncounter(model) ? performanceLineView(model, h) : h.empty,
-          charmsView(model, h),
-          stageView(model, h),
-          sideView(model, h),
-          hasEncounter(model) ? h.div([h.Class('bottom')], [scoreView(model, h), programmeView(model, h)]) : h.empty,
-          hasEncounter(model) ? commitView(model, h) : h.empty,
-          hintView(model, h),
-          trayView(model, h),
+          ...(model.started ? [runLineView(model, h)] : []),
+          ...body(model, h),
+          logView(model, h),
+          curtainView(model, h),
         ],
       ),
     ],

@@ -74,6 +74,15 @@ export const boxesView = (request: Pick<Request, 'need'>, h: H): Html =>
 
 // ------------------------------------------------------------------ the run line
 
+const logButton = (model: Model, h: H): Html =>
+  withTip(
+    h,
+    { title: 'The run log', lines: ['Every event of the run in words, written from what the engine told.'] },
+    h.button([h.Class('log-button'), h.AriaPressed(model.logOpen ? 'true' : 'false'), h.OnClick(Message.ToggledLog())], ['Log']),
+    '',
+    'below',
+  )
+
 const roundKind = (round: number, current: number): 'past' | 'current' | 'regular' | 'jury' | 'academy' =>
   round < current ? 'past' : round === current ? 'current' : round === ROUNDS ? 'academy' : Array.contains(JURY_ROUNDS, round) ? 'jury' : 'regular'
 
@@ -111,6 +120,7 @@ export const runLineView = (model: Model, h: H): Html => {
             '',
             'below',
           ),
+          logButton(model, h),
           h.span([h.Class('gear'), h.AriaLabel('Settings')], [gearGlyph(h)]),
         ],
       ),
@@ -129,7 +139,7 @@ const marksOf = (request: Request, h: H): { readonly ring: ReadonlyArray<Html>; 
   return { ring: [], badge: [] }
 }
 
-const requestTip = (request: Request, turn: number) => ({
+export const requestTip = (request: Request, turn: number) => ({
   title: `${REQUEST_NAMES[request.type]}, turn ${turn}`,
   lines: [
     `The crowd asks you to ${needText(request)}.`,
@@ -139,7 +149,7 @@ const requestTip = (request: Request, turn: number) => ({
   ],
 })
 
-const stars = (request: Request, h: H): Html =>
+export const stars = (request: Request, h: H): Html =>
   h.span(
     [h.Class('request-stars')],
     Array.map(request.mastery, (need, index) =>

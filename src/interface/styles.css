@@ -926,3 +926,669 @@ button:disabled {
   position: static;
   display: block;
 }
+
+/* ------------------------------------------------------------ the screens around the encounter */
+
+.with-glyph {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.screen-title {
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.screen-sub {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--grey);
+}
+
+.muted {
+  color: var(--grey);
+}
+
+.big-pill {
+  padding: 12px 34px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.big-pill:hover:not(:disabled) {
+  background: var(--red);
+}
+
+.big-pill-ghost {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.big-pill-ghost:hover:not(:disabled) {
+  background: var(--yellow);
+}
+
+.payout {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 15px;
+}
+
+/* The title. */
+.title-screen {
+  position: absolute;
+  inset: 0;
+  padding: 150px 0 0 90px;
+}
+
+.title-name {
+  font-size: 190px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.title-line {
+  margin: 10px 0 34px;
+  font-size: 24px;
+}
+
+.title-seed {
+  margin-top: 26px;
+  font-size: 12px;
+  color: var(--grey);
+}
+
+.title-art div {
+  position: absolute;
+}
+
+.art-yellow { left: 720px; top: 90px; width: 420px; height: 420px; border-radius: 50%; background: var(--yellow); }
+.art-blue { left: 716px; top: 122px; width: 88px; height: 88px; border-radius: 50%; background: var(--blue); }
+.art-red { left: 1020px; top: 430px; width: 176px; height: 176px; border-radius: 50%; background: var(--red); }
+.art-triangle { left: 1010px; top: 250px; width: 0; height: 0; border-left: 90px solid transparent; border-right: 90px solid transparent; border-bottom: 170px solid rgba(0, 0, 0, 0.9); }
+
+/* The curtain: two panels that part when the run starts and close when it ends. */
+.curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.curtain-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: var(--red);
+  border: 0 solid var(--ink);
+  transition: transform 900ms cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.curtain-left { left: 0; border-right-width: 4px; }
+.curtain-right { right: 0; border-left-width: 4px; }
+
+.curtain-open .curtain-left { transform: translateX(-102%); }
+.curtain-open .curtain-right { transform: translateX(102%); }
+.curtain-closed .curtain-panel { transform: translateX(0); }
+
+/* The title and the ending sit above the curtain, which is then closed behind them. */
+.title-screen,
+.ending {
+  z-index: 50;
+}
+
+.title-screen {
+  background: transparent;
+}
+
+.curtain-closed .curtain-panel {
+  opacity: 0;
+}
+
+.ending {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: var(--red);
+  color: var(--paper);
+}
+
+.ending-title {
+  font-size: 150px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ending-why {
+  max-width: 640px;
+  font-size: 22px;
+  text-align: center;
+}
+
+.ending-facts {
+  font-size: 15px;
+  opacity: 0.85;
+}
+
+.ending .big-pill {
+  margin-top: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+/* The round choice. */
+.round-choice {
+  position: absolute;
+  left: 40px;
+  top: 62px;
+  width: 1200px;
+  height: 640px;
+}
+
+.round-legend {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 240px;
+  font-size: 11px;
+  color: var(--grey);
+  text-align: right;
+}
+
+.offers {
+  position: absolute;
+  left: 0;
+  top: 100px;
+  width: 1200px;
+}
+
+.offer-row {
+  position: relative;
+  height: 142px;
+}
+
+.offer-disc {
+  position: absolute;
+  left: 0;
+  top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 98px;
+  height: 98px;
+  border-radius: 50%;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.offer-facts {
+  position: absolute;
+  left: 124px;
+  top: 6px;
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+  font-size: 16px;
+}
+
+.offer-goal {
+  font-size: 26px;
+}
+
+.offer-bounty {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.offer-rule {
+  font-size: 13px;
+  color: var(--violet);
+}
+
+.offer-line {
+  position: absolute;
+  left: 124px;
+  top: 44px;
+  width: 830px;
+  height: 92px;
+}
+
+.offer-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 13px;
+  border-top: 3px solid var(--ink);
+}
+
+.offer-request {
+  display: inline-block;
+  width: 138px;
+  text-align: center;
+  vertical-align: top;
+}
+
+.offer-request-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.offer-request-body .glyph {
+  background: var(--paper);
+  padding: 0 6px;
+  box-sizing: content-box;
+}
+
+.perform {
+  position: absolute;
+  right: 0;
+  top: 24px;
+  width: 168px;
+  height: 52px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.perform span {
+  font-size: 11px;
+}
+
+.perform:hover:not(:disabled) {
+  background: var(--red);
+}
+
+.perform-skip {
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+}
+
+.perform-skip:hover:not(:disabled) {
+  background: var(--yellow);
+}
+
+.favour-row {
+  position: absolute;
+  left: 0;
+  top: 536px;
+  width: 1200px;
+  height: 70px;
+  border-top: 2px dashed var(--ink);
+}
+
+.favour-disc {
+  position: absolute;
+  left: 4px;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border: 2px dashed var(--ink);
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.favour-text {
+  position: absolute;
+  left: 124px;
+  top: 20px;
+  width: 830px;
+  font-size: 14px;
+}
+
+.favour-row .perform {
+  top: 10px;
+}
+
+/* The cleared bill. */
+.cleared {
+  position: absolute;
+  left: 90px;
+  top: 100px;
+  width: 1100px;
+}
+
+.bill {
+  margin-top: 28px;
+  width: 520px;
+  border-collapse: collapse;
+  font-size: 18px;
+}
+
+.bill td {
+  padding: 8px 4px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.3);
+}
+
+.bill-amount {
+  text-align: right;
+}
+
+.bill-total td {
+  border-top: 3px solid var(--ink);
+  border-bottom: 0;
+  font-weight: 700;
+  font-size: 22px;
+}
+
+.bill-held {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+}
+
+.cleared-buttons {
+  display: flex;
+  gap: 18px;
+  margin-top: 40px;
+}
+
+/* The shop. */
+.shop {
+  position: absolute;
+  left: 40px;
+  top: 62px;
+  width: 1200px;
+  height: 640px;
+}
+
+.shop-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.shop-held {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 18px;
+}
+
+.wares {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.ware {
+  position: relative;
+  width: 189px;
+  height: 250px;
+  padding: 12px 12px 10px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ware-daily {
+  background: #f6ecc0;
+}
+
+.ware-daily .ware-name {
+  color: #a87c00;
+}
+
+.ware-sold {
+  opacity: 0.4;
+}
+
+.ware-kind {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+
+.ware-name {
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+.ware-stack {
+  color: var(--red);
+}
+
+.ware-text {
+  flex: 1;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow: hidden;
+}
+
+.ware-price {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.ware-was {
+  color: var(--grey);
+  font-weight: 400;
+}
+
+.ware-buy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.buy,
+.reserve,
+.sell {
+  padding: 4px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.buy-small {
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+.reserve,
+.sell {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.buy:hover:not(:disabled) {
+  background: var(--red);
+}
+
+.shop-choice {
+  position: absolute;
+  left: 0;
+  top: 308px;
+  width: 1200px;
+  padding: 14px 20px;
+  z-index: 20;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  text-align: center;
+}
+
+.shop-choice-title {
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.shop-lower {
+  position: absolute;
+  left: 0;
+  top: 352px;
+  width: 1200px;
+  height: 270px;
+  display: flex;
+  gap: 40px;
+}
+
+.held {
+  width: 640px;
+}
+
+.held-title {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.held-charms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 130px;
+}
+
+.held-charm {
+  position: relative;
+  width: 100px;
+  height: 62px;
+  padding: 6px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: grab;
+}
+
+.held-charm.charm-uncommon { border-color: var(--blue); background: #dfe4f2; }
+.held-charm.charm-rare { border-color: var(--red); background: #f3dcd5; }
+
+.held-empty {
+  border-style: dashed;
+  cursor: default;
+  color: var(--grey);
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.held-name {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.sell {
+  padding: 1px 8px;
+  font-size: 10px;
+}
+
+.ghost {
+  z-index: 60;
+  padding: 6px 12px;
+  border: 2px solid var(--ink);
+  background: var(--yellow);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.holdings {
+  width: 240px;
+}
+
+.holding {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+.shop-actions {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: stretch;
+}
+
+/* The run log. */
+.log-button {
+  padding: 2px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--paper);
+}
+
+.log-button[aria-pressed='true'] {
+  background: var(--yellow);
+}
+
+.log {
+  position: absolute;
+  right: 14px;
+  top: 52px;
+  bottom: 14px;
+  width: 360px;
+  z-index: 35;
+  padding: 12px 14px;
+  overflow-y: auto;
+  border: 2px solid var(--ink);
+  background: rgba(236, 227, 203, 0.97);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.log-lines {
+  padding-left: 18px;
+}
+
+.log-lines li {
+  margin-bottom: 3px;
+}
+
+.ware-note {
+  margin-top: -2px;
+  font-size: 11px;
+  color: var(--grey);
+}

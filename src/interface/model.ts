@@ -41,6 +41,15 @@ export type DieSprite = typeof DieSprite.Type
 export const Slot = Schema.Struct({ id: Schema.Number, x: Schema.Number, y: Schema.Number, aside: Schema.Boolean })
 export type Slot = typeof Slot.Type
 
+// What a purchase in the shop still needs from the player.
+export const ShopChoice = Schema.Struct({
+  ware: Schema.Number,
+  need: Schema.Literals(['replaceCharm', 'copyDie', 'discardDie']),
+  // The die already chosen to copy, when a full pool asks which die to discard for the copy.
+  copy: Schema.optional(Schema.Number),
+})
+export type ShopChoice = typeof ShopChoice.Type
+
 export const Tone = Schema.Literals(['applause', 'encore', 'ensemble', 'eclat', 'score', 'note'])
 export type Tone = typeof Tone.Type
 
@@ -107,6 +116,8 @@ export const Model = Schema.Struct({
   logOpen: Schema.Boolean,
   // Charms dragged into a new order in the shop.
   dragAndDrop: DragAndDrop.Model,
+  // A ware whose purchase waits for a choice: the Charm stack to replace, the die The Twins copies, or the die it discards.
+  shopChoice: Schema.Option(ShopChoice),
 })
 export type Model = typeof Model.Type
 
@@ -136,7 +147,8 @@ export const modelForSeed = (seed: number): Model => {
     started: true,
     log: [],
     logOpen: false,
-    dragAndDrop: DragAndDrop.init({ id: 'charms' }),
+    dragAndDrop: DragAndDrop.init({ id: 'charms', orientation: 'Horizontal' }),
+    shopChoice: Option.none(),
   }
 }
 

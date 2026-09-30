@@ -8,6 +8,7 @@ import { modifyFields } from 'foldkit/struct'
 
 import { RULES, charmById, favourCatalogue, previewLineUp, trickCatalogue, type GameEvent } from '../engine'
 import { PlaceDice } from './command'
+import { logLine } from './log'
 import type { Message } from './message'
 import { emptyCascade, initialShown, STAGE_CENTRE, type DieSprite, type Model, type Tone } from './model'
 import { FLIGHT_MS, SORT_DELAY_MS, SORT_MS, arrange, shownAt } from './stage'
@@ -323,6 +324,15 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
     }),
   )
 
+const LOG_LIMIT = 300
+
+// Writes the event's line, if it has one, at the end of the run log.
+const withLogged = (model: Model, event: GameEvent): Model =>
+  Option.match(logLine(event), {
+    onNone: () => model,
+    onSome: line => modifyFields(model, { log: log => Array.takeRight([...log, line], LOG_LIMIT) }),
+  })
+
 // Replays the next queued event once the previous one has had its time.
 export const replayNext = (model: Model): Update.Return<Model, Message> =>
   canReplay(model)
@@ -330,7 +340,7 @@ export const replayNext = (model: Model): Update.Return<Model, Message> =>
         Array.head(model.queue),
         Option.match({
           onNone: () => ({ model }),
-          onSome: event => playEvent(modifyFields(model, { queue: Array.drop(1) }), event),
+          onSome: event => playEvent(withLogged(modifyFields(model, { queue: Array.drop(1) }), event), event),
         }),
       )
     : { model }
