@@ -2,6 +2,7 @@
 
 import type { CharmEvent } from './events';
 import { arrangements, type Arrangement } from './line-up-search';
+import { doubleTakeHeld } from './charms';
 import { covers } from './mastery';
 import { currentRequest, fulfils } from './request';
 import { scoreLineUp } from './scoring';
@@ -65,7 +66,7 @@ function candidate(state: RunState, arrangement: Arrangement): Candidate {
   return {
     lineUp,
     total: lineUp.acts.reduce((sum, act) => sum + act.applause * act.encore, 0),
-    fulfilsRequest: request !== undefined && (state.encounter.claqued === true || fulfils(request, lineUp.acts)),
+    fulfilsRequest: request !== undefined && (state.encounter.claqued === true || fulfils(request, lineUp.acts, doubleTakeHeld(state))),
   };
 }
 

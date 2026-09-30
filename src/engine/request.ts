@@ -95,20 +95,46 @@ function meets(part: RequestPart, { act, dice }: Fulfilling): boolean {
   }
 }
 
-// Every part needs an act of its own.
-function fulfilsParts(parts: readonly RequestPart[], acts: readonly Fulfilling[]): boolean {
-  const [part, ...rest] = parts;
-  if (part === undefined) return true;
-  return acts.some((act, index) => meets(part, act) && fulfilsParts(rest, acts.filter((_, other) => other !== index)));
+// How many parts an act can answer: one, or with Double Take an even-sized n of a kind of four or more answers n ÷ 2 Pairs.
+function capOf({ act }: Fulfilling, doubleTake: boolean): number {
+  const shape = shapeOf(act);
+  return doubleTake && shape.shape === 'kind' && shape.count >= 4 && shape.count % 2 === 0 ? shape.count / 2 : 1;
 }
 
-export function fulfils({ need }: Request, acts: readonly Fulfilling[]): boolean {
+// Every part needs an act of its own, except that with Double Take one act may answer several open Pairs.
+// An act that answered a part other than a Pair answers nothing more.
+function fulfilsParts(parts: readonly RequestPart[], acts: readonly Fulfilling[], doubleTake: boolean): boolean {
+  const caps = acts.map((act) => capOf(act, doubleTake));
+  const used = acts.map(() => 0);
+  const wide = acts.map(() => false);
+  const answer = (index: number): boolean => {
+    const part = parts[index];
+    if (part === undefined) return true;
+    const isPair = part.kind === 'kind' && part.count === 2 && part.exactly !== true;
+    return acts.some((act, at) => {
+      if (!meets(part, act)) return false;
+      const fresh = used[at] === 0;
+      if (!fresh && !((used[at] ?? 0) < (caps[at] ?? 1) && isPair && wide[at] !== true)) return false;
+      const wasWide = wide[at] === true;
+      used[at] = (used[at] ?? 0) + 1;
+      if (!isPair) wide[at] = true;
+      if (answer(index + 1)) return true;
+      used[at] = (used[at] ?? 0) - 1;
+      wide[at] = wasWide;
+      return false;
+    });
+  };
+  return answer(0);
+}
+
+// Whether the acts of a line-up answer a request; Double Take also makes an even-sized n of a kind count as n ÷ 2 acts for a need of acts.
+export function fulfils({ need }: Request, acts: readonly Fulfilling[], doubleTake = false): boolean {
   const real = acts.filter(({ act }) => shapeOf(act).shape !== 'high');
   switch (need.kind) {
     case 'parts':
-      return fulfilsParts(need.parts, acts);
+      return fulfilsParts(need.parts, acts, doubleTake);
     case 'acts':
-      return real.length > 0 && acts.length >= need.count;
+      return real.length > 0 && acts.reduce((sum, act) => sum + capOf(act, doubleTake), 0) >= need.count;
     case 'dice':
       return real.length > 0 && acts.reduce((sum, { dice }) => sum + dice.length, 0) >= need.count;
   }

@@ -5,10 +5,11 @@ import { afterRoll, rememberReroll, rememberTurn, settleCharms } from './charms'
 import { LARGEST_SIZE, rollDice, size } from './dice';
 import type { GameEvent } from './events';
 import { previewFit, previewLineUp } from './line-up';
-import { beginTurn, countScorings } from './mastery';
+import { beginTurn, countScorings, covers } from './mastery';
 import { momentum } from './momentum';
 import { applied, openChoice } from './pool';
 import { drawFraction } from './random';
+import { currentRequest } from './request';
 import { resolveRequest } from './request-resolution';
 import { clearEncounter } from './round';
 import { hideIfFrightened } from './scandal';
@@ -67,8 +68,10 @@ export function commit(state: RunState): Applied {
   const sheltered = settleCharms(traited.state, lineUp.acts.map(({ act }) => act));
   const settled = { state: sheltered.state, events: [...traited.events, ...sheltered.events] };
   // The scorings count before the request resolves, so that a star this turn earns can fulfil it.
+  const request = currentRequest(settled.state.encounter);
+  const coveredBefore = request !== undefined && covers(settled.state, request);
   const counted = countScorings(settled.state, lineUp);
-  const resolved = resolveRequest(counted.state, lineUp);
+  const resolved = resolveRequest(counted.state, lineUp, coveredBefore);
   // The Eye: a line-up already scored this encounter scores nothing.
   const seen = state.encounter.rule === 'eye' && state.encounter.lineUps.includes(lineUp.name);
   const turnScore = resolved.voided || seen ? 0 : lineUp.score;

@@ -4,6 +4,7 @@ import type { GameEvent } from './events';
 import type { ScoredLineUp } from './line-up';
 import { ALTERATION_IDS } from './alterations';
 import { drawFraction } from './random';
+import { doubleTakeHeld } from './charms';
 import { covers } from './mastery';
 import { currentRequest, fulfils, type FulfilledBy, type Request, type RequestBonus, type RequestResult } from './request';
 import { strike } from './scandal';
@@ -73,14 +74,23 @@ export interface Resolution {
 
 // Resolves the request of the turn just scored, with the Parasols held once the scoring is done, so that a ward the scoring earned wards this turn.
 // A Claque used this turn fulfils the request whatever the line-up, and Mastery fulfils it whatever the dice show, counting this turn's scorings; its bonus is paid as for any fulfilled request.
-export function resolveRequest(state: RunState, lineUp: ScoredLineUp): Resolution {
+export function resolveRequest(state: RunState, lineUp: ScoredLineUp, coveredBefore: boolean): Resolution {
   const request = currentRequest(state.encounter);
   if (request === undefined) return { state, events: [], voided: false, decays: false };
   const { turn } = state.encounter;
   const type = request.type;
 
+  // In V11's order: a Claque, Mastery held before the turn, the roll, then the star this scoring earned.
   const via: FulfilledBy | undefined =
-    state.encounter.claqued === true ? 'claque' : covers(state, request) ? 'mastery' : fulfils(request, lineUp.acts) ? 'lineUp' : undefined;
+    state.encounter.claqued === true
+      ? 'claque'
+      : coveredBefore
+        ? 'mastery'
+        : fulfils(request, lineUp.acts, doubleTakeHeld(state))
+          ? 'lineUp'
+          : covers(state, request)
+            ? 'mastery'
+            : undefined;
   if (via !== undefined) {
     const paid = payBonus(marked(state, 'fulfilled', via), request.bonus);
     return {
