@@ -4,7 +4,9 @@ import { arrangements, type Arrangement } from './line-up-search';
 import { fulfils } from './request';
 import { scoreLineUp } from './scoring';
 import type { DieId, RunState } from './state';
+import type { TraitEffect } from './traits';
 import type { ActKind } from './tuning';
+import { countings } from './wild';
 
 export type { Act, Arrangement } from './line-up-search';
 
@@ -20,8 +22,10 @@ export interface ScoredAct {
   readonly applause: number;
   readonly encore: number;
   readonly level: number;
-  // The preceding consecutive turns the act scored, each adding to its Encore.
+  // The preceding consecutive turns the act scored, each adding to its Encore; a Metronome die counts one more.
   readonly streak: number;
+  // How many scorings this counts as toward the act's Mastery: one, and one more for each Etched face in it.
+  readonly scorings: number;
 }
 
 export interface ScoredLineUp {
@@ -36,6 +40,8 @@ export interface ScoredLineUp {
   // Starts at 1 and multiplies the score once Charms change it.
   readonly eclat: number;
   readonly score: number;
+  // The trait effects that took part, in the order the cascade replays them.
+  readonly traits: readonly TraitEffect[];
 }
 
 // An arrangement scored with the state's levels and streaks, with what ranks it against the others.
@@ -52,7 +58,7 @@ function candidate(state: RunState, arrangement: Arrangement): Candidate {
   return {
     lineUp,
     total: lineUp.acts.reduce((sum, act) => sum + act.applause * act.encore, 0),
-    fulfilsRequest: request !== undefined && fulfils(request, lineUp.acts),
+    fulfilsRequest: request !== undefined && (state.encounter.claqued === true || fulfils(request, lineUp.acts)),
   };
 }
 
@@ -60,7 +66,8 @@ const diceIn = (option: Candidate): number => option.lineUp.acts.reduce((sum, ac
 
 // Every arrangement of the showing dice, best first: the highest sum of Applause × Encore with levels and streaks, ties favouring the request, then more dice.
 function ranked(state: RunState): Candidate[] {
-  return arrangements(state.pool)
+  return countings(state)
+    .flatMap(arrangements)
     .map((arrangement) => candidate(state, arrangement))
     .sort(
       (a, b) =>

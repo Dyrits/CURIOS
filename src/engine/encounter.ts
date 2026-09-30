@@ -8,6 +8,7 @@ import { applied } from './pool';
 import { clearEncounter } from './round';
 import type { DieId, RunState } from './state';
 import { rejected, type Applied, type Step } from './step';
+import { settleTraits, traitEvents } from './trait-effects';
 
 export function reroll(state: RunState, dice: readonly DieId[]): Step {
   const { encounter } = state;
@@ -45,24 +46,25 @@ export function commit(state: RunState): Applied {
   const lineUp = previewLineUp(state);
   const score = state.encounter.score + lineUp.score;
   // An act scored again extends its streak by a turn; an act missing from the line-up loses it.
-  const streaks = Object.fromEntries(lineUp.acts.map(({ act, streak }) => [act, streak + 1]));
-  const scored = { ...state, encounter: { ...state.encounter, score, streaks } };
+  // The streak an act keeps is the turns it scored, without the step a Metronome die adds to what it counts.
+  const streaks = Object.fromEntries(lineUp.acts.map(({ act }) => [act, (state.encounter.streaks[act] ?? 0) + 1]));
+  const settled = settleTraits(state, lineUp);
+  const scored = { ...settled.state, encounter: { ...settled.state.encounter, score, streaks } };
+  const traits = traitEvents(lineUp);
   const cascade: GameEvent[] = [
-    ...lineUp.acts.map(
-      ({ act, dice, applause, encore, level, streak }): GameEvent => ({
-        type: 'actScored',
-        act,
-        dice,
-        applause,
-        encore,
-        level,
-        streak,
-      }),
+    ...lineUp.acts.flatMap(
+      ({ act, dice, applause, encore, level, streak }, position): GameEvent[] => [
+        ...traits.building(position),
+        { type: 'actScored', act, dice, applause, encore, level, streak },
+      ],
     ),
     ...(lineUp.lead === undefined ? [] : [{ type: 'leadActFound', lead: lineUp.lead } as const]),
     { type: 'ensembleCounted', ensemble: lineUp.ensemble },
+    ...traits.beforeEclat,
     { type: 'eclatCounted', eclat: lineUp.eclat },
     { type: 'turnScored', score: lineUp.score, encounterScore: score },
+    ...traits.afterScore,
+    ...settled.events,
   ];
   const paid = momentum(scored, lineUp);
   const events = [...cascade, ...paid.events];
@@ -96,7 +98,7 @@ export function conclude(state: RunState, events: readonly GameEvent[]): Applied
       pool: roll.pool,
       generator: roll.generator,
       phase: { kind: 'encounter' },
-      encounter: { ...state.encounter, turn: turn + 1, fitted: false },
+      encounter: { ...state.encounter, turn: turn + 1, fitted: false, claqued: false },
     },
     [...events, { type: 'turnStarted', turn: turn + 1 }, { type: 'diceRolled', rolls: roll.rolls }],
   );

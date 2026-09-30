@@ -7,6 +7,7 @@ import { commit, fit, reroll } from './encounter';
 import { seededGenerator } from './random';
 import { chooseEncounter, cycleOf, noEncounterYet, openRound, skipShop } from './round';
 import type { Offer, RunState } from './state';
+import { useAlteration, useClaque } from './sleeves';
 import { rejected, type Applied, type Step } from './step';
 import { defaultTuning, type Tuning } from './tuning';
 
@@ -24,6 +25,7 @@ export function startRun(seed: number, tuning: Tuning = defaultTuning()): Applie
     tricks: [{ id: 'nudge', copies: 1, strain: 0 }, null],
     charms: [],
     sleeves: [null, null],
+    parasols: 0,
     round: 1,
     cycle: cycleOf(1),
     phase: { kind: 'roundChoice', offers: [] },
@@ -59,6 +61,8 @@ function applyDuringRoundChoice(state: RunState, phase: { readonly offers: reado
     case 'reroll':
     case 'commit':
     case 'fit':
+    case 'useAlteration':
+    case 'useClaque':
     case 'skipShop':
     case 'answer':
       return rejected('outOfPhase');
@@ -75,6 +79,8 @@ function applyWhenCleared(state: RunState, action: Action): Step {
     case 'reroll':
     case 'commit':
     case 'fit':
+    case 'useAlteration':
+    case 'useClaque':
     case 'answer':
       return rejected('outOfPhase');
     default:
@@ -90,6 +96,10 @@ function applyDuringEncounter(state: RunState, action: Action): Step {
       return commit(state);
     case 'fit':
       return fit(state, action.toRequest);
+    case 'useAlteration':
+      return useAlteration(state, action.sleeve, action.dice);
+    case 'useClaque':
+      return useClaque(state, action.sleeve);
     case 'chooseEncounter':
     case 'skipShop':
     case 'answer':
