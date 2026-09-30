@@ -35,10 +35,10 @@ import {
 } from './glyphs'
 import { Message } from './message'
 import type { Model, ScoredActRow } from './model'
-import { isIdle } from './playback'
+import { isIdle, shownDice } from './playback'
 import { ACT_COLOURS } from './stage-shapes'
-import { ALTERATION_TEXT, KIND_NAMES, REQUEST_NAMES, actName, bonusText, masteryText, needText, penaltyText } from './text'
-import { withTip } from './tooltip'
+import { ALTERATION_TEXT, KIND_NAMES, TRAIT_TEXT, REQUEST_NAMES, actName, bonusText, masteryText, needText, penaltyText } from './text'
+import { tipBody, withTip } from './tooltip'
 
 type H = HtmlBuilder<Message>
 
@@ -212,6 +212,51 @@ export const performanceLineView = (model: Model, h: H): Html => {
     ],
   )
 }
+
+// ------------------------------------------------------------------ the tooltip of a hovered die
+
+// The die under the pointer explains itself: its size and power, the face it shows, its traits and its faces.
+export const dieTipView = (model: Model, h: H): Html =>
+  pipe(
+    model.hovered,
+    Option.filter(() => isIdle(model)),
+    Option.flatMap(id =>
+      pipe(
+        Array.findFirst(model.state.pool, die => die.id === id),
+        Option.flatMap(die => Option.map(Array.findFirst(shownDice(model), spot => spot.id === id), spot => ({ die, spot }))),
+      ),
+    ),
+    Option.match({
+      onNone: () => h.empty,
+      onSome: ({ die, spot }) => {
+        const size = Array.filter(die.faces, face => face.active).length
+        const face = die.faces[die.showing]
+        const traits = [...(face?.traits ?? []), ...die.traits]
+        const muted = face !== undefined && (model.state.encounter.mutedValues?.includes(face.value) ?? false)
+        const hidden = Array.contains(model.state.encounter.hidden, die.id)
+        return h.div(
+          [h.Class('die-tip'), h.Style({ left: `${spot.x + 46}px`, top: `${spot.y - 30}px` })],
+          [
+            tipBody(
+              h,
+              {
+                title: `Die ${die.id}: a D${size} showing ${hidden ? '?' : (face?.borrowed ?? face?.value ?? '?')}`,
+                lines: [
+                  `Power ${Math.max(0, (size - 4) / 2)}: each time it scores, its value times its power is added to its act's Applause.`,
+                  `Faces: ${Array.map(Array.filter(die.faces, f => f.active), f => f.value).join(' ')}.`,
+                  ...(muted ? ['Muted: it adds nothing and triggers nothing.'] : []),
+                  ...Array.map(traits, trait => `${TRAIT_TEXT[trait]?.name ?? trait}: ${TRAIT_TEXT[trait]?.description ?? ''}`),
+                  ...(size === 4 ? ['A D4 that decays is destroyed.'] : []),
+                ],
+                keywords: ['Applause', ...(muted ? ['Muted'] : [])],
+              },
+              'tip-body tip-open',
+            ),
+          ],
+        )
+      },
+    }),
+  )
 
 // ------------------------------------------------------------------ the Charms column
 
@@ -455,9 +500,19 @@ export const programmeView = (model: Model, h: H): Html => {
       ...Option.match(fit, {
         onNone: () => [],
         onSome: offer => [
-          h.button(
-            [h.Class('fit'), h.OnClick(Message.ClickedFit({ toRequest: offer.toRequest }))],
-            [offer.toRequest ? `Fit the ${request === undefined ? 'request' : REQUEST_NAMES[request.type]}` : 'Fit the highest score'],
+          withTip(
+            h,
+            {
+              title: offer.toRequest ? 'Fit the request' : 'Fit the highest score',
+              lines: [offer.toRequest ? `Switches to the best line-up that answers the request, which scores ${offer.lineUp.score}.` : `Switches back to the line-up that scores most, ${offer.lineUp.score}.`],
+              keywords: ['Fit'],
+            },
+            h.button(
+              [h.Class('fit'), h.OnClick(Message.ClickedFit({ toRequest: offer.toRequest }))],
+              [offer.toRequest ? `Fit the ${request === undefined ? 'request' : REQUEST_NAMES[request.type]}` : 'Fit the highest score'],
+            ),
+            'fit-tip',
+            'above',
           ),
         ],
       }),
@@ -467,24 +522,17 @@ export const programmeView = (model: Model, h: H): Html => {
 
 export const commitView = (model: Model, h: H): Html => {
   const canAct = isIdle(model) && isPerforming(model)
-  return h.button([h.Class('commit'), h.Disabled(!canAct), h.OnClick(Message.ClickedCommit()), h.AriaLabel('Commit the line-up')], ['Commit'])
+  return withTip(
+    h,
+    { title: 'Commit', lines: ['Scores the line-up shown in the programme, resolves the turn’s request, and ends the turn.'], keywords: ['Act', 'Ensemble', 'Éclat'] },
+    h.button([h.Class('commit'), h.Disabled(!canAct), h.OnClick(Message.ClickedCommit()), h.AriaLabel('Commit the line-up')], ['Commit']),
+    'commit-tip',
+    'left',
+  )
 }
 
-// A line under the stage for what a refused action or a hovered die says.
+// A line under the stage for what a refused action says; a hovered die explains itself in a tooltip.
 export const hintView = (model: Model, h: H): Html =>
-  h.p(
-    [h.Class('hint'), h.AriaLive('polite')],
-    [
-      pipe(
-        model.rejection,
-        Option.orElse(() =>
-          Option.flatMap(model.hovered, id => Array.findFirst(model.dice, die => die.id === id)).pipe(
-            Option.map(die => `Die ${die.id}: a D${die.size} showing ${die.value}.`),
-          ),
-        ),
-        Option.getOrElse(() => ''),
-      ),
-    ],
-  )
+  h.p([h.Class('hint'), h.AriaLive('polite')], [Option.getOrElse(model.rejection, () => '')])
 
 export type { RunState }

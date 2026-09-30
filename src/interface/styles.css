@@ -774,10 +774,13 @@ button:disabled {
   font-size: 13px;
 }
 
-.fit {
+.fit-tip {
   position: absolute;
   left: 180px;
   bottom: 0;
+}
+
+.fit {
   padding: 6px 16px;
   border: 2px solid var(--ink);
   border-radius: 999px;
@@ -790,10 +793,13 @@ button:disabled {
   background: var(--yellow);
 }
 
-.commit {
+.commit-tip {
   position: absolute;
   left: 1136px;
   top: 594px;
+}
+
+.commit {
   width: 112px;
   height: 112px;
   border-radius: 50%;
@@ -903,4 +909,20 @@ button:disabled {
 .choice-name {
   font-size: 24px;
   font-weight: 700;
+}
+
+.tip-open {
+  display: block;
+}
+
+.die-tip {
+  position: absolute;
+  z-index: 25;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.die-tip .tip-body {
+  position: static;
+  display: block;
 }

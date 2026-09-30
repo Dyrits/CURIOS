@@ -58,6 +58,22 @@ export const SCANDAL_TEXT: Readonly<Record<ScandalId, { readonly name: string; r
   critics: { name: 'The critics sharpen their pens', description: 'the goal rises by 10%' },
 }
 
+export const TRAIT_TEXT: Readonly<Record<string, { readonly name: string; readonly description: string }>> = {
+  gilded: { name: 'Gilded', description: 'Earns 1 bouquet each time its die scores.' },
+  glass: { name: 'Glass', description: 'Doubles its act’s Encore, and may shatter after scoring.' },
+  bright: { name: 'Bright', description: '+25 Applause to its act.' },
+  fervent: { name: 'Fervent', description: '+4 Encore to its act.' },
+  wild: { name: 'Wild', description: 'Counts as whatever value the line-up needs.' },
+  steel: { name: 'Steel', description: 'Left out of the line-up, multiplies Éclat by 1.5.' },
+  etched: { name: 'Etched', description: 'Counts twice toward its act’s Mastery.' },
+  sheltering: { name: 'Sheltering', description: 'Its act grants 1 Parasol, once per encounter.' },
+  eager: { name: 'Eager', description: 'Counts as scoring for Momentum when left out.' },
+  frugal: { name: 'Frugal', description: 'Earns 1 bouquet when left out of the line-up.' },
+  tempered: { name: 'Tempered', description: '+2 Applause for each Trick that targeted it this encounter.' },
+  weathered: { name: 'Weathered', description: '+4 Applause while it is a D4.' },
+  metronome: { name: 'Metronome', description: 'Adds a step to its act’s streak.' },
+}
+
 export const TRICK_ICONS: Readonly<Record<TrickId, string>> = { nudge: 'N', echo: 'E', exchange: 'X', whistle: 'W' }
 
 // What the crowd asks, in words.

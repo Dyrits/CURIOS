@@ -8,7 +8,7 @@ import { charmById, favourCatalogue, previewLineUp, refreshCost, trickCatalogue,
 import { Message } from './message'
 import type { Model } from './model'
 import { hasLanded, isIdle } from './playback'
-import { charmsView, commitView, hasEncounter, hintView, isPerforming, performanceLineView, programmeView, runLineView, scoreView, showsPreview, sideView } from './regions'
+import { charmsView, commitView, dieTipView, hasEncounter, hintView, isPerforming, performanceLineView, programmeView, runLineView, scoreView, showsPreview, sideView } from './regions'
 import { ACT_COLOURS, stageShapes } from './stage-shapes'
 import { STAGE_HEIGHT, STAGE_WIDTH } from './stage'
 import { actName } from './text'
@@ -400,6 +400,7 @@ const stageView = (model: Model, h: HtmlBuilder<Message>): Html => {
         },
         h,
       ),
+      dieTipView(model, h),
       bannerView(model, h),
     ],
   )
