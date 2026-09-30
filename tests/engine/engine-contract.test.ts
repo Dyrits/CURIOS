@@ -46,7 +46,7 @@ describe('the engine', () => {
   it('offers starting a run and applying an action as its only entry points, beside pure queries and the default tuning', async () => {
     const engine = await import('../../src/engine');
 
-    expect(Object.keys(engine).sort()).toEqual(['apply', 'defaultTuning', 'previewFit', 'previewLineUp', 'startRun']);
+    expect(Object.keys(engine).sort()).toEqual(['apply', 'currentRequest', 'defaultTuning', 'diceBoxes', 'previewFit', 'previewLineUp', 'startRun']);
   });
 
   it('gives the same states and events from the same seed and the same actions', () => {

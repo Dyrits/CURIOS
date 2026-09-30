@@ -1,7 +1,7 @@
 // The state of a run: everything the rules need to continue it, as immutable data.
 
 import type { Generator } from './random';
-import type { Request } from './request';
+import type { Request, ScandalId } from './request';
 import type { ActKind, EncounterKind, Tuning } from './tuning';
 
 export type DieId = number;
@@ -46,8 +46,16 @@ export interface Encounter {
   readonly rerollsLeft: number;
   // For each act scored on the preceding turn, the consecutive turns it has scored so far; an act missing from it has no streak.
   readonly streaks: Readonly<Partial<Record<ActKind, number>>>;
-  // What the crowd asks of this turn's line-up, if it asks anything.
-  readonly request?: Request;
+  // What the crowd asks of each turn's line-up, in turn order, drawn when the encounter was offered; the turn's request is requests[turn - 1], if the crowd asks anything of it.
+  readonly requests: readonly Request[];
+  // What Whispers took off the Éclat, until the encounter ends.
+  readonly eclatPenalty: number;
+  // Stage fright: a die lands hidden on the next roll.
+  readonly frightNext: boolean;
+  // The dice that landed hidden this turn, until it is committed; the interface hides their values.
+  readonly hidden: readonly DieId[];
+  // The Scandals struck on this turn whose effect only touches later turns; if the encounter ends on it, they carry over.
+  readonly carrying: readonly ScandalId[];
   // Whether the player chose Fit this turn, which lasts until the turn is committed.
   readonly fitted?: boolean;
 }
@@ -59,6 +67,8 @@ export interface Offer {
   readonly kind: EncounterKind;
   readonly goal: number;
   readonly bounty: number;
+  // The crowd's requests for the encounter's turns, in order.
+  readonly requests: readonly Request[];
 }
 
 // Where bouquets came from: a line of a cleared bill, or a gain outside one, during a turn or between encounters.
@@ -109,7 +119,9 @@ export type PendingChoice =
   // Every die scored: upgrade a die, or revive a removed die, whichever is possible.
   | { readonly type: 'momentum'; readonly canUpgrade: boolean; readonly canRevive: boolean }
   // A die reward with a full pool: discard a die for it, or decline.
-  | { readonly type: 'fullPool'; readonly reward: DieReward };
+  | { readonly type: 'fullPool'; readonly reward: DieReward }
+  // A failed Heckle: a die of the player's choice decays, or is destroyed at D4.
+  | { readonly type: 'heckle' };
 
 // Where the run stands, which decides the actions it accepts.
 export type Phase =
@@ -134,6 +146,10 @@ export interface RunState {
   // The level each act has reached over the run; an act missing from it is at level 1.
   readonly actLevels: Readonly<Partial<Record<ActKind, number>>>;
   readonly bouquets: number;
+  // Parasols held: each wards one failed Heckle or Snub, is spent automatically and lasts until used.
+  readonly parasols: number;
+  // Scandals that struck at the end of an encounter and land on the next one played.
+  readonly carried: readonly ScandalId[];
   // Two Trick slots, each empty or holding a stack.
   readonly tricks: readonly [TrickStack | null, TrickStack | null];
   readonly charms: readonly CharmStack[];

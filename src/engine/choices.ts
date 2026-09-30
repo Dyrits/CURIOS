@@ -2,7 +2,7 @@
 
 import type { PendingAnswer } from './actions';
 import { conclude } from './encounter';
-import { applied, placeDie, reviveDie, upgradeDie } from './pool';
+import { applied, decayDie, placeDie, reviveDie, upgradeDie } from './pool';
 import type { PendingChoice, RunState } from './state';
 import { rejected, type Step } from './step';
 
@@ -13,6 +13,7 @@ export function answer(state: RunState, choices: readonly PendingChoice[], given
   const resolved = resolve({ ...state, phase: { kind: 'pending', choices: rest } }, choice, given);
   if (resolved.kind === 'rejected') return resolved;
   const { phase } = resolved.state;
+  if (phase.kind === 'defeat') return resolved;
   if (phase.kind === 'pending' && phase.choices.length > 0) return resolved;
   return conclude(resolved.state, resolved.events);
 }
@@ -23,6 +24,8 @@ function resolve(state: RunState, choice: PendingChoice, given: PendingAnswer): 
     case 'momentum':
       if (given.kind !== 'momentum') return rejected('wrongAnswer');
       return 'revive' in given ? reviveDie(state) : upgradeDie(state, given.upgrade);
+    case 'heckle':
+      return given.kind === 'heckle' ? decayDie(state, given.die) : rejected('wrongAnswer');
     case 'fullPool': {
       if (given.kind !== 'fullPool') return rejected('wrongAnswer');
       if ('decline' in given) return applied(state, [{ type: 'rewardDeclined' }]);

@@ -4,8 +4,10 @@ import { rollDice } from './dice';
 import type { GameEvent } from './events';
 import { previewFit, previewLineUp } from './line-up';
 import { momentum } from './momentum';
-import { applied } from './pool';
+import { applied, openChoice } from './pool';
+import { resolveRequest } from './request-resolution';
 import { clearEncounter } from './round';
+import { hideIfFrightened } from './scandal';
 import type { DieId, RunState } from './state';
 import { rejected, type Applied, type Step } from './step';
 
@@ -40,13 +42,17 @@ export function fit(state: RunState, toRequest: boolean): Step {
 }
 
 
-// Scores the line-up, then Momentum if every die scored, and carries on to the turn's end once no choice is pending.
+// Scores the line-up, resolves the turn's request, then Momentum if every die scored, and carries on to the turn's end once no choice is pending.
+// A failed Snub voids the score; a failed Heckle asks which die decays, before any Momentum choice.
 export function commit(state: RunState): Applied {
   const lineUp = previewLineUp(state);
-  const score = state.encounter.score + lineUp.score;
+  // Wards the scoring earns join state.parasols before this point, so they ward this turn's request.
+  const resolved = resolveRequest(state, lineUp);
+  const turnScore = resolved.voided ? 0 : lineUp.score;
+  const score = resolved.state.encounter.score + turnScore;
   // An act scored again extends its streak by a turn; an act missing from the line-up loses it.
   const streaks = Object.fromEntries(lineUp.acts.map(({ act, streak }) => [act, streak + 1]));
-  const scored = { ...state, encounter: { ...state.encounter, score, streaks } };
+  const scored = { ...resolved.state, encounter: { ...resolved.state.encounter, score, streaks, hidden: [] } };
   const cascade: GameEvent[] = [
     ...lineUp.acts.map(
       ({ act, dice, applause, encore, level, streak }): GameEvent => ({
@@ -62,11 +68,13 @@ export function commit(state: RunState): Applied {
     ...(lineUp.lead === undefined ? [] : [{ type: 'leadActFound', lead: lineUp.lead } as const]),
     { type: 'ensembleCounted', ensemble: lineUp.ensemble },
     { type: 'eclatCounted', eclat: lineUp.eclat },
-    { type: 'turnScored', score: lineUp.score, encounterScore: score },
+    ...resolved.events,
+    { type: 'turnScored', score: turnScore, encounterScore: score },
   ];
   const paid = momentum(scored, lineUp);
   const events = [...cascade, ...paid.events];
-  return paid.state.phase.kind === 'pending' ? applied(paid.state, events) : conclude(paid.state, events);
+  const asked = resolved.decays ? openChoice(paid.state, { type: 'heckle' }) : paid.state;
+  return asked.phase.kind === 'pending' ? applied(asked, events) : conclude(asked, events);
 }
 
 // Ends a scored turn once its choices are made: ends the run when no die is left, clears the encounter at the goal, loses it after the last turn, or starts the next turn.
@@ -90,14 +98,17 @@ export function conclude(state: RunState, events: readonly GameEvent[]): Applied
     ]);
   }
   const roll = rollDice(state.pool, new Set(state.pool.map((die) => die.id)), state.generator);
-  return applied(
-    {
-      ...state,
-      pool: roll.pool,
-      generator: roll.generator,
-      phase: { kind: 'encounter' },
-      encounter: { ...state.encounter, turn: turn + 1, fitted: false },
-    },
-    [...events, { type: 'turnStarted', turn: turn + 1 }, { type: 'diceRolled', rolls: roll.rolls }],
-  );
+  const frightened = hideIfFrightened({
+    ...state,
+    pool: roll.pool,
+    generator: roll.generator,
+    phase: { kind: 'encounter' },
+    encounter: { ...state.encounter, turn: turn + 1, fitted: false, carrying: [] },
+  });
+  return applied(frightened.state, [
+    ...events,
+    { type: 'turnStarted', turn: turn + 1 },
+    { type: 'diceRolled', rolls: roll.rolls },
+    ...frightened.events,
+  ]);
 }

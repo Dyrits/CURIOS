@@ -29,6 +29,6 @@ describe('a new encounter', () => {
 
     expect(state.encounter.streaks).toEqual({});
     expect(state.encounter.fitted).not.toBe(true);
-    expect(state.encounter.request).toBeUndefined();
+    expect(state.encounter.requests).toHaveLength(6);
   });
 });

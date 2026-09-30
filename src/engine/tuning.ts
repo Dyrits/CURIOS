@@ -1,5 +1,7 @@
 // The tuning table: every balance number the rules read, passed at run start. Defaults equal V11's.
 
+import type { RequestType } from './request';
+
 export type EncounterKind = 'matinee' | 'soiree' | 'gala' | 'jury' | 'academy';
 
 export type ActKind =
@@ -54,6 +56,31 @@ export interface Tuning {
   readonly poolLimit: number;
   // What Momentum pays when there is no die to upgrade or revive.
   readonly momentumBouquets: number;
+  readonly requests: RequestTuning;
+}
+
+// One weight for each of General, Qualified and Exact requests.
+export type DepthWeights = readonly [number, number, number];
+
+export interface RequestTuning {
+  // How many requests of each type an encounter of each kind draws; they make its six turns.
+  readonly mix: Readonly<Record<EncounterKind, Readonly<Record<RequestType, number>>>>;
+  // The share of General, Qualified and Exact requests in each of the three cycles, before the encounter's lean.
+  readonly depthMix: readonly [DepthWeights, DepthWeights, DepthWeights];
+  // What each kind of encounter multiplies the depth weights by: a Matinée leans General, a Gala Exact.
+  readonly lean: Readonly<Record<EncounterKind, DepthWeights>>;
+  // The chance that a request from the second cycle on is compound rather than a single need.
+  readonly compoundShare: number;
+  // The rerolls a fulfilled request pays when its bonus is rerolls.
+  readonly bonusRerolls: { readonly wish: number; readonly other: number };
+  // The size of each Scandal's placeholder effect.
+  readonly scandals: {
+    readonly grumbleRerolls: number;
+    readonly whispersEclat: number;
+    readonly withdrawnBouquets: number;
+    // The goal is multiplied by this and rounded to the nearest ten.
+    readonly criticsGoal: number;
+  };
 }
 
 // One rule makes the act table: Encore equals the number of dice, and Applause doubles with each die.
@@ -69,6 +96,30 @@ export function defaultTuning(): Tuning {
     skipShop: { gain: 2, per: 6, cap: 12 },
     poolLimit: 8,
     momentumBouquets: 4,
+    requests: {
+      mix: {
+        matinee: { wish: 2, heckle: 2, snub: 2, scandal: 0 },
+        soiree: { wish: 1, heckle: 2, snub: 2, scandal: 1 },
+        gala: { wish: 0, heckle: 2, snub: 2, scandal: 2 },
+        jury: { wish: 0, heckle: 2, snub: 2, scandal: 2 },
+        academy: { wish: 0, heckle: 2, snub: 2, scandal: 2 },
+      },
+      depthMix: [
+        [0.75, 0.25, 0],
+        [0.2, 0.6, 0.2],
+        [0, 0.3, 0.7],
+      ],
+      lean: {
+        matinee: [1.5, 1, 0.5],
+        soiree: [1, 1, 1],
+        gala: [0.5, 1, 1.5],
+        jury: [0.5, 1, 1.5],
+        academy: [0.3, 1, 1.7],
+      },
+      compoundShare: 0.3,
+      bonusRerolls: { wish: 2, other: 1 },
+      scandals: { grumbleRerolls: 2, whispersEclat: 0.5, withdrawnBouquets: 3, criticsGoal: 1.1 },
+    },
     acts: {
       highDie: act(6, 1),
       pair: act(12, 2),

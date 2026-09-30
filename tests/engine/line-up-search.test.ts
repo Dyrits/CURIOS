@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultTuning, previewLineUp, type ActKind, type Request, type Tuning } from '../../src/engine';
 import { aRoll, type DieSpec } from './line-up-fixture';
+import { aRequest } from './request-fixture';
 
 // The acts of the previewed line-up, each with the values of its dice.
 function actsOf(showing: readonly DieSpec[], options: { tuning?: Tuning; request?: Request } = {}) {
@@ -111,8 +112,8 @@ describe('the arrangement chosen', () => {
     const pair = { act: 'pair', values: [4, 4] };
 
     it('favours the arrangement fulfilling the request', () => {
-      const answersPair: Request = { type: 'wish', parts: [{ kind: 'kind', count: 2 }] };
-      const answersStraight: Request = { type: 'wish', parts: [{ kind: 'straight' }] };
+      const answersPair: Request = aRequest('wish', [{ kind: 'kind', count: 2 }]);
+      const answersStraight: Request = aRequest('wish', [{ kind: 'straight' }]);
 
       expect(actsOf([1, 2, 3, 4, 4], { tuning, request: answersPair })).toEqual([pair]);
       expect(actsOf([1, 2, 3, 4, 4], { tuning, request: answersStraight })).toEqual([straight]);
@@ -123,7 +124,7 @@ describe('the arrangement chosen', () => {
     });
 
     it('favours the request over more dice', () => {
-      const answersPair: Request = { type: 'heckle', parts: [{ kind: 'kind', count: 2, exactly: true }] };
+      const answersPair: Request = aRequest('heckle', [{ kind: 'kind', count: 2, exactly: true }]);
 
       expect(actsOf([1, 2, 3, 4, 4], { tuning, request: answersPair })).toEqual([pair]);
     });

@@ -22,6 +22,9 @@ function scoreAct({ tuning, actLevels, encounter }: RunState, { act, dice }: Act
   };
 }
 
+// The Éclat never falls to nothing, however many Whispers.
+const MIN_ECLAT = 0.1;
+
 const worth = (act: ScoredAct): number => act.applause * act.encore;
 
 // The first act of the highest worth, before any Charm.
@@ -38,7 +41,8 @@ function leadOf(acts: readonly ScoredAct[]): number | undefined {
 export function scoreLineUp(state: RunState, acts: readonly Act[]): ScoredLineUp {
   const scored = acts.map((act) => scoreAct(state, act)).sort((a, b) => worth(b) - worth(a));
   const ensemble = scored.length;
-  const eclat = 1;
+  // The Éclat starts at 1, less what Whispers took.
+  const eclat = Math.max(MIN_ECLAT, 1 - state.encounter.eclatPenalty);
   const score = Math.floor(scored.reduce((sum, act) => sum + worth(act), 0) * ensemble * eclat);
   return { name: lineUpName(scored.map((act) => act.act)), acts: scored, lead: leadOf(scored), ensemble, eclat, score };
 }

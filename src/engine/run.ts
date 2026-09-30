@@ -21,6 +21,8 @@ export function startRun(seed: number, tuning: Tuning = defaultTuning()): Applie
     nextDieId: dice.length + 1,
     actLevels: {},
     bouquets: tuning.startingBouquets,
+    parasols: 0,
+    carried: [],
     tricks: [{ id: 'nudge', copies: 1, strain: 0 }, null],
     charms: [],
     sleeves: [null, null],

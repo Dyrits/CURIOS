@@ -7,7 +7,9 @@ export type PendingAnswer =
   | { readonly kind: 'momentum'; readonly upgrade: DieId }
   | { readonly kind: 'momentum'; readonly revive: true }
   | { readonly kind: 'fullPool'; readonly discard: DieId }
-  | { readonly kind: 'fullPool'; readonly decline: true };
+  | { readonly kind: 'fullPool'; readonly decline: true }
+  // The die a failed Heckle decays.
+  | { readonly kind: 'heckle'; readonly die: DieId };
 
 export type Action =
   // Picks one of the round's offered encounters, by its position in the offers, and starts it.
