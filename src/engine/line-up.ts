@@ -98,6 +98,14 @@ export interface Fit {
   readonly lineUp: ScoredLineUp;
 }
 
+// Whether the line-up the dice would score now answers the turn's request: by the roll, by a Claque, or by Mastery held.
+// A turn whose request the crowd does not ask is answered.
+export function answersRequest(state: RunState): boolean {
+  const request = currentRequest(state.encounter);
+  if (request === undefined || state.encounter.claqued === true || covers(state, request)) return true;
+  return fulfils(request, previewLineUp(state).acts, doubleTakeHeld(state));
+}
+
 // What Fit would switch to, offered only when the best line-up misses the request and an arrangement answers it.
 // A request Mastery covers is answered already, so no Fit is offered.
 export function previewFit(state: RunState): Fit | undefined {

@@ -1,7 +1,7 @@
 // The rules engine's public interface: start a run, apply an action, read the state and its events.
 
 export { apply, startRun } from './run';
-export { previewFit, previewLineUp } from './line-up';
+export { answersRequest, previewFit, previewLineUp } from './line-up';
 export type { ActDie, Fit, ScoredAct, ScoredLineUp } from './line-up';
 export { masteryStars } from './mastery';
 export { refreshCost, sellValue, warePrice } from './shop';
@@ -25,6 +25,7 @@ export type {
 export type { Action, PendingAnswer, Rejection, TrickTargets } from './actions';
 export { trickCatalogue, trickCost } from './tricks';
 export { charmById } from './charms';
+export { charmCatalogue } from './charm-catalogue';
 export type { Charm, CharmRarity } from './charms';
 export type { Roll } from './dice';
 export type { AlterationId, SleeveItem } from './sleeves';

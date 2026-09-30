@@ -8,7 +8,8 @@
     "preview": "vite preview src/interface --outDir ../../dist",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p src/interface"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/interface",
+    "bot": "rolldown tools/balance-bot.ts --format esm --platform node --file dist-bot/balance-bot.mjs && node dist-bot/balance-bot.mjs"
   },
   "devDependencies": {
     "@foldkit/vite-plugin": "0.24.0",

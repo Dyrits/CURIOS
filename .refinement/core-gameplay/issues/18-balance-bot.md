@@ -9,8 +9,8 @@ Category: enhancement
 
 **Status:** draft
 
-- [ ] The bot only calls the engine's public entry points and queries
-- [ ] It runs a given number of seeded runs with a given tuning table on demand
-- [ ] The report gives wins, defeats by round, bouquets earned and spent, Ovations and Mastery answers
-- [ ] Readings at default tuning are compared with V11's bot (about 3 to 8 wins in 200 at goal scale 3) and the comparison goes to FINDINGS
-- [ ] The bot is not part of the test suite
+- [x] The bot only calls the engine's public entry points and queries
+- [x] It runs a given number of seeded runs with a given tuning table on demand
+- [x] The report gives wins, defeats by round, bouquets earned and spent, Ovations and Mastery answers
+- [x] Readings at default tuning are compared with V11's bot (about 3 to 8 wins in 200 at goal scale 3) and the comparison goes to FINDINGS
+- [x] The bot is not part of the test suite
