@@ -1,6 +1,7 @@
 // What happened, in the domain's words and in order, so an interface can replay it and a log can tell it.
 
 import type { Roll } from './dice';
+import type { FavourId } from './favours';
 import type { ActDie } from './line-up';
 import type { DefeatReason, DieId, IncomeSource, Offer } from './state';
 import type { ActKind } from './tuning';
@@ -38,6 +39,14 @@ export type GameEvent =
   | { readonly type: 'dieGained'; readonly die: DieId; readonly size: number }
   | { readonly type: 'dieDiscarded'; readonly die: DieId }
   | { readonly type: 'rewardDeclined' }
+  // A round was skipped for the Favour it showed, before that Favour's effects.
+  | { readonly type: 'roundSkipped'; readonly round: number; readonly favour: FavourId }
+  // A Favour took effect; a doubled Favour takes effect twice.
+  | { readonly type: 'favourGranted'; readonly favour: FavourId }
+  // A Favour's redraw of the Jury of this round, for the Jury rules to answer.
+  | { readonly type: 'juryRedrawn'; readonly round: number }
+  | { readonly type: 'alterationTaken'; readonly alteration: string; readonly sleeve: 0 | 1 }
+  | { readonly type: 'actLeveled'; readonly act: ActKind; readonly level: number }
   | { readonly type: 'encounterWon'; readonly score: number; readonly goal: number }
   | { readonly type: 'bouquetsGained'; readonly source: IncomeSource; readonly bouquets: number }
   | { readonly type: 'encounterLost'; readonly score: number; readonly goal: number }

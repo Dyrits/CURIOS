@@ -1,5 +1,6 @@
 // The state of a run: everything the rules need to continue it, as immutable data.
 
+import type { FavourId } from './favours';
 import type { Generator } from './random';
 import type { Request } from './request';
 import type { ActKind, EncounterKind, Tuning } from './tuning';
@@ -109,16 +110,30 @@ export type PendingChoice =
   // Every die scored: upgrade a die, or revive a removed die, whichever is possible.
   | { readonly type: 'momentum'; readonly canUpgrade: boolean; readonly canRevive: boolean }
   // A die reward with a full pool: discard a die for it, or decline.
-  | { readonly type: 'fullPool'; readonly reward: DieReward };
+  | { readonly type: 'fullPool'; readonly reward: DieReward }
+  // A Favour's Alteration: take one of these into a Sleeve, or let it go.
+  | { readonly type: 'alteration'; readonly options: readonly string[] }
+  // A Favour's act level: raise one of these acts by a level.
+  | { readonly type: 'actLevel'; readonly options: readonly ActKind[] }
+  // A Favour's die upgrade: upgrade a die of the pool, or let it go.
+  | { readonly type: 'dieUpgrade' };
+
+// The round's encounters are on offer, and the player picks one, or skips the round for its Favour.
+export interface RoundChoice {
+  readonly kind: 'roundChoice';
+  readonly offers: readonly Offer[];
+  // The Favour skipping the round grants; a Jury round shows none and cannot be skipped.
+  readonly favour?: FavourId;
+}
 
 // Where the run stands, which decides the actions it accepts.
 export type Phase =
-  // The round's encounters are on offer, and the player picks one.
-  | { readonly kind: 'roundChoice'; readonly offers: readonly Offer[] }
+  | RoundChoice
   // A turn of the encounter is under way: the dice show, and the player may reroll or commit.
   | { readonly kind: 'encounter' }
   // The player must answer the first choice, and only its answers are legal.
-  | { readonly kind: 'pending'; readonly choices: readonly PendingChoice[] }
+  // Once the last is answered, the run goes on to `resume` when there is one, and to the end of the turn otherwise.
+  | { readonly kind: 'pending'; readonly choices: readonly PendingChoice[]; readonly resume?: RoundChoice }
   // The encounter's goal was reached and its choices are made; its bill is paid.
   | { readonly kind: 'cleared'; readonly bill: Bill }
   // The run is over: the Academy of round 18 was cleared.
@@ -144,6 +159,14 @@ export interface RunState {
   readonly cycle: Cycle;
   // Dice a Heckle destroyed below D4, waiting for a revival; the latest removed is revived first.
   readonly removed: readonly Curio[];
+  // The Favours the current cycle's rounds have shown, none of which a later round of the cycle shows again.
+  readonly favoursSeen: readonly FavourId[];
+  // Whether "An encore of favour" doubles the next Favour taken, however many rounds are played before.
+  readonly favourDoubled: boolean;
+  // What the next encounter played starts with beyond the tuning, spent when it starts.
+  readonly nextEncounter: { readonly rerolls: number };
+  // What the next shop entered gives, spent when it opens: Charms free of charge, and whether refreshes cost nothing.
+  readonly shopPerks: { readonly freeCharms: number; readonly freeRefresh: boolean };
   // The id the next new die takes, so that no die of the run shares an id with another.
   readonly nextDieId: DieId;
   readonly phase: Phase;

@@ -2,8 +2,9 @@
 
 import { rollDice } from './dice';
 import type { GameEvent } from './events';
+import { drawFavour, type FavourId } from './favours';
 import { drawFraction, type Generator } from './random';
-import type { BillLine, Cycle, Encounter, Offer, RunState, TrickStack } from './state';
+import type { BillLine, Cycle, Encounter, Offer, RoundChoice, RunState, TrickStack } from './state';
 import { rejected, type Applied, type Step } from './step';
 import type { EncounterKind, Tuning } from './tuning';
 
@@ -47,14 +48,18 @@ function regularKinds(tuning: Tuning, generator: Generator): { kinds: readonly E
 }
 
 // Opens the choice of a round: a Jury round offers its single encounter, the last one being the Academy.
+// A regular round also shows the Favour of skipping it, drawn among those its cycle has not shown yet.
 export function openRound(state: RunState, round: number): Applied {
   const cycle = cycleOf(round);
   let generator = state.generator;
   let kinds: readonly EncounterKind[];
+  let favour: FavourId | undefined;
+  const favoursSeen = (round - 1) % CYCLE_LENGTH === 0 ? [] : state.favoursSeen;
   if (round === cycle.juryRound) {
     kinds = [cycle.jury];
   } else {
     ({ kinds, generator } = regularKinds(state.tuning, generator));
+    ({ favour, generator } = drawFavour(favoursSeen, cycle, generator));
   }
   const offers = kinds.map((kind): Offer => ({
     kind,
@@ -63,17 +68,25 @@ export function openRound(state: RunState, round: number): Applied {
   }));
   return {
     kind: 'applied',
-    state: { ...state, generator, round, cycle, phase: { kind: 'roundChoice', offers } },
+    state: {
+      ...state,
+      generator,
+      round,
+      cycle,
+      favoursSeen: favour === undefined ? favoursSeen : [...favoursSeen, favour],
+      phase: { kind: 'roundChoice', offers, ...(favour === undefined ? {} : { favour }) },
+    },
     events: [{ type: 'roundOffered', round, offers }],
   };
 }
 
-// Starts the offered encounter: fresh score, turns, rerolls and streaks, every die rolled, and each Trick's Strain one lower.
-export function chooseEncounter(state: RunState, phase: { readonly offers: readonly Offer[] }, index: number): Step {
+// Starts the offered encounter: fresh score, turns, rerolls (with those a Favour promised) and streaks, every die rolled, and each Trick's Strain one lower.
+export function chooseEncounter(state: RunState, phase: RoundChoice, index: number): Step {
   const offer = Number.isInteger(index) ? phase.offers[index] : undefined;
   if (offer === undefined) return rejected('noSuchOffer');
   const { turns, rerolls } = state.tuning;
-  const encounter: Encounter = { ...offer, score: 0, turn: 1, turns, rerollsLeft: rerolls, streaks: {} };
+  const startingRerolls = rerolls + state.nextEncounter.rerolls;
+  const encounter: Encounter = { ...offer, score: 0, turn: 1, turns, rerollsLeft: startingRerolls, streaks: {} };
   const roll = rollDice(state.pool, new Set(state.pool.map((die) => die.id)), state.generator);
   const [left, right] = state.tricks;
   const eased = (slot: TrickStack | null): TrickStack | null =>
@@ -85,11 +98,12 @@ export function chooseEncounter(state: RunState, phase: { readonly offers: reado
       pool: roll.pool,
       generator: roll.generator,
       tricks: [eased(left), eased(right)],
+      nextEncounter: { rerolls: 0 },
       phase: { kind: 'encounter' },
       encounter,
     },
     events: [
-      { type: 'encounterStarted', goal: encounter.goal, turns, rerolls },
+      { type: 'encounterStarted', goal: encounter.goal, turns, rerolls: startingRerolls },
       { type: 'turnStarted', turn: 1 },
       { type: 'diceRolled', rolls: roll.rolls },
     ],
