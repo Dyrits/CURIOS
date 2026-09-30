@@ -3,11 +3,24 @@
 export { apply, startRun } from './run';
 export { previewFit, previewLineUp } from './line-up';
 export type { ActDie, Fit, ScoredAct, ScoredLineUp } from './line-up';
-export type { Request, RequestPart, RequestType } from './request';
+export { currentRequest, diceBoxes } from './request';
+export type {
+  Depth,
+  MasteryNeed,
+  Need,
+  Request,
+  RequestBonus,
+  RequestPart,
+  RequestResult,
+  RequestType,
+  ScandalId,
+} from './request';
 export type { Action, PendingAnswer, Rejection } from './actions';
 export { charmById } from './charms';
 export type { Charm, CharmRarity } from './charms';
 export type { Roll } from './dice';
+export type { AlterationId, SleeveItem } from './sleeves';
+export type { DieTraitId, FaceTraitId, TraitEffect, TraitEffectValue, TraitId } from './traits';
 export type { CharmEffect, GameEvent } from './events';
 export type { Generator } from './random';
 export type {
@@ -28,11 +41,20 @@ export type {
   RoundChoice,
   RunState,
   Tally,
-  TraitId,
   TrickStack,
 } from './state';
 export type { Applied, Rejected, Step } from './step';
 export { favourCatalogue } from './favours';
 export type { Favour, FavourEffect, FavourId } from './favours';
 export { defaultTuning } from './tuning';
-export type { ActKind, ActValues, EncounterKind, GoalTuning, SkipShopTuning, Tuning } from './tuning';
+export type {
+  ActKind,
+  ActValues,
+  DepthWeights,
+  EncounterKind,
+  GoalTuning,
+  RequestTuning,
+  SkipShopTuning,
+  TraitTuning,
+  Tuning,
+} from './tuning';

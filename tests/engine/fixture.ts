@@ -8,6 +8,7 @@ import {
   type Applied,
   type Curio,
   type PendingChoice,
+  type Request,
   type RunState,
   type Step,
   type Tuning,
@@ -28,6 +29,10 @@ export interface EncounterFixture {
   readonly pending?: readonly PendingChoice[];
   // The values the next dice rolled will show, in rolling order.
   readonly rolls?: readonly number[];
+  // The requests of the encounter's turns; the crowd asks nothing of an encounter that has none.
+  readonly requests?: readonly Request[];
+  // Parasols the player holds.
+  readonly parasols?: number;
   readonly goal?: number;
   readonly score?: number;
   readonly turn?: number;
@@ -55,10 +60,12 @@ export function anEncounter(fixture: EncounterFixture = {}): RunState {
     removed: fixture.removed ?? [],
     nextDieId: Math.max(0, ...pool.map((die) => die.id), ...(fixture.removed ?? []).map((die) => die.id)) + 1,
     ...(fixture.bouquets === undefined ? {} : { bouquets: fixture.bouquets }),
+    ...(fixture.parasols === undefined ? {} : { parasols: fixture.parasols }),
     ...(fixture.pending === undefined ? {} : { phase: { kind: 'pending', choices: fixture.pending } as const }),
     generator: withForcedValues(state.generator, fixture.rolls ?? []),
     encounter: {
       ...state.encounter,
+      requests: fixture.requests ?? [],
       ...(fixture.goal === undefined ? {} : { goal: fixture.goal }),
       ...(fixture.score === undefined ? {} : { score: fixture.score }),
       ...(fixture.turn === undefined ? {} : { turn: fixture.turn }),
@@ -101,7 +108,7 @@ export function enteringAnEncounter(state: RunState): Applied {
   return applied(apply(state, { type: 'chooseEncounter', index: Math.max(0, matinee) }));
 }
 
-// Answers the pending choice the simple way: upgrade the first die that can grow, else revive, else decline.
+// Answers the pending choice the simple way: upgrade the first die that can grow, else revive, else decline; a failed Heckle decays the first die.
 export function answerTo(state: RunState): Action {
   const choice = state.phase.kind === 'pending' ? state.phase.choices[0] : undefined;
   if (choice?.type === 'momentum') {
@@ -110,12 +117,14 @@ export function answerTo(state: RunState): Action {
       ? { type: 'answer', choice: { kind: 'momentum', revive: true } }
       : { type: 'answer', choice: { kind: 'momentum', upgrade: growing.id } };
   }
+  if (choice?.type === 'heckle') return { type: 'answer', choice: { kind: 'heckle', die: state.pool[0]?.id ?? 0 } };
   return { type: 'answer', choice: { kind: 'fullPool', decline: true } };
 }
 
 // The cleared screen after winning the encounter the state is in, whatever its goal, answering the choices the win leaves the simple way.
 export function aClearedEncounter(state: RunState): RunState {
-  let next = applied(apply({ ...state, encounter: { ...state.encounter, goal: 1 } }, { type: 'commit' })).state;
+  const easy = { ...state, encounter: { ...state.encounter, goal: 1, requests: [] } };
+  let next = applied(apply(easy, { type: 'commit' })).state;
   while (next.phase.kind === 'pending') next = applied(apply(next, answerTo(next))).state;
   if (next.phase.kind !== 'cleared') throw new Error(`Expected a cleared encounter, found ${next.phase.kind}.`);
   return next;

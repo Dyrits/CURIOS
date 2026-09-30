@@ -145,6 +145,27 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
         model: modifyFields(model, { shown: shown => ({ ...shown, rerollsLeft }) }),
       }),
       fitChosen: () => ({ model }),
+      // The requests' outcomes are only noted for now; the counts they change are read from the events.
+      requestFulfilled: () => ({ model: note(model, 'Request fulfilled') }),
+      requestWarded: () => ({ model: note(model, 'Request warded') }),
+      requestFailed: () => ({ model: note(model, 'Request failed') }),
+      parasolGained: () => ({ model: note(model, 'Parasol gained') }),
+      parasolSpent: () => ({ model: note(model, 'Parasol spent') }),
+      rerollsGained: ({ count, rerollsLeft }) => ({
+        model: note(modifyFields(model, { shown: shown => ({ ...shown, rerollsLeft }) }), `+${count} rerolls`),
+      }),
+      strainEased: () => ({ model }),
+      alterationGained: () => ({ model: note(model, 'Alteration gained') }),
+      lineUpVoided: () => ({ model: note(model, 'Line-up voided') }),
+      scandalStruck: () => ({ model: note(model, 'Scandal') }),
+      rerollsLost: ({ count, rerollsLeft }) => ({
+        model: note(modifyFields(model, { shown: shown => ({ ...shown, rerollsLeft }) }), `-${count} rerolls`),
+      }),
+      eclatDimmed: () => ({ model }),
+      bouquetsLost: ({ bouquets }) => ({ model: note(model, `-${bouquets} bouquets`) }),
+      goalRaised: ({ goal }) => ({ model: modifyFields(model, { shown: shown => ({ ...shown, goal }) }) }),
+      dieHidden: () => ({ model }),
+      scandalCarried: () => ({ model }),
       actScored: ({ act, dice, applause, encore }) => {
         const ids = Array.map(dice, actDie => actDie.die)
         const middle = centroid(model, ids)
@@ -215,6 +236,13 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       charmBroke: ({ charm }) => ({ model: note(model, `${charmById(charm).name} broke`) }),
       // The die shows its new value as a roll would show it.
       dieTurned: ({ die, to }) => rollDice(model, [{ die, value: to }]),
+      // The traits' effects are not shown yet.
+      traitTriggered: () => ({ model }),
+      glassShattered: () => ({ model: note(model, 'Glass shattered') }),
+      alterationUsed: () => ({ model: note(model, 'Alteration used') }),
+      claqueUsed: () => ({ model: note(model, 'Claque') }),
+      sleeveFilled: () => ({ model: note(model, 'Sleeve filled') }),
+      sleeveItemDiscarded: () => ({ model }),
       encounterWon: () => ({ model: note(model, 'Cleared') }),
       encounterLost: () => ({ model: note(model, 'Goal missed') }),
       runWon: () => ({ model }),

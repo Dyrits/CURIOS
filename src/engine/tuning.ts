@@ -1,5 +1,7 @@
 // The tuning table: every balance number the rules read, passed at run start. Defaults equal V11's.
 
+import type { RequestType } from './request';
+
 export type EncounterKind = 'matinee' | 'soiree' | 'gala' | 'jury' | 'academy';
 
 export type ActKind =
@@ -37,6 +39,30 @@ export interface SkipShopTuning {
   readonly cap: number;
 }
 
+// What each trait gives, as far as it gives a number.
+export interface TraitTuning {
+  // Bouquets a Gilded face pays while it scores.
+  readonly gilded: number;
+  // What a Bright face adds to its act's Applause.
+  readonly bright: number;
+  // What a Fervent face adds to its act's Encore.
+  readonly fervent: number;
+  // What a Glass face multiplies its act's Encore by, and the chance it shatters after scoring.
+  readonly glass: number;
+  readonly glassShatterChance: number;
+  // What a Steel face multiplies the Éclat by while it shows without scoring.
+  readonly steel: number;
+  // Parasols a Sheltering face grants, once per encounter.
+  readonly sheltering: number;
+  // Bouquets a Frugal die earns on a turn it does not score.
+  readonly frugal: number;
+  // What a Tempered die adds to Applause per Trick that targeted it, and a Weathered D4 adds outright.
+  readonly tempered: number;
+  readonly weathered: number;
+  // The steps a Metronome die adds to its act's streak.
+  readonly metronome: number;
+}
+
 export interface Tuning {
   readonly turns: number;
   readonly rerolls: number;
@@ -58,6 +84,32 @@ export interface Tuning {
   readonly eclatScale: number;
   // What Momentum pays when there is no die to upgrade or revive.
   readonly momentumBouquets: number;
+  readonly requests: RequestTuning;
+  readonly traits: TraitTuning;
+}
+
+// One weight for each of General, Qualified and Exact requests.
+export type DepthWeights = readonly [number, number, number];
+
+export interface RequestTuning {
+  // How many requests of each type an encounter of each kind draws; they make its six turns.
+  readonly mix: Readonly<Record<EncounterKind, Readonly<Record<RequestType, number>>>>;
+  // The share of General, Qualified and Exact requests in each of the three cycles, before the encounter's lean.
+  readonly depthMix: readonly [DepthWeights, DepthWeights, DepthWeights];
+  // What each kind of encounter multiplies the depth weights by: a Matinée leans General, a Gala Exact.
+  readonly lean: Readonly<Record<EncounterKind, DepthWeights>>;
+  // The chance that a request from the second cycle on is compound rather than a single need.
+  readonly compoundShare: number;
+  // The rerolls a fulfilled request pays when its bonus is rerolls.
+  readonly bonusRerolls: { readonly wish: number; readonly other: number };
+  // The size of each Scandal's placeholder effect.
+  readonly scandals: {
+    readonly grumbleRerolls: number;
+    readonly whispersEclat: number;
+    readonly withdrawnBouquets: number;
+    // The goal is multiplied by this and rounded to the nearest ten.
+    readonly criticsGoal: number;
+  };
 }
 
 // One rule makes the act table: Encore equals the number of dice, and Applause doubles with each die.
@@ -75,6 +127,43 @@ export function defaultTuning(): Tuning {
     charmSlots: 6,
     eclatScale: 1,
     momentumBouquets: 4,
+    requests: {
+      mix: {
+        matinee: { wish: 2, heckle: 2, snub: 2, scandal: 0 },
+        soiree: { wish: 1, heckle: 2, snub: 2, scandal: 1 },
+        gala: { wish: 0, heckle: 2, snub: 2, scandal: 2 },
+        jury: { wish: 0, heckle: 2, snub: 2, scandal: 2 },
+        academy: { wish: 0, heckle: 2, snub: 2, scandal: 2 },
+      },
+      depthMix: [
+        [0.75, 0.25, 0],
+        [0.2, 0.6, 0.2],
+        [0, 0.3, 0.7],
+      ],
+      lean: {
+        matinee: [1.5, 1, 0.5],
+        soiree: [1, 1, 1],
+        gala: [0.5, 1, 1.5],
+        jury: [0.5, 1, 1.5],
+        academy: [0.3, 1, 1.7],
+      },
+      compoundShare: 0.3,
+      bonusRerolls: { wish: 2, other: 1 },
+      scandals: { grumbleRerolls: 2, whispersEclat: 0.5, withdrawnBouquets: 3, criticsGoal: 1.1 },
+    },
+    traits: {
+      gilded: 1,
+      bright: 25,
+      fervent: 4,
+      glass: 2,
+      glassShatterChance: 0.25,
+      steel: 1.5,
+      sheltering: 1,
+      frugal: 1,
+      tempered: 2,
+      weathered: 4,
+      metronome: 1,
+    },
     acts: {
       highDie: act(6, 1),
       pair: act(12, 2),

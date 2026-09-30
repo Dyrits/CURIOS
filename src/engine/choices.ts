@@ -3,7 +3,8 @@
 import type { PendingAnswer } from './actions';
 import { conclude } from './encounter';
 import { replaceCharm } from './charms';
-import { applied, placeDie, reviveDie, upgradeDie } from './pool';
+import { applied, decayDie, placeDie, reviveDie, upgradeDie } from './pool';
+import { fillSleeve } from './sleeves';
 import { answerFavourChoice } from './taking-favours';
 import type { PendingChoice, RunState } from './state';
 import { rejected, type Step } from './step';
@@ -17,6 +18,7 @@ export function answer(state: RunState, choices: readonly PendingChoice[], given
   const resolved = resolve(waiting, choice, given);
   if (resolved.kind === 'rejected') return resolved;
   const { phase } = resolved.state;
+  if (phase.kind === 'defeat') return resolved;
   if (phase.kind === 'pending' && phase.choices.length > 0) return resolved;
   // A choice left at a round choice puts the run back there, and one left in an encounter goes on to the turn's end.
   if (resume !== undefined) return applied({ ...resolved.state, phase: resume }, resolved.events);
@@ -29,6 +31,8 @@ function resolve(state: RunState, choice: PendingChoice, given: PendingAnswer): 
     case 'momentum':
       if (given.kind !== 'momentum') return rejected('wrongAnswer');
       return 'revive' in given ? reviveDie(state) : upgradeDie(state, given.upgrade);
+    case 'heckle':
+      return given.kind === 'heckle' ? decayDie(state, given.die) : rejected('wrongAnswer');
     case 'fullPool': {
       if (given.kind !== 'fullPool') return rejected('wrongAnswer');
       if ('decline' in given) return applied(state, [{ type: 'rewardDeclined' }]);
@@ -46,5 +50,12 @@ function resolve(state: RunState, choice: PendingChoice, given: PendingAnswer): 
       if (given.kind !== 'charmSlot') return rejected('wrongAnswer');
       if ('decline' in given) return applied(state, [{ type: 'charmLetGo', charm: choice.charm }]);
       return replaceCharm(state, given.replace, choice.charm);
+    case 'fullSleeves':
+      if (given.kind !== 'fullSleeves') return rejected('wrongAnswer');
+      if ('letGo' in given) return applied(state, [{ type: 'rewardDeclined' }]);
+      if (!Number.isInteger(given.replace) || given.replace < 0 || given.replace >= state.sleeves.length) {
+        return rejected('noSuchSleeve');
+      }
+      return fillSleeve(state, given.replace, choice.item);
   }
 }

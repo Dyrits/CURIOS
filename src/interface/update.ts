@@ -34,6 +34,16 @@ const rejectionText = (reason: Rejection): string =>
     Match.when('unskippableRound', () => 'This round cannot be skipped.'),
     Match.when('sleevesFull', () => 'Both Sleeves are full: choose the one to replace.'),
     Match.when('noSuchCharm', () => 'There is no Charm in that slot.'),
+  ).pipe(
+    // A pipe takes at most twenty steps, so the Sleeves' refusals follow in a second one.
+    Match.when('sleeveEmpty', () => 'That Sleeve is empty.'),
+    Match.when('noSuchSleeve', () => 'There is no such Sleeve.'),
+    Match.when('notAnAlteration', () => 'That Sleeve holds a Claque, not an Alteration.'),
+    Match.when('notAClaque', () => 'That Sleeve holds an Alteration, not a Claque.'),
+    Match.when('wrongDiceCount', () => 'Choose as many dice as the Alteration takes.'),
+    Match.when('noRequest', () => 'The crowd asks nothing of this turn.'),
+    Match.when('claqueSpent', () => 'A Claque already answers this turn.'),
+    Match.when('requestCovered', () => 'Mastery already covers this request.'),
     Match.exhaustive,
   )
 
@@ -142,7 +152,27 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
       model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'charmSlot', decline: true } })),
     }),
 
+    ChoseHeckleDie: ({ die }) => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'heckle', die } })),
+    }),
+
+    ClickedFit: ({ toRequest }) => ({ model: whenIdle(model, () => perform(model, { type: 'fit', toRequest })) }),
+
     MovedCharm: ({ from, to }) => ({ model: whenIdle(model, () => perform(model, { type: 'moveCharm', from, to })) }),
+
+    ClickedUseAlteration: ({ sleeve }) => ({
+      model: whenIdle(model, () => perform(model, { type: 'useAlteration', sleeve, dice: model.selected })),
+    }),
+
+    ClickedUseClaque: ({ sleeve }) => ({ model: whenIdle(model, () => perform(model, { type: 'useClaque', sleeve })) }),
+
+    ChoseSleeveReplaced: ({ sleeve }) => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'fullSleeves', replace: sleeve } })),
+    }),
+
+    LetSleeveItemGo: () => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'fullSleeves', letGo: true } })),
+    }),
 
     ClickedNewRun: () => ({ model, commands: [DrawSeed()] }),
 

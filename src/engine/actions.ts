@@ -16,7 +16,12 @@ export type PendingAnswer =
   | { readonly kind: 'dieUpgrade'; readonly die: DieId }
   | { readonly kind: 'dieUpgrade'; readonly decline: true }
   | { readonly kind: 'charmSlot'; readonly replace: number }
-  | { readonly kind: 'charmSlot'; readonly decline: true };
+  | { readonly kind: 'charmSlot'; readonly decline: true }
+  // The die a failed Heckle decays.
+  | { readonly kind: 'heckle'; readonly die: DieId }
+  // Replaces the item of one Sleeve with the item that arrived, or lets that item go.
+  | { readonly kind: 'fullSleeves'; readonly replace: number }
+  | { readonly kind: 'fullSleeves'; readonly letGo: true };
 
 export type Action =
   // Picks one of the round's offered encounters, by its position in the offers, and starts it.
@@ -31,6 +36,10 @@ export type Action =
   | { readonly type: 'fit'; readonly toRequest: boolean }
   // Moves the Charm stack in one slot to another slot, shifting the stacks between, which changes the order they trigger in.
   | { readonly type: 'moveCharm'; readonly from: number; readonly to: number }
+  // Uses the Alteration in a Sleeve, before committing, on the showing faces of the chosen dice.
+  | { readonly type: 'useAlteration'; readonly sleeve: number; readonly dice: readonly DieId[] }
+  // Uses the Claque in a Sleeve, before committing: the turn's request counts as fulfilled whatever the line-up.
+  | { readonly type: 'useClaque'; readonly sleeve: number }
   // Leaves the cleared screen for the next round without seeing the shop, for the pay Skip the shop gives.
   | { readonly type: 'skipShop' }
   // Answers the first pending choice, the only action legal while one is open.
@@ -51,4 +60,12 @@ export type Rejection =
   | 'nothingToRevive'
   | 'unskippableRound'
   | 'sleevesFull'
-  | 'noSuchCharm';
+  | 'noSuchCharm'
+  | 'sleeveEmpty'
+  | 'noSuchSleeve'
+  | 'notAnAlteration'
+  | 'notAClaque'
+  | 'wrongDiceCount'
+  | 'noRequest'
+  | 'claqueSpent'
+  | 'requestCovered';

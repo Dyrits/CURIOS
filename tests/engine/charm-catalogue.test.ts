@@ -547,7 +547,7 @@ describe('an encounter-shaping Charm', () => {
   it('Another Hand lets the encounter go on after the sixth turn and lose after the seventh', () => {
     const start = chosenAt(atTheFirstRound('anotherHand')).state;
     const pool = anEncounter({ showing: [3, 3, 1, 2] }).pool;
-    const sixth = { ...start, pool, encounter: { ...start.encounter, turn: 6, goal: 100_000 } };
+    const sixth = { ...start, pool, encounter: { ...start.encounter, turn: 6, goal: 100_000, requests: [] } };
 
     const seventh = committed(sixth).state;
     expect(seventh.phase).toEqual({ kind: 'encounter' });
@@ -559,7 +559,7 @@ describe('an encounter-shaping Charm', () => {
   it('an encounter without the Charm still ends after the sixth turn', () => {
     const start = chosenAt(atTheFirstRound()).state;
     const pool = anEncounter({ showing: [3, 3, 1, 2] }).pool;
-    const sixth = { ...start, pool, encounter: { ...start.encounter, turn: 6, goal: 100_000 } };
+    const sixth = { ...start, pool, encounter: { ...start.encounter, turn: 6, goal: 100_000, requests: [] } };
 
     expect(committed(sixth).state.phase).toEqual({ kind: 'defeat', reason: 'goalMissed' });
   });

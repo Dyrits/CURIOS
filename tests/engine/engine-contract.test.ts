@@ -49,7 +49,9 @@ describe('the engine', () => {
     expect(Object.keys(engine).sort()).toEqual([
       'apply',
       'charmById',
+      'currentRequest',
       'defaultTuning',
+      'diceBoxes',
       'favourCatalogue',
       'previewFit',
       'previewLineUp',

@@ -109,7 +109,7 @@ describe('answering Momentum', () => {
   });
 
   it('revives a removed die into the pool as a bare D4', () => {
-    const removed = { ...newDie(9, 8), traits: ['eager'] };
+    const removed = { ...newDie(9, 8), traits: ['eager' as const] };
     const state = pending({ removed: [removed] });
 
     const next = applied(apply(state, reviveDie));

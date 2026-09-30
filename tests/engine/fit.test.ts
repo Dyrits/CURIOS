@@ -2,18 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { apply, previewFit, previewLineUp, type Request, type RunState } from '../../src/engine';
 import { applied } from './fixture';
 import { aRoll } from './line-up-fixture';
+import { aRequest } from './request-fixture';
 
 const fit = { type: 'fit', toRequest: true } as const;
 const fitBack = { type: 'fit', toRequest: false } as const;
 const commit = { type: 'commit' } as const;
 
 // 1 2 3 4 4 4 plays a Straight of 4 and a Pair, (46 × 4 + 20 × 2) × 2 acts = 448, or a Three of 4s alone, 36 × 3 = 108.
-const threeOfAKind: Request = { type: 'heckle', parts: [{ kind: 'kind', count: 3 }] };
+const threeOfAKind: Request = aRequest('heckle', [{ kind: 'kind', count: 3 }]);
 const turn = (request: Request | undefined, overrides: { rolls?: readonly number[] } = {}): RunState =>
   aRoll({
     showing: [1, 2, 3, 4, 4, 4],
     goal: 100_000,
-    ...(request === undefined ? {} : { request }),
+    ...(request === undefined ? {} : { requests: [request, request] }),
     ...overrides,
   });
 
@@ -29,14 +30,14 @@ describe('Fit', () => {
   });
 
   it('is not offered when the chosen line-up already fulfils the request', () => {
-    const state = turn({ type: 'heckle', parts: [{ kind: 'kind', count: 2 }] });
+    const state = turn(aRequest('heckle', [{ kind: 'kind', count: 2 }]));
 
     expect(previewFit(state)).toBeUndefined();
     expect(apply(state, fit)).toEqual({ kind: 'rejected', reason: 'fitUnavailable' });
   });
 
   it('is not offered when no arrangement answers the request', () => {
-    const state = turn({ type: 'snub', parts: [{ kind: 'kind', count: 4 }] });
+    const state = turn(aRequest('snub', [{ kind: 'kind', count: 4 }]));
 
     expect(previewFit(state)).toBeUndefined();
     expect(apply(state, fit)).toEqual({ kind: 'rejected', reason: 'fitUnavailable' });
@@ -97,14 +98,14 @@ describe('Fit', () => {
   it('counts two Pairs as two acts, never one Four of a kind split in half', () => {
     const state = aRoll({
       showing: [5, 5, 5, 5],
-      request: { type: 'heckle', parts: [{ kind: 'kind', count: 2 }, { kind: 'kind', count: 2 }] },
+      request: aRequest('heckle', [{ kind: 'kind', count: 2 }, { kind: 'kind', count: 2 }]),
     });
 
     expect(previewFit(state)).toBeUndefined();
   });
 
   it('answers a request of several parts with a different act for each', () => {
-    const request: Request = { type: 'wish', parts: [{ kind: 'kind', count: 2 }, { kind: 'high' }] };
+    const request: Request = aRequest('wish', [{ kind: 'kind', count: 2 }, { kind: 'high' }]);
 
     // 3 3 6 2 plays a Pair and a High die, which is the whole request, so nothing needs fitting.
     expect(previewFit(aRoll({ showing: [3, 3, 6, 2], request }))).toBeUndefined();
@@ -113,16 +114,16 @@ describe('Fit', () => {
   });
 
   it.each<[string, Request]>([
-    ['exactly a Pair', { type: 'wish', parts: [{ kind: 'kind', count: 2, exactly: true }] }],
-    ['a Pair of 4s', { type: 'wish', parts: [{ kind: 'kind', count: 2, value: 4 }] }],
-    ['a Straight of 4', { type: 'wish', parts: [{ kind: 'straight', length: 4 }] }],
-    ['a Straight from 1', { type: 'wish', parts: [{ kind: 'straight', from: 1 }] }],
+    ['exactly a Pair', aRequest('wish', [{ kind: 'kind', count: 2, exactly: true }])],
+    ['a Pair of 4s', aRequest('wish', [{ kind: 'kind', count: 2, value: 4 }])],
+    ['a Straight of 4', aRequest('wish', [{ kind: 'straight', length: 4 }])],
+    ['a Straight from 1', aRequest('wish', [{ kind: 'straight', from: 1 }])],
   ])('reads %s from its parts, which the best line-up already meets', (_what, request) => {
     expect(previewFit(aRoll({ showing: [1, 2, 3, 4, 4, 4], request }))).toBeUndefined();
   });
 
   it('reads a named value, fitting to a Three of 4s but not to a Three of 5s', () => {
-    const named = (value: number): Request => ({ type: 'heckle', parts: [{ kind: 'kind', count: 3, value }] });
+    const named = (value: number): Request => (aRequest('heckle', [{ kind: 'kind', count: 3, value }]));
 
     expect(previewFit(aRoll({ showing: [1, 2, 3, 4, 4, 4], request: named(4) }))?.lineUp.score).toBe(108);
     expect(previewFit(aRoll({ showing: [1, 2, 3, 4, 4, 4], request: named(5) }))).toBeUndefined();

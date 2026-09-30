@@ -23,9 +23,9 @@ export interface LineUpFixture extends Omit<EncounterFixture, 'showing'> {
   readonly request?: Request;
 }
 
-// An encounter whose dice show these values, whatever their size, with the turn's request if one is given.
+// An encounter whose dice show these values, whatever their size, with the first turn's request if one is given.
 export function aRoll({ showing, request, ...fixture }: LineUpFixture): RunState {
   const state = anEncounter(fixture);
-  const encounter = request === undefined ? state.encounter : { ...state.encounter, request };
+  const encounter = request === undefined ? state.encounter : { ...state.encounter, requests: [request] };
   return { ...state, pool: showing.map((spec, index) => aDie(index + 1, spec)), encounter };
 }

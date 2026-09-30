@@ -12,6 +12,9 @@ export interface Roll {
 const STEP = 2;
 export const SMALLEST_SIZE = 4;
 export const LARGEST_SIZE = 12;
+// Face values stay between these, whatever reshapes a die.
+export const LOWEST_VALUE = 1;
+export const HIGHEST_VALUE = 12;
 
 const newFace = (value: number, appearedAt: number): Face => ({ value, traits: [], active: true, appearedAt });
 
@@ -37,11 +40,19 @@ export function power(die: Curio): number {
   return Math.max(0, (size(die) - 4) / 2);
 }
 
-export function showingValue(die: Curio): number {
+export function showingFace(die: Curio): Face {
   const face = die.faces[die.showing];
   if (face === undefined) throw new Error(`Die ${die.id} shows face ${die.showing}, which it does not have.`);
-  return face.value;
+  return face;
 }
+
+export const showingValue = (die: Curio): number => showingFace(die).value;
+
+// The die with its showing face changed, and every other face as it was.
+export const changeShowingFace = (die: Curio, change: (face: Face) => Face): Curio => ({
+  ...die,
+  faces: die.faces.map((face, index) => (index === die.showing ? change(face) : face)),
+});
 
 // Rolls the chosen dice in pool order, keeping the others unchanged.
 export function rollDice(

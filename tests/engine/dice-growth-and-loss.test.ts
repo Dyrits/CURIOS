@@ -1,7 +1,7 @@
 // Downgrade, upgrade, removal and reward of dice.
 // Heckles and Ovations do not exist yet, so these rules are exercised through the engine's internal pool operations; the Momentum tests reach upgrade and revival through the public interface.
 import { describe, expect, it } from 'vitest';
-import type { Curio, RunState } from '../../src/engine';
+import type { Curio, FaceTraitId, RunState } from '../../src/engine';
 import { newDie, power, size } from '../../src/engine/dice';
 import { decayDie, grantDie, upgradeDie } from '../../src/engine/pool';
 import { anEncounter, applied } from './fixture';
@@ -12,7 +12,7 @@ const dieOf = (state: RunState, id: number): Curio => {
   if (die === undefined) throw new Error(`Die ${id} is not in the pool.`);
   return die;
 };
-const withFaceTrait = (die: Curio, value: number, trait: string): Curio => ({
+const withFaceTrait = (die: Curio, value: number, trait: FaceTraitId): Curio => ({
   ...die,
   faces: die.faces.map((face) => (face.value === value ? { ...face, traits: [...face.traits, trait] } : face)),
 });

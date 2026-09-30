@@ -2,10 +2,12 @@
 
 import type { CharmEvent } from './events';
 import { arrangements, type Arrangement } from './line-up-search';
-import { fulfils } from './request';
+import { currentRequest, fulfils } from './request';
 import { scoreLineUp } from './scoring';
 import type { DieId, RunState } from './state';
+import type { TraitEffect } from './traits';
 import type { ActKind } from './tuning';
+import { countings } from './wild';
 
 export type { Act, Arrangement } from './line-up-search';
 
@@ -21,11 +23,13 @@ export interface ScoredAct {
   // What the act is worth once the Charms have acted on it.
   readonly applause: number;
   readonly encore: number;
-  // What it was worth before any Charm: its base and level, each die's face × power, and its streak.
+  // What it was worth before any Charm: its base and level, each die's face × power, its streak and its traits.
   readonly beforeCharms: { readonly applause: number; readonly encore: number };
   readonly level: number;
-  // The preceding consecutive turns the act scored, each adding to its Encore.
+  // The preceding consecutive turns the act scored, each adding to its Encore; a Metronome die counts one more.
   readonly streak: number;
+  // How many scorings this counts as toward the act's Mastery: one, and one more for each Etched face in it.
+  readonly scorings: number;
 }
 
 export interface ScoredLineUp {
@@ -42,6 +46,8 @@ export interface ScoredLineUp {
   readonly score: number;
   // What the Charms did, in the order the cascade tells it.
   readonly charmEvents: readonly CharmEvent[];
+  // The trait effects that took part, in the order the cascade replays them.
+  readonly traits: readonly TraitEffect[];
 }
 
 // An arrangement scored with the state's levels, streaks and Charms, with what ranks it against the others.
@@ -54,11 +60,11 @@ interface Candidate {
 
 function candidate(state: RunState, arrangement: Arrangement): Candidate {
   const lineUp = scoreLineUp(state, arrangement);
-  const { request } = state.encounter;
+  const request = currentRequest(state.encounter);
   return {
     lineUp,
     total: lineUp.acts.reduce((sum, act) => sum + act.applause * act.encore, 0),
-    fulfilsRequest: request !== undefined && fulfils(request, lineUp.acts),
+    fulfilsRequest: request !== undefined && (state.encounter.claqued === true || fulfils(request, lineUp.acts)),
   };
 }
 
@@ -66,7 +72,8 @@ const diceIn = (option: Candidate): number => option.lineUp.acts.reduce((sum, ac
 
 // Every arrangement of the showing dice, best first: the highest sum of Applause × Encore with levels, streaks and Charms, ties favouring the request, then more dice.
 function ranked(state: RunState): Candidate[] {
-  return arrangements(state.pool)
+  return countings(state)
+    .flatMap(arrangements)
     .map((arrangement) => candidate(state, arrangement))
     .sort(
       (a, b) =>

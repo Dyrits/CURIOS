@@ -31,7 +31,7 @@ describe('rerolling', () => {
   });
 
   it('keeps the rerolls it spends across the encounter’s turns', () => {
-    const state = anEncounter({ rerollsLeft: 2, goal: 100_000 });
+    const state = anEncounter({ showing: [1, 3, 5, 6], rolls: [2], rerollsLeft: 2, goal: 100_000 });
 
     const afterReroll = applied(apply(state, rerollDiceAt(state, 0))).state;
     const nextTurn = applied(apply(afterReroll, { type: 'commit' })).state;
