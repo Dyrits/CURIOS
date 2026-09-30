@@ -6,6 +6,7 @@ export type { ActDie, Fit, ScoredAct, ScoredLineUp } from './line-up';
 export { masteryStars } from './mastery';
 export { refreshCost, sellValue, warePrice } from './shop';
 export { skipPayout } from './round';
+export { ACT_NAMES } from './naming';
 export { RULES } from './jury';
 export type { JuryRuleId, RuleId } from './jury';
 export { PATRONAGES, SPECTACLES } from './shop-catalogue';
@@ -25,7 +26,9 @@ export type {
 } from './request';
 export type { Action, PendingAnswer, Rejection, TrickTargets } from './actions';
 export { trickCatalogue, trickCost } from './tricks';
-export { charmById } from './charms';
+export { charmById, charmSlotsOf, ransomOffer } from './charms';
+export { size, showingValue } from './dice';
+export { CYCLE_LENGTH, ROUNDS } from './layout';
 export { charmCatalogue } from './charm-catalogue';
 export type { Charm, CharmRarity } from './charms';
 export type { Roll } from './dice';

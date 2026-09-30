@@ -7,7 +7,7 @@ import type { Html, HtmlBuilder } from 'foldkit/html'
 import type { Message } from './message'
 import { KEYWORDS } from './text'
 
-export interface Tip {
+interface Tip {
   readonly title: string
   // Paragraphs of the tooltip.
   readonly lines: ReadonlyArray<string>
@@ -16,7 +16,7 @@ export interface Tip {
 }
 
 // The keywords a text names, found by looking for them in the tooltip's own words.
-export const namedKeywords = (texts: ReadonlyArray<string>): ReadonlyArray<string> =>
+const namedKeywords = (texts: ReadonlyArray<string>): ReadonlyArray<string> =>
   Array.filter(Object.keys(KEYWORDS), keyword => Array.some(texts, text => text.toLowerCase().includes(keyword.toLowerCase())))
 
 // The body of a tooltip: its title, its lines, and the keywords it names defined beneath.

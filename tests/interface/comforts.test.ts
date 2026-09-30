@@ -3,7 +3,7 @@ import { Array, Effect, Option } from 'effect'
 import { describe, expect as check, test } from 'vitest'
 import { given, role, scene, text, click, expect } from 'foldkit/scene'
 
-import { startRun, type Action } from '../../src/engine'
+import { defaultTuning, startRun, type Action } from '../../src/engine'
 import { ForgetKey, SaveText } from '../../src/interface/command'
 import { Message } from '../../src/interface/message'
 import { modelForSeed, type Model } from '../../src/interface/model'
@@ -168,6 +168,25 @@ describe('saving the run', () => {
 
     check(Option.isSome(replayed)).toBe(true)
     check(Option.getOrThrow(replayed).state).toEqual(played.state)
+  })
+
+  test('keeps the tuning table the run started with, so a change to the defaults cannot change an old run', () => {
+    const tuning = { ...defaultTuning(), turns: 4 }
+    const text = encodeSave(6, [{ type: 'chooseEncounter', index: 0 }], tuning)
+    const resumed = Option.getOrThrow(Option.flatMap(decodeSave(Option.some(text)), resume))
+
+    check(resumed.state.tuning.turns).toBe(4)
+    check(resumed.state.encounter.turns).toBe(4)
+    check(Option.isNone(decodeSave(Option.some(JSON.stringify({ version: SAVE_VERSION, seed: 1, actions: [] }))))).toBe(true)
+  })
+
+  test('is discarded, not a crash, when its tuning or actions are nonsense', () => {
+    const corrupt = JSON.stringify({ version: SAVE_VERSION, seed: 1, tuning: { goal: 'x' }, actions: [{ type: 'chooseEncounter', index: 0 }] })
+    const broken = JSON.stringify({ version: SAVE_VERSION, seed: 1, tuning: defaultTuning(), actions: [{ type: 'answer', choice: null }] })
+
+    check(Option.isNone(Option.flatMap(decodeSave(Option.some(corrupt)), resume))).toBe(true)
+    check(Option.isNone(Option.flatMap(decodeSave(Option.some(broken)), resume))).toBe(true)
+    check(Option.isNone(init(flags(corrupt)).model.saved)).toBe(true)
   })
 
   test('records each action the engine applied, and none it refused', () => {

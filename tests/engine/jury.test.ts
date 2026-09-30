@@ -427,3 +427,38 @@ describe('clearing a Jury', () => {
     expect(cleared.phase.kind).not.toBe('pending');
   });
 });
+
+describe('"A word with the Jury" taken on the round before the Jury', () => {
+  const skippingRound5 = (seed: number): RunState => {
+    const round5 = aRunAtRound(5, seed);
+    return applied(apply({ ...round5, phase: { ...roundChoiceOf(round5), favour: 'juryRedraw' } }, { type: 'skipRound' })).state;
+  };
+
+  it('puts the rule drawn again on the Jury offered at once, not the old one', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const before = aRunAtRound(5, seed).cycle.rule;
+      const state = skippingRound5(seed);
+      const offer = roundChoiceOf(state).offers[0]!;
+
+      expect(state.round).toBe(6);
+      expect(offer.rule).toBe(state.cycle.rule);
+      expect(offer.rule).not.toBe(before);
+    }
+  });
+
+  it('gives the offer the goal the new rule sets, The Wall doubling it', () => {
+    const goals = Array.from({ length: 60 }, (_, index) => skippingRound5(index + 1)).map((state) => ({ rule: state.cycle.rule, goal: roundChoiceOf(state).offers[0]!.goal }));
+    const walled = goals.find(({ rule }) => rule === 'wall');
+    const plain = goals.find(({ rule }) => rule !== 'wall');
+
+    expect(walled).toBeDefined();
+    expect(walled!.goal).toBe(2 * plain!.goal);
+  });
+
+  it('tells the new offers, not the old ones, with the round', () => {
+    const round5 = aRunAtRound(5, 3);
+    const { state, events } = applied(apply({ ...round5, phase: { ...roundChoiceOf(round5), favour: 'juryRedraw' } }, { type: 'skipRound' }));
+
+    expect(events.find((event) => event.type === 'roundOffered')).toMatchObject({ offers: roundChoiceOf(state).offers });
+  });
+});

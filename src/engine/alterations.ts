@@ -17,7 +17,7 @@ export type AlterationId =
   | 'etcher'
   | 'awning';
 
-export interface AlterationRule {
+interface AlterationRule {
   // How many dice it is used on.
   readonly dice: { readonly min: number; readonly max: number };
   // The chosen dice, in the order they were chosen, after the Alteration.

@@ -1,5 +1,4 @@
 // The Charm catalogue as data: V11's Charms with their rarity, price and effect, each a record with the hooks its rules need.
-// A Charm whose effect needs a rule the engine has not built yet is a record without hooks, marked `awaiting` with what it waits for.
 
 import { shapeOf } from './acts';
 import { showingValue } from './dice';

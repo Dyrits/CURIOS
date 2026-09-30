@@ -20,7 +20,7 @@ Run with `npm run bot -- [runs] [policy] [goal scale] [price scale]`. The bot li
 
 - The engine bot lands where V11's bot does: 13 wins against 9 (the earlier handoff quoted 3 to 8), the same median round, and the same shape of defeats, about half of them before round 6 and a quarter at the first Jury. The bots differ in small ways (the engine bot has no Claque or Trick use either, but reads Fit through `previewFit`, and evaluates wares through `apply` and `previewLineUp` over 24 fixed draws instead of 64), so a gap of a few wins is inside what the bots' own randomness gives. There is no sign that the engine plays a different game.
 - A Bow-only policy wins nothing in either bot: the Curtain call is what carries the Ovation and the wins.
-- The engine bot never uses a Trick, never skips a round and does not use a Claque, so these numbers are a floor, as V11's FINDINGS say of its own bot.
+- The engine bot never uses a Trick or skips a round, and only uses a Claque it happens to hold (it never buys one), so these numbers are a floor, as V11's FINDINGS say of its own bot. Only the goal scale and the price scale can be changed from the command line; another tuning table needs an edit of `play` in `tools/balance-bot.ts`.
 - Spending: about 47 bouquets per run, half on Charms and a third on act levels; a Bow pays 10 per run; Ovations average 1.7 per run, taking a die more often than upgrades.
 
 ## Known limits of the bot

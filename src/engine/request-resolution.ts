@@ -63,7 +63,7 @@ function marked(state: RunState, result: RequestResult, via?: FulfilledBy): RunS
   return { ...state, encounter: { ...encounter, requests } };
 }
 
-export interface Resolution {
+interface Resolution {
   readonly state: RunState;
   readonly events: readonly GameEvent[];
   // A failed Snub that no Parasol absorbed: the turn's line-up scores nothing.

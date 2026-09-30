@@ -16,7 +16,7 @@ const SPIN_TURNS_MAX = 3
 const TAU = Math.PI * 2
 const TRIES_PER_DIE = 60
 // A square of side s turns inside a circle of diameter s√2, so dice this far apart cannot overlap whatever their angle.
-export const MIN_CENTRE_DISTANCE = DIE_SIZE * Math.SQRT2 + 6
+const MIN_CENTRE_DISTANCE = DIE_SIZE * Math.SQRT2 + 6
 // Two uniforms per try, then the landing angle, the throw's starting column and its spin.
 export const UNIFORMS_PER_DIE = TRIES_PER_DIE * 2 + 3
 

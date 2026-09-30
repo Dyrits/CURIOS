@@ -37,7 +37,7 @@ export interface DieContext {
   readonly position: number;
 }
 
-export interface ActContext {
+interface ActContext {
   readonly lineUp: LineUpInfo;
   readonly act: ActInfo;
 }
@@ -49,7 +49,7 @@ export interface Bonus {
 }
 
 // What a hand-wide Charm does: Applause and Encore for the Lead act, and Éclat added or multiplied.
-export interface HandEffect {
+interface HandEffect {
   readonly applause?: number;
   readonly encore?: number;
   readonly eclat?: number;
@@ -57,13 +57,13 @@ export interface HandEffect {
 }
 
 // What an encounter has beyond the tuning's turns and rerolls.
-export interface EncounterShape {
+interface EncounterShape {
   readonly turns?: number;
   readonly rerolls?: number;
 }
 
 // The turn just scored, as a Charm that remembers reads it.
-export interface TurnRecord {
+interface TurnRecord {
   // The acts the line-up scored.
   readonly acts: readonly ActKind[];
   // Whether any die was rerolled during the turn.
@@ -72,7 +72,7 @@ export interface TurnRecord {
 
 // What a Charm that remembers counts, in a number kept by its stack.
 // A Mirror copying the Charm reads the copied stack's number and never changes it: only the stack itself remembers.
-export interface CharmMemory {
+interface CharmMemory {
   readonly initial: number;
   // After a turn is scored: the new number.
   readonly afterTurn?: (turn: TurnRecord, memory: number) => number;
@@ -85,7 +85,6 @@ export interface CharmMemory {
 // A Charm is a record with optional hooks by trigger point.
 // Each hook receives the number of copies in the stack and says what they do: a hook that ignores them makes a copy worth nothing.
 // A Charm that remembers declares a memory, which its scoring hooks read as their last argument.
-// Hooks for a request and for the shop come with the tickets that build them.
 export interface Charm {
   readonly id: string;
   readonly name: string;
@@ -93,8 +92,6 @@ export interface Charm {
   // The base price in bouquets, before the shop's scale.
   readonly price: number;
   readonly description: string;
-  // Set on a Charm whose effect waits for a rule the engine does not have yet, naming that rule; the Charm does nothing until then.
-  readonly awaiting?: string;
   readonly memory?: CharmMemory;
   // On a die scoring: acts on the act the die belongs to.
   readonly die?: (context: DieContext, copies: number, memory: number) => Bonus | undefined;
@@ -122,7 +119,7 @@ export interface Charm {
 
 // The core knows two Charms by name, because the ledger makes each a rule: Mirror copies the Charm to its right, Double Take changes how Pairs count.
 const MIRROR = 'mirror';
-export const DOUBLE_TAKE = 'doubleTake';
+const DOUBLE_TAKE = 'doubleTake';
 
 export function charmById(id: string): Charm {
   const charm = charmCatalogue.get(id);
@@ -131,7 +128,7 @@ export function charmById(id: string): Charm {
 }
 
 // A stack as it triggers: from its slot, with its copies, by the rules of a Charm that is its own or, for a Mirror, the one it copies.
-export interface Trigger {
+interface Trigger {
   readonly slot: number;
   readonly charm: Charm;
   readonly copies: number;
@@ -321,6 +318,13 @@ export function settleCharms(state: RunState, acts: readonly ActKind[]): { state
     events.push(...granted.events);
   }
   return { state: current, events };
+}
+
+// The ransom a Charm offers for a failed Heckle now, if the player can pay it: the Charm and its cost in bouquets.
+export function ransomOffer(state: RunState): { readonly charm: string; readonly bouquets: number } | undefined {
+  const trigger = triggersOf(state).find(({ charm }) => charm.ransom !== undefined && !usedThisEncounter(state, charm.id));
+  const bouquets = trigger?.charm.ransom;
+  return trigger === undefined || bouquets === undefined || state.bouquets < bouquets ? undefined : { charm: trigger.charm.id, bouquets };
 }
 
 // Pays the ransom of a Charm instead of a Heckle's decay, once per encounter.

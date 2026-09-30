@@ -96,7 +96,6 @@ export type GameEvent =
   | { readonly type: 'ransomPaid'; readonly charm: string; readonly bouquets: number }
   | { readonly type: 'parasolSpent'; readonly parasols: number }
   // A Charm let the player pay bouquets instead of a Heckle's decay, in the slot it acts from.
-  | { readonly type: 'heckleRansomed'; readonly slot: number; readonly charm: string; readonly bouquets: number }
   // What a fulfilled request paid; the counts are those the player holds afterwards.
   | { readonly type: 'rerollsGained'; readonly count: number; readonly rerollsLeft: number }
   | { readonly type: 'strainEased'; readonly trick: string; readonly strain: number }
@@ -133,7 +132,7 @@ export type GameEvent =
   | { readonly type: 'lineUpAlreadySeen'; readonly name: string }
   // The Tide: an act scored lost a level.
   | { readonly type: 'actLevelLost'; readonly act: ActKind; readonly level: number }
-  | { readonly type: 'alterationTaken'; readonly alteration: SleeveItem; readonly sleeve: 0 | 1 }
+  | { readonly type: 'alterationTaken'; readonly alteration: SleeveItem; readonly sleeve: number }
   | { readonly type: 'actLeveled'; readonly act: ActKind; readonly level: number }
   // The Charm's stack after the gain: its slot, and its number of copies, 1 for a new stack.
   | { readonly type: 'charmGained'; readonly charm: string; readonly slot: number; readonly copies: number }

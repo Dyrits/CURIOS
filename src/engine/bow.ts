@@ -6,7 +6,7 @@ import type { Encounter, RunState } from './state';
 // The last turn a Curtain call plays: the last request's, so that Another Hand's extra turn is not a free roll after the curtain.
 export const curtainEnd = ({ requests, turns }: Encounter): number => Math.min(requests.length, turns);
 
-export interface BowRewards {
+interface BowRewards {
   readonly turnsLeft: number;
   readonly pay: number;
   readonly wordOfMouth: number;

@@ -6,7 +6,7 @@ import { Array, Match, Option, pipe } from 'effect'
 import type { Update } from 'foldkit'
 import { modifyFields } from 'foldkit/struct'
 
-import { RULES, charmById, favourCatalogue, previewLineUp, trickCatalogue, type GameEvent } from '../engine'
+import { RULES, charmById, favourCatalogue, previewLineUp, trickCatalogue, type GameEvent, type RunState } from '../engine'
 import { PlaceDice } from './command'
 import { logLine } from './log'
 import { REDUCED_MOTION_SPEED } from './settings'
@@ -15,7 +15,7 @@ import type { Message } from './message'
 import { emptyCascade, initialShown, STAGE_CENTRE, type DieSprite, type Model, type Tone } from './model'
 import { FLIGHT_MS, SORT_DELAY_MS, SORT_MS, arrange, shownAt } from './stage'
 
-export const MAX_FRAME_MS = 32
+const MAX_FRAME_MS = 32
 const ACT_MS = 700
 const ENSEMBLE_MS = 550
 const NOTE_MS = 500
@@ -33,6 +33,14 @@ const isSettled = (model: Model): boolean =>
 
 // Nothing is being replayed or thrown: the player may act.
 export const isIdle = (model: Model): boolean => Array.isReadonlyArrayEmpty(model.queue) && isSettled(model)
+
+// What the player can see: the state without the dice that landed hidden (Stage fright, The Fog), whose values the screen keeps back.
+// Nothing is previewed for a hidden die, so a preview cannot give its value away; committing counts it all the same.
+export const seenState = (model: Model): RunState | undefined => {
+  const { hidden } = model.state.encounter
+  const pool = Array.filter(model.state.pool, die => !Array.contains(hidden, die.id))
+  return Array.isReadonlyArrayEmpty(pool) ? undefined : { ...model.state, pool }
+}
 
 const isEncounter = (model: Model): boolean => model.state.phase.kind === 'encounter'
 
@@ -79,7 +87,8 @@ export const advanceClock = (model: Model, deltaTime: number): Model => {
 export const arranged = (model: Model): Model => {
   if (model.settings.sortDice && isEncounter(model) && isIdle(model) && Array.isReadonlyArrayNonEmpty(model.dice)) {
     if (Option.isSome(model.arrangedAt)) return model
-    const rows = Array.map(previewLineUp(model.state).acts, act => Array.map(act.dice, die => die.die))
+    const seen = seenState(model)
+    const rows = seen === undefined ? [] : Array.map(previewLineUp(seen).acts, act => Array.map(act.dice, die => die.die))
     const inRows = Array.flatten(rows)
     const rest = pipe(
       model.dice,
@@ -213,7 +222,6 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       requestWarded: () => ({ model: note(model, 'Request warded') }),
       requestFailed: () => ({ model: note(model, 'Request failed') }),
       parasolGained: () => ({ model: note(model, 'Parasol gained') }),
-      heckleRansomed: ({ bouquets }) => ({ model: note(model, `Heckle paid off with ${bouquets} bouquets`) }),
       parasolSpent: () => ({ model: note(model, 'Parasol spent') }),
       rerollsGained: ({ count, rerollsLeft }) => ({
         model: note(modifyFields(model, { shown: shown => ({ ...shown, rerollsLeft }) }), `+${count} rerolls`),

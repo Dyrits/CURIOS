@@ -39,7 +39,78 @@ export const soundOf = (event: GameEvent): SoundKind | undefined => {
     case 'defeat':
     case 'encounterLost':
       return 'lose'
-    default:
+    // Every other event moves the picture or the log and makes no sound; naming them keeps a new event from going unheard unnoticed.
+    case 'runStarted':
+    case 'roundOffered':
+    case 'encounterStarted':
+    case 'turnStarted':
+    case 'rerollSpent':
+    case 'fitChosen':
+    case 'traitTriggered':
+    case 'glassShattered':
+    case 'leadActFound':
+    case 'charmTriggered':
+    case 'dieScoredAgain':
+    case 'eclatCounted':
+    case 'requestCovered':
+    case 'requestWarded':
+    case 'parasolGained':
+    case 'parasolSpent':
+    case 'ransomPaid':
+    case 'trickUsed':
+    case 'dieShowsValue':
+    case 'requestWhistled':
+    case 'trickGained':
+    case 'trickReplaced':
+    case 'shopOpened':
+    case 'shopRefreshed':
+    case 'wareReserved':
+    case 'shopLeft':
+    case 'patronageGained':
+    case 'rerollsPromised':
+    case 'scoringsAdded':
+    case 'strainCleared':
+    case 'rerollsGained':
+    case 'strainEased':
+    case 'alterationGained':
+    case 'rerollsLost':
+    case 'eclatDimmed':
+    case 'bouquetsLost':
+    case 'goalRaised':
+    case 'dieHidden':
+    case 'scandalCarried':
+    case 'momentumTriggered':
+    case 'dieUpgraded':
+    case 'dieDecayed':
+    case 'dieRemoved':
+    case 'dieDiscarded':
+    case 'dieRevived':
+    case 'dieGained':
+    case 'rewardDeclined':
+    case 'bouquetsGained':
+    case 'roundSkipped':
+    case 'favourGranted':
+    case 'juryDrawn':
+    case 'juryRedrawn':
+    case 'lineUpAlreadySeen':
+    case 'actLevelLost':
+    case 'alterationTaken':
+    case 'actLeveled':
+    case 'charmGained':
+    case 'charmReplaced':
+    case 'charmLetGo':
+    case 'charmMoved':
+    case 'charmBroke':
+    case 'dieTurned':
+    case 'alterationUsed':
+    case 'claqueUsed':
+    case 'sleeveFilled':
+    case 'sleeveItemDiscarded':
+    case 'bowOffered':
+    case 'bowed':
+    case 'curtainCalled':
+    case 'wordOfMouthCarried':
+    case 'wordOfMouthLanded':
       return undefined
   }
 }

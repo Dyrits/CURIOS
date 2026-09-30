@@ -3,6 +3,7 @@ import {
   apply,
   charmById,
   previewLineUp,
+  ransomOffer,
   startRun,
   type CharmStack,
   type Curio,
@@ -128,12 +129,6 @@ describe('the Charm catalogue', () => {
 
   it('holds no Charm V11 does not have', () => {
     expect([...charmCatalogue.keys()].sort()).toEqual(v11.map(([id]) => id).sort());
-  });
-
-  it('waits for no rule: every Charm has its effect', () => {
-    const waiting = [...charmCatalogue.values()].filter((charm) => charm.awaiting !== undefined).map((charm) => charm.id);
-
-    expect(waiting).toEqual([]);
   });
 });
 
@@ -840,6 +835,12 @@ describe('Rainy Day', () => {
     expect(state.bouquets).toBe(4);
     expect(state.pool.map((die) => die.faces.filter((face) => face.active).length)).toEqual([6, 6, 6, 6]);
     expect(events).toContainEqual({ type: 'ransomPaid', charm: 'rainyDay', bouquets: 5 });
+  });
+
+  it('is offered to the player while it can be paid: the Charm and its cost', () => {
+    expect(ransomOffer(heckled(9, 'rainyDay'))).toEqual({ charm: 'rainyDay', bouquets: 5 });
+    expect(ransomOffer(heckled(4, 'rainyDay'))).toBeUndefined();
+    expect(ransomOffer(heckled(20))).toBeUndefined();
   });
 
   it('can be paid once per encounter only', () => {

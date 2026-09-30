@@ -2,7 +2,7 @@
 
 import type { ActKind } from './tuning';
 
-const ACT_NAMES: Readonly<Record<ActKind, string>> = {
+export const ACT_NAMES: Readonly<Record<ActKind, string>> = {
   highDie: 'High die',
   pair: 'Pair',
   threeOfAKind: 'Three of a kind',

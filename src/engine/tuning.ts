@@ -64,7 +64,7 @@ export interface TraitTuning {
 }
 
 // The shop's prices, refreshes and draws.
-export interface ShopTuning {
+interface ShopTuning {
   // Base prices are multiplied by this, then snapped to the nearest price step, ties up.
   readonly priceScale: number;
   readonly priceSteps: readonly number[];
@@ -84,7 +84,7 @@ export interface ShopTuning {
 }
 
 // What the Jury rules change.
-export interface JuryTuning {
+interface JuryTuning {
   // The Weight silences faces up to this value.
   readonly weightUpTo: number;
   // The Miser leaves this many rerolls at most.

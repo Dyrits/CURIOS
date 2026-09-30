@@ -2,34 +2,30 @@
 
 import { bowRewards } from './bow';
 import { afterEncounter, afterRoll, encounterEndIncome, encounterShapeOf } from './charms';
-import { rollDice } from './dice';
+import { rollDice, unborrowed } from './dice';
 import type { GameEvent } from './events';
 import { drawFavour, type FavourId } from './favours';
 import { beginTurn } from './mastery';
 import { withJuryRule, type RuleId } from './jury';
+import { CYCLE_LENGTH, ROUNDS, cycleNumberOf, juryRoundOf } from './layout';
 import { hasPatronage, skipCap } from './patronage';
 import { drawFraction, type Generator } from './random';
 import { drawRequests } from './request-draw';
 import { carryOver, hideIfFrightened, landCarried } from './scandal';
-import type { BillLine, Curio, Cycle, Encounter, Offer, RoundChoice, RunState, TrickStack } from './state';
+import type { BillLine, Cycle, Encounter, Offer, RoundChoice, RunState, TrickStack } from './state';
 import { rejected, type Applied, type Step } from './step';
 import type { EncounterKind, Tuning } from './tuning';
 
-// A run has 18 rounds, in three cycles of five regular rounds followed by a Jury.
-export const ROUNDS = 18;
-const CYCLE_LENGTH = 6;
 
 // What the encounter of a run that has not begun one holds.
 export const noEncounterYet: Encounter = { kind: 'matinee', goal: 0, bounty: 0, score: 0, turn: 0, turns: 0, rerollsLeft: 0, streaks: {}, requests: [], eclatPenalty: 0, frightNext: false, hidden: [], carrying: [], rerolled: [], lineUps: [] };
 
 export function cycleOf(round: number, rule: RuleId): Cycle {
-  const number = Math.ceil(round / CYCLE_LENGTH);
-  const juryRound = number * CYCLE_LENGTH;
+  const number = cycleNumberOf(round);
+  const juryRound = juryRoundOf(round);
   return { number, juryRound, jury: juryRound === ROUNDS ? 'academy' : 'jury', rule };
 }
 
-// The round that closes the cycle a round belongs to.
-const juryRoundOf = (round: number): number => Math.ceil(round / CYCLE_LENGTH) * CYCLE_LENGTH;
 
 // The goal curve, interpolated geometrically between its anchor points over the run's rounds.
 function baseGoal(round: number, ante: readonly number[]): number {
@@ -41,7 +37,7 @@ function baseGoal(round: number, ante: readonly number[]): number {
 }
 
 // Goals round to the nearest ten, never below ten.
-function goalOf(round: number, kind: EncounterKind, tuning: Tuning, rule?: RuleId): number {
+export function goalOf(round: number, kind: EncounterKind, tuning: Tuning, rule?: RuleId): number {
   const { ante, scale, kindMultiplier } = tuning.goal;
   const walled = rule === 'wall' ? tuning.jury.wallGoal : 1;
   return Math.max(10, Math.round((baseGoal(round, ante) * kindMultiplier[kind] * scale * walled) / 10) * 10);
@@ -61,8 +57,7 @@ function regularKinds(tuning: Tuning, generator: Generator): { kinds: readonly E
 // Opens the choice of a round: a Jury round offers its single encounter, the last one being the Academy.
 // A regular round also shows the Favour of skipping it, drawn among those its cycle has not shown yet.
 // Each offer draws the crowd's requests for its turns from the dice pool the player holds now.
-export function openRound(state: RunState, opened: number): Applied {
-  const round = opened;
+export function openRound(state: RunState, round: number): Applied {
   // The cycle's Jury knows its rule from the cycle's start: drawn when the cycle opens, the last one being the Academy.
   const ruled = withJuryRule(state, juryRoundOf(round), juryRoundOf(round) === ROUNDS);
   const cycle = cycleOf(round, ruled.rule);
@@ -171,10 +166,6 @@ export function chooseEncounter(state: RunState, phase: RoundChoice, index: numb
   };
 }
 
-const unborrowed = (die: Curio): Curio => ({
-  ...die,
-  faces: die.faces.map(({ borrowed: _lent, ...face }) => face),
-});
 
 // Pays a won encounter's bounty and what its Charms pay, and shows the bill; clearing the Academy wins the run instead.
 // Every choice the encounter leaves is made before this point, so the bill is final.

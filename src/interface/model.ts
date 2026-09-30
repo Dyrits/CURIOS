@@ -5,6 +5,7 @@ import { DragAndDrop } from '@foldkit/ui'
 import { Option, Schema } from 'effect'
 
 import { type Action, type GameEvent, type RunState, startRun } from '../engine'
+import { isAction } from './save'
 import { defaultSettings, Settings } from './settings'
 import { STAGE_HEIGHT, STAGE_WIDTH } from './stage'
 
@@ -15,13 +16,10 @@ const isRunState = (value: unknown): value is RunState =>
 const isGameEvent = (value: unknown): value is GameEvent =>
   typeof value === 'object' && value !== null && 'type' in value
 
-export const EngineState = Schema.declare<RunState>(isRunState)
-export const EngineEvent = Schema.declare<GameEvent>(isGameEvent)
+const EngineState = Schema.declare<RunState>(isRunState)
+const EngineEvent = Schema.declare<GameEvent>(isGameEvent)
 
-const isAction = (value: unknown): value is Action =>
-  typeof value === 'object' && value !== null && typeof (value as { type?: unknown }).type === 'string'
-
-export const EngineAction = Schema.declare<Action>(isAction)
+const EngineAction = Schema.declare<Action>(isAction)
 
 export const DieSprite = Schema.Struct({
   id: Schema.Number,
@@ -48,13 +46,13 @@ export const Slot = Schema.Struct({ id: Schema.Number, x: Schema.Number, y: Sche
 export type Slot = typeof Slot.Type
 
 // What a purchase in the shop still needs from the player.
-export const ShopChoice = Schema.Struct({
+const ShopChoice = Schema.Struct({
   ware: Schema.Number,
   need: Schema.Literals(['replaceCharm', 'copyDie', 'discardDie']),
   // The die already chosen to copy, when a full pool asks which die to discard for the copy.
   copy: Schema.optional(Schema.Number),
 })
-export type ShopChoice = typeof ShopChoice.Type
+type ShopChoice = typeof ShopChoice.Type
 
 export const Tone = Schema.Literals(['applause', 'encore', 'ensemble', 'eclat', 'score', 'note'])
 export type Tone = typeof Tone.Type
@@ -89,13 +87,13 @@ export const Shown = Schema.Struct({
 })
 export type Shown = typeof Shown.Type
 
-export const Cascade = Schema.Struct({
+const Cascade = Schema.Struct({
   acts: Schema.Array(ScoredActRow),
   ensemble: Schema.Option(Schema.Number),
   eclat: Schema.Option(Schema.Number),
   turnScore: Schema.Option(Schema.Number),
 })
-export type Cascade = typeof Cascade.Type
+type Cascade = typeof Cascade.Type
 
 export const Model = Schema.Struct({
   state: EngineState,

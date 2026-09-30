@@ -1,6 +1,7 @@
 // The Jury rules: the rule each cycle's Jury sits under, drawn without repetition, and the Academy's.
 
 import type { GameEvent } from './events';
+import { FIRST_JURY_ROUND } from './layout';
 import { drawFraction } from './random';
 import type { RunState } from './state';
 
@@ -9,7 +10,7 @@ export type JuryRuleId = 'weight' | 'crook' | 'miser' | 'wall' | 'needle' | 'eye
 // The rule a Jury or the Academy sits under.
 export type RuleId = JuryRuleId | 'academy';
 
-export interface Rule {
+interface Rule {
   readonly id: RuleId;
   readonly name: string;
   readonly description: string;
@@ -29,14 +30,13 @@ export const RULES: Readonly<Record<RuleId, Rule>> = {
   academy: { id: 'academy', name: 'The Academy', description: 'Huge goal, half the rerolls.' },
 };
 
-export const JURY_RULE_IDS = Object.keys(RULES).filter((id): id is JuryRuleId => id !== 'academy');
+const JURY_RULE_IDS = Object.keys(RULES).filter((id): id is JuryRuleId => id !== 'academy');
 
 // The rules of the first cycle's Jury that would end the run too soon or start it unfairly.
 const NEVER_ROUND_6: readonly JuryRuleId[] = ['eye', 'tide'];
 
-const FIRST_JURY_ROUND = 6;
 
-export interface Drawn {
+interface Drawn {
   readonly state: RunState;
   readonly events: readonly GameEvent[];
 }

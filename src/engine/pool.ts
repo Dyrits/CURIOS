@@ -55,7 +55,7 @@ export function openChoice(state: RunState, choice: PendingChoice): RunState {
 }
 
 // A die reward joins the pool, or asks which die to discard for it when the pool is full.
-export function receiveDie(state: RunState, reward: DieReward): Applied {
+function receiveDie(state: RunState, reward: DieReward): Applied {
   if (state.pool.length >= state.tuning.poolLimit) return applied(openChoice(state, { type: 'fullPool', reward }), []);
   return placeDie(state, reward);
 }

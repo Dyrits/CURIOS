@@ -4,21 +4,21 @@ import { Array, Match, Option, Order, pipe } from 'effect'
 import { Canvas } from 'foldkit'
 import type { Document, Html, HtmlBuilder } from 'foldkit/html'
 
-import { charmById, previewLineUp, trickCatalogue, type PendingChoice } from '../engine'
+import { charmById, previewLineUp, ransomOffer, trickCatalogue, type PendingChoice, type SleeveItem } from '../engine'
 import { Message } from './message'
 import type { Model } from './model'
-import { hasLanded, isIdle } from './playback'
+import { hasLanded, isIdle, seenState } from './playback'
 import { charmsView, commitView, dieTipView, hasEncounter, hintView, isPerforming, performanceLineView, programmeView, runLineView, scoreView, showsPreview, sideView } from './regions'
 import { ACT_COLOURS, stageShapes } from './stage-shapes'
 import { clearedView, curtainView, endView, logView, roundChoiceView, settingsView, shopView, titleView } from './screens'
 import { STAGE_HEIGHT, STAGE_WIDTH } from './stage'
-import { actName } from './text'
+import { ALTERATION_TEXT, actName } from './text'
 import { withTip } from './tooltip'
 
 const ringColours = (model: Model): ReadonlyMap<number, string> =>
   showsPreview(model)
     ? new Map(
-        Array.flatMap(previewLineUp(model.state).acts, (act, index) =>
+        Array.flatMap(Option.match(Option.fromNullishOr(seenState(model)), { onNone: () => [], onSome: seen => previewLineUp(seen).acts }), (act, index) =>
           Array.map(act.dice, (die): readonly [number, string] => [die.die, ACT_COLOURS[index % ACT_COLOURS.length] ?? '#000']),
         ),
       )
@@ -31,7 +31,31 @@ interface ChoiceDie {
   readonly id: number
   readonly size: number
   readonly value: number
+  // The values of its active faces, which its tooltip lists.
+  readonly faces: ReadonlyArray<number>
 }
+
+// A button in a choice for a die, which says on hover what the die is and what its faces are.
+const dieChoice = (h: HtmlBuilder<Message>, die: ChoiceDie, label: string, message: Message): Html =>
+  withTip(
+    h,
+    {
+      title: `Die ${die.id}: a ${dieLabel(die.size)} showing ${die.value}`,
+      lines: [`Faces: ${die.faces.join(' ')}.`, 'Each time it scores, its value times its power is added to its act’s Applause.'],
+      keywords: ['Applause'],
+    },
+    h.button([h.Class('pill'), h.OnClick(message)], [label]),
+    '',
+    'above',
+  )
+
+// An Alteration or a Claque by its name, with what it does on hover.
+const sleeveItemChoice = (h: HtmlBuilder<Message>, item: SleeveItem, label: string, message: Message): Html => {
+  const text = item === 'claque' ? { name: 'Claque', description: 'Makes the turn’s request count as fulfilled, whatever the roll.' } : ALTERATION_TEXT[item]
+  return withTip(h, { title: text.name, lines: [text.description] }, h.button([h.Class('pill'), h.OnClick(message)], [label]), '', 'above')
+}
+
+const itemName = (item: SleeveItem | null): string => (item === null ? 'nothing' : item === 'claque' ? 'Claque' : ALTERATION_TEXT[item].name)
 
 const upgradeLabel = (die: ChoiceDie): string => `${die.value} · ${dieLabel(die.size)} → ${dieLabel(die.size + 2)}`
 const decayLabel = (die: ChoiceDie): string => `${die.value} · ${dieLabel(die.size)} → ${die.size <= 4 ? 'destroyed' : dieLabel(die.size - 2)}`
@@ -44,6 +68,7 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
     id: die.id,
     size: Array.filter(die.faces, face => face.active).length,
     value: die.faces[die.showing]?.borrowed ?? die.faces[die.showing]?.value ?? 0,
+    faces: Array.map(Array.filter(die.faces, face => face.active), face => face.value),
   }))
   return Match.value(choice).pipe(
     Match.discriminatorsExhaustive('type')({
@@ -60,10 +85,7 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
                       pool,
                       Array.filter(die => die.size < 12),
                       Array.map(die =>
-                        h.button(
-                          [h.Class('pill'), h.OnClick(Message.ChoseUpgrade({ die: die.id }))],
-                          [upgradeLabel(die)],
-                        ),
+                        dieChoice(h, die, upgradeLabel(die), Message.ChoseUpgrade({ die: die.id })),
                       ),
                     )
                   : []),
@@ -74,22 +96,25 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
           ],
         ),
       alteration: ({ options }) => {
-        const [left, right] = model.state.sleeves
-        const full = left !== null && right !== null
+        const { sleeves } = model.state
+        const full = !Array.contains(sleeves, null)
         return h.div(
           [h.Class('banner'), h.Role('group'), h.AriaLabel('An Alteration')],
           [
             h.p([h.Class('banner-title')], ['An Alteration']),
-            h.p([], [full ? 'Both Sleeves are full. Choose the one to replace.' : 'Take an Alteration into a Sleeve.']),
+            h.p([], [full ? 'Every Sleeve is full. Choose the one to replace.' : 'Take an Alteration into a Sleeve.']),
             buttonRow(
               [
                 ...Array.flatMap(options, take =>
                   full
-                    ? [
-                        h.button([h.Class('pill'), h.OnClick(Message.ChoseAlterationReplacing({ take, sleeve: 0 }))], [`${take}, replacing ${left}`]),
-                        h.button([h.Class('pill'), h.OnClick(Message.ChoseAlterationReplacing({ take, sleeve: 1 }))], [`${take}, replacing ${right}`]),
-                      ]
-                    : [h.button([h.Class('pill'), h.OnClick(Message.ChoseAlteration({ take }))], [take])],
+                    ? Array.map(sleeves, (held, sleeve) =>
+                        h.keyed('span')(
+                          `${take}-${sleeve}`,
+                          [],
+                          [sleeveItemChoice(h, take, `${itemName(take)}, replacing ${itemName(held)}`, Message.ChoseAlterationReplacing({ take, sleeve }))],
+                        ),
+                      )
+                    : [sleeveItemChoice(h, take, itemName(take), Message.ChoseAlteration({ take }))],
                 ),
                 h.button([h.Class('pill'), h.OnClick(Message.DeclinedAlteration())], ['Let it go']),
               ],
@@ -120,10 +145,7 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
                   pool,
                   Array.filter(die => die.size < 12),
                   Array.map(die =>
-                    h.button(
-                      [h.Class('pill'), h.OnClick(Message.ChoseDieUpgrade({ die: die.id }))],
-                      [upgradeLabel(die)],
-                    ),
+                    dieChoice(h, die, upgradeLabel(die), Message.ChoseDieUpgrade({ die: die.id })),
                   ),
                 ),
                 h.button([h.Class('pill'), h.OnClick(Message.DeclinedDieUpgrade())], ['Let it go']),
@@ -141,9 +163,12 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
             buttonRow(
               [
                 ...Array.map(model.state.charms, (stack, slot) =>
-                  h.button(
-                    [h.Class('pill'), h.OnClick(Message.ChoseCharmReplaced({ slot }))],
-                    [`Replace ${charmById(stack.id).name} x${stack.copies}`],
+                  withTip(
+                    h,
+                    { title: `${charmById(stack.id).name} ×${stack.copies}`, lines: [charmById(stack.id).description, `Replacing it loses ${stack.copies} ${stack.copies === 1 ? 'copy' : 'copies'}.`] },
+                    h.button([h.Class('pill'), h.OnClick(Message.ChoseCharmReplaced({ slot }))], [`Replace ${charmById(stack.id).name} ×${stack.copies}`]),
+                    '',
+                    'above',
                   ),
                 ),
                 h.button([h.Class('pill'), h.OnClick(Message.DeclinedCharm())], ['Let it go']),
@@ -159,9 +184,21 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
             h.p([h.Class('banner-title')], ['A failed Heckle']),
             h.p([], ['Choose the die that decays.']),
             buttonRow(
-              Array.map(pool, die =>
-                h.button([h.Class('pill'), h.OnClick(Message.ChoseHeckleDie({ die: die.id }))], [decayLabel(die)]),
-              ),
+              [
+                ...Array.map(pool, die => dieChoice(h, die, decayLabel(die), Message.ChoseHeckleDie({ die: die.id }))),
+                ...Option.match(Option.fromNullishOr(ransomOffer(model.state)), {
+                  onNone: () => [],
+                  onSome: ({ charm, bouquets }) => [
+                    withTip(
+                      h,
+                      { title: charmById(charm).name, lines: [charmById(charm).description], keywords: ['Bouquets'] },
+                      h.button([h.Class('pill'), h.OnClick(Message.PaidRansom())], [`${charmById(charm).name}: pay ${bouquets} bouquets instead`]),
+                      '',
+                      'above',
+                    ),
+                  ],
+                }),
+              ],
               h,
             ),
           ],
@@ -222,11 +259,13 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
           [h.Class('banner'), h.Role('group'), h.AriaLabel('Both Sleeves are full')],
           [
             h.p([h.Class('banner-title')], ['Both Sleeves are full']),
-            h.p([], [`${item} arrived. Choose the Sleeve to replace.`]),
+            h.p([], [`${itemName(item)} arrived. Choose the Sleeve to replace.`]),
             buttonRow(
               [
                 ...Array.map(model.state.sleeves, (held, sleeve) =>
-                  h.button([h.Class('pill'), h.OnClick(Message.ChoseSleeveReplaced({ sleeve }))], [`Replace ${held ?? 'nothing'}`]),
+                  held === null
+                    ? h.keyed('span')(`${sleeve}`, [], [])
+                    : h.keyed('span')(`${sleeve}`, [], [sleeveItemChoice(h, held, `Replace ${itemName(held)}`, Message.ChoseSleeveReplaced({ sleeve }))]),
                 ),
                 h.button([h.Class('pill'), h.OnClick(Message.LetSleeveItemGo())], ['Let it go']),
               ],
@@ -243,7 +282,7 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
             buttonRow(
               [
                 ...Array.map(pool, die =>
-                  h.button([h.Class('pill'), h.OnClick(Message.ChoseDiscard({ die: die.id }))], [discardLabel(die)]),
+                  dieChoice(h, die, discardLabel(die), Message.ChoseDiscard({ die: die.id })),
                 ),
                 h.button([h.Class('pill'), h.OnClick(Message.ChoseDecline())], ['Let it go']),
               ],
@@ -355,11 +394,11 @@ const trayView = (model: Model, h: HtmlBuilder<Message>): Html => {
           [
             h.Class(Array.contains(model.selected, die.id) ? 'die-button die-selected' : 'die-button'),
             h.AriaPressed(Array.contains(model.selected, die.id) ? 'true' : 'false'),
-            h.AriaLabel(hasLanded(model, die) ? `Die ${die.id}, D${die.size}, showing ${die.value}` : `Die ${die.id}, rolling`),
+            h.AriaLabel(hasLanded(model, die) ? `Die ${die.id}, D${die.size}, showing ${Array.contains(model.state.encounter.hidden, die.id) ? 'hidden' : die.value}` : `Die ${die.id}, rolling`),
             h.Disabled(!canChoose || !hasLanded(model, die)),
             h.OnClick(Message.ToggledDie({ die: die.id })),
           ],
-          [hasLanded(model, die) ? `${die.value}` : '·'],
+          [hasLanded(model, die) ? (Array.contains(model.state.encounter.hidden, die.id) ? '?' : `${die.value}`) : '·'],
         ),
       ),
     ),

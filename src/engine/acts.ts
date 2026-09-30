@@ -2,7 +2,7 @@
 
 import type { ActKind } from './tuning';
 
-export const SAME_VALUE_ACTS: readonly ActKind[] = [
+const SAME_VALUE_ACTS: readonly ActKind[] = [
   'pair',
   'threeOfAKind',
   'fourOfAKind',
@@ -12,7 +12,7 @@ export const SAME_VALUE_ACTS: readonly ActKind[] = [
   'eightOfAKind',
 ];
 
-export const STRAIGHT_ACTS: readonly ActKind[] = [
+const STRAIGHT_ACTS: readonly ActKind[] = [
   'straightOf4',
   'straightOf5',
   'straightOf6',
@@ -32,7 +32,7 @@ export function straightAct(length: number): ActKind | undefined {
   return STRAIGHT_ACTS[length - MIN_STRAIGHT];
 }
 
-export type ActShape =
+type ActShape =
   | { readonly shape: 'kind'; readonly count: number }
   | { readonly shape: 'straight'; readonly length: number }
   | { readonly shape: 'high' };

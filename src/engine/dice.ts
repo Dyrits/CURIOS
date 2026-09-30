@@ -109,4 +109,10 @@ export function upgraded(die: Curio): Curio {
 }
 
 // A removed die comes back as a bare D4 that remembers nothing of what it carried.
+// The die with the values an Echo or an Exchange lent its faces given back.
+export const unborrowed = (die: Curio): Curio => ({
+  ...die,
+  faces: die.faces.map(({ borrowed: _lent, ...face }) => face),
+});
+
 export const revived = (die: Curio): Curio => newDie(die.id, SMALLEST_SIZE);

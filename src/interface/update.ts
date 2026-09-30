@@ -33,49 +33,45 @@ export const init = (flags: Flags): Update.Return<Model, Message> => {
   }
 }
 
-const rejectionText = (reason: Rejection): string =>
-  Match.value(reason).pipe(
-    Match.withReturnType<string>(),
-    Match.when('outOfPhase', () => 'That is not possible right now.'),
-    Match.when('choicePending', () => 'A choice must be made first.'),
-    Match.when('wrongAnswer', () => 'That is not an answer to the choice.'),
-    Match.when('fitUnavailable', () => 'There is nothing to fit.'),
-    Match.when('noSuchOffer', () => 'That encounter is not on offer.'),
-    Match.when('dieAtLargestSize', () => 'That die is already a D12.'),
-    Match.when('nothingToRevive', () => 'No die is waiting for a revival.'),
-    Match.when('noRerollsLeft', () => 'No rerolls left in this encounter.'),
-    Match.when('noDiceChosen', () => 'Choose the dice to reroll first.'),
-    Match.when('dieNotInPool', () => 'That die is not in the pool.'),
-    Match.when('dieChosenTwice', () => 'A die was chosen twice.'),
-    Match.when('unskippableRound', () => 'This round cannot be skipped.'),
-    Match.when('sleevesFull', () => 'Both Sleeves are full: choose the one to replace.'),
-    Match.when('noSuchCharm', () => 'There is no Charm in that slot.'),
-  ).pipe(
-    // A pipe takes at most twenty steps, so the Sleeves' refusals follow in a second one.
-    Match.when('sleeveEmpty', () => 'That Sleeve is empty.'),
-    Match.when('noSuchSleeve', () => 'There is no such Sleeve.'),
-    Match.when('notAnAlteration', () => 'That Sleeve holds a Claque, not an Alteration.'),
-    Match.when('notAClaque', () => 'That Sleeve holds an Alteration, not a Claque.'),
-    Match.when('wrongDiceCount', () => 'Choose as many dice as the Alteration takes.'),
-    Match.when('noRequest', () => 'The crowd asks nothing of this turn.'),
-    Match.when('claqueSpent', () => 'A Claque already answers this turn.'),
-    Match.when('requestCovered', () => 'Mastery already covers this request.'),
-    Match.when('noSuchTrick', () => 'There is no Trick there.'),
-    Match.when('trickNeedsBouquets', () => 'This use costs more bouquets than you hold.'),
-    Match.when('wrongTargets', () => 'Choose different dice for this Trick.'),
-    Match.when('noFaceThatWay', () => 'No active face lies that way.'),
-    Match.when('requestNamesNoValues', () => 'This request names no values to shift.'),
-  ).pipe(
-    // And the shop's and the Bow's refusals in a third.
-    Match.when('noSuchWare', () => 'There is no such ware.'),
-    Match.when('wareSold', () => 'That ware is sold.'),
-    Match.when('notEnoughBouquets', () => 'You do not hold enough bouquets.'),
-    Match.when('choiceNeeded', () => 'Make the choice this ware needs first.'),
-    Match.when('cannotReserve', () => 'Nest Egg reserves any ware but a Patronage.'),
-    Match.when('curtainUnavailable', () => 'No request is left to play: only the Bow is open.'),
-    Match.when('noRansom', () => 'No Charm lets you pay instead of the decay.'),
-    Match.exhaustive,
-  )
+// What each refusal says; a refusal added to the engine fails to compile here until it is worded.
+const REJECTION_TEXT: Readonly<Record<Rejection, string>> = {
+  outOfPhase: 'That is not possible right now.',
+  choicePending: 'A choice must be made first.',
+  wrongAnswer: 'That is not an answer to the choice.',
+  fitUnavailable: 'There is nothing to fit.',
+  noSuchOffer: 'That encounter is not on offer.',
+  dieAtLargestSize: 'That die is already a D12.',
+  nothingToRevive: 'No die is waiting for a revival.',
+  noRerollsLeft: 'No rerolls left in this encounter.',
+  noDiceChosen: 'Choose the dice to reroll first.',
+  dieNotInPool: 'That die is not in the pool.',
+  dieChosenTwice: 'A die was chosen twice.',
+  unskippableRound: 'This round cannot be skipped.',
+  sleevesFull: 'Both Sleeves are full: choose the one to replace.',
+  noSuchCharm: 'There is no Charm in that slot.',
+  sleeveEmpty: 'That Sleeve is empty.',
+  noSuchSleeve: 'There is no such Sleeve.',
+  notAnAlteration: 'That Sleeve holds a Claque, not an Alteration.',
+  notAClaque: 'That Sleeve holds an Alteration, not a Claque.',
+  wrongDiceCount: 'Choose as many dice as the Alteration takes.',
+  noRequest: 'The crowd asks nothing of this turn.',
+  claqueSpent: 'A Claque already answers this turn.',
+  requestCovered: 'Mastery already covers this request.',
+  noSuchTrick: 'There is no Trick there.',
+  trickNeedsBouquets: 'This use costs more bouquets than you hold.',
+  wrongTargets: 'Choose different dice for this Trick.',
+  noFaceThatWay: 'No active face lies that way.',
+  requestNamesNoValues: 'This request names no values to shift.',
+  noSuchWare: 'There is no such ware.',
+  wareSold: 'That ware is sold.',
+  notEnoughBouquets: 'You do not hold enough bouquets.',
+  choiceNeeded: 'Make the choice this ware needs first.',
+  cannotReserve: 'Nest Egg reserves any ware but a Patronage.',
+  curtainUnavailable: 'No request is left to play: only the Bow is open.',
+  noRansom: 'No Charm lets you pay instead of the decay.',
+}
+
+const rejectionText = (reason: Rejection): string => REJECTION_TEXT[reason]
 
 // Sends one action to the engine and queues the events it answers with, or keeps the refusal to show.
 const perform = (model: Model, action: Action): Model => {
@@ -100,7 +96,7 @@ const perform = (model: Model, action: Action): Model => {
 // The command that keeps the run: its seed and actions, or nothing once it has ended.
 const persist = (model: Model) => {
   const ended = model.state.phase.kind === 'defeat' || model.state.phase.kind === 'victory'
-  return ended ? ForgetKey({ key: SAVE_KEY }) : SaveText({ key: SAVE_KEY, text: encodeSave(model.state.seed, model.actions) })
+  return ended ? ForgetKey({ key: SAVE_KEY }) : SaveText({ key: SAVE_KEY, text: encodeSave(model.state.seed, model.actions, model.state.tuning) })
 }
 
 const whenIdle = (model: Model, act: () => Model): Model => (isIdle(model) ? act() : model)
@@ -296,6 +292,10 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
       model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'charmSlot', decline: true } })),
     }),
 
+    PaidRansom: () => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'heckle', ransom: true } })),
+    }),
+
     ChoseHeckleDie: ({ die }) => ({
       model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'heckle', die } })),
     }),
@@ -308,7 +308,7 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
       model: whenIdle(model, () => perform(model, { type: 'useAlteration', sleeve, dice: model.selected })),
     }),
 
-    ClickedUseTrick: ({ slot, direction }) => ({
+    ClickedUseTrick: ({ slot, direction, steps }) => ({
       model: whenIdle(model, () => {
         const stack = model.state.tricks[slot]
         if (stack === null || stack === undefined) return perform(model, { type: 'useTrick', slot, targets: { trick: 'nudge', die: 0, direction } })
@@ -319,12 +319,12 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
           slot,
           targets:
             stack.id === 'nudge'
-              ? { trick: 'nudge', die: first, direction }
+              ? { trick: 'nudge', die: first, direction, ...(steps === undefined ? {} : { steps }) }
               : stack.id === 'echo'
                 ? { trick: 'echo', source: first, targets: rest }
                 : stack.id === 'exchange'
                   ? { trick: 'exchange', swaps: pairs }
-                  : { trick: 'whistle', direction },
+                  : { trick: 'whistle', direction, ...(steps === undefined ? {} : { steps }) },
         })
       }),
     }),

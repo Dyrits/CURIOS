@@ -26,6 +26,6 @@ Built and checked by screenshots of the running app against V11's screen at 1280
 
 - **The frame is fixed at 1280 × 720** and centred; it is not scaled to the window and has no mobile layout (the mobile prototype is out of scope).
 - **Regions**: run line and Jury rule, the six requests with marks (a ring for fulfilled, a star for Mastery, a Parasol for warded, a cross for failed, a coloured ring on the current one), Charms column, rerolls, wards, Tricks (with Strain and use buttons), Sleeves, score with goal bar, programme (Ensemble, Éclat, act rows with Mastery stars), Fit and Commit.
-- **Using Tricks and Sleeves from the screen**: choose dice, then press the Trick's arrows or Use, or the Sleeve. Nudge and Whistle take one step; Echo takes the first chosen die as source and the rest as targets; Exchange swaps chosen dice in pairs. A Trick's extra steps per copy are not chosen from the screen yet.
+- **Using Tricks and Sleeves from the screen**: choose dice, then press the Trick's arrows or Use, or the Sleeve. Nudge and Whistle take one step; Echo takes the first chosen die as source and the rest as targets; Exchange swaps chosen dice in pairs. A stack of copies offers a step count for each copy on Nudge and Whistle.
 - **Tooltips** are HTML over the canvas; the keywords a tooltip names are defined at its bottom. Dice explain themselves on hover; the dice are also buttons for keyboard and screen reader users, outside the picture.
-- **Not drawn yet**: the Charm reordering by dragging (the engine's `moveCharm` exists), hidden dice show their value on the stage, and the Mastery overview.
+- **Not drawn yet**: the Charm reordering by dragging (the engine's `moveCharm` exists), and the Mastery overview.

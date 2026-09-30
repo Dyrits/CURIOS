@@ -16,13 +16,6 @@ export const COLOURS = {
   grey: '#72695a',
 } as const
 
-export const REQUEST_COLOURS: Readonly<Record<RequestType, string>> = {
-  wish: COLOURS.yellow,
-  heckle: COLOURS.red,
-  snub: COLOURS.ink,
-  scandal: COLOURS.violet,
-}
-
 type H = HtmlBuilder<Message>
 
 const svg = (h: H, size: number, viewBox: string, label: string, shapes: ReadonlyArray<Html>, className = 'glyph'): Html =>
@@ -108,7 +101,7 @@ export const crossMark = (h: H, size = 16): Html =>
   ])
 
 // A Trick's flag, in the Trick's colour.
-export const TRICK_COLOURS: Readonly<Record<TrickId, string>> = {
+const TRICK_COLOURS: Readonly<Record<TrickId, string>> = {
   nudge: COLOURS.blue,
   echo: COLOURS.red,
   exchange: COLOURS.yellow,

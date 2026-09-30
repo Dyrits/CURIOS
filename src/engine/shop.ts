@@ -5,11 +5,14 @@ import { charmCatalogue } from './charm-catalogue';
 import { charmSlotsOf, copiesHeld, gainCharm, replaceCharm } from './charms';
 import type { GameEvent } from './events';
 import { applied } from './pool';
+import { unborrowed } from './dice';
 import { drawFraction, type Generator } from './random';
+import { CYCLE_LENGTH, ROUNDS } from './layout';
 import { hasPatronage } from './patronage';
 import { openRound } from './round';
 import { PATRONAGE_IDS, SPECTACLE_IDS, SPECTACLES, type PatronageId, type SpectacleId } from './shop-catalogue';
 import { receiveSleeveItem } from './sleeves';
+import { mapTricks } from './tricks';
 import type { Curio, DieId, RunState, Shop, ShopPhase, Ware } from './state';
 import { rejected, type Applied, type Step } from './step';
 import type { ActKind, Tuning } from './tuning';
@@ -114,8 +117,8 @@ function drawWare(state: RunState, draws: Draws, kind: (typeof SLOTS)[number], t
 
 // The Patronage on offer after this round: its cycle's, drawn once and held until bought or until the Jury.
 function patronageFor(state: RunState, draws: Draws): { ware: Ware | null; state: RunState } {
-  const cycle = Math.floor(state.round / 6);
-  if (cycle > 2) return { ware: null, state };
+  const cycle = Math.floor(state.round / CYCLE_LENGTH);
+  if (cycle >= ROUNDS / CYCLE_LENGTH) return { ware: null, state };
   let offers = state.patronageOffers;
   if (!(cycle in offers)) {
     const pool = PATRONAGE_IDS.filter((id) => !state.patronages.includes(id));
@@ -158,7 +161,7 @@ export function toShop(state: RunState): Applied {
 
 const inShop = (state: RunState, shop: Shop, events: readonly GameEvent[]): Applied => applied({ ...state, phase: { kind: 'shop', shop } }, events);
 
-export interface Purchase {
+interface Purchase {
   readonly ware: number;
   // For an act level: the act to raise.
   readonly act?: ActKind;
@@ -204,7 +207,7 @@ function applySpectacle(state: RunState, id: SpectacleId, purchase: Purchase): S
       return applied({ ...state, parasols }, [{ type: 'parasolGained', parasols }]);
     }
     case 'magician': {
-      const tricks = state.tricks.map((stack) => (stack === null ? null : { ...stack, strain: 0 })) as unknown as RunState['tricks'];
+      const tricks = mapTricks(state.tricks, (stack) => ({ ...stack, strain: 0 }));
       return applied({ ...state, tricks }, [{ type: 'strainCleared' }]);
     }
     case 'twins': {
@@ -218,7 +221,7 @@ function applySpectacle(state: RunState, id: SpectacleId, purchase: Purchase): S
         pool = pool.filter((die) => die.id !== purchase.discard);
         events.push({ type: 'dieDiscarded', die: purchase.discard });
       }
-      const copy: Curio = { ...source, id: state.nextDieId, faces: source.faces.map(({ borrowed: _lent, ...face }) => face) };
+      const copy: Curio = { ...source, id: state.nextDieId, faces: unborrowed(source).faces };
       events.push({ type: 'dieGained', die: copy.id, size: copy.faces.filter((face) => face.active).length });
       return applied({ ...state, pool: [...pool, copy], nextDieId: state.nextDieId + 1 }, events);
     }

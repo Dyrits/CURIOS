@@ -65,8 +65,6 @@ export const logLine = (event: GameEvent): Option.Option<string> => {
       return some(`A Parasol is spent; ${plural(event.parasols, 'Parasol')} left.`)
     case 'ransomPaid':
       return some(`${charmById(event.charm).name}: ${event.bouquets} bouquets paid instead of a decay.`)
-    case 'heckleRansomed':
-      return some(`${charmById(event.charm).name}: the Heckle is paid off with ${event.bouquets} bouquets.`)
     case 'trickUsed':
       return some(`${trickCatalogue[event.trick].name} used for ${event.cost} bouquets; Strain ${event.strain}.`)
     case 'dieShowsValue':

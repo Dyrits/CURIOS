@@ -167,6 +167,26 @@ function whistle(state: RunState, targets: Extract<TrickTargets, { trick: 'whist
   };
 }
 
+// What one use of a Trick does, by which Trick it is: a new Trick fails to compile here until it is handled.
+function work(state: RunState, targets: TrickTargets, copies: number): Step | Effect {
+  switch (targets.trick) {
+    case 'nudge':
+      return nudge(state, targets, copies);
+    case 'echo':
+      return echo(state, targets, copies);
+    case 'exchange':
+      return exchange(state, targets, copies);
+    case 'whistle':
+      return whistle(state, targets, copies);
+  }
+}
+
+// The Trick slots with each stack changed by the function; an empty slot stays empty.
+export function mapTricks(tricks: RunState['tricks'], change: (stack: TrickStack, slot: number) => TrickStack): RunState['tricks'] {
+  const [left, right] = tricks;
+  return [left === null ? null : change(left, 0), right === null ? null : change(right, 1)];
+}
+
 // Uses the Trick in a slot. A use is free at Strain 0 and costs 2^Strain bouquets otherwise, then raises that Trick's Strain, unless a Sleight spares it.
 export function useTrick(state: RunState, slot: number, targets: TrickTargets): Step {
   const stack = Number.isInteger(slot) ? state.tricks[slot] : undefined;
@@ -174,21 +194,14 @@ export function useTrick(state: RunState, slot: number, targets: TrickTargets): 
   if (stack.id !== targets.trick) return rejected('wrongTargets');
   const cost = trickCost(stack);
   if (state.bouquets < cost) return rejected('trickNeedsBouquets');
-  const worked =
-    targets.trick === 'nudge'
-      ? nudge(state, targets, stack.copies)
-      : targets.trick === 'echo'
-        ? echo(state, targets, stack.copies)
-        : targets.trick === 'exchange'
-          ? exchange(state, targets, stack.copies)
-          : whistle(state, targets, stack.copies);
+  const worked = work(state, targets, stack.copies);
   if ('kind' in worked) return worked;
 
   // Sleight spares the Strain of the first use each encounter, one more for each copy.
   const spared = worked.state.encounter.strainSpared ?? 0;
   const sparing = spared < copiesHeld(worked.state, 'sleight');
   const strain = sparing ? stack.strain : stack.strain + 1;
-  const tricks = worked.state.tricks.map((held, index) => (index === slot && held !== null ? { ...held, strain } : held));
+  const tricks = mapTricks(worked.state.tricks, (held, at) => (at === slot ? { ...held, strain } : held));
   const { encounter } = worked.state;
   const marks = { ...encounter.trickTargets };
   for (const die of worked.targeted) marks[die] = (marks[die] ?? 0) + 1;
@@ -196,7 +209,7 @@ export function useTrick(state: RunState, slot: number, targets: TrickTargets): 
   const next: RunState = {
     ...worked.state,
     bouquets: worked.state.bouquets - cost,
-    tricks: tricks as unknown as RunState['tricks'],
+    tricks,
     encounter: { ...encounter, trickTargets: marks, tricked, ...(sparing ? { strainSpared: spared + 1 } : {}) },
   };
   return applied(next, [{ type: 'trickUsed', slot, trick: stack.id, cost, strain }, ...worked.events]);
@@ -226,6 +239,6 @@ export function answerTrickSlot(state: RunState, trick: TrickId, replace: number
 }
 
 function withStack(state: RunState, slot: number, stack: TrickStack): RunState {
-  const tricks = state.tricks.map((held, index) => (index === slot ? stack : held));
-  return { ...state, tricks: tricks as unknown as RunState['tricks'] };
+  const [left, right] = state.tricks;
+  return { ...state, tricks: slot === 0 ? [stack, right] : [left, stack] };
 }

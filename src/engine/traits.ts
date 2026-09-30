@@ -12,7 +12,7 @@ export type DieTraitId = 'eager' | 'frugal' | 'tempered' | 'weathered' | 'metron
 export type TraitId = FaceTraitId | DieTraitId;
 
 // A face and a die each carry at most two traits.
-export const MAX_TRAITS = 2;
+const MAX_TRAITS = 2;
 
 // The traits after gaining one: a trait already carried stays as it is, and a third pushes out the oldest.
 export function withTrait<T extends TraitId>(traits: readonly T[], trait: T): readonly T[] {

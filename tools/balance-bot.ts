@@ -9,10 +9,13 @@ import {
   answersRequest,
   apply,
   charmCatalogue,
+  charmSlotsOf,
   currentRequest,
   defaultTuning,
   previewFit,
   previewLineUp,
+  showingValue,
+  size,
   startRun,
   warePrice,
   type Action,
@@ -40,8 +43,8 @@ const random = (): number => {
 const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)] as T;
 
 const activeFaces = (die: Curio) => die.faces.filter((face) => face.active);
-const sizeOf = (die: Curio): number => activeFaces(die).length;
-const valueOf = (die: Curio): number => die.faces[die.showing]?.borrowed ?? die.faces[die.showing]?.value ?? 0;
+const sizeOf = size;
+const valueOf = showingValue;
 const bySize = (left: Curio, right: Curio): number => sizeOf(left) - sizeOf(right);
 const bump = (tally: Record<string, number>, key: string, by = 1): void => {
   tally[key] = (tally[key] ?? 0) + by;
@@ -310,7 +313,7 @@ function meanScore(state: RunState): number {
 // Each way to buy a ware, with the choice it needs.
 function purchases(state: RunState, ware: Ware, index: number): readonly Action[] {
   if (ware.kind === 'level') return (ware.options ?? []).map((act) => ({ type: 'buy', ware: index, act }));
-  if (ware.kind === 'charm' && !state.charms.some((stack) => stack.id === ware.id) && state.charms.length >= state.tuning.charmSlots + (state.patronages.includes('charmSlot') ? 1 : 0)) {
+  if (ware.kind === 'charm' && !state.charms.some((stack) => stack.id === ware.id) && state.charms.length >= charmSlotsOf(state)) {
     return state.charms.map((_, replaceCharm) => ({ type: 'buy', ware: index, replaceCharm }));
   }
   if (ware.kind === 'spectacle' && ware.id === 'twins') {

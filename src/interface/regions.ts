@@ -6,7 +6,10 @@ import { Array, Option, pipe } from 'effect'
 import type { Html, HtmlBuilder } from 'foldkit/html'
 
 import {
+  CYCLE_LENGTH,
+  ROUNDS,
   answersRequest,
+  charmSlotsOf,
   charmById,
   currentRequest,
   diceBoxes,
@@ -17,7 +20,6 @@ import {
   trickCost,
   RULES,
   type Request,
-  type RunState,
   type SleeveItem,
   type TrickStack,
 } from '../engine'
@@ -35,15 +37,14 @@ import {
 } from './glyphs'
 import { Message } from './message'
 import type { Model, ScoredActRow } from './model'
-import { isIdle, shownDice } from './playback'
+import { isIdle, seenState, shownDice } from './playback'
 import { ACT_COLOURS } from './stage-shapes'
 import { ALTERATION_TEXT, KIND_NAMES, TRAIT_TEXT, REQUEST_NAMES, actName, bonusText, masteryText, needText, penaltyText } from './text'
 import { tipBody, withTip } from './tooltip'
 
 type H = HtmlBuilder<Message>
 
-const ROUNDS = 18
-const JURY_ROUNDS: ReadonlyArray<number> = [6, 12, 18]
+const JURY_ROUNDS: ReadonlyArray<number> = Array.makeBy(ROUNDS / CYCLE_LENGTH, cycle => (cycle + 1) * CYCLE_LENGTH)
 
 export const isPerforming = (model: Model): boolean => model.state.phase.kind === 'encounter'
 
@@ -53,8 +54,8 @@ export const hasEncounter = (model: Model): boolean => model.state.encounter.tur
 export const showsPreview = (model: Model): boolean => isPerforming(model) && isIdle(model)
 
 // The line-up the dice would score now, in the same rows the cascade fills once the turn is committed.
-export const previewRows = (model: Model): ReadonlyArray<ScoredActRow> =>
-  Array.map(previewLineUp(model.state).acts, ({ act, dice, applause, encore }) => ({
+const previewRows = (model: Model): ReadonlyArray<ScoredActRow> =>
+  Array.map(Option.match(Option.fromNullishOr(seenState(model)), { onNone: () => [], onSome: seen => previewLineUp(seen).acts }), ({ act, dice, applause, encore }) => ({
     act,
     values: Array.map(dice, die => die.value),
     applause,
@@ -172,7 +173,8 @@ export const performanceLineView = (model: Model, h: H): Html => {
   const { encounter } = model.state
   const shownTurn = model.shown.turn
   const idle = isIdle(model)
-  const met = idle && isPerforming(model) ? answersRequest(model.state) : undefined
+  const seen = seenState(model)
+  const met = idle && isPerforming(model) && seen !== undefined ? answersRequest(seen) : undefined
   return h.section(
     [h.Class('performance'), h.AriaLabel('The crowd’s six requests')],
     [
@@ -213,7 +215,7 @@ export const performanceLineView = (model: Model, h: H): Html => {
                   ...(current
                     ? [
                         h.p([h.Class('request-bonus')], [h.span([h.Class('plus')], ['+']), bonusText(request.bonus)]),
-                        h.p([h.Class('request-penalty')], [request.type === 'wish' ? 'no penalty' : penaltyText(request)]),
+                        h.p([h.Class('request-penalty')], [penaltyText(request)]),
                       ]
                     : []),
                   stars(request, h),
@@ -277,8 +279,8 @@ export const dieTipView = (model: Model, h: H): Html =>
 // ------------------------------------------------------------------ the Charms column
 
 export const charmsView = (model: Model, h: H): Html => {
-  const { charms, tuning, patronages } = model.state
-  const slots = tuning.charmSlots + (patronages.includes('charmSlot') ? 1 : 0)
+  const { charms } = model.state
+  const slots = charmSlotsOf(model.state)
   return h.section(
     [h.Class('charms'), h.AriaLabel('Charms')],
     Array.makeBy(slots, slot => {
@@ -351,9 +353,14 @@ const trickView = (stack: TrickStack | null, slot: number, model: Model, h: H): 
             h.span(
               [h.Class('trick-uses')],
               stack.id === 'nudge' || stack.id === 'whistle'
-                ? [
-                    h.button([h.Class('trick-use'), h.Disabled(!canUse), h.AriaLabel(`${trick.name} down`), h.OnClick(Message.ClickedUseTrick({ slot, direction: 'down' }))], ['▼']),
-                    h.button([h.Class('trick-use'), h.Disabled(!canUse), h.AriaLabel(`${trick.name} up`), h.OnClick(Message.ClickedUseTrick({ slot, direction: 'up' }))], ['▲']),
+                ? // One more step for each copy in the stack: a Nudge of three copies can move a die one, two or three faces for a single step of Strain.
+                  [
+                    ...Array.makeBy(stack.copies, step =>
+                      h.keyed('button')(`down-${step}`, [h.Class('trick-use'), h.Disabled(!canUse), h.AriaLabel(`${trick.name} down ${step + 1}`), h.OnClick(Message.ClickedUseTrick({ slot, direction: 'down', steps: step + 1 }))], [stack.copies === 1 ? '▼' : `▼${step + 1}`]),
+                    ),
+                    ...Array.makeBy(stack.copies, step =>
+                      h.keyed('button')(`up-${step}`, [h.Class('trick-use'), h.Disabled(!canUse), h.AriaLabel(`${trick.name} up ${step + 1}`), h.OnClick(Message.ClickedUseTrick({ slot, direction: 'up', steps: step + 1 }))], [stack.copies === 1 ? '▲' : `▲${step + 1}`]),
+                    ),
                   ]
                 : [h.button([h.Class('trick-use'), h.Disabled(!canUse), h.OnClick(Message.ClickedUseTrick({ slot, direction: 'up' }))], ['Use'])],
             ),
@@ -492,11 +499,12 @@ const actRowView = (row: ScoredActRow, index: number, model: Model, h: H): Html 
 export const programmeView = (model: Model, h: H): Html => {
   const preview = showsPreview(model)
   const rows = preview ? previewRows(model) : model.cascade.acts
-  const lineUp = preview ? previewLineUp(model.state) : undefined
+  const seen = seenState(model)
+  const lineUp = preview && seen !== undefined ? previewLineUp(seen) : undefined
   const ensemble = lineUp === undefined ? Option.getOrUndefined(model.cascade.ensemble) : lineUp.ensemble
   const eclat = lineUp === undefined ? Option.getOrUndefined(model.cascade.eclat) : lineUp.eclat
   const total = lineUp === undefined ? Option.getOrUndefined(model.cascade.turnScore) : lineUp.score
-  const fit = isPerforming(model) && isIdle(model) ? Option.fromNullishOr(previewFit(model.state)) : Option.none()
+  const fit = isPerforming(model) && isIdle(model) ? Option.fromNullishOr(seen === undefined ? undefined : previewFit(seen)) : Option.none()
   const request = currentRequest(model.state.encounter)
   return h.section(
     [h.Class('programme'), h.AriaLabel('The programme')],
@@ -551,4 +559,3 @@ export const commitView = (model: Model, h: H): Html => {
 export const hintView = (model: Model, h: H): Html =>
   h.p([h.Class('hint'), h.AriaLive('polite')], [Option.getOrElse(model.rejection, () => '')])
 
-export type { RunState }

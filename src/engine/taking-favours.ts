@@ -5,10 +5,10 @@ import { ALTERATION_IDS } from './alterations';
 import { LARGEST_SIZE, size } from './dice';
 import type { GameEvent } from './events';
 import { favourCatalogue, type FavourId } from './favours';
-import { drawJuryRule } from './jury';
+import { drawJuryRule, type RuleId } from './jury';
 import { applied, grantDie, openChoice, upgradeDie } from './pool';
 import { drawFraction, type Generator } from './random';
-import { openRound } from './round';
+import { goalOf, openRound } from './round';
 import { withSleeveItem } from './sleeves';
 import type { PendingChoice, RoundChoice, RunState } from './state';
 import { rejected, type Applied, type Step } from './step';
@@ -32,7 +32,18 @@ export function skipRound(state: RunState, phase: RoundChoice): Step {
     const granted = grant(taken.state, favour);
     taken = applied(granted.state, [...taken.events, ...granted.events]);
   }
-  return applied(taken.state, [...taken.events, ...next.events]);
+  // The offers may have changed since they were told, when the Favour redrew the Jury offered in the round just opened.
+  const offered = taken.state.phase.kind === 'roundChoice' ? taken.state.phase.offers : undefined;
+  const told = next.events.map((event) => (event.type === 'roundOffered' && offered !== undefined ? { ...event, offers: offered } : event));
+  return applied(taken.state, [...taken.events, ...told]);
+}
+
+// When the round on offer is the Jury's own, its offer takes the rule just drawn, and the goal the rule sets (The Wall doubles it).
+function withRuleOnOffer(state: RunState, rule: RuleId): RunState {
+  const { phase, round, tuning } = state;
+  if (phase.kind !== 'roundChoice' || round !== state.cycle.juryRound) return state;
+  const offers = phase.offers.map((offer) => (offer.kind === 'jury' ? { ...offer, rule, goal: goalOf(round, offer.kind, tuning, rule) } : offer));
+  return { ...state, phase: { ...phase, offers } };
 }
 
 // Draws distinct items at random, each remaining one equally likely.
@@ -85,7 +96,8 @@ function grant(state: RunState, favour: FavourId): Applied {
       if (state.cycle.jury !== 'jury') return applied(state, granted);
       const { juryRound, rule: from } = state.cycle;
       const drawn = drawJuryRule(state, juryRound);
-      return applied({ ...drawn.state, cycle: { ...state.cycle, rule: drawn.rule } }, [
+      const redrawn = { ...drawn.state, cycle: { ...state.cycle, rule: drawn.rule } };
+      return applied(withRuleOnOffer(redrawn, drawn.rule), [
         ...granted,
         { type: 'juryRedrawn', round: juryRound, from, to: drawn.rule },
       ]);
@@ -108,9 +120,10 @@ export function answerFavourChoice(
       const take = choice.options.find((option) => option === given.take);
       if (take === undefined) return rejected('wrongAnswer');
       // The answer names the Sleeve to replace when both are full, which is how this choice holds the full-Sleeves rule.
-      const sleeve = given.replace ?? (state.sleeves[0] === null ? 0 : state.sleeves[1] === null ? 1 : undefined);
+      const empty = state.sleeves.indexOf(null);
+      const sleeve = given.replace ?? (empty < 0 ? undefined : empty);
       if (sleeve === undefined) return rejected('sleevesFull');
-      if (sleeve !== 0 && sleeve !== 1) return rejected('wrongAnswer');
+      if (!Number.isInteger(sleeve) || sleeve < 0 || sleeve >= state.sleeves.length) return rejected('noSuchSleeve');
       return applied(withSleeveItem(state, sleeve, take), [{ type: 'alterationTaken', alteration: take, sleeve }]);
     }
     case 'actLevel': {

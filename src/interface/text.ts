@@ -1,23 +1,7 @@
 // What the interface says about the engine's content, in words: the names and descriptions the player reads.
 // The rules themselves stay in the engine; this only labels them.
 
-import type { ActKind, AlterationId, Request, RequestBonus, RequestType, ScandalId, TrickId } from '../engine'
-
-export const ACT_NAMES: Readonly<Record<ActKind, string>> = {
-  highDie: 'High die',
-  pair: 'Pair',
-  threeOfAKind: 'Three of a kind',
-  fourOfAKind: 'Four of a kind',
-  fiveOfAKind: 'Five of a kind',
-  sixOfAKind: 'Six of a kind',
-  sevenOfAKind: 'Seven of a kind',
-  eightOfAKind: 'Eight of a kind',
-  straightOf4: 'Straight of 4',
-  straightOf5: 'Straight of 5',
-  straightOf6: 'Straight of 6',
-  straightOf7: 'Straight of 7',
-  straightOf8: 'Straight of 8',
-}
+import { ACT_NAMES, type ActKind, type AlterationId, type Request, type RequestBonus, type RequestType, type ScandalId } from '../engine'
 
 export const actName = (act: string): string => ACT_NAMES[act as ActKind] ?? act
 
@@ -74,7 +58,6 @@ export const TRAIT_TEXT: Readonly<Record<string, { readonly name: string; readon
   metronome: { name: 'Metronome', description: 'Adds a step to its act’s streak.' },
 }
 
-export const TRICK_ICONS: Readonly<Record<TrickId, string>> = { nudge: 'N', echo: 'E', exchange: 'X', whistle: 'W' }
 
 // What the crowd asks, in words.
 export function needText(request: Request): string {

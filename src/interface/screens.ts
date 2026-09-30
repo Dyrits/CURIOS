@@ -10,8 +10,10 @@ import {
   RULES,
   SPECTACLES,
   charmById,
+  charmSlotsOf,
   favourCatalogue,
   refreshCost,
+  sellValue,
   skipPayout,
   trickCatalogue,
   warePrice,
@@ -271,7 +273,7 @@ const buyButtons = (model: Model, shop: Shop, ware: Ware, index: number, price: 
       ),
     )
   }
-  const slots = state.tuning.charmSlots + (state.patronages.includes('charmSlot') ? 1 : 0)
+  const slots = charmSlotsOf(state)
   const needsSlot = ware.kind === 'charm' && !state.charms.some(stack => stack.id === ware.id) && state.charms.length >= slots
   const message =
     needsSlot
@@ -364,7 +366,7 @@ const choiceBand = (model: Model, h: H): Html =>
 // The Charms the player holds, reordered by dragging: their order is the order they trigger in.
 const heldCharms = (model: Model, h: H): Html => {
   const { state, dragAndDrop } = model
-  const slots = state.tuning.charmSlots + (state.patronages.includes('charmSlot') ? 1 : 0)
+  const slots = charmSlotsOf(state)
   const ghost = DragAndDrop.ghostStyle(dragAndDrop)
   return h.section(
     [h.Class('held'), h.AriaLabel('Your Charms')],
@@ -389,12 +391,12 @@ const heldCharms = (model: Model, h: H): Html => {
             [
               withTip(
                 h,
-                { title: `${charm.name}${stack.copies > 1 ? ` ×${stack.copies}` : ''}`, lines: [charm.description, `Sells for half a copy's price, each: ${sellHalf(state, stack.id, stack.copies)}.`] },
+                { title: `${charm.name}${stack.copies > 1 ? ` ×${stack.copies}` : ''}`, lines: [charm.description, `Sells for half a copy's price, each: ${sellValue(state, stack.id, stack.copies)}.`] },
                 h.span([h.Class('held-name')], [charm.name, stack.copies > 1 ? ` ×${stack.copies}` : '']),
                 '',
                 'above',
               ),
-              h.button([h.Class('sell'), h.Disabled(!isIdle(model)), h.OnClick(Message.ClickedSell({ slot }))], [`Sell ${sellHalf(state, stack.id, stack.copies)}`]),
+              h.button([h.Class('sell'), h.Disabled(!isIdle(model)), h.OnClick(Message.ClickedSell({ slot }))], [`Sell ${sellValue(state, stack.id, stack.copies)}`]),
             ],
           )
         }),
@@ -406,8 +408,6 @@ const heldCharms = (model: Model, h: H): Html => {
     ],
   )
 }
-
-const sellHalf = (state: RunState, charm: string, copies: number): number => Math.max(1, Math.floor((charmById(charm).price * state.tuning.shop.priceScale) / 2)) * copies
 
 const holdings = (model: Model, h: H): Html => {
   const { state } = model

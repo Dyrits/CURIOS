@@ -10,7 +10,7 @@ export type PendingAnswer =
   | { readonly kind: 'fullPool'; readonly discard: DieId }
   | { readonly kind: 'fullPool'; readonly decline: true }
   // Takes an offered Alteration into an empty Sleeve, or into the Sleeve to replace when both are full.
-  | { readonly kind: 'alteration'; readonly take: string; readonly replace?: 0 | 1 }
+  | { readonly kind: 'alteration'; readonly take: string; readonly replace?: number }
   | { readonly kind: 'alteration'; readonly decline: true }
   | { readonly kind: 'actLevel'; readonly act: ActKind }
   | { readonly kind: 'dieUpgrade'; readonly die: DieId }

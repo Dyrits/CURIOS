@@ -6,20 +6,10 @@ import { Canvas } from 'foldkit'
 
 import { FLOATER_LIFE_MS } from './playback'
 import type { DieSprite, Floater, Model, Tone } from './model'
+import { COLOURS } from './glyphs'
 import { DIE_SIZE, STAGE_HEIGHT, STAGE_WIDTH, shownAt } from './stage'
 
-export const PALETTE = {
-  paper: '#ECE3CB',
-  paperDeep: '#E1D3AE',
-  paperDeeper: '#D6C59A',
-  ink: '#000000',
-  red: '#D52B1E',
-  yellow: '#F2B705',
-  blue: '#1C3F9C',
-  violet: '#6B3D99',
-  green: '#2E7A4E',
-  grey: '#72695A',
-} as const
+const PALETTE = { ...COLOURS, paperDeep: '#E1D3AE', paperDeeper: '#D6C59A' } as const
 
 // Act rows of the previewed line-up take these colours in order.
 export const ACT_COLOURS: ReadonlyArray<string> = [PALETTE.red, PALETTE.blue, PALETTE.violet, PALETTE.green]
@@ -56,7 +46,7 @@ const roundedSquare = (fill: string, stroke: string, lineWidth: number): Canvas.
   })
 
 // Each size has its own silhouette: a D4 is a triangle, a D6 a square, a D8 a diamond, a D10 a kite, a D12 a pentagon.
-export type DieSilhouette = 'triangle' | 'square' | 'diamond' | 'kite' | 'pentagon'
+type DieSilhouette = 'triangle' | 'square' | 'diamond' | 'kite' | 'pentagon'
 
 export const silhouetteOf = (size: number): DieSilhouette =>
   size <= 4 ? 'triangle' : size <= 6 ? 'square' : size <= 8 ? 'diamond' : size <= 10 ? 'kite' : 'pentagon'
@@ -147,6 +137,8 @@ const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, 
   const isSelected = Array.contains(model.selected, die.id)
   const isHovered = Option.contains(model.hovered, die.id)
   const lift = isSelected ? SELECTED_LIFT : 0
+  // A die that landed hidden (Stage fright, The Fog) shows a question mark until the turn is committed.
+  const hidden = Array.contains(model.state.encounter.hidden, die.id)
   const silhouette = silhouetteOf(die.size)
   const flat = model.settings.flatDice
   // A lit die turns yellow and a chosen one pale yellow; otherwise a flat die has its colour and a solid its tint.
@@ -159,8 +151,8 @@ const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, 
           Canvas.Text({
             x: 0,
             y: 4,
-            content: `${die.value}`,
-            font: `700 ${die.value >= 10 ? 36 : 46}px ${FONT}`,
+            content: hidden ? '?' : `${die.value}`,
+            font: `700 ${die.value >= 10 && !hidden ? 36 : 46}px ${FONT}`,
             fill: faceInk,
             align: 'Center',
             baseline: 'Middle',
@@ -179,7 +171,7 @@ const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, 
               ]
             : []),
           // A 6 and a 9 are underlined, so that the two are told apart.
-          ...(die.value === 6 || die.value === 9
+          ...(!hidden && (die.value === 6 || die.value === 9)
             ? [Canvas.Path({ instructions: [Canvas.MoveTo({ x: -13, y: 28 }), Canvas.LineTo({ x: 13, y: 28 })], stroke: faceInk, lineWidth: 4 })]
             : []),
           Canvas.Text({
