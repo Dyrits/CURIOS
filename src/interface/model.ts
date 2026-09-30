@@ -1,6 +1,7 @@
 // The screen's Model: the engine's state as the engine returned it, plus presentation state only.
 // Presentation state is what the engine knows nothing about: sprites, selection, animation clocks and the queue of events still to replay.
 
+import { DragAndDrop } from '@foldkit/ui'
 import { Option, Schema } from 'effect'
 
 import { type GameEvent, type RunState, startRun } from '../engine'
@@ -99,6 +100,13 @@ export const Model = Schema.Struct({
   arrangedAt: Schema.Option(Schema.Number),
   nextFloaterId: Schema.Number,
   rejection: Schema.Option(Schema.String),
+  // Whether the curtain has been raised on this run: the title shows until it is.
+  started: Schema.Boolean,
+  // The run log, written from the events replayed, and whether it is open.
+  log: Schema.Array(Schema.String),
+  logOpen: Schema.Boolean,
+  // Charms dragged into a new order in the shop.
+  dragAndDrop: DragAndDrop.Model,
 })
 export type Model = typeof Model.Type
 
@@ -125,6 +133,10 @@ export const modelForSeed = (seed: number): Model => {
     arrangedAt: Option.none(),
     nextFloaterId: 0,
     rejection: Option.none(),
+    started: true,
+    log: [],
+    logOpen: false,
+    dragAndDrop: DragAndDrop.init({ id: 'charms' }),
   }
 }
 

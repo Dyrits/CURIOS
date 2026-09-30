@@ -206,10 +206,15 @@ export function clearEncounter(cleared: RunState): { state: RunState; events: re
   return { state: { ...paid, phase: { kind: 'cleared', bill } }, events: gained };
 }
 
-// Leaves the cleared screen for the next round without seeing the shop, for 2 bouquets per full 6 held, at most 12.
-export function skipShop(state: RunState): Applied {
+// What skipping the shop unseen pays now: 2 bouquets per full 6 held, at most 12 (20 with a savings book).
+export function skipPayout(state: RunState): number {
   const { gain, per } = state.tuning.skipShop;
-  const bouquets = Math.min(skipCap(state), Math.floor(state.bouquets / per) * gain);
+  return Math.min(skipCap(state), Math.floor(state.bouquets / per) * gain);
+}
+
+// Leaves the cleared screen for the next round without seeing the shop, for the payout of `skipPayout`.
+export function skipShop(state: RunState): Applied {
+  const bouquets = skipPayout(state);
   const paid = { ...state, bouquets: state.bouquets + bouquets };
   const next = openRound(paid, state.round + 1);
   const gained: readonly GameEvent[] = bouquets > 0 ? [{ type: 'bouquetsGained', source: 'skipShop', bouquets }] : [];

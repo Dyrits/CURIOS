@@ -5,6 +5,7 @@ import {
   defaultTuning,
   refreshCost,
   sellValue,
+  skipPayout,
   startRun,
   warePrice,
   type Action,
@@ -555,6 +556,14 @@ describe('a Patronage', () => {
 describe('Skip the shop', () => {
   it('pays 2 bouquets per full 6 held, at most 12', () => {
     expect([0, 5, 6, 11, 12, 35, 36, 200].map((bouquets) => applied(apply(clearedWith(bouquets), { type: 'skipShop' })).state.bouquets - bouquets)).toEqual([0, 0, 2, 2, 4, 10, 12, 12]);
+  });
+
+  it('is told beforehand by skipPayout, which is what skipping then pays', () => {
+    for (const bouquets of [0, 5, 6, 11, 35, 36, 200]) {
+      const state = clearedWith(bouquets);
+      expect(applied(apply(state, { type: 'skipShop' })).state.bouquets - bouquets).toBe(skipPayout(state));
+    }
+    expect(skipPayout({ ...clearedWith(200), patronages: ['skipCap'] })).toBe(20);
   });
 
   it('opens the next round, telling what it paid', () => {

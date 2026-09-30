@@ -2,7 +2,8 @@
 // The Model holds no rule. A refused action leaves the engine's state as it was and only shows the refusal.
 
 import { Array, Match, Option, Schema, pipe } from 'effect'
-import { Subscription, type Update } from 'foldkit'
+import { DragAndDrop } from '@foldkit/ui'
+import { Subscription, Update } from 'foldkit'
 import { modifyFields } from 'foldkit/struct'
 
 import { apply, type Action, type ActKind, type Rejection } from '../engine'
@@ -15,7 +16,8 @@ import { dieAt } from './stage'
 export const Flags = Schema.Struct({ seed: Schema.Number })
 export type Flags = typeof Flags.Type
 
-export const init = (flags: Flags): Update.Return<Model, Message> => ({ model: modelForSeed(flags.seed) })
+// The run opens on the title, its curtain down, until the player raises it.
+export const init = (flags: Flags): Update.Return<Model, Message> => ({ model: modifyFields(modelForSeed(flags.seed), { started: () => false }) })
 
 const rejectionText = (reason: Rejection): string =>
   Match.value(reason).pipe(
@@ -95,6 +97,23 @@ const toggleDie = (model: Model, die: number): Model =>
       })
     : model
 
+// Dragging a Charm to another place in the shop asks the engine to move it.
+const foldDragAndDropOutMessage = DragAndDrop.OutMessage.match({
+  Reordered:
+    ({ fromIndex, toIndex }: { readonly fromIndex: number; readonly toIndex: number }) =>
+    (model: Model): Update.Return<Model, Message> =>
+      isIdle(model) ? { model: perform(model, { type: 'moveCharm', from: fromIndex, to: toIndex }) } : { model },
+  Cancelled: () => (model: Model): Update.Return<Model, Message> => ({ model }),
+})
+
+const foldDragAndDrop = Update.foldChild({
+  update: DragAndDrop.update,
+  read: (model: Model) => Option.some(model.dragAndDrop),
+  write: (model: Model, next: Model['dragAndDrop']) => modifyFields(model, { dragAndDrop: () => next }),
+  toParentMessage: (message: DragAndDrop.Message) => Message.GotDragAndDropMessage({ message }),
+  foldOutMessage: foldDragAndDropOutMessage,
+})
+
 export const update = (model: Model, message: Message): Update.Return<Model, Message> =>
   Message.match<Update.Return<Model, Message>>(message, {
     TickedFrame: ({ deltaTime }) => replayNext(arranged(advanceClock(model, deltaTime))),
@@ -131,11 +150,24 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
 
     ClickedToShop: () => ({ model: whenIdle(model, () => perform(model, { type: 'toShop' })) }),
 
-    ClickedBuy: ({ ware, act }) => ({
+    ClickedBuy: ({ ware, act, replaceCharm, copy, discard }) => ({
       model: whenIdle(model, () =>
-        perform(model, { type: 'buy', ware, ...(act === undefined ? {} : { act: act as ActKind }) }),
+        perform(model, {
+          type: 'buy',
+          ware,
+          ...(act === undefined ? {} : { act: act as ActKind }),
+          ...(replaceCharm === undefined ? {} : { replaceCharm }),
+          ...(copy === undefined ? {} : { copy }),
+          ...(discard === undefined ? {} : { discard }),
+        }),
       ),
     }),
+
+    ClickedRaiseCurtain: () => ({ model: modifyFields(model, { started: () => true }) }),
+
+    ToggledLog: () => ({ model: modifyFields(model, { logOpen: open => !open }) }),
+
+    GotDragAndDropMessage: ({ message }) => foldDragAndDrop(model, message),
 
     ClickedSell: ({ slot }) => ({ model: whenIdle(model, () => perform(model, { type: 'sell', slot })) }),
 
@@ -278,9 +310,16 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
     }),
   })
 
-export const subscriptions = Subscription.make<Model, Message>()(_entry => ({
+const ownSubscriptions = Subscription.make<Model, Message>()(_entry => ({
   frame: Subscription.animationFrame({
     isActive: isAnimating,
     toMessage: deltaTime => Message.TickedFrame({ deltaTime }),
   }),
 }))
+
+const dragAndDropSubscriptions = Subscription.lift(DragAndDrop.subscriptions)<Model, Message>({
+  toChildModel: (model: Model) => model.dragAndDrop,
+  toParentMessage: (message: DragAndDrop.Message) => Message.GotDragAndDropMessage({ message }),
+})
+
+export const subscriptions = Subscription.aggregate(ownSubscriptions, dragAndDropSubscriptions)

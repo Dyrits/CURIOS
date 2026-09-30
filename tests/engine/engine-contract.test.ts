@@ -65,6 +65,7 @@ describe('the engine', () => {
       'previewLineUp',
       'refreshCost',
       'sellValue',
+      'skipPayout',
       'startRun',
       'trickCatalogue',
       'trickCost',

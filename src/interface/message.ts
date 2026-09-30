@@ -1,4 +1,5 @@
 import { Schema } from 'effect'
+import { DragAndDrop } from '@foldkit/ui'
 import { defineMessageUnion } from 'foldkit/message'
 
 export const Placement = Schema.Struct({
@@ -24,7 +25,16 @@ export const Message = defineMessageUnion({
   ClickedSkipRound: {},
   ClickedFit: { toRequest: Schema.Boolean },
   ClickedToShop: {},
-  ClickedBuy: { ware: Schema.Number, act: Schema.optional(Schema.String) },
+  ClickedBuy: {
+    ware: Schema.Number,
+    act: Schema.optional(Schema.String),
+    replaceCharm: Schema.optional(Schema.Number),
+    copy: Schema.optional(Schema.Number),
+    discard: Schema.optional(Schema.Number),
+  },
+  ClickedRaiseCurtain: {},
+  ToggledLog: {},
+  GotDragAndDropMessage: { message: DragAndDrop.Message },
   ClickedSell: { slot: Schema.Number },
   ClickedRefresh: {},
   ClickedReserve: { ware: Schema.Number },

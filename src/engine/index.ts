@@ -5,6 +5,7 @@ export { answersRequest, previewFit, previewLineUp } from './line-up';
 export type { ActDie, Fit, ScoredAct, ScoredLineUp } from './line-up';
 export { masteryStars } from './mastery';
 export { refreshCost, sellValue, warePrice } from './shop';
+export { skipPayout } from './round';
 export { RULES } from './jury';
 export type { JuryRuleId, RuleId } from './jury';
 export { PATRONAGES, SPECTACLES } from './shop-catalogue';
