@@ -230,6 +230,19 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
             ),
           ],
         ),
+      trick: ({ options }) =>
+        h.div(
+          [h.Class('banner'), h.Role('group'), h.AriaLabel('The Jury offers a Trick')],
+          [
+            h.p([h.Class('banner-title')], ['The Jury offers a Trick']),
+            buttonRow(
+              Array.map(options, trick =>
+                h.button([h.Class('pill'), h.OnClick(Message.ChoseTrick({ trick }))], [`${trickCatalogue[trick].name}: ${trickCatalogue[trick].description}`]),
+              ),
+              h,
+            ),
+          ],
+        ),
       trickSlot: ({ trick }) =>
         h.div(
           [h.Class('banner'), h.Role('group'), h.AriaLabel('Both Trick slots are full')],

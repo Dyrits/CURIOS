@@ -5,6 +5,7 @@ import { ALTERATION_IDS } from './alterations';
 import { LARGEST_SIZE, size } from './dice';
 import type { GameEvent } from './events';
 import { favourCatalogue, type FavourId } from './favours';
+import { drawJuryRule } from './jury';
 import { applied, grantDie, openChoice, upgradeDie } from './pool';
 import { drawFraction, type Generator } from './random';
 import { openRound } from './round';
@@ -79,12 +80,16 @@ function grant(state: RunState, favour: FavourId): Applied {
       return applied({ ...state, shopPerks: { ...state.shopPerks, freeCharms: state.shopPerks.freeCharms + 1 } }, granted);
     case 'freeRefresh':
       return applied({ ...state, shopPerks: { ...state.shopPerks, freeRefresh: true } }, granted);
-    case 'juryRedraw':
-      // The Academy of the last cycle has no rule to draw again.
-      return applied(state, [
+    case 'juryRedraw': {
+      // The Academy of the last cycle has no rule to draw again; the rule redrawn is never one drawn before.
+      if (state.cycle.jury !== 'jury') return applied(state, granted);
+      const { juryRound, rule: from } = state.cycle;
+      const drawn = drawJuryRule(state, juryRound);
+      return applied({ ...drawn.state, cycle: { ...state.cycle, rule: drawn.rule } }, [
         ...granted,
-        ...(state.cycle.jury === 'jury' ? [{ type: 'juryRedrawn', round: state.cycle.juryRound } as const] : []),
+        { type: 'juryRedrawn', round: juryRound, from, to: drawn.rule },
       ]);
+    }
     case 'encore':
       return applied({ ...state, favourDoubled: true }, granted);
   }

@@ -6,6 +6,7 @@ import { rollDice } from './dice';
 import type { GameEvent } from './events';
 import { drawFavour, type FavourId } from './favours';
 import { beginTurn } from './mastery';
+import { withJuryRule, type RuleId } from './jury';
 import { hasPatronage, skipCap } from './patronage';
 import { drawFraction, type Generator } from './random';
 import { drawRequests } from './request-draw';
@@ -21,11 +22,14 @@ const CYCLE_LENGTH = 6;
 // What the encounter of a run that has not begun one holds.
 export const noEncounterYet: Encounter = { kind: 'matinee', goal: 0, bounty: 0, score: 0, turn: 0, turns: 0, rerollsLeft: 0, streaks: {}, requests: [], eclatPenalty: 0, frightNext: false, hidden: [], carrying: [], rerolled: [], lineUps: [] };
 
-export function cycleOf(round: number): Cycle {
+export function cycleOf(round: number, rule: RuleId): Cycle {
   const number = Math.ceil(round / CYCLE_LENGTH);
   const juryRound = number * CYCLE_LENGTH;
-  return { number, juryRound, jury: juryRound === ROUNDS ? 'academy' : 'jury' };
+  return { number, juryRound, jury: juryRound === ROUNDS ? 'academy' : 'jury', rule };
 }
+
+// The round that closes the cycle a round belongs to.
+const juryRoundOf = (round: number): number => Math.ceil(round / CYCLE_LENGTH) * CYCLE_LENGTH;
 
 // The goal curve, interpolated geometrically between its anchor points over the run's rounds.
 function baseGoal(round: number, ante: readonly number[]): number {
@@ -37,9 +41,10 @@ function baseGoal(round: number, ante: readonly number[]): number {
 }
 
 // Goals round to the nearest ten, never below ten.
-function goalOf(round: number, kind: EncounterKind, tuning: Tuning): number {
+function goalOf(round: number, kind: EncounterKind, tuning: Tuning, rule?: RuleId): number {
   const { ante, scale, kindMultiplier } = tuning.goal;
-  return Math.max(10, Math.round((baseGoal(round, ante) * kindMultiplier[kind] * scale) / 10) * 10);
+  const walled = rule === 'wall' ? tuning.jury.wallGoal : 1;
+  return Math.max(10, Math.round((baseGoal(round, ante) * kindMultiplier[kind] * scale * walled) / 10) * 10);
 }
 
 const REGULAR_KINDS: readonly EncounterKind[] = ['matinee', 'soiree', 'gala'];
@@ -56,8 +61,15 @@ function regularKinds(tuning: Tuning, generator: Generator): { kinds: readonly E
 // Opens the choice of a round: a Jury round offers its single encounter, the last one being the Academy.
 // A regular round also shows the Favour of skipping it, drawn among those its cycle has not shown yet.
 // Each offer draws the crowd's requests for its turns from the dice pool the player holds now.
-export function openRound(state: RunState, round: number): Applied {
-  const cycle = cycleOf(round);
+export function openRound(state: RunState, opened: number): Applied {
+  const round = opened;
+  // The cycle's Jury knows its rule from the cycle's start: drawn when the cycle opens, the last one being the Academy.
+  const ruled = withJuryRule(state, juryRoundOf(round), juryRoundOf(round) === ROUNDS);
+  const cycle = cycleOf(round, ruled.rule);
+  return openRoundOf({ ...ruled.state, cycle }, round, cycle, ruled.events);
+}
+
+function openRoundOf(state: RunState, round: number, cycle: Cycle, drawnEvents: readonly GameEvent[]): Applied {
   let generator = state.generator;
   let kinds: readonly EncounterKind[];
   let favour: FavourId | undefined;
@@ -71,7 +83,14 @@ export function openRound(state: RunState, round: number): Applied {
   const offers = kinds.map((kind): Offer => {
     const drawn = drawRequests(state, kind, cycle.number, generator);
     generator = drawn.generator;
-    return { kind, goal: goalOf(round, kind, state.tuning), bounty: state.tuning.bounty[kind], requests: drawn.requests };
+    const rule = kind === 'jury' || kind === 'academy' ? cycle.rule : undefined;
+    return {
+      kind,
+      goal: goalOf(round, kind, state.tuning, rule),
+      bounty: state.tuning.bounty[kind],
+      requests: drawn.requests,
+      ...(rule === undefined ? {} : { rule }),
+    };
   });
   return {
     kind: 'applied',
@@ -83,7 +102,7 @@ export function openRound(state: RunState, round: number): Applied {
       favoursSeen: favour === undefined ? favoursSeen : [...favoursSeen, favour],
       phase: { kind: 'roundChoice', offers, ...(favour === undefined ? {} : { favour }) },
     },
-    events: [{ type: 'roundOffered', round, offers }],
+    events: [...drawnEvents, { type: 'roundOffered', round, offers }],
   };
 }
 
@@ -92,8 +111,18 @@ export function chooseEncounter(state: RunState, phase: RoundChoice, index: numb
   const offer = Number.isInteger(index) ? phase.offers[index] : undefined;
   if (offer === undefined) return rejected('noSuchOffer');
   const shape = encounterShapeOf(state);
-  const turns = state.tuning.turns + shape.turns;
+  const { rule } = offer;
+  const { jury } = state.tuning;
+  // The Needle leaves few turns, whatever Charms add.
+  const turns = rule === 'needle' ? jury.needleTurns : state.tuning.turns + shape.turns;
   const startingRerolls = state.tuning.rerolls + shape.rerolls + state.nextEncounter.rerolls + (hasPatronage(state, 'rerolls') ? 1 : 0);
+  // The Weight and the Crook silence faces for the encounter.
+  const mutedValues =
+    rule === 'weight'
+      ? Array.from({ length: jury.weightUpTo }, (_, index) => index + 1)
+      : rule === 'crook'
+        ? Array.from({ length: 6 }, (_, index) => 2 * index + 1)
+        : undefined;
   const encounter: Encounter = {
     ...offer,
     score: state.wordOfMouth,
@@ -107,11 +136,20 @@ export function chooseEncounter(state: RunState, phase: RoundChoice, index: numb
     carrying: [],
     rerolled: [],
     lineUps: [],
+    ...(mutedValues === undefined ? {} : { mutedValues }),
   };
   const [left, right] = state.tricks;
   const eased = (slot: TrickStack | null): TrickStack | null =>
     slot === null ? null : { ...slot, strain: Math.max(0, slot.strain - 1) };
-  const begun = landCarried({ ...state, tricks: [eased(left), eased(right)], wordOfMouth: 0, nextEncounter: { rerolls: 0 }, phase: { kind: 'encounter' }, encounter });
+  const landed = landCarried({ ...state, tricks: [eased(left), eased(right)], wordOfMouth: 0, nextEncounter: { rerolls: 0 }, phase: { kind: 'encounter' }, encounter });
+  // The Miser and the Academy cut the rerolls once the Scandals carried over have landed.
+  const rerollsLeft =
+    rule === 'miser'
+      ? Math.min(jury.miserRerolls, landed.state.encounter.rerollsLeft)
+      : rule === 'academy'
+        ? Math.floor(landed.state.encounter.rerollsLeft * jury.academyRerolls)
+        : landed.state.encounter.rerollsLeft;
+  const begun = { ...landed, state: { ...landed.state, encounter: { ...landed.state.encounter, rerollsLeft } } };
   const roll = rollDice(begun.state.pool, new Set(begun.state.pool.map((die) => die.id)), begun.state.generator);
   const turned = afterRoll(begun.state, roll.pool, roll.rolls);
   const rolled = { ...begun.state, pool: turned.pool, generator: roll.generator };
@@ -121,7 +159,7 @@ export function chooseEncounter(state: RunState, phase: RoundChoice, index: numb
     kind: 'applied',
     state: covered.state,
     events: [
-      { type: 'encounterStarted', goal: encounter.goal, turns, rerolls: startingRerolls },
+      { type: 'encounterStarted', goal: encounter.goal, turns, rerolls: rerollsLeft },
       ...begun.events,
       ...(state.wordOfMouth > 0 ? [{ type: 'wordOfMouthLanded', score: state.wordOfMouth } as const] : []),
       { type: 'turnStarted', turn: 1 },

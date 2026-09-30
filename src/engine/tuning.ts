@@ -83,6 +83,22 @@ export interface ShopTuning {
   readonly savingsBookCap: number;
 }
 
+// What the Jury rules change.
+export interface JuryTuning {
+  // The Weight silences faces up to this value.
+  readonly weightUpTo: number;
+  // The Miser leaves this many rerolls at most.
+  readonly miserRerolls: number;
+  // The Needle leaves this many turns.
+  readonly needleTurns: number;
+  // The Wall multiplies the goal by this.
+  readonly wallGoal: number;
+  // The Flint multiplies the base Applause and Encore by this, rounding up.
+  readonly flintBase: number;
+  // The Academy multiplies the rerolls by this, rounding down.
+  readonly academyRerolls: number;
+}
+
 export interface Tuning {
   readonly turns: number;
   readonly rerolls: number;
@@ -93,6 +109,7 @@ export interface Tuning {
   readonly twoOffersChance: number;
   readonly skipShop: SkipShopTuning;
   readonly shop: ShopTuning;
+  readonly jury: JuryTuning;
   readonly goal: GoalTuning;
   readonly acts: Readonly<Record<ActKind, ActValues>>;
   // How many scorings of an act earn it a Mastery star, up to three stars.
@@ -150,6 +167,7 @@ export function defaultTuning(): Tuning {
     bounty: { matinee: 6, soiree: 12, gala: 18, jury: 24, academy: 0 },
     twoOffersChance: 0.35,
     skipShop: { gain: 2, per: 6, cap: 12 },
+    jury: { weightUpTo: 2, miserRerolls: 1, needleTurns: 3, wallGoal: 2, flintBase: 0.5, academyRerolls: 0.5 },
     shop: {
       priceScale: 2,
       priceSteps: [4, 6, 8, 10, 12, 18, 24, 30, 36],

@@ -40,6 +40,7 @@ describe('starting a run', () => {
     expect(state.phase.kind).toBe('roundChoice');
     expect(events).toEqual([
       { type: 'runStarted', seed: 1 },
+      { type: 'juryDrawn', round: 6, rule: state.cycle.rule },
       { type: 'roundOffered', round: 1, offers: state.phase.kind === 'roundChoice' ? state.phase.offers : [] },
     ]);
   });

@@ -5,6 +5,7 @@ import type { FavourId } from './favours';
 import type { ActDie } from './line-up';
 import type { FulfilledBy, RequestType, ScandalId } from './request';
 import type { AlterationId, SleeveItem } from './sleeves';
+import type { RuleId } from './jury';
 import type { PatronageId } from './shop-catalogue';
 import type { DefeatReason, DieId, IncomeSource, Offer, TrickId, Ware, WareKind } from './state';
 import type { TraitEffectValue, TraitId } from './traits';
@@ -125,7 +126,13 @@ export type GameEvent =
   // A Favour took effect; a doubled Favour takes effect twice.
   | { readonly type: 'favourGranted'; readonly favour: FavourId }
   // A Favour's redraw of the Jury of this round, for the Jury rules to answer.
-  | { readonly type: 'juryRedrawn'; readonly round: number }
+  // The rule of the Jury closing this round, drawn when its cycle opened.
+  | { readonly type: 'juryDrawn'; readonly round: number; readonly rule: RuleId }
+  | { readonly type: 'juryRedrawn'; readonly round: number; readonly from: RuleId; readonly to: RuleId }
+  // The Eye: a line-up already scored this encounter scores nothing.
+  | { readonly type: 'lineUpAlreadySeen'; readonly name: string }
+  // The Tide: an act scored lost a level.
+  | { readonly type: 'actLevelLost'; readonly act: ActKind; readonly level: number }
   | { readonly type: 'alterationTaken'; readonly alteration: SleeveItem; readonly sleeve: 0 | 1 }
   | { readonly type: 'actLeveled'; readonly act: ActKind; readonly level: number }
   // The Charm's stack after the gain: its slot, and its number of copies, 1 for a new stack.

@@ -44,9 +44,10 @@ export const isMuted = (encounter: Encounter, face: Face): boolean => encounter.
 export const carriesDieTrait = (die: Curio, trait: DieTraitId): boolean => die.traits.includes(trait);
 
 // The face traits of the face a die shows, which are the only ones in play; a muted face has none.
+// The Blank disables face traits for the whole encounter.
 export function activeFaceTraits(encounter: Encounter, die: Curio): readonly FaceTraitId[] {
   const face = showingFace(die);
-  return isMuted(encounter, face) ? [] : face.traits;
+  return encounter.rule === 'blank' || isMuted(encounter, face) ? [] : face.traits;
 }
 
 export const isWild = (encounter: Encounter, die: Curio): boolean => activeFaceTraits(encounter, die).includes('wild');

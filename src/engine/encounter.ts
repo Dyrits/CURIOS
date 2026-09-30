@@ -8,12 +8,15 @@ import { previewFit, previewLineUp } from './line-up';
 import { beginTurn, countScorings } from './mastery';
 import { momentum } from './momentum';
 import { applied, openChoice } from './pool';
+import { drawFraction } from './random';
 import { resolveRequest } from './request-resolution';
 import { clearEncounter } from './round';
 import { hideIfFrightened } from './scandal';
-import type { BowChoice, DieId, RunState } from './state';
+import type { BowChoice, DieId, RunState, TrickId } from './state';
+import type { ActKind } from './tuning';
 import { rejected, type Applied, type Step } from './step';
 import { settleTraits, traitEvents } from './trait-effects';
+import { trickCatalogue } from './tricks';
 
 export function reroll(state: RunState, dice: readonly DieId[]): Step {
   const { encounter } = state;
@@ -27,18 +30,19 @@ export function reroll(state: RunState, dice: readonly DieId[]): Step {
   const roll = rollDice(state.pool, chosen, state.generator);
   const turned = afterRoll(state, roll.pool, roll.rolls);
   const rerolled = [...new Set([...encounter.rerolled, ...dice])];
+  // The Fog hides one of the dice just rolled.
+  const foggy = hideIfFrightened(
+    { ...state, pool: turned.pool, generator: roll.generator, encounter: { ...encounter, rerollsLeft, rerolled } },
+    dice,
+  );
   return {
     kind: 'applied',
-    state: rememberReroll({
-      ...state,
-      pool: turned.pool,
-      generator: roll.generator,
-      encounter: { ...encounter, rerollsLeft, rerolled },
-    }),
+    state: rememberReroll(foggy.state),
     events: [
       { type: 'rerollSpent', rerollsLeft },
       { type: 'diceRolled', rolls: roll.rolls },
       ...turned.events,
+      ...foggy.events,
     ],
   };
 }
@@ -65,14 +69,18 @@ export function commit(state: RunState): Applied {
   // The scorings count before the request resolves, so that a star this turn earns can fulfil it.
   const counted = countScorings(settled.state, lineUp);
   const resolved = resolveRequest(counted.state, lineUp);
-  const turnScore = resolved.voided ? 0 : lineUp.score;
+  // The Eye: a line-up already scored this encounter scores nothing.
+  const seen = state.encounter.rule === 'eye' && state.encounter.lineUps.includes(lineUp.name);
+  const turnScore = resolved.voided || seen ? 0 : lineUp.score;
   const score = resolved.state.encounter.score + turnScore;
   // An act scored again extends its streak by a turn; an act missing from the line-up loses it.
   // The streak an act keeps is the turns it scored, without the step a Metronome die adds to what it counts.
   const streaks = Object.fromEntries(lineUp.acts.map(({ act }) => [act, (state.encounter.streaks[act] ?? 0) + 1]));
   const lineUps = state.encounter.lineUps.includes(lineUp.name) ? state.encounter.lineUps : [...state.encounter.lineUps, lineUp.name];
   const turn = { acts: lineUp.acts.map(({ act }) => act), rerolledAny: state.encounter.rerolled.length > 0 };
-  const scored = rememberTurn({ ...resolved.state, encounter: { ...resolved.state.encounter, score, streaks, lineUps, hidden: [] } }, turn);
+  // The Tide: each act scored loses a level, after it scored.
+  const tide = tideOf(resolved.state, lineUp.acts.map(({ act }) => act));
+  const scored = rememberTurn({ ...tide.state, encounter: { ...tide.state.encounter, score, streaks, lineUps, hidden: [] } }, turn);
   const traits = traitEvents(lineUp);
   const cascade: GameEvent[] = [
     ...lineUp.acts.flatMap(
@@ -89,8 +97,10 @@ export function commit(state: RunState): Applied {
     ...settled.events,
     ...resolved.events,
     ...counted.events,
+    ...(seen ? [{ type: 'lineUpAlreadySeen', name: lineUp.name } as const] : []),
     { type: 'turnScored', score: turnScore, encounterScore: score },
     ...traits.afterScore,
+    ...tide.events,
   ];
   const paid = momentum(scored, lineUp);
   const events = [...cascade, ...paid.events];
@@ -146,6 +156,20 @@ function startNextTurn(state: RunState, events: readonly GameEvent[]): Applied {
   ]);
 }
 
+// The Tide: each act scored that is above level 1 loses a level.
+function tideOf(state: RunState, acts: readonly ActKind[]): { state: RunState; events: readonly GameEvent[] } {
+  if (state.encounter.rule !== 'tide') return { state, events: [] };
+  const levels = { ...state.actLevels };
+  const events: GameEvent[] = [];
+  for (const act of acts) {
+    const level = levels[act] ?? 1;
+    if (level <= 1) continue;
+    levels[act] = level - 1;
+    events.push({ type: 'actLevelLost', act, level: level - 1 });
+  }
+  return { state: { ...state, actLevels: levels }, events };
+}
+
 // The goal is reached before the last turn and no Curtain call runs: the player bows or calls the curtain, once.
 function offerBow(state: RunState, events: readonly GameEvent[]): Applied {
   const { turn } = state.encounter;
@@ -177,9 +201,29 @@ function win(state: RunState, events: readonly GameEvent[]): Applied {
   const { score, goal } = state.encounter;
   const won = { ...state, encounter: { ...state.encounter, won: true } };
   const told: readonly GameEvent[] = [...events, { type: 'encounterWon', score, goal }];
-  if (!ovationEarned(won.encounter)) return finish(won, told);
+  if (!ovationEarned(won.encounter)) return withJuryTrick(won, told);
   const canUpgrade = won.pool.some((die) => size(die) < LARGEST_SIZE);
-  return applied(openChoice(won, { type: 'ovation', canUpgrade }), [...told, { type: 'ovationEarned' }]);
+  return applied(openChoice(withTrickChoice(won), { type: 'ovation', canUpgrade }), [...told, { type: 'ovationEarned' }]);
+}
+
+// Clearing a Jury offers one of three Tricks, chosen at random, before the bill; the Academy offers none.
+function withTrickChoice(state: RunState): RunState {
+  if (state.encounter.kind !== 'jury') return state;
+  let generator = state.generator;
+  const ids = Object.keys(trickCatalogue) as TrickId[];
+  const shuffled = [...ids];
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const drawn = drawFraction(generator);
+    generator = drawn.generator;
+    const other = Math.floor(drawn.fraction * (index + 1));
+    [shuffled[index], shuffled[other]] = [shuffled[other] as TrickId, shuffled[index] as TrickId];
+  }
+  return openChoice({ ...state, generator }, { type: 'trick', options: shuffled.slice(0, 3) });
+}
+
+function withJuryTrick(state: RunState, events: readonly GameEvent[]): Applied {
+  const asked = withTrickChoice(state);
+  return asked === state ? finish(state, events) : applied(asked, events);
 }
 
 // Pays the won encounter's bill.

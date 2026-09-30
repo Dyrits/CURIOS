@@ -3,7 +3,7 @@
 import type { GameEvent } from './events';
 import { drawFraction } from './random';
 import type { ScandalId } from './request';
-import type { RunState } from './state';
+import type { DieId, RunState } from './state';
 
 // The Scandals whose effect only touches later turns: struck on the turn that ends the encounter, they land on the next one played.
 const TOUCHES_LATER_TURNS: ReadonlySet<ScandalId> = new Set(['grumble', 'whispers', 'fright']);
@@ -76,11 +76,14 @@ export function landCarried(state: RunState): Effect {
   return landed;
 }
 
-// Stage fright: one die of the pool lands hidden on the roll just made.
-export function hideIfFrightened(state: RunState): Effect {
-  if (!state.encounter.frightNext) return { state, events: [] };
+// Stage fright, or the Fog: one of the dice just rolled lands hidden, the others showing again.
+// The dice rolled are the whole pool unless the roll was a reroll of some.
+export function hideIfFrightened(state: RunState, rolled?: readonly DieId[]): Effect {
+  if (!state.encounter.frightNext && state.encounter.rule !== 'fog') return { state, events: [] };
+  const candidates = rolled === undefined ? state.pool : state.pool.filter((die) => rolled.includes(die.id));
+  if (candidates.length === 0) return { state, events: [] };
   const drawn = drawFraction(state.generator);
-  const die = state.pool[Math.floor(drawn.fraction * state.pool.length)];
+  const die = candidates[Math.floor(drawn.fraction * candidates.length)];
   const encounter = { ...state.encounter, frightNext: false, hidden: die === undefined ? [] : [die.id] };
   return {
     state: { ...state, generator: drawn.generator, encounter },

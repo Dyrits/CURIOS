@@ -1,6 +1,6 @@
 // One action per player decision.
 
-import type { DieId } from './state';
+import type { DieId, TrickId } from './state';
 import type { ActKind } from './tuning';
 
 // The answer to a pending choice, of the same kind as the choice.
@@ -19,6 +19,8 @@ export type PendingAnswer =
   | { readonly kind: 'charmSlot'; readonly decline: true }
   // The die a failed Heckle decays.
   | { readonly kind: 'heckle'; readonly die: DieId }
+  // The Trick a Jury gives, of the three on offer.
+  | { readonly kind: 'trick'; readonly take: TrickId }
   // Replaces the Trick of one slot with the Trick that arrived, or lets that Trick go.
   | { readonly kind: 'trickSlot'; readonly replace: 0 | 1 }
   | { readonly kind: 'trickSlot'; readonly decline: true }

@@ -43,11 +43,13 @@ const phaseOf = (screen: Model): string => screen.state.phase.kind
 // Plays a run's encounter to its end the way a player would: commit every turn and take the first answer to every choice.
 const playedOut = (start: Model): Model => {
   let screen = start
-  while (phaseOf(screen) === 'encounter' || phaseOf(screen) === 'pending') {
+  while (phaseOf(screen) === 'encounter' || phaseOf(screen) === 'pending' || phaseOf(screen) === 'bowChoice') {
     const phase = screen.state.phase
     const first = phase.kind === 'pending' ? phase.choices[0] : undefined
     const send =
-      first === undefined
+      phase.kind === 'bowChoice'
+        ? Message.ClickedBow()
+        : first === undefined
         ? Message.ClickedCommit()
         : first.type === 'momentum'
           ? first.canUpgrade
@@ -55,7 +57,13 @@ const playedOut = (start: Model): Model => {
             : Message.ChoseRevive()
           : first.type === 'heckle'
             ? Message.ChoseHeckleDie({ die: screen.state.pool[0]?.id ?? 0 })
-            : Message.ChoseDecline()
+            : first.type === 'ovation'
+              ? Message.ChoseOvation({ take: 'bouquets' })
+              : first.type === 'dieUpgrade'
+                ? Message.DeclinedDieUpgrade()
+                : first.type === 'trick'
+                  ? Message.ChoseTrick({ trick: first.options[0] ?? 'nudge' })
+                  : Message.ChoseDecline()
     screen = settled(dispatch(screen, send))
   }
   return screen
@@ -71,8 +79,8 @@ describe('opening a run', () => {
     story(
       update,
       given(modelForSeed(SEED)),
-      // runStarted, roundOffered
-      ...Array.makeBy(2, () => message(Message.TickedFrame({ deltaTime: FRAME_MS }))),
+      // runStarted, juryDrawn, roundOffered
+      ...Array.makeBy(3, () => message(Message.TickedFrame({ deltaTime: FRAME_MS }))),
       model(screen => {
         expect(isIdle(screen)).toBe(true)
         expect(phaseOf(screen)).toBe('roundChoice')
@@ -192,7 +200,7 @@ describe('committing a turn', () => {
 
   test('leaves a choice to the engine and goes on once it is answered', () => {
     // On this seed the first turn scores every die, so Momentum opens a choice.
-    const committed = settled(dispatch(openedWith(5), Message.ClickedCommit()))
+    const committed = settled(dispatch(openedWith(6), Message.ClickedCommit()))
     expect(phaseOf(committed)).toBe('pending')
     const refused = dispatch(committed, Message.ClickedCommit())
     expect(refused.state).toBe(committed.state)
@@ -214,7 +222,7 @@ describe('the end of an encounter', () => {
   })
 
   test('offers a new run once the run is lost', () => {
-    const lost = playedOut(openedWith(3))
+    const lost = playedOut(openedWith(4))
     expect(phaseOf(lost)).toBe('defeat')
     const again = settled(dispatch(lost, Message.ClickedNewRun()))
     expect(phaseOf(again)).toBe('roundChoice')

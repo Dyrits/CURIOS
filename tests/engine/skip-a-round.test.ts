@@ -419,7 +419,7 @@ describe('the Favours that add dice', () => {
 describe('the Favours that wait for later systems', () => {
   it('records a redrawn Jury for the cycle that has one, and none for the Academy', () => {
     const cycleOne = skip(showing(startRun(1).state, 'juryRedraw'));
-    expect(cycleOne.events).toContainEqual({ type: 'juryRedrawn', round: 6 });
+    expect(cycleOne.events).toContainEqual(expect.objectContaining({ type: 'juryRedrawn', round: 6 }));
 
     const cycleThree = skip(showing(aRunAtRound(13), 'juryRedraw'));
     expect(cycleThree.events.some((event) => event.type === 'juryRedrawn')).toBe(false);

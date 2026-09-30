@@ -45,6 +45,7 @@ export const Message = defineMessageUnion({
   ChoseCharmReplaced: { slot: Schema.Number },
   DeclinedCharm: {},
   ChoseHeckleDie: { die: Schema.Number },
+  ChoseTrick: { trick: Schema.Literals(['nudge', 'echo', 'exchange', 'whistle']) },
   ChoseTrickReplaced: { slot: Schema.Literals([0, 1]) },
   DeclinedTrick: {},
   MovedCharm: { from: Schema.Number, to: Schema.Number },

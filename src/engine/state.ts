@@ -3,6 +3,7 @@
 import type { FavourId } from './favours';
 import type { Generator } from './random';
 import type { Request, ScandalId } from './request';
+import type { JuryRuleId, RuleId } from './jury';
 import type { PatronageId } from './shop-catalogue';
 import type { SleeveItem } from './sleeves';
 import type { DieTraitId, FaceTraitId } from './traits';
@@ -77,6 +78,8 @@ export interface Encounter {
   readonly tricked?: readonly DieId[];
   // How many Trick uses this encounter did not raise Strain, by Sleight.
   readonly strainSpared?: number;
+  // The rule a Jury or the Academy sits under, for the encounter's whole length.
+  readonly rule?: RuleId;
   // Whether a Claque fulfils this turn's request, whatever the line-up; it lasts for the turn.
   readonly claqued?: boolean;
   // Whether Mastery already covers this turn's request, which a Claque cannot then be used on; set when the turn begins.
@@ -110,6 +113,8 @@ export interface Offer {
   readonly bounty: number;
   // The crowd's requests for the encounter's turns, in order.
   readonly requests: readonly Request[];
+  // The rule a Jury or the Academy sits under.
+  readonly rule?: RuleId;
 }
 
 // Where bouquets came from: a line of a cleared bill, or a gain outside one, during a turn or between encounters.
@@ -136,6 +141,8 @@ export interface Cycle {
   readonly juryRound: number;
   // The final cycle closes on the Academy.
   readonly jury: 'jury' | 'academy';
+  // The rule its Jury sits under, known from the cycle's start.
+  readonly rule: RuleId;
 }
 
 // A Trick held in a Trick slot; copies of one Trick stack in a slot.
@@ -177,6 +184,8 @@ export type PendingChoice =
   | { readonly type: 'charmSlot'; readonly charm: string }
   // A failed Heckle: a die of the player's choice decays, or is destroyed at D4.
   | { readonly type: 'heckle' }
+  // Clearing a Jury: take one of three Tricks.
+  | { readonly type: 'trick'; readonly options: readonly TrickId[] }
   // A Trick gained with both Trick slots full: replace a stack, discarding its copies, or let the Trick go.
   | { readonly type: 'trickSlot'; readonly trick: TrickId }
   // A clean performance: take 6 bouquets, a new D6, or two die upgrades (when a die can grow).
@@ -286,6 +295,9 @@ export interface RunState {
   readonly patronages: readonly PatronageId[];
   // The Patronage on offer in each cycle's shops, by cycle counted from 0: drawn once, on offer until bought or until the Jury.
   readonly patronageOffers: Readonly<Partial<Record<number, { readonly id: PatronageId; readonly bought: boolean } | null>>>;
+  // The rule of each Jury drawn so far, by the round it closes, and those drawn this run, which no later Jury draws again.
+  readonly juryRules: Readonly<Partial<Record<number, RuleId>>>;
+  readonly juryUsed: readonly JuryRuleId[];
   // The score a Bow carries into the next encounter played, kept through skipped rounds and spent when that encounter starts.
   readonly wordOfMouth: number;
   // What the next encounter played starts with beyond the tuning, spent when it starts.

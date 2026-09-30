@@ -26,7 +26,7 @@ export function countings(state: RunState): readonly (readonly Counted[])[] {
   // Snake Charmer makes every face showing 1 Wild, unless a rule mutes it.
   const charmed = copiesHeld(state, 'snakeCharmer') > 0;
   const wilds = pool.filter(
-    (die) => isWild(encounter, die) || (charmed && showingValue(die) === 1 && !isMuted(encounter, showingFace(die))),
+    (die) => isWild(encounter, die) || (charmed && encounter.rule !== 'blank' && showingValue(die) === 1 && !isMuted(encounter, showingFace(die))),
   );
   if (wilds.length === 0) return [pool.map((die) => ({ die, value: showingValue(die) }))];
 

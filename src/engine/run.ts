@@ -25,6 +25,8 @@ export function startRun(seed: number, tuning: Tuning = defaultTuning()): Applie
     removed: [],
     favoursSeen: [],
     favourDoubled: false,
+    juryRules: {},
+    juryUsed: [],
     patronages: [],
     patronageOffers: {},
     wordOfMouth: 0,
@@ -41,7 +43,8 @@ export function startRun(seed: number, tuning: Tuning = defaultTuning()): Applie
     tally: { roundsSkipped: 0, alterationsUsed: 0, levelsBought: 0 },
     sleeves: [null, null],
     round: 1,
-    cycle: cycleOf(1),
+    // Overwritten at once by the first round's opening, which draws the first Jury's rule.
+    cycle: cycleOf(1, 'academy'),
     phase: { kind: 'roundChoice', offers: [] },
     encounter: noEncounterYet,
   };

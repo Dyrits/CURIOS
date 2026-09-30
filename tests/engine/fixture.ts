@@ -117,6 +117,8 @@ export function answerTo(state: RunState): Action {
       ? { type: 'answer', choice: { kind: 'momentum', revive: true } }
       : { type: 'answer', choice: { kind: 'momentum', upgrade: growing.id } };
   }
+  if (choice?.type === 'trick') return { type: 'answer', choice: { kind: 'trick', take: choice.options[0] ?? 'nudge' } };
+  if (choice?.type === 'trickSlot') return { type: 'answer', choice: { kind: 'trickSlot', decline: true } };
   if (choice?.type === 'ovation') return { type: 'answer', choice: { kind: 'ovation', take: 'bouquets' } };
   if (choice?.type === 'dieUpgrade') return { type: 'answer', choice: { kind: 'dieUpgrade', decline: true } };
   if (choice?.type === 'heckle') return { type: 'answer', choice: { kind: 'heckle', die: state.pool[0]?.id ?? 0 } };

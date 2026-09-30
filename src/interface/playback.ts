@@ -6,7 +6,7 @@ import { Array, Match, Option, pipe } from 'effect'
 import type { Update } from 'foldkit'
 import { modifyFields } from 'foldkit/struct'
 
-import { charmById, favourCatalogue, trickCatalogue, type GameEvent } from '../engine'
+import { RULES, charmById, favourCatalogue, trickCatalogue, type GameEvent } from '../engine'
 import { PlaceDice } from './command'
 import type { Message } from './message'
 import { emptyCascade, initialShown, STAGE_CENTRE, type DieSprite, type Model, type Tone } from './model'
@@ -242,7 +242,11 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       bouquetsGained: ({ bouquets }) => ({ model: note(model, `+${bouquets} bouquets`) }),
       roundSkipped: () => ({ model: note(model, 'Round skipped') }),
       favourGranted: ({ favour }) => ({ model: note(model, favourCatalogue[favour].name) }),
-      juryRedrawn: () => ({ model: note(model, 'Jury redrawn') }),
+      juryRedrawn: ({ to }) => ({ model: note(model, `Jury redrawn: ${RULES[to].name}`) }),
+      // The Jury's rule is shown with the round's offers, not as a note.
+      juryDrawn: () => ({ model }),
+      lineUpAlreadySeen: ({ name }) => ({ model: note(model, `The Eye: ${name} was already scored`) }),
+      actLevelLost: ({ level }) => ({ model: note(model, `The Tide: an act drops to level ${level}`) }),
       alterationTaken: () => ({ model: note(model, 'Alteration taken') }),
       actLeveled: ({ level }) => ({ model: note(model, `Act at level ${level}`) }),
       // The Charms' triggers and the retriggered dice are not shown yet.

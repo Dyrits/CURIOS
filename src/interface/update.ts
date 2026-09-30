@@ -113,6 +113,10 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
 
     ClickedOffer: ({ index }) => ({ model: whenIdle(model, () => perform(model, { type: 'chooseEncounter', index })) }),
 
+    ChoseTrick: ({ trick }) => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'trick', take: trick } })),
+    }),
+
     ChoseTrickReplaced: ({ slot }) => ({
       model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'trickSlot', replace: slot } })),
     }),

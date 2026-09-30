@@ -38,10 +38,10 @@ describe('the layout of a run', () => {
   });
 
   it('shows the cycle’s Jury from its first round', () => {
-    expect(startRun(1).state.cycle).toEqual({ number: 1, juryRound: 6, jury: 'jury' });
-    expect(aRunAtRound(5).cycle).toEqual({ number: 1, juryRound: 6, jury: 'jury' });
-    expect(aRunAtRound(7).cycle).toEqual({ number: 2, juryRound: 12, jury: 'jury' });
-    expect(aRunAtRound(13).cycle).toEqual({ number: 3, juryRound: 18, jury: 'academy' });
+    expect(startRun(1).state.cycle).toMatchObject({ number: 1, juryRound: 6, jury: 'jury' });
+    expect(aRunAtRound(5).cycle).toMatchObject({ number: 1, juryRound: 6, jury: 'jury' });
+    expect(aRunAtRound(7).cycle).toMatchObject({ number: 2, juryRound: 12, jury: 'jury' });
+    expect(aRunAtRound(13).cycle).toMatchObject({ number: 3, juryRound: 18, jury: 'academy', rule: 'academy' });
   });
 
   it('goes on to the next round when a cleared encounter’s shop is skipped', () => {
@@ -166,8 +166,10 @@ describe('clearing an encounter', () => {
   });
 
   it('pays the bounty of the encounter’s kind', () => {
-    const soiree = offersOf(startRun(1).state).findIndex((offer) => offer.kind === 'soiree');
-    const chosen = applied(apply(startRun(1).state, { type: 'chooseEncounter', index: soiree })).state;
+    // A seed whose first round offers a Soirée.
+    const seed = Array.from({ length: 30 }, (_, index) => index + 1).find((candidate) => offersOf(startRun(candidate).state).some((offer) => offer.kind === 'soiree')) ?? 1;
+    const soiree = offersOf(startRun(seed).state).findIndex((offer) => offer.kind === 'soiree');
+    const chosen = applied(apply(startRun(seed).state, { type: 'chooseEncounter', index: soiree })).state;
 
     expect(aClearedEncounter(chosen).bouquets).toBe(6 + 12);
   });

@@ -50,6 +50,7 @@ describe('the engine', () => {
 
     expect(Object.keys(engine).sort()).toEqual([
       'PATRONAGES',
+      'RULES',
       'SPECTACLES',
       'apply',
       'charmById',

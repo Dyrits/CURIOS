@@ -9,8 +9,8 @@ Category: enhancement
 
 **Status:** draft
 
-- [ ] Jury rules are drawn without repetition; The Eye and The Tide never fall in round 6; the Academy is round 18
-- [ ] Each rule has a test stating its effect
-- [ ] Rules that mute values remove those dice's contribution and mark them Muted in the state
-- [ ] The Academy halves the rerolls and uses its goal multiplier
-- [ ] Clearing a Jury opens a Trick choice from three before the cleared bill
+- [x] Jury rules are drawn without repetition; The Eye and The Tide never fall in round 6; the Academy is round 18
+- [x] Each rule has a test stating its effect
+- [x] Rules that mute values remove those dice's contribution and mark them Muted in the state
+- [x] The Academy halves the rerolls and uses its goal multiplier
+- [x] Clearing a Jury opens a Trick choice from three before the cleared bill

@@ -49,8 +49,10 @@ function stage(state: RunState, { act, dice }: Act, doubleTake: boolean): Staged
   const streak = (encounter.streaks[act] ?? 0) + (metronome === undefined ? 0 : traits.metronome);
   if (metronome !== undefined) effects.push({ trait: 'metronome', die: metronome.die.id, effect: { streak: traits.metronome } });
 
-  let applause = base.applause * level;
-  let encore = base.encore * level + tuning.streakEncore * streak;
+  // The Flint halves the base Applause and Encore, rounding up, before the streak's step is added.
+  const flint = encounter.rule === 'flint' ? tuning.jury.flintBase : 1;
+  let applause = Math.ceil(base.applause * level * flint);
+  let encore = Math.ceil(base.encore * level * flint) + tuning.streakEncore * streak;
   let encoreTimes = 1;
   let scorings = 1;
   for (const counted of dice) {
