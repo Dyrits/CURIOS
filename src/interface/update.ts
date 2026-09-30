@@ -9,7 +9,7 @@ import { apply, type Action, type ActKind, type Rejection } from '../engine'
 import { DrawSeed } from './command'
 import { Message } from './message'
 import { modelForSeed, type DieSprite, type Model } from './model'
-import { advanceClock, hasLanded, isAnimating, isIdle, replayNext } from './playback'
+import { advanceClock, arranged, hasLanded, isAnimating, isIdle, replayNext, shownDice } from './playback'
 import { dieAt } from './stage'
 
 export const Flags = Schema.Struct({ seed: Schema.Number })
@@ -81,7 +81,11 @@ const perform = (model: Model, action: Action): Model => {
 // The player may act only once the previous action's events have been shown; the engine decides whether the action is legal.
 const whenIdle = (model: Model, act: () => Model): Model => (isIdle(model) ? act() : model)
 
-const landedDice = (model: Model): ReadonlyArray<DieSprite> => Array.filter(model.dice, die => hasLanded(model, die))
+// The dice at rest, where the stage draws them, so a click meets a die where the player sees it.
+const landedDice = (model: Model): ReadonlyArray<{ readonly id: number; readonly x: number; readonly y: number }> => {
+  const landed = Array.filter(model.dice, die => hasLanded(model, die)).map(die => die.id)
+  return Array.filter(shownDice(model), die => Array.contains(landed, die.id))
+}
 
 const toggleDie = (model: Model, die: number): Model =>
   isIdle(model)
@@ -93,7 +97,7 @@ const toggleDie = (model: Model, die: number): Model =>
 
 export const update = (model: Model, message: Message): Update.Return<Model, Message> =>
   Message.match<Update.Return<Model, Message>>(message, {
-    TickedFrame: ({ deltaTime }) => replayNext(advanceClock(model, deltaTime)),
+    TickedFrame: ({ deltaTime }) => replayNext(arranged(advanceClock(model, deltaTime))),
 
     ClickedStage: ({ x, y }) =>
       pipe(

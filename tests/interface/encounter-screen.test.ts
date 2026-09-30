@@ -9,7 +9,7 @@ import { describe, expect, test } from 'vitest'
 import { PlaceDice } from '../../src/interface/command'
 import { Message } from '../../src/interface/message'
 import { modelForSeed, type Model } from '../../src/interface/model'
-import { isIdle } from '../../src/interface/playback'
+import { isIdle, shownDice } from '../../src/interface/playback'
 import { scatter } from '../../src/interface/stage'
 import { update } from '../../src/interface/update'
 
@@ -141,11 +141,13 @@ describe('choosing dice and rerolling', () => {
     expect(landed.shown.rerollsLeft).toBe(start.state.encounter.rerollsLeft - 1)
   })
 
-  test('keeps the dice that were not rerolled exactly where they lay', () => {
+  test('keeps the dice that were not rerolled exactly where the player saw them, in their act rows once sorted', () => {
     const start = opened()
-    const rerolled = settled(dispatch(dispatch(start, Message.ToggledDie({ die: 2 })), Message.ClickedReroll()))
+    const seen = shownDice(start)
+    const rerolled = afterFrames(dispatch(dispatch(start, Message.ToggledDie({ die: 2 })), Message.ClickedReroll()), 4)
     for (const die of [1, 3, 4]) {
-      expect(spotOf(rerolled, die)).toMatchObject({ x: spotOf(start, die).x, y: spotOf(start, die).y })
+      const at = Array.findFirst(seen, candidate => candidate.id === die)
+      expect(spotOf(rerolled, die)).toMatchObject({ x: Option.getOrThrow(at).x, y: Option.getOrThrow(at).y })
     }
   })
 

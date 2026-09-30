@@ -3,6 +3,8 @@
 
 import { Array, Option, pipe } from 'effect'
 
+import type { DieSprite, Slot } from './model'
+
 export const STAGE_WIDTH = 940
 export const STAGE_HEIGHT = 360
 export const DIE_SIZE = 76
@@ -104,3 +106,69 @@ export const dieAt = (dice: ReadonlyArray<Positioned>, pointer: Point): Option.O
     Array.last,
     Option.map(die => die.id),
   )
+
+// Half a second after the dice settle they slide into one row for each act of the line-up, the rest gathered aside.
+export const SORT_DELAY_MS = 500
+export const SORT_MS = 450
+const ROW_TOP = 58
+const ROW_LEFT = 62
+const ROW_STEP = DIE_SIZE + 12
+const ASIDE_STEP = DIE_SIZE * 0.86
+const ASIDE_RIGHT = STAGE_WIDTH - 54
+
+// Where each die goes: a row of its own for each act, and the dice outside every act in columns at the right.
+export const arrange = (rows: ReadonlyArray<ReadonlyArray<number>>, rest: ReadonlyArray<number>): ReadonlyArray<Slot> => [
+  ...Array.flatMap(rows, (row, index) =>
+    Array.map(row, (id, place): Slot => ({ id, x: ROW_LEFT + place * (DIE_SIZE + 10), y: ROW_TOP + index * ROW_STEP, aside: false })),
+  ),
+  ...Array.map(rest, (id, place): Slot => ({
+    id,
+    x: ASIDE_RIGHT - Math.floor(place / 4) * (DIE_SIZE + 10),
+    y: ROW_TOP + (place % 4) * ASIDE_STEP + 20,
+    aside: true,
+  })),
+]
+
+const clampUnit = (value: number): number => Math.min(1, Math.max(0, value))
+const easeOutCubic = (progress: number): number => 1 - Math.pow(1 - progress, 3)
+const HOP_HEIGHT = 56
+
+interface Placed {
+  readonly x: number
+  readonly y: number
+  readonly angle: number
+  // How far through its throw the die is, from 0 in the air to 1 at rest.
+  readonly progress: number
+  // How far it has slid into its place in the arrangement, from 0 to 1.
+  readonly sorted: number
+  readonly aside: boolean
+}
+
+// Where a die is drawn at the model's clock: on its way in, arcing over the stage, at rest, or sliding into its row.
+export const shownAt = (die: DieSprite, clock: number, slot: Option.Option<Slot>, arrangedAt: Option.Option<number>): Placed => {
+  const progress = clampUnit((clock - die.thrownAt) / FLIGHT_MS)
+  const eased = easeOutCubic(progress)
+  const base = {
+    x: die.fromX + (die.x - die.fromX) * eased,
+    y: die.fromY + (die.y - die.fromY) * eased - 4 * HOP_HEIGHT * progress * (1 - progress),
+    angle: die.fromAngle + (die.angle - die.fromAngle) * eased,
+  }
+  const sorted = pipe(
+    arrangedAt,
+    Option.match({ onNone: () => 0, onSome: at => easeOutCubic(clampUnit((clock - at - SORT_DELAY_MS) / SORT_MS)) }),
+  )
+  return pipe(
+    slot,
+    Option.match({
+      onNone: (): Placed => ({ ...base, progress, sorted: 0, aside: false }),
+      onSome: (place): Placed => ({
+        x: base.x + (place.x - base.x) * sorted,
+        y: base.y + (place.y - base.y) * sorted,
+        angle: base.angle * (1 - sorted),
+        progress,
+        sorted,
+        aside: place.aside,
+      }),
+    }),
+  )
+}

@@ -36,6 +36,10 @@ export const DieSprite = Schema.Struct({
 })
 export type DieSprite = typeof DieSprite.Type
 
+// Where a die goes when the dice sort into the line-up's act rows.
+export const Slot = Schema.Struct({ id: Schema.Number, x: Schema.Number, y: Schema.Number, aside: Schema.Boolean })
+export type Slot = typeof Slot.Type
+
 export const Tone = Schema.Literals(['applause', 'encore', 'ensemble', 'eclat', 'score', 'note'])
 export type Tone = typeof Tone.Type
 
@@ -90,6 +94,9 @@ export const Model = Schema.Struct({
   scoreCounter: Schema.Number,
   cascade: Cascade,
   floaters: Schema.Array(Floater),
+  // The slots the dice sort into once the screen has been idle for a moment, and the clock reading at which it became idle.
+  slots: Schema.Array(Slot),
+  arrangedAt: Schema.Option(Schema.Number),
   nextFloaterId: Schema.Number,
   rejection: Schema.Option(Schema.String),
 })
@@ -114,6 +121,8 @@ export const modelForSeed = (seed: number): Model => {
     scoreCounter: 0,
     cascade: emptyCascade,
     floaters: [],
+    slots: [],
+    arrangedAt: Option.none(),
     nextFloaterId: 0,
     rejection: Option.none(),
   }

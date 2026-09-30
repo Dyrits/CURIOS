@@ -121,11 +121,12 @@ export const runLineView = (model: Model, h: H): Html => {
 // ------------------------------------------------------------------ the performance line
 
 // How each played request is marked.
-const markOf = (request: Request, h: H): ReadonlyArray<Html> => {
-  if (request.result === 'fulfilled') return request.via === 'mastery' ? [starGlyph(h, 14)] : [ringMark(h, 40, COLOURS.green)]
-  if (request.result === 'warded') return [parasolGlyph(h, 16)]
-  if (request.result === 'failed') return [crossMark(h)]
-  return []
+// A ring around the dot when a request was fulfilled, and a badge at its top right: a star for Mastery, a Parasol for a ward, a cross for a failure.
+const marksOf = (request: Request, h: H): { readonly ring: ReadonlyArray<Html>; readonly badge: ReadonlyArray<Html> } => {
+  if (request.result === 'fulfilled') return { ring: [ringMark(h, 58, COLOURS.green)], badge: request.via === 'mastery' ? [starGlyph(h, 16)] : [] }
+  if (request.result === 'warded') return { ring: [], badge: [parasolGlyph(h, 18)] }
+  if (request.result === 'failed') return { ring: [], badge: [crossMark(h, 18)] }
+  return { ring: [], badge: [] }
 }
 
 const requestTip = (request: Request, turn: number) => ({
@@ -164,7 +165,7 @@ export const performanceLineView = (model: Model, h: H): Html => {
         const turn = index + 1
         const current = turn === shownTurn && isPerforming(model)
         const played = turn < shownTurn || (turn === shownTurn && !isPerforming(model) && encounter.requests[index]?.result !== undefined && idle)
-        const mark = played || (current && false) ? markOf(request, h) : []
+        const marks = played ? marksOf(request, h) : { ring: [], badge: [] }
         return h.keyed('div')(
           `${index}`,
           [h.Class(`request${current ? ' request-current' : ''}`)],
@@ -186,8 +187,10 @@ export const performanceLineView = (model: Model, h: H): Html => {
                               [ringMark(h, 58, met === undefined ? COLOURS.grey : met ? COLOURS.green : COLOURS.red, met === undefined)],
                             ),
                           ]
-                        : []),
-                      ...(mark.length > 0 ? [h.span([h.Class('request-mark')], mark)] : []),
+                        : marks.ring.length > 0
+                          ? [h.span([h.Class('request-ring')], marks.ring)]
+                          : []),
+                      ...(marks.badge.length > 0 ? [h.span([h.Class('request-mark')], marks.badge)] : []),
                     ],
                   ),
                   boxesView(request, h),

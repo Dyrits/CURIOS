@@ -6,7 +6,7 @@ import { Canvas } from 'foldkit'
 
 import { FLOATER_LIFE_MS } from './playback'
 import type { DieSprite, Floater, Model, Tone } from './model'
-import { DIE_SIZE, FLIGHT_MS, STAGE_HEIGHT, STAGE_WIDTH } from './stage'
+import { DIE_SIZE, STAGE_HEIGHT, STAGE_WIDTH, shownAt } from './stage'
 
 export const PALETTE = {
   paper: '#ECE3CB',
@@ -28,7 +28,6 @@ const FONT = '"Futura", "Futura PT", "Century Gothic", "Avenir Next", "Trebuchet
 const HALF = DIE_SIZE / 2
 const CORNER = 14
 const SELECTED_LIFT = 12
-const HOP_HEIGHT = 56
 const NUMERAL_VISIBLE_FROM = 0.8
 const FLOATER_RISE = 70
 const FLOATER_FADE_FROM = 0.65
@@ -76,30 +75,10 @@ const backdrop: ReadonlyArray<Canvas.Shape> = [
   }),
 ]
 
-interface Placed {
-  readonly x: number
-  readonly y: number
-  readonly angle: number
-  // How far through its throw the die is, from 0 in the air to 1 at rest.
-  readonly progress: number
-}
-
-const easeOutCubic = (progress: number): number => 1 - Math.pow(1 - progress, 3)
-
-// Where a die is drawn at the model's clock: on its way in, arcing over the stage, or at rest.
-export const placedAt = (die: DieSprite, clock: number): Placed => {
-  const progress = clamp((clock - die.thrownAt) / FLIGHT_MS, 0, 1)
-  const eased = easeOutCubic(progress)
-  return {
-    x: die.fromX + (die.x - die.fromX) * eased,
-    y: die.fromY + (die.y - die.fromY) * eased - 4 * HOP_HEIGHT * progress * (1 - progress),
-    angle: die.fromAngle + (die.angle - die.fromAngle) * eased,
-    progress,
-  }
-}
+const isMutedValue = (model: Model, value: number): boolean => model.state.encounter.mutedValues?.includes(value) ?? false
 
 const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, die: DieSprite): ReadonlyArray<Canvas.Shape> => {
-  const at = placedAt(die, model.clock)
+  const at = shownAt(die, model.clock, Array.findFirst(model.slots, slot => slot.id === die.id), model.arrangedAt)
   const isSelected = Array.contains(model.selected, die.id)
   const isHovered = Option.contains(model.hovered, die.id)
   const lift = isSelected ? SELECTED_LIFT : 0
@@ -117,6 +96,19 @@ const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, 
             align: 'Center',
             baseline: 'Middle',
           }),
+          ...(isMutedValue(model, die.value)
+            ? [
+                Canvas.Text({
+                  x: 0,
+                  y: -HALF + 14,
+                  content: 'MUTED',
+                  font: `700 11px ${FONT}`,
+                  fill: PALETTE.violet,
+                  align: 'Center',
+                  baseline: 'Middle',
+                }),
+              ]
+            : []),
           Canvas.Text({
             x: HALF - 9,
             y: HALF - 7,
@@ -132,23 +124,33 @@ const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, 
     ringOf(die.id),
     Option.match({
       onNone: (): ReadonlyArray<Canvas.Shape> => [],
+      // The ring names the act before the dice sort into rows, then fades as the row takes over.
       onSome: (colour): ReadonlyArray<Canvas.Shape> => [
-        Canvas.Circle({ x: at.x, y: at.y - lift, radius: HALF * 1.06 + 12, stroke: colour, lineWidth: 7 }),
+        Canvas.Group({
+          opacity: 1 - at.sorted,
+          shapes: [Canvas.Circle({ x: at.x, y: at.y - lift, radius: HALF * 1.06 + 6, stroke: colour, lineWidth: 6 })],
+        }),
       ],
     }),
   )
+  const dim = at.aside ? 1 - 0.45 * at.sorted : 1
   return [
     Canvas.Group({
-      translate: { x: at.x + 8, y: at.y + 10 },
-      rotate: at.angle,
-      opacity: 0.22,
-      shapes: [roundedSquare(PALETTE.ink, PALETTE.ink, 0)],
-    }),
-    ...ring,
-    Canvas.Group({
-      translate: { x: at.x, y: at.y - lift },
-      rotate: at.angle,
-      shapes: [roundedSquare(body, outline, isSelected || isHovered ? 7 : 5), ...numeral],
+      opacity: dim,
+      shapes: [
+        Canvas.Group({
+          translate: { x: at.x + 8, y: at.y + 10 },
+          rotate: at.angle,
+          opacity: 0.22,
+          shapes: [roundedSquare(PALETTE.ink, PALETTE.ink, 0)],
+        }),
+        ...ring,
+        Canvas.Group({
+          translate: { x: at.x, y: at.y - lift },
+          rotate: at.angle,
+          shapes: [roundedSquare(body, outline, isSelected || isHovered ? 7 : 5), ...numeral],
+        }),
+      ],
     }),
   ]
 }

@@ -6,11 +6,11 @@ import { Array, Match, Option, pipe } from 'effect'
 import type { Update } from 'foldkit'
 import { modifyFields } from 'foldkit/struct'
 
-import { RULES, charmById, favourCatalogue, trickCatalogue, type GameEvent } from '../engine'
+import { RULES, charmById, favourCatalogue, previewLineUp, trickCatalogue, type GameEvent } from '../engine'
 import { PlaceDice } from './command'
 import type { Message } from './message'
 import { emptyCascade, initialShown, STAGE_CENTRE, type DieSprite, type Model, type Tone } from './model'
-import { FLIGHT_MS } from './stage'
+import { FLIGHT_MS, SORT_DELAY_MS, SORT_MS, arrange, shownAt } from './stage'
 
 export const MAX_FRAME_MS = 32
 const ACT_MS = 700
@@ -31,9 +31,26 @@ const isSettled = (model: Model): boolean =>
 // Nothing is being replayed or thrown: the player may act.
 export const isIdle = (model: Model): boolean => Array.isReadonlyArrayEmpty(model.queue) && isSettled(model)
 
+const isEncounter = (model: Model): boolean => model.state.phase.kind === 'encounter'
+
+const sortDone = (model: Model): boolean =>
+  Option.match(model.arrangedAt, { onNone: () => false, onSome: at => model.clock >= at + SORT_DELAY_MS + SORT_MS })
+
+// The dice as the stage draws them now, at rest, in flight or sliding into their rows.
+export const shownDice = (model: Model): ReadonlyArray<{ readonly id: number; readonly x: number; readonly y: number }> =>
+  pipe(
+    model.dice,
+    Array.filter(die => die.placed),
+    Array.map(die => {
+      const at = shownAt(die, model.clock, Array.findFirst(model.slots, slot => slot.id === die.id), model.arrangedAt)
+      return { id: die.id, x: at.x, y: at.y }
+    }),
+  )
+
 // The animation loop runs only while something moves, so a resting screen costs nothing.
 export const isAnimating = (model: Model): boolean =>
   !isIdle(model) ||
+  (isEncounter(model) && !sortDone(model)) ||
   Array.isReadonlyArrayNonEmpty(model.floaters) ||
   Math.abs(model.shown.score - model.scoreCounter) > COUNTER_SNAP
 
@@ -49,6 +66,27 @@ export const advanceClock = (model: Model, deltaTime: number): Model => {
     scoreCounter: counter => followScore(counter, model.shown.score, Math.min(deltaTime, MAX_FRAME_MS)),
     floaters: Array.filter(floater => clock - floater.bornAt < FLOATER_LIFE_MS),
   })
+}
+
+// Once the screen has been idle a moment the dice sort into the line-up's act rows; when something moves again, they stay where they are.
+export const arranged = (model: Model): Model => {
+  if (isEncounter(model) && isIdle(model) && Array.isReadonlyArrayNonEmpty(model.dice)) {
+    if (Option.isSome(model.arrangedAt)) return model
+    const rows = Array.map(previewLineUp(model.state).acts, act => Array.map(act.dice, die => die.die))
+    const inRows = Array.flatten(rows)
+    const rest = pipe(
+      model.dice,
+      Array.map(die => die.id),
+      Array.filter(id => !Array.contains(inRows, id)),
+    )
+    return modifyFields(model, { slots: () => arrange(rows, rest), arrangedAt: () => Option.some(model.clock) })
+  }
+  if (Array.isReadonlyArrayEmpty(model.slots) && Option.isNone(model.arrangedAt)) return model
+  const baked = Array.map(model.dice, die => {
+    const at = shownAt(die, model.clock, Array.findFirst(model.slots, slot => slot.id === die.id), model.arrangedAt)
+    return modifyFields(die, { x: () => at.x, y: () => at.y, angle: () => at.angle, fromAngle: () => at.angle, fromX: () => at.x, fromY: () => at.y })
+  })
+  return modifyFields(model, { dice: () => baked, slots: () => [], arrangedAt: () => Option.none() })
 }
 
 const canReplay = (model: Model): boolean => Array.isReadonlyArrayNonEmpty(model.queue) && isSettled(model)

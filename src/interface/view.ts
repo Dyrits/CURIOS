@@ -12,6 +12,7 @@ import { charmsView, commitView, hasEncounter, hintView, isPerforming, performan
 import { ACT_COLOURS, stageShapes } from './stage-shapes'
 import { STAGE_HEIGHT, STAGE_WIDTH } from './stage'
 import { actName } from './text'
+import { withTip } from './tooltip'
 
 const ringColours = (model: Model): ReadonlyMap<number, string> =>
   showsPreview(model)
@@ -23,6 +24,17 @@ const ringColours = (model: Model): ReadonlyMap<number, string> =>
     : new Map()
 
 const dieLabel = (size: number): string => `D${size}`
+
+// A die in a choice shows the face it shows and what the choice would do to it.
+interface ChoiceDie {
+  readonly id: number
+  readonly size: number
+  readonly value: number
+}
+
+const upgradeLabel = (die: ChoiceDie): string => `${die.value} · ${dieLabel(die.size)} → ${dieLabel(die.size + 2)}`
+const decayLabel = (die: ChoiceDie): string => `${die.value} · ${dieLabel(die.size)} → ${die.size <= 4 ? 'destroyed' : dieLabel(die.size - 2)}`
+const discardLabel = (die: ChoiceDie): string => `${die.value} · ${dieLabel(die.size)} → discarded`
 
 const buttonRow = (buttons: ReadonlyArray<Html>, h: HtmlBuilder<Message>): Html => h.div([h.Class('band-buttons')], buttons)
 
@@ -52,7 +64,11 @@ const offersBand = (offers: ReadonlyArray<Offer>, favour: FavourId | undefined, 
   )
 
 const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>): Html => {
-  const pool = model.state.pool.map(die => ({ id: die.id, size: Array.filter(die.faces, face => face.active).length }))
+  const pool: ReadonlyArray<ChoiceDie> = model.state.pool.map(die => ({
+    id: die.id,
+    size: Array.filter(die.faces, face => face.active).length,
+    value: die.faces[die.showing]?.borrowed ?? die.faces[die.showing]?.value ?? 0,
+  }))
   return Match.value(choice).pipe(
     Match.discriminatorsExhaustive('type')({
       momentum: ({ canUpgrade, canRevive }) =>
@@ -70,7 +86,7 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
                       Array.map(die =>
                         h.button(
                           [h.Class('pill'), h.OnClick(Message.ChoseUpgrade({ die: die.id }))],
-                          [`Die ${die.id}: ${dieLabel(die.size)} to ${dieLabel(die.size + 2)}`],
+                          [upgradeLabel(die)],
                         ),
                       ),
                     )
@@ -130,7 +146,7 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
                   Array.map(die =>
                     h.button(
                       [h.Class('pill'), h.OnClick(Message.ChoseDieUpgrade({ die: die.id }))],
-                      [`Die ${die.id}: ${dieLabel(die.size)} to ${dieLabel(die.size + 2)}`],
+                      [upgradeLabel(die)],
                     ),
                   ),
                 ),
@@ -168,7 +184,7 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
             h.p([], ['Choose the die that decays.']),
             buttonRow(
               Array.map(pool, die =>
-                h.button([h.Class('pill'), h.OnClick(Message.ChoseHeckleDie({ die: die.id }))], [`Die ${die.id}: ${dieLabel(die.size)}`]),
+                h.button([h.Class('pill'), h.OnClick(Message.ChoseHeckleDie({ die: die.id }))], [decayLabel(die)]),
               ),
               h,
             ),
@@ -251,7 +267,7 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
             buttonRow(
               [
                 ...Array.map(pool, die =>
-                  h.button([h.Class('pill'), h.OnClick(Message.ChoseDiscard({ die: die.id }))], [`Discard die ${die.id} (${dieLabel(die.size)})`]),
+                  h.button([h.Class('pill'), h.OnClick(Message.ChoseDiscard({ die: die.id }))], [discardLabel(die)]),
                 ),
                 h.button([h.Class('pill'), h.OnClick(Message.ChoseDecline())], ['Let it go']),
               ],
@@ -282,16 +298,49 @@ const bannerView = (model: Model, h: HtmlBuilder<Message>): Html => {
               Array.head(choices),
               Option.match({ onNone: () => h.empty, onSome: choice => choiceBand(model, choice, h) }),
             ),
-          bowChoice: ({ canCurtain, pay, wordOfMouth }) =>
-            endBand(
-              'The goal is reached',
-              `A Bow ends the encounter: ${pay} bouquets for the turns left and ${wordOfMouth} carried by Word of mouth. A Curtain call plays every request left.`,
+          bowChoice: ({ canCurtain, pay, wordOfMouth }) => {
+            const { bounty, turn, requests } = model.state.encounter
+            const left = Math.max(0, requests.length - turn)
+            return h.div(
+              [h.Class('banner'), h.Role('group'), h.AriaLabel('The goal is reached')],
               [
-                h.button([h.Class('pill'), h.OnClick(Message.ClickedBow())], ['Bow']),
-                ...(canCurtain ? [h.button([h.Class('pill'), h.OnClick(Message.ClickedCurtainCall())], ['Curtain call'])] : []),
+                h.p([h.Class('banner-title')], ['The goal is reached']),
+                h.div(
+                  [h.Class('choice-columns')],
+                  [
+                    withTip(
+                      h,
+                      { title: 'Bow', lines: ['Ends the encounter now: the bounty, 2 bouquets for each turn left and Word of mouth. A Bow never earns an Ovation.'] },
+                      h.div(
+                        [h.Class('choice-card')],
+                        [
+                          h.p([h.Class('choice-name')], ['Bow']),
+                          h.p([], ['The bounty ', h.strong([], [`${bounty}`]), ' and ', h.strong([], [`${pay}`]), ' bouquets for the turns left.']),
+                          h.p([], ['Word of mouth ', h.strong([], [`${wordOfMouth}`]), ' carried into your next performance.']),
+                          h.button([h.Class('pill'), h.OnClick(Message.ClickedBow())], ['Bow']),
+                        ],
+                      ),
+                    ),
+                    withTip(
+                      h,
+                      { title: 'Curtain call', lines: ['Commits you to every request left, with its risks, and ends with the last request. Only the bounty is paid: no pay for turns left, no Word of mouth.'] },
+                      h.div(
+                        [h.Class('choice-card')],
+                        [
+                          h.p([h.Class('choice-name')], ['Curtain call']),
+                          canCurtain
+                            ? h.p([], [`Play the ${left} ${left === 1 ? 'request' : 'requests'} left, with their risks. The bounty `, h.strong([], [`${bounty}`]), ' only.'])
+                            : h.p([h.Class('muted')], ['No request is left to play.']),
+                          h.p([], ['An Ovation, if every request is answered.']),
+                          h.button([h.Class('pill'), h.Disabled(!canCurtain), h.OnClick(Message.ClickedCurtainCall())], ['Curtain call']),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ],
-              h,
-            ),
+            )
+          },
           shop: ({ shop }) =>
             endBand(
               'The shop',
