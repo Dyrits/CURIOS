@@ -34,9 +34,12 @@ export function skipRound(state: RunState, phase: RoundChoice): Step {
   const next = openRound(state, state.round + 1);
   // An encore of favour doubles the next Favour taken; it does not double itself, and a doubling still waiting stays so.
   const times = state.favourDoubled && favour !== 'encore' ? 2 : 1;
-  let taken: Applied = applied({ ...next.state, favourDoubled: state.favourDoubled && favour === 'encore' }, [
-    { type: 'roundSkipped', round: state.round, favour },
-  ]);
+  const skipped = {
+    ...next.state,
+    favourDoubled: state.favourDoubled && favour === 'encore',
+    tally: { ...state.tally, roundsSkipped: state.tally.roundsSkipped + 1 },
+  };
+  let taken: Applied = applied(skipped, [{ type: 'roundSkipped', round: state.round, favour }]);
   for (let count = 0; count < times; count++) {
     const granted = grant(taken.state, favour);
     taken = applied(granted.state, [...taken.events, ...granted.events]);

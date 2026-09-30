@@ -1,6 +1,6 @@
 // The run around its encounters: the layout of rounds and cycles, the encounters a round offers, and the moves between rounds.
 
-import { encounterEndIncome } from './charms';
+import { afterEncounter, afterRoll, encounterEndIncome, encounterShapeOf } from './charms';
 import { rollDice } from './dice';
 import type { GameEvent } from './events';
 import { drawFavour, type FavourId } from './favours';
@@ -14,7 +14,7 @@ export const ROUNDS = 18;
 const CYCLE_LENGTH = 6;
 
 // What the encounter of a run that has not begun one holds.
-export const noEncounterYet: Encounter = { kind: 'matinee', goal: 0, bounty: 0, score: 0, turn: 0, turns: 0, rerollsLeft: 0, streaks: {} };
+export const noEncounterYet: Encounter = { kind: 'matinee', goal: 0, bounty: 0, score: 0, turn: 0, turns: 0, rerollsLeft: 0, streaks: {}, rerolled: [], lineUps: [] };
 
 export function cycleOf(round: number): Cycle {
   const number = Math.ceil(round / CYCLE_LENGTH);
@@ -85,10 +85,22 @@ export function openRound(state: RunState, round: number): Applied {
 export function chooseEncounter(state: RunState, phase: RoundChoice, index: number): Step {
   const offer = Number.isInteger(index) ? phase.offers[index] : undefined;
   if (offer === undefined) return rejected('noSuchOffer');
-  const { turns, rerolls } = state.tuning;
-  const startingRerolls = rerolls + state.nextEncounter.rerolls;
-  const encounter: Encounter = { ...offer, score: 0, turn: 1, turns, rerollsLeft: startingRerolls, streaks: {} };
-  const roll = rollDice(state.pool, new Set(state.pool.map((die) => die.id)), state.generator);
+  const shape = encounterShapeOf(state);
+  const turns = state.tuning.turns + shape.turns;
+  const startingRerolls = state.tuning.rerolls + shape.rerolls + state.nextEncounter.rerolls;
+  const encounter: Encounter = {
+    ...offer,
+    score: 0,
+    turn: 1,
+    turns,
+    rerollsLeft: startingRerolls,
+    streaks: {},
+    rerolled: [],
+    lineUps: [],
+  };
+  const rolled = rollDice(state.pool, new Set(state.pool.map((die) => die.id)), state.generator);
+  const turned = afterRoll(state, rolled.pool, rolled.rolls);
+  const roll = { ...rolled, pool: turned.pool };
   const [left, right] = state.tricks;
   const eased = (slot: TrickStack | null): TrickStack | null =>
     slot === null ? null : { ...slot, strain: Math.max(0, slot.strain - 1) };
@@ -107,6 +119,7 @@ export function chooseEncounter(state: RunState, phase: RoundChoice, index: numb
       { type: 'encounterStarted', goal: encounter.goal, turns, rerolls: startingRerolls },
       { type: 'turnStarted', turn: 1 },
       { type: 'diceRolled', rolls: roll.rolls },
+      ...turned.events,
     ],
   };
 }
@@ -119,10 +132,12 @@ export function clearEncounter(state: RunState): { state: RunState; events: read
   const charmIncome = encounterEndIncome(state);
   const lines: readonly BillLine[] = [...bountyLines, ...charmIncome.map(({ line }) => line)];
   const bill = { lines, total: lines.reduce((sum, line) => sum + line.bouquets, 0) };
-  const paid = { ...state, bouquets: state.bouquets + bill.total };
+  const after = afterEncounter({ ...state, bouquets: state.bouquets + bill.total });
+  const paid = after.state;
   const gained: readonly GameEvent[] = [
     ...bountyLines.map((line): GameEvent => ({ type: 'bouquetsGained', ...line })),
     ...charmIncome.flatMap(({ events }) => events),
+    ...after.events,
   ];
   if (state.round >= ROUNDS) return { state: { ...paid, phase: { kind: 'victory' } }, events: [...gained, { type: 'runWon' }] };
   return { state: { ...paid, phase: { kind: 'cleared', bill } }, events: gained };

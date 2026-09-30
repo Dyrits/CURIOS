@@ -212,6 +212,9 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       charmReplaced: ({ charm }) => ({ model: note(model, `${charmById(charm).name} gained`) }),
       charmLetGo: () => ({ model }),
       charmMoved: () => ({ model }),
+      charmBroke: ({ charm }) => ({ model: note(model, `${charmById(charm).name} broke`) }),
+      // The die shows its new value as a roll would show it.
+      dieTurned: ({ die, to }) => rollDice(model, [{ die, value: to }]),
       encounterWon: () => ({ model: note(model, 'Cleared') }),
       encounterLost: () => ({ model: note(model, 'Goal missed') }),
       runWon: () => ({ model }),

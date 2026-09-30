@@ -79,6 +79,17 @@ export type GameEvent =
     }
   | { readonly type: 'charmLetGo'; readonly charm: string }
   | { readonly type: 'charmMoved'; readonly from: number; readonly to: number }
+  // Copies of a Charm were destroyed after a cleared encounter: the slot it held at that moment, the copies lost and those left, none if the stack is gone.
+  | { readonly type: 'charmBroke'; readonly slot: number; readonly charm: string; readonly lost: number; readonly copies: number }
+  // A Charm changed a die that had just rolled, which now shows another value.
+  | {
+      readonly type: 'dieTurned';
+      readonly slot: number;
+      readonly charm: string;
+      readonly die: DieId;
+      readonly from: number;
+      readonly to: number;
+    }
   | { readonly type: 'encounterWon'; readonly score: number; readonly goal: number }
   | { readonly type: 'bouquetsGained'; readonly source: IncomeSource; readonly charm?: string; readonly bouquets: number }
   | { readonly type: 'encounterLost'; readonly score: number; readonly goal: number }

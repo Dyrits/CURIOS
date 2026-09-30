@@ -27,6 +27,7 @@ export type {
   Phase,
   RoundChoice,
   RunState,
+  Tally,
   TraitId,
   TrickStack,
 } from './state';

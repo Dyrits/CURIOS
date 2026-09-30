@@ -1,5 +1,6 @@
 // A turn within an encounter: rerolling chosen dice, then committing to score the line-up.
 
+import { afterRoll, rememberReroll, rememberTurn } from './charms';
 import { rollDice } from './dice';
 import type { GameEvent } from './events';
 import { previewFit, previewLineUp } from './line-up';
@@ -19,12 +20,20 @@ export function reroll(state: RunState, dice: readonly DieId[]): Step {
 
   const rerollsLeft = encounter.rerollsLeft - 1;
   const roll = rollDice(state.pool, chosen, state.generator);
+  const turned = afterRoll(state, roll.pool, roll.rolls);
+  const rerolled = [...new Set([...encounter.rerolled, ...dice])];
   return {
     kind: 'applied',
-    state: { ...state, pool: roll.pool, generator: roll.generator, encounter: { ...encounter, rerollsLeft } },
+    state: rememberReroll({
+      ...state,
+      pool: turned.pool,
+      generator: roll.generator,
+      encounter: { ...encounter, rerollsLeft, rerolled },
+    }),
     events: [
       { type: 'rerollSpent', rerollsLeft },
       { type: 'diceRolled', rolls: roll.rolls },
+      ...turned.events,
     ],
   };
 }
@@ -46,7 +55,9 @@ export function commit(state: RunState): Applied {
   const score = state.encounter.score + lineUp.score;
   // An act scored again extends its streak by a turn; an act missing from the line-up loses it.
   const streaks = Object.fromEntries(lineUp.acts.map(({ act, streak }) => [act, streak + 1]));
-  const scored = { ...state, encounter: { ...state.encounter, score, streaks } };
+  const lineUps = state.encounter.lineUps.includes(lineUp.name) ? state.encounter.lineUps : [...state.encounter.lineUps, lineUp.name];
+  const turn = { acts: lineUp.acts.map(({ act }) => act), rerolledAny: state.encounter.rerolled.length > 0 };
+  const scored = rememberTurn({ ...state, encounter: { ...state.encounter, score, streaks, lineUps } }, turn);
   const cascade: GameEvent[] = [
     ...lineUp.acts.map(
       ({ act, dice, beforeCharms, level, streak }): GameEvent => ({
@@ -91,14 +102,15 @@ export function conclude(state: RunState, events: readonly GameEvent[]): Applied
     ]);
   }
   const roll = rollDice(state.pool, new Set(state.pool.map((die) => die.id)), state.generator);
+  const turned = afterRoll(state, roll.pool, roll.rolls);
   return applied(
     {
       ...state,
-      pool: roll.pool,
+      pool: turned.pool,
       generator: roll.generator,
       phase: { kind: 'encounter' },
-      encounter: { ...state.encounter, turn: turn + 1, fitted: false },
+      encounter: { ...state.encounter, turn: turn + 1, fitted: false, rerolled: [] },
     },
-    [...events, { type: 'turnStarted', turn: turn + 1 }, { type: 'diceRolled', rolls: roll.rolls }],
+    [...events, { type: 'turnStarted', turn: turn + 1 }, { type: 'diceRolled', rolls: roll.rolls }, ...turned.events],
   );
 }

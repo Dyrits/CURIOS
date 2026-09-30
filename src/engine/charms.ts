@@ -1,10 +1,12 @@
 // Charms: records with hooks by trigger point, the stacks that hold them in slot order, and gaining, replacing and moving them.
 
+import { showingValue, type Roll } from './dice';
 import type { GameEvent } from './events';
 import type { ActDie } from './line-up';
 import { charmCatalogue } from './charm-catalogue';
 import { applied, openChoice } from './pool';
-import type { BillLine, CharmStack, RunState } from './state';
+import { drawFraction } from './random';
+import type { BillLine, CharmStack, Curio, RunState } from './state';
 import { rejected, type Applied, type Step } from './step';
 import type { ActKind } from './tuning';
 
@@ -54,8 +56,35 @@ export interface HandEffect {
   readonly eclatMultiplier?: number;
 }
 
+// What an encounter has beyond the tuning's turns and rerolls.
+export interface EncounterShape {
+  readonly turns?: number;
+  readonly rerolls?: number;
+}
+
+// The turn just scored, as a Charm that remembers reads it.
+export interface TurnRecord {
+  // The acts the line-up scored.
+  readonly acts: readonly ActKind[];
+  // Whether any die was rerolled during the turn.
+  readonly rerolledAny: boolean;
+}
+
+// What a Charm that remembers counts, in a number kept by its stack.
+// A Mirror copying the Charm reads the copied stack's number and never changes it: only the stack itself remembers.
+export interface CharmMemory {
+  readonly initial: number;
+  // After a turn is scored: the new number.
+  readonly afterTurn?: (turn: TurnRecord, memory: number) => number;
+  // When dice are rerolled: the new number.
+  readonly onReroll?: (memory: number) => number;
+  // When an encounter is cleared: the new number.
+  readonly afterEncounter?: (memory: number) => number;
+}
+
 // A Charm is a record with optional hooks by trigger point.
 // Each hook receives the number of copies in the stack and says what they do: a hook that ignores them makes a copy worth nothing.
+// A Charm that remembers declares a memory, which its scoring hooks read as their last argument.
 // Hooks for a request and for the shop come with the tickets that build them.
 export interface Charm {
   readonly id: string;
@@ -64,16 +93,25 @@ export interface Charm {
   // The base price in bouquets, before the shop's scale.
   readonly price: number;
   readonly description: string;
+  // Set on a Charm whose effect waits for a rule the engine does not have yet, naming that rule; the Charm does nothing until then.
+  readonly awaiting?: string;
+  readonly memory?: CharmMemory;
   // On a die scoring: acts on the act the die belongs to.
-  readonly die?: (context: DieContext, copies: number) => Bonus | undefined;
+  readonly die?: (context: DieContext, copies: number, memory: number) => Bonus | undefined;
   // On an act: acts on that act.
-  readonly act?: (context: ActContext, copies: number) => Bonus | undefined;
+  readonly act?: (context: ActContext, copies: number, memory: number) => Bonus | undefined;
   // Hand-wide: Applause and Encore go to the Lead act, Éclat is added to or multiplied.
-  readonly hand?: (lineUp: LineUpInfo, copies: number) => HandEffect | undefined;
+  readonly hand?: (lineUp: LineUpInfo, copies: number, memory: number) => HandEffect | undefined;
   // On a die scoring: how many more times the die scores again, with every effect it triggers.
-  readonly retrigger?: (context: DieContext, copies: number) => number;
+  readonly retrigger?: (context: DieContext, copies: number, memory: number) => number;
+  // When an encounter starts: the turns and rerolls it has beyond the tuning's, read from the copies alone.
+  readonly encounterShape?: (copies: number) => EncounterShape;
+  // After dice are rolled: the die as it now shows, when the Charm changes it.
+  readonly afterRoll?: (die: Curio, copies: number) => Curio | undefined;
   // When an encounter is won: the bouquets it pays.
   readonly encounterEnd?: (context: { readonly state: RunState }, copies: number) => { readonly bouquets: number } | undefined;
+  // After an encounter is cleared: the chance that each copy of the stack is destroyed.
+  readonly breakChance?: number;
 }
 
 // The core knows two Charms by name, because the ledger makes each a rule: Mirror copies the Charm to its right, Double Take changes how Pairs count.
@@ -91,15 +129,20 @@ export interface Trigger {
   readonly slot: number;
   readonly charm: Charm;
   readonly copies: number;
+  // What the stack whose Charm it is remembers, which is the copied stack's for a Mirror.
+  readonly memory: number;
 }
+
+const memoryOf = (stack: CharmStack, charm: Charm): number => stack.memory ?? charm.memory?.initial ?? 0;
 
 // The triggers in slot order.
 // A Mirror triggers the first Charm to its right that is not a Mirror, as many times as it has copies; a Mirror with no such Charm does nothing.
 export function triggersOf({ charms }: RunState): readonly Trigger[] {
   return charms.flatMap((stack, slot): Trigger[] => {
-    if (stack.id !== MIRROR) return [{ slot, charm: charmById(stack.id), copies: stack.copies }];
-    const copied = charms.slice(slot + 1).find((other) => other.id !== MIRROR);
-    return copied === undefined ? [] : [{ slot, charm: charmById(copied.id), copies: stack.copies }];
+    const own = stack.id === MIRROR ? charms.slice(slot + 1).find((other) => other.id !== MIRROR) : stack;
+    if (own === undefined) return [];
+    const charm = charmById(own.id);
+    return [{ slot, charm, copies: stack.copies, memory: memoryOf(own, charm) }];
   });
 }
 
@@ -113,7 +156,7 @@ export function gainCharm(state: RunState, id: string): Applied {
   const stackHeld = state.charms[slotHeld];
   if (stackHeld !== undefined) {
     const copies = stackHeld.copies + 1;
-    return applied(withStackAt(state, slotHeld, { id, copies }), [
+    return applied(withStackAt(state, slotHeld, { ...stackHeld, copies }), [
       { type: 'charmGained', charm: id, slot: slotHeld, copies },
     ]);
   }
@@ -163,4 +206,82 @@ export function encounterEndIncome(
     ];
     return [{ line, events }];
   });
+}
+
+// The turns and rerolls the Charms give an encounter about to start, on top of the tuning's.
+export function encounterShapeOf(state: RunState): Required<EncounterShape> {
+  return triggersOf(state).reduce(
+    (shape, { charm, copies }) => {
+      const given = charm.encounterShape?.(copies);
+      return { turns: shape.turns + (given?.turns ?? 0), rerolls: shape.rerolls + (given?.rerolls ?? 0) };
+    },
+    { turns: 0, rerolls: 0 },
+  );
+}
+
+// The stacks with each Charm that remembers given a new number; a Mirror remembers nothing, whatever it copies.
+function remembering(state: RunState, next: (memory: CharmMemory, number: number) => number | undefined): RunState {
+  const charms = state.charms.map((stack): CharmStack => {
+    const memory = stack.id === MIRROR ? undefined : charmById(stack.id).memory;
+    if (memory === undefined) return stack;
+    const changed = next(memory, stack.memory ?? memory.initial);
+    return changed === undefined ? stack : { ...stack, memory: changed };
+  });
+  return { ...state, charms };
+}
+
+// Lets the Charms that remember count the turn just scored.
+export const rememberTurn = (state: RunState, turn: TurnRecord): RunState =>
+  remembering(state, (memory, number) => memory.afterTurn?.(turn, number));
+
+// Lets the Charms that remember count a reroll.
+export const rememberReroll = (state: RunState): RunState =>
+  remembering(state, (memory, number) => memory.onReroll?.(number));
+
+// What follows a cleared encounter for the Charms: those that remember count it, and each copy of a Charm that breaks may be destroyed.
+export function afterEncounter(state: RunState): { readonly state: RunState; readonly events: readonly GameEvent[] } {
+  const counted = remembering(state, (memory, number) => memory.afterEncounter?.(number));
+  let generator = counted.generator;
+  const events: GameEvent[] = [];
+  const charms: CharmStack[] = [];
+  for (const stack of counted.charms) {
+    const chance = stack.id === MIRROR ? undefined : charmById(stack.id).breakChance;
+    if (chance === undefined) {
+      charms.push(stack);
+      continue;
+    }
+    let lost = 0;
+    for (let copy = 0; copy < stack.copies; copy++) {
+      const draw = drawFraction(generator);
+      generator = draw.generator;
+      if (draw.fraction < chance) lost++;
+    }
+    const copies = stack.copies - lost;
+    if (lost > 0) events.push({ type: 'charmBroke', slot: charms.length, charm: stack.id, lost, copies });
+    if (copies > 0) charms.push({ ...stack, copies });
+  }
+  return { state: { ...counted, charms, generator }, events };
+}
+
+// Lets the Charms that change dice after a roll do so to the dice just rolled, which the roll told as they landed.
+export function afterRoll(
+  state: RunState,
+  pool: readonly Curio[],
+  rolls: readonly Roll[],
+): { readonly pool: readonly Curio[]; readonly events: readonly GameEvent[] } {
+  const rolled = new Set(rolls.map(({ die }) => die));
+  const events: GameEvent[] = [];
+  const triggers = triggersOf(state);
+  const changed = pool.map((die) => {
+    if (!rolled.has(die.id)) return die;
+    let current = die;
+    for (const { slot, charm, copies } of triggers) {
+      const next = charm.afterRoll?.(current, copies);
+      if (next === undefined) continue;
+      events.push({ type: 'dieTurned', slot, charm: charm.id, die: die.id, from: showingValue(current), to: showingValue(next) });
+      current = next;
+    }
+    return current;
+  });
+  return { pool: changed, events };
 }

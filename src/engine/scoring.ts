@@ -92,11 +92,11 @@ export function scoreLineUp(state: RunState, acts: readonly Act[]): ScoredLineUp
     for (const { curio, counted } of act.dice) {
       const context: DieContext = { lineUp, act: act.info, die: counted, position };
       const triggerDie = (): void => {
-        for (const { slot, charm, copies } of triggers) credit(index, slot, charm.id, charm.die?.(context, copies), counted.die);
+        for (const { slot, charm, copies, memory } of triggers) credit(index, slot, charm.id, charm.die?.(context, copies, memory), counted.die);
       };
       triggerDie();
-      for (const { slot, charm, copies } of triggers) {
-        const again = charm.retrigger?.(context, copies) ?? 0;
+      for (const { slot, charm, copies, memory } of triggers) {
+        const again = charm.retrigger?.(context, copies, memory) ?? 0;
         if (again <= 0) continue;
         events.push({ type: 'charmTriggered', slot, charm: charm.id, effect: 'retrigger', count: again, act: index, die: counted.die });
         for (let repeat = 0; repeat < again; repeat++) {
@@ -107,12 +107,12 @@ export function scoreLineUp(state: RunState, acts: readonly Act[]): ScoredLineUp
       }
       position++;
     }
-    for (const { slot, charm, copies } of triggers) credit(index, slot, charm.id, charm.act?.({ lineUp, act: act.info }, copies));
+    for (const { slot, charm, copies, memory } of triggers) credit(index, slot, charm.id, charm.act?.({ lineUp, act: act.info }, copies, memory));
   });
 
   let eclat = 1;
-  for (const { slot, charm, copies } of triggers) {
-    const effect = charm.hand?.(lineUp, copies);
+  for (const { slot, charm, copies, memory } of triggers) {
+    const effect = charm.hand?.(lineUp, copies, memory);
     if (effect === undefined) continue;
     if (lead !== undefined) credit(lead, slot, charm.id, effect);
     if (effect.eclat) {

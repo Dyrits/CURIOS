@@ -29,6 +29,7 @@ export function startRun(seed: number, tuning: Tuning = defaultTuning()): Applie
     bouquets: tuning.startingBouquets,
     tricks: [{ id: 'nudge', copies: 1, strain: 0 }, null],
     charms: [],
+    tally: { roundsSkipped: 0, alterationsUsed: 0, levelsBought: 0 },
     sleeves: [null, null],
     round: 1,
     cycle: cycleOf(1),
