@@ -74,6 +74,8 @@ export interface Tuning {
   readonly skipShop: SkipShopTuning;
   readonly goal: GoalTuning;
   readonly acts: Readonly<Record<ActKind, ActValues>>;
+  // How many scorings of an act earn it a Mastery star, up to three stars.
+  readonly starEvery: Readonly<Record<ActKind, number>>;
   // The Encore an act gains for each preceding consecutive turn it scored.
   readonly streakEncore: number;
   // The most dice the pool holds.
@@ -178,6 +180,21 @@ export function defaultTuning(): Tuning {
       straightOf6: act(144, 6),
       straightOf7: act(288, 7),
       straightOf8: act(576, 8),
+    },
+    starEvery: {
+      highDie: 16,
+      pair: 14,
+      threeOfAKind: 12,
+      fourOfAKind: 10,
+      fiveOfAKind: 8,
+      sixOfAKind: 6,
+      sevenOfAKind: 4,
+      eightOfAKind: 2,
+      straightOf4: 12,
+      straightOf5: 10,
+      straightOf6: 8,
+      straightOf7: 6,
+      straightOf8: 4,
     },
     streakEncore: 2,
     goal: {

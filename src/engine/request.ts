@@ -47,6 +47,9 @@ export type ScandalId = 'grumble' | 'whispers' | 'withdrawn' | 'fright' | 'criti
 // How a played request went: its line-up fulfilled it, a Parasol absorbed the failure, or it failed with its penalty.
 export type RequestResult = 'fulfilled' | 'warded' | 'failed';
 
+// What fulfilled a request: the turn's line-up, the Mastery its acts had earned, or a Claque.
+export type FulfilledBy = 'lineUp' | 'mastery' | 'claque';
+
 export interface Request {
   readonly type: RequestType;
   readonly need: Need;
@@ -57,6 +60,8 @@ export interface Request {
   readonly scandal?: ScandalId;
   // Set once the request's turn is scored.
   readonly result?: RequestResult;
+  // Set with a fulfilled result.
+  readonly via?: FulfilledBy;
 }
 
 // The part of a line-up a request reads: an act and the values of its dice.

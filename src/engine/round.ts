@@ -4,6 +4,7 @@ import { encounterEndIncome } from './charms';
 import { rollDice } from './dice';
 import type { GameEvent } from './events';
 import { drawFavour, type FavourId } from './favours';
+import { beginTurn } from './mastery';
 import { drawFraction, type Generator } from './random';
 import { drawRequests } from './request-draw';
 import { carryOver, hideIfFrightened, landCarried } from './scandal';
@@ -109,13 +110,15 @@ export function chooseEncounter(state: RunState, phase: RoundChoice, index: numb
   const roll = rollDice(begun.state.pool, new Set(begun.state.pool.map((die) => die.id)), begun.state.generator);
   const rolled = { ...begun.state, pool: roll.pool, generator: roll.generator };
   const frightened = hideIfFrightened(rolled);
+  const covered = beginTurn(frightened.state);
   return {
     kind: 'applied',
-    state: frightened.state,
+    state: covered.state,
     events: [
       { type: 'encounterStarted', goal: encounter.goal, turns, rerolls: startingRerolls },
       ...begun.events,
       { type: 'turnStarted', turn: 1 },
+      ...covered.events,
       { type: 'diceRolled', rolls: roll.rolls },
       ...frightened.events,
     ],

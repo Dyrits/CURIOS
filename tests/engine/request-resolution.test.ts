@@ -38,7 +38,7 @@ describe('a fulfilled request', () => {
     const { state, events } = committed(firstTurn(request, { showing: fulfilsStraight }));
 
     expect(resultOf(state)).toBe('fulfilled');
-    expect(events).toContainEqual({ type: 'requestFulfilled', turn: 1, request: 'heckle' });
+    expect(events).toContainEqual({ type: 'requestFulfilled', turn: 1, request: 'heckle', via: 'lineUp' });
     expect(state.phase.kind).toBe('encounter');
   });
 

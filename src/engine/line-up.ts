@@ -2,6 +2,7 @@
 
 import type { CharmEvent } from './events';
 import { arrangements, type Arrangement } from './line-up-search';
+import { covers } from './mastery';
 import { currentRequest, fulfils } from './request';
 import { scoreLineUp } from './scoring';
 import type { DieId, RunState } from './state';
@@ -97,7 +98,10 @@ export interface Fit {
 }
 
 // What Fit would switch to, offered only when the best line-up misses the request and an arrangement answers it.
+// A request Mastery covers is answered already, so no Fit is offered.
 export function previewFit(state: RunState): Fit | undefined {
+  const request = currentRequest(state.encounter);
+  if (request !== undefined && covers(state, request)) return undefined;
   const options = ranked(state);
   const best = options[0];
   const answering = options.find((option) => option.fulfilsRequest);

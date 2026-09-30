@@ -249,7 +249,7 @@ describe('a Claque', () => {
       const { state, events } = claquedTurn(request);
 
       expect(state.encounter.requests[0]?.result).toBe('fulfilled');
-      expect(events).toContainEqual({ type: 'requestFulfilled', turn: 1, request: 'heckle' });
+      expect(events).toContainEqual({ type: 'requestFulfilled', turn: 1, request: 'heckle', via: 'claque' });
       expect(events).toContainEqual({ type: 'rerollsGained', count: 2, rerollsLeft: rerolls + 2 });
       expect(state.encounter.rerollsLeft).toBe(rerolls + 2);
     });

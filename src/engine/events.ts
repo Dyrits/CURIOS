@@ -3,7 +3,7 @@
 import type { Roll } from './dice';
 import type { FavourId } from './favours';
 import type { ActDie } from './line-up';
-import type { RequestType, ScandalId } from './request';
+import type { FulfilledBy, RequestType, ScandalId } from './request';
 import type { AlterationId, SleeveItem } from './sleeves';
 import type { DefeatReason, DieId, IncomeSource, Offer } from './state';
 import type { TraitEffectValue, TraitId } from './traits';
@@ -58,7 +58,11 @@ export type GameEvent =
   | { readonly type: 'eclatCounted'; readonly eclat: number }
   | { readonly type: 'turnScored'; readonly score: number; readonly encounterScore: number }
   // How the turn's request went, told after the cascade and before the turn's score.
-  | { readonly type: 'requestFulfilled'; readonly turn: number; readonly request: RequestType }
+  | { readonly type: 'requestFulfilled'; readonly turn: number; readonly request: RequestType; readonly via: FulfilledBy }
+  // The turn's request is complete before the roll, because Mastery covers it; told right after the turn starts.
+  | { readonly type: 'requestCovered'; readonly turn: number; readonly request: RequestType }
+  // An act's scorings brought it to a new Mastery star, told after the request resolves and before the turn's score.
+  | { readonly type: 'starEarned'; readonly act: ActKind; readonly stars: number }
   // A Parasol absorbed the failure of a Heckle or a Snub.
   | { readonly type: 'requestWarded'; readonly turn: number; readonly request: RequestType }
   | { readonly type: 'requestFailed'; readonly turn: number; readonly request: RequestType }

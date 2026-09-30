@@ -4,7 +4,8 @@ import type { GameEvent } from './events';
 import type { ScoredLineUp } from './line-up';
 import { ALTERATION_IDS } from './alterations';
 import { drawFraction } from './random';
-import { currentRequest, fulfils, type Request, type RequestBonus, type RequestResult } from './request';
+import { covers } from './mastery';
+import { currentRequest, fulfils, type FulfilledBy, type Request, type RequestBonus, type RequestResult } from './request';
 import { strike } from './scandal';
 import { withSleeveItem } from './sleeves';
 import type { RunState, TrickStack } from './state';
@@ -53,10 +54,10 @@ function payBonus(state: RunState, bonus: RequestBonus): Paid {
 }
 
 // The turn's request marked with how it went.
-function marked(state: RunState, result: RequestResult): RunState {
+function marked(state: RunState, result: RequestResult, via?: FulfilledBy): RunState {
   const { encounter } = state;
   const requests = encounter.requests.map((request, index): Request =>
-    index === encounter.turn - 1 ? { ...request, result } : request,
+    index === encounter.turn - 1 ? { ...request, result, ...(via === undefined ? {} : { via }) } : request,
   );
   return { ...state, encounter: { ...encounter, requests } };
 }
@@ -71,18 +72,20 @@ export interface Resolution {
 }
 
 // Resolves the request of the turn just scored, with the Parasols held once the scoring is done, so that a ward the scoring earned wards this turn.
-// A Claque used this turn fulfils the request whatever the line-up, and its bonus is paid as for any fulfilled request.
+// A Claque used this turn fulfils the request whatever the line-up, and Mastery fulfils it whatever the dice show, counting this turn's scorings; its bonus is paid as for any fulfilled request.
 export function resolveRequest(state: RunState, lineUp: ScoredLineUp): Resolution {
   const request = currentRequest(state.encounter);
   if (request === undefined) return { state, events: [], voided: false, decays: false };
   const { turn } = state.encounter;
   const type = request.type;
 
-  if (state.encounter.claqued === true || fulfils(request, lineUp.acts)) {
-    const paid = payBonus(marked(state, 'fulfilled'), request.bonus);
+  const via: FulfilledBy | undefined =
+    state.encounter.claqued === true ? 'claque' : covers(state, request) ? 'mastery' : fulfils(request, lineUp.acts) ? 'lineUp' : undefined;
+  if (via !== undefined) {
+    const paid = payBonus(marked(state, 'fulfilled', via), request.bonus);
     return {
       state: paid.state,
-      events: [{ type: 'requestFulfilled', turn, request: type }, ...paid.events],
+      events: [{ type: 'requestFulfilled', turn, request: type, via }, ...paid.events],
       voided: false,
       decays: false,
     };

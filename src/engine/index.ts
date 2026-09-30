@@ -3,9 +3,11 @@
 export { apply, startRun } from './run';
 export { previewFit, previewLineUp } from './line-up';
 export type { ActDie, Fit, ScoredAct, ScoredLineUp } from './line-up';
+export { masteryStars } from './mastery';
 export { currentRequest, diceBoxes } from './request';
 export type {
   Depth,
+  FulfilledBy,
   MasteryNeed,
   Need,
   Request,

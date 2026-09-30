@@ -146,7 +146,9 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       }),
       fitChosen: () => ({ model }),
       // The requests' outcomes are only noted for now; the counts they change are read from the events.
-      requestFulfilled: () => ({ model: note(model, 'Request fulfilled') }),
+      requestFulfilled: ({ via }) => ({ model: note(model, via === 'mastery' ? 'Request fulfilled by Mastery' : 'Request fulfilled') }),
+      requestCovered: () => ({ model: note(model, 'Mastery covers this request') }),
+      starEarned: ({ stars }) => ({ model: note(model, `Mastery star ${stars}`) }),
       requestWarded: () => ({ model: note(model, 'Request warded') }),
       requestFailed: () => ({ model: note(model, 'Request failed') }),
       parasolGained: () => ({ model: note(model, 'Parasol gained') }),

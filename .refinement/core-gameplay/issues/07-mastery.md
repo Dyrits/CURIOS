@@ -9,10 +9,10 @@ Category: enhancement
 
 **Status:** draft
 
-- [ ] Star intervals per act come from tuning (High die 16 … Eight of a kind 2; Straight of 4 12 … of 8 4)
-- [ ] General needs one star, Qualified two, Exact three
-- [ ] A covered request is fulfilled before the roll, whatever the dice show
-- [ ] A scoring that brings an act to the needed star fulfils that turn's request
-- [ ] Mastery fulfilment pays the bonus and counts toward a clean performance
-- [ ] Bought act levels do not count toward stars; stars add no levels
-- [ ] Events name a request fulfilled by Mastery
+- [x] Star intervals per act come from tuning (High die 16 … Eight of a kind 2; Straight of 4 12 … of 8 4)
+- [x] General needs one star, Qualified two, Exact three
+- [x] A covered request is fulfilled before the roll, whatever the dice show
+- [x] A scoring that brings an act to the needed star fulfils that turn's request
+- [x] Mastery fulfilment pays the bonus and counts toward a clean performance
+- [x] Bought act levels do not count toward stars; stars add no levels
+- [x] Events name a request fulfilled by Mastery

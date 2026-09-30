@@ -53,6 +53,7 @@ describe('the engine', () => {
       'defaultTuning',
       'diceBoxes',
       'favourCatalogue',
+      'masteryStars',
       'previewFit',
       'previewLineUp',
       'startRun',

@@ -3,6 +3,7 @@
 import { rollDice } from './dice';
 import type { GameEvent } from './events';
 import { previewFit, previewLineUp } from './line-up';
+import { beginTurn, countScorings } from './mastery';
 import { momentum } from './momentum';
 import { applied, openChoice } from './pool';
 import { resolveRequest } from './request-resolution';
@@ -48,7 +49,9 @@ export function commit(state: RunState): Applied {
   const lineUp = previewLineUp(state);
   // The traits settle first, so that a Parasol a Sheltering face earned this turn wards its request.
   const settled = settleTraits(state, lineUp);
-  const resolved = resolveRequest(settled.state, lineUp);
+  // The scorings count before the request resolves, so that a star this turn earns can fulfil it.
+  const counted = countScorings(settled.state, lineUp);
+  const resolved = resolveRequest(counted.state, lineUp);
   const turnScore = resolved.voided ? 0 : lineUp.score;
   const score = resolved.state.encounter.score + turnScore;
   // An act scored again extends its streak by a turn; an act missing from the line-up loses it.
@@ -70,6 +73,7 @@ export function commit(state: RunState): Applied {
     { type: 'eclatCounted', eclat: lineUp.eclat },
     ...settled.events,
     ...resolved.events,
+    ...counted.events,
     { type: 'turnScored', score: turnScore, encounterScore: score },
     ...traits.afterScore,
   ];
@@ -107,9 +111,11 @@ export function conclude(state: RunState, events: readonly GameEvent[]): Applied
     phase: { kind: 'encounter' },
     encounter: { ...state.encounter, turn: turn + 1, fitted: false, claqued: false, carrying: [] },
   });
-  return applied(frightened.state, [
+  const begun = beginTurn(frightened.state);
+  return applied(begun.state, [
     ...events,
     { type: 'turnStarted', turn: turn + 1 },
+    ...begun.events,
     { type: 'diceRolled', rolls: roll.rolls },
     ...frightened.events,
   ]);

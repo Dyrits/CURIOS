@@ -27,6 +27,7 @@ export function startRun(seed: number, tuning: Tuning = defaultTuning()): Applie
     shopPerks: { freeCharms: 0, freeRefresh: false },
     nextDieId: dice.length + 1,
     actLevels: {},
+    scorings: {},
     bouquets: tuning.startingBouquets,
     parasols: 0,
     carried: [],

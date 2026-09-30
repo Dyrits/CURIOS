@@ -175,6 +175,8 @@ export interface RunState {
   readonly pool: readonly Curio[];
   // The level each act has reached over the run; an act missing from it is at level 1.
   readonly actLevels: Readonly<Partial<Record<ActKind, number>>>;
+  // How many times each act has scored over the run, which earns its Mastery stars; an act missing from it has scored none.
+  readonly scorings: Readonly<Partial<Record<ActKind, number>>>;
   readonly bouquets: number;
   // Parasols held: each wards one failed Heckle or Snub, is spent automatically and lasts until used.
   readonly parasols: number;
