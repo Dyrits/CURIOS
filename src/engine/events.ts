@@ -10,7 +10,7 @@ import type { TraitEffectValue, TraitId } from './traits';
 import type { ActKind } from './tuning';
 
 // What a Charm's effect changed: an act's Applause or Encore, the Éclat by addition or by multiplication, a die's number of retriggers, or the bouquets it paid.
-export type CharmEffect = 'applause' | 'encore' | 'eclatAdded' | 'eclatMultiplied' | 'retrigger' | 'bouquets';
+export type CharmEffect = 'applause' | 'encore' | 'eclatAdded' | 'eclatMultiplied' | 'retrigger' | 'bouquets' | 'parasols';
 
 export type CharmEvent = Extract<GameEvent, { readonly type: 'charmTriggered' | 'dieScoredAgain' }>;
 
@@ -67,7 +67,11 @@ export type GameEvent =
   | { readonly type: 'requestWarded'; readonly turn: number; readonly request: RequestType }
   | { readonly type: 'requestFailed'; readonly turn: number; readonly request: RequestType }
   | { readonly type: 'parasolGained'; readonly parasols: number }
+  // A Charm let the player pay bouquets instead of a Heckle's decay.
+  | { readonly type: 'ransomPaid'; readonly charm: string; readonly bouquets: number }
   | { readonly type: 'parasolSpent'; readonly parasols: number }
+  // A Charm let the player pay bouquets instead of a Heckle's decay, in the slot it acts from.
+  | { readonly type: 'heckleRansomed'; readonly slot: number; readonly charm: string; readonly bouquets: number }
   // What a fulfilled request paid; the counts are those the player holds afterwards.
   | { readonly type: 'rerollsGained'; readonly count: number; readonly rerollsLeft: number }
   | { readonly type: 'strainEased'; readonly trick: string; readonly strain: number }
@@ -111,6 +115,17 @@ export type GameEvent =
     }
   | { readonly type: 'charmLetGo'; readonly charm: string }
   | { readonly type: 'charmMoved'; readonly from: number; readonly to: number }
+  // Copies of a Charm were destroyed after a cleared encounter: the slot it held at that moment, the copies lost and those left, none if the stack is gone.
+  | { readonly type: 'charmBroke'; readonly slot: number; readonly charm: string; readonly lost: number; readonly copies: number }
+  // A Charm changed a die that had just rolled, which now shows another value.
+  | {
+      readonly type: 'dieTurned';
+      readonly slot: number;
+      readonly charm: string;
+      readonly die: DieId;
+      readonly from: number;
+      readonly to: number;
+    }
   // An Alteration was used before commitment on the showing faces of these dice, and its Sleeve is empty.
   | { readonly type: 'alterationUsed'; readonly sleeve: number; readonly alteration: AlterationId; readonly dice: readonly DieId[] }
   // A Claque fulfils the turn's request, whatever the line-up, and its Sleeve is empty.

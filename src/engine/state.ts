@@ -66,6 +66,10 @@ export interface Encounter {
   readonly won?: boolean;
   // Income the encounter has earned beyond its bounty, itemised on the bill.
   readonly earned?: readonly BillLine[];
+  // The dice rerolled this turn, forgotten when the next turn starts.
+  readonly rerolled: readonly DieId[];
+  // The names of the distinct line-ups the encounter has scored so far.
+  readonly lineUps: readonly string[];
   // Whether a Claque fulfils this turn's request, whatever the line-up; it lasts for the turn.
   readonly claqued?: boolean;
   // Whether Mastery already covers this turn's request, which a Claque cannot then be used on; set when the turn begins.
@@ -76,6 +80,18 @@ export interface Encounter {
   readonly trickTargets?: Readonly<Partial<Record<DieId, number>>>;
   // Whether a Sheltering face already granted its Parasol this encounter.
   readonly sheltered?: boolean;
+  // The Charms with a use once per encounter that have spent it this encounter, by id.
+  readonly charmsUsed?: readonly string[];
+}
+
+// What the run has done so far, which some Charms count.
+export interface Tally {
+  // The rounds skipped for their Favour.
+  readonly roundsSkipped: number;
+  // The Alterations used from a Sleeve.
+  readonly alterationsUsed: number;
+  // The act levels bought in the shop.
+  readonly levelsBought: number;
 }
 
 export type DefeatReason = 'goalMissed' | 'emptyPool';
@@ -127,6 +143,8 @@ export interface TrickStack {
 export interface CharmStack {
   readonly id: string;
   readonly copies: number;
+  // What a Charm that remembers has counted, kept by the stack and kept when a copy joins it; absent until the Charm first changes it, when it stands at the Charm's initial value.
+  readonly memory?: number;
 }
 
 // What a die reward gives, held by the choice that asks which die makes room for it.
@@ -205,6 +223,7 @@ export interface RunState {
   // Two Trick slots, each empty or holding a stack.
   readonly tricks: readonly [TrickStack | null, TrickStack | null];
   readonly charms: readonly CharmStack[];
+  readonly tally: Tally;
   // Two Sleeves, left and right, each empty or holding an Alteration or a Claque.
   readonly sleeves: readonly (SleeveItem | null)[];
   // The current round, counted from 1 to 18.

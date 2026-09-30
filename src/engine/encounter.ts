@@ -1,6 +1,7 @@
 // A turn within an encounter: rerolling chosen dice, then committing to score the line-up.
 
 import { bowRewards, curtainEnd, ovationEarned } from './bow';
+import { afterRoll, rememberReroll, rememberTurn, settleCharms } from './charms';
 import { LARGEST_SIZE, rollDice, size } from './dice';
 import type { GameEvent } from './events';
 import { previewFit, previewLineUp } from './line-up';
@@ -24,12 +25,20 @@ export function reroll(state: RunState, dice: readonly DieId[]): Step {
 
   const rerollsLeft = encounter.rerollsLeft - 1;
   const roll = rollDice(state.pool, chosen, state.generator);
+  const turned = afterRoll(state, roll.pool, roll.rolls);
+  const rerolled = [...new Set([...encounter.rerolled, ...dice])];
   return {
     kind: 'applied',
-    state: { ...state, pool: roll.pool, generator: roll.generator, encounter: { ...encounter, rerollsLeft } },
+    state: rememberReroll({
+      ...state,
+      pool: turned.pool,
+      generator: roll.generator,
+      encounter: { ...encounter, rerollsLeft, rerolled },
+    }),
     events: [
       { type: 'rerollSpent', rerollsLeft },
       { type: 'diceRolled', rolls: roll.rolls },
+      ...turned.events,
     ],
   };
 }
@@ -49,7 +58,10 @@ export function fit(state: RunState, toRequest: boolean): Step {
 export function commit(state: RunState): Applied {
   const lineUp = previewLineUp(state);
   // The traits settle first, so that a Parasol a Sheltering face earned this turn wards its request.
-  const settled = settleTraits(state, lineUp);
+  const traited = settleTraits(state, lineUp);
+  // Charms that shelter grant their Parasols here too, for the same reason.
+  const sheltered = settleCharms(traited.state, lineUp.acts.map(({ act }) => act));
+  const settled = { state: sheltered.state, events: [...traited.events, ...sheltered.events] };
   // The scorings count before the request resolves, so that a star this turn earns can fulfil it.
   const counted = countScorings(settled.state, lineUp);
   const resolved = resolveRequest(counted.state, lineUp);
@@ -58,7 +70,9 @@ export function commit(state: RunState): Applied {
   // An act scored again extends its streak by a turn; an act missing from the line-up loses it.
   // The streak an act keeps is the turns it scored, without the step a Metronome die adds to what it counts.
   const streaks = Object.fromEntries(lineUp.acts.map(({ act }) => [act, (state.encounter.streaks[act] ?? 0) + 1]));
-  const scored = { ...resolved.state, encounter: { ...resolved.state.encounter, score, streaks, hidden: [] } };
+  const lineUps = state.encounter.lineUps.includes(lineUp.name) ? state.encounter.lineUps : [...state.encounter.lineUps, lineUp.name];
+  const turn = { acts: lineUp.acts.map(({ act }) => act), rerolledAny: state.encounter.rerolled.length > 0 };
+  const scored = rememberTurn({ ...resolved.state, encounter: { ...resolved.state.encounter, score, streaks, lineUps, hidden: [] } }, turn);
   const traits = traitEvents(lineUp);
   const cascade: GameEvent[] = [
     ...lineUp.acts.flatMap(
@@ -113,12 +127,13 @@ export function conclude(state: RunState, events: readonly GameEvent[]): Applied
 
 function startNextTurn(state: RunState, events: readonly GameEvent[]): Applied {
   const roll = rollDice(state.pool, new Set(state.pool.map((die) => die.id)), state.generator);
+  const turned = afterRoll(state, roll.pool, roll.rolls);
   const frightened = hideIfFrightened({
     ...state,
-    pool: roll.pool,
+    pool: turned.pool,
     generator: roll.generator,
     phase: { kind: 'encounter' },
-    encounter: { ...state.encounter, turn: state.encounter.turn + 1, fitted: false, claqued: false, carrying: [] },
+    encounter: { ...state.encounter, turn: state.encounter.turn + 1, fitted: false, claqued: false, carrying: [], rerolled: [] },
   });
   const begun = beginTurn(frightened.state);
   return applied(begun.state, [
@@ -126,6 +141,7 @@ function startNextTurn(state: RunState, events: readonly GameEvent[]): Applied {
     { type: 'turnStarted', turn: state.encounter.turn + 1 },
     ...begun.events,
     { type: 'diceRolled', rolls: roll.rolls },
+    ...turned.events,
     ...frightened.events,
   ]);
 }

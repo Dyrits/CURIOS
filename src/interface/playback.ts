@@ -147,11 +147,13 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       fitChosen: () => ({ model }),
       // The requests' outcomes are only noted for now; the counts they change are read from the events.
       requestFulfilled: ({ via }) => ({ model: note(model, via === 'mastery' ? 'Request fulfilled by Mastery' : 'Request fulfilled') }),
+      ransomPaid: ({ bouquets }) => ({ model: note(model, `Rainy Day: ${bouquets} bouquets paid instead of a decay`) }),
       requestCovered: () => ({ model: note(model, 'Mastery covers this request') }),
       starEarned: ({ stars }) => ({ model: note(model, `Mastery star ${stars}`) }),
       requestWarded: () => ({ model: note(model, 'Request warded') }),
       requestFailed: () => ({ model: note(model, 'Request failed') }),
       parasolGained: () => ({ model: note(model, 'Parasol gained') }),
+      heckleRansomed: ({ bouquets }) => ({ model: note(model, `Heckle paid off with ${bouquets} bouquets`) }),
       parasolSpent: () => ({ model: note(model, 'Parasol spent') }),
       rerollsGained: ({ count, rerollsLeft }) => ({
         model: note(modifyFields(model, { shown: shown => ({ ...shown, rerollsLeft }) }), `+${count} rerolls`),
@@ -235,6 +237,9 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       charmReplaced: ({ charm }) => ({ model: note(model, `${charmById(charm).name} gained`) }),
       charmLetGo: () => ({ model }),
       charmMoved: () => ({ model }),
+      charmBroke: ({ charm }) => ({ model: note(model, `${charmById(charm).name} broke`) }),
+      // The die shows its new value as a roll would show it.
+      dieTurned: ({ die, to }) => rollDice(model, [{ die, value: to }]),
       // The traits' effects are not shown yet.
       traitTriggered: () => ({ model }),
       glassShattered: () => ({ model: note(model, 'Glass shattered') }),

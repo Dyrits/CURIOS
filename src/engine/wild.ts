@@ -1,9 +1,10 @@
 // Wild faces: every value the dice of a roll may count as, so that the search can pick the best.
 
+import { copiesHeld } from './charms';
 import { power, showingFace, showingValue } from './dice';
 import type { Counted } from './line-up-search';
 import type { Curio, RunState } from './state';
-import { isWild } from './traits';
+import { isMuted, isWild } from './traits';
 
 const ALL_VALUES = Array.from({ length: 12 }, (_, index) => index + 1);
 // Up to this many Wild dice try every value; more try only the values that can matter, as V11 does.
@@ -22,7 +23,11 @@ const likeness = (state: RunState, die: Curio): string =>
 // Every way the pool's dice may count: the dice without a Wild face as they show, each Wild die as any value from 1 to 12.
 export function countings(state: RunState): readonly (readonly Counted[])[] {
   const { pool, encounter } = state;
-  const wilds = pool.filter((die) => isWild(encounter, die));
+  // Snake Charmer makes every face showing 1 Wild, unless a rule mutes it.
+  const charmed = copiesHeld(state, 'snakeCharmer') > 0;
+  const wilds = pool.filter(
+    (die) => isWild(encounter, die) || (charmed && showingValue(die) === 1 && !isMuted(encounter, showingFace(die))),
+  );
   if (wilds.length === 0) return [pool.map((die) => ({ die, value: showingValue(die) }))];
 
   const tried =

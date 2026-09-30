@@ -21,6 +21,8 @@ export type PendingAnswer =
   | { readonly kind: 'heckle'; readonly die: DieId }
   // The Ovation's prize: 6 bouquets, a new D6, or two die upgrades.
   | { readonly kind: 'ovation'; readonly take: 'bouquets' | 'die' | 'upgrades' }
+  // Pays the ransom a Charm offers instead of the decay.
+  | { readonly kind: 'heckle'; readonly ransom: true }
   // Replaces the item of one Sleeve with the item that arrived, or lets that item go.
   | { readonly kind: 'fullSleeves'; readonly replace: number }
   | { readonly kind: 'fullSleeves'; readonly letGo: true };
@@ -75,4 +77,5 @@ export type Rejection =
   | 'noRequest'
   | 'claqueSpent'
   | 'requestCovered'
-  | 'curtainUnavailable';
+  | 'curtainUnavailable'
+  | 'noRansom';

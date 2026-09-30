@@ -1,7 +1,7 @@
 // The run around its encounters: the layout of rounds and cycles, the encounters a round offers, and the moves between rounds.
 
 import { bowRewards } from './bow';
-import { encounterEndIncome } from './charms';
+import { afterEncounter, afterRoll, encounterEndIncome, encounterShapeOf } from './charms';
 import { rollDice } from './dice';
 import type { GameEvent } from './events';
 import { drawFavour, type FavourId } from './favours';
@@ -18,7 +18,7 @@ export const ROUNDS = 18;
 const CYCLE_LENGTH = 6;
 
 // What the encounter of a run that has not begun one holds.
-export const noEncounterYet: Encounter = { kind: 'matinee', goal: 0, bounty: 0, score: 0, turn: 0, turns: 0, rerollsLeft: 0, streaks: {}, requests: [], eclatPenalty: 0, frightNext: false, hidden: [], carrying: [] };
+export const noEncounterYet: Encounter = { kind: 'matinee', goal: 0, bounty: 0, score: 0, turn: 0, turns: 0, rerollsLeft: 0, streaks: {}, requests: [], eclatPenalty: 0, frightNext: false, hidden: [], carrying: [], rerolled: [], lineUps: [] };
 
 export function cycleOf(round: number): Cycle {
   const number = Math.ceil(round / CYCLE_LENGTH);
@@ -90,8 +90,9 @@ export function openRound(state: RunState, round: number): Applied {
 export function chooseEncounter(state: RunState, phase: RoundChoice, index: number): Step {
   const offer = Number.isInteger(index) ? phase.offers[index] : undefined;
   if (offer === undefined) return rejected('noSuchOffer');
-  const { turns, rerolls } = state.tuning;
-  const startingRerolls = rerolls + state.nextEncounter.rerolls;
+  const shape = encounterShapeOf(state);
+  const turns = state.tuning.turns + shape.turns;
+  const startingRerolls = state.tuning.rerolls + shape.rerolls + state.nextEncounter.rerolls;
   const encounter: Encounter = {
     ...offer,
     score: state.wordOfMouth,
@@ -103,13 +104,16 @@ export function chooseEncounter(state: RunState, phase: RoundChoice, index: numb
     frightNext: false,
     hidden: [],
     carrying: [],
+    rerolled: [],
+    lineUps: [],
   };
   const [left, right] = state.tricks;
   const eased = (slot: TrickStack | null): TrickStack | null =>
     slot === null ? null : { ...slot, strain: Math.max(0, slot.strain - 1) };
   const begun = landCarried({ ...state, tricks: [eased(left), eased(right)], wordOfMouth: 0, nextEncounter: { rerolls: 0 }, phase: { kind: 'encounter' }, encounter });
   const roll = rollDice(begun.state.pool, new Set(begun.state.pool.map((die) => die.id)), begun.state.generator);
-  const rolled = { ...begun.state, pool: roll.pool, generator: roll.generator };
+  const turned = afterRoll(begun.state, roll.pool, roll.rolls);
+  const rolled = { ...begun.state, pool: turned.pool, generator: roll.generator };
   const frightened = hideIfFrightened(rolled);
   const covered = beginTurn(frightened.state);
   return {
@@ -122,6 +126,7 @@ export function chooseEncounter(state: RunState, phase: RoundChoice, index: numb
       { type: 'turnStarted', turn: 1 },
       ...covered.events,
       { type: 'diceRolled', rolls: roll.rolls },
+      ...turned.events,
       ...frightened.events,
     ],
   };
@@ -143,12 +148,14 @@ export function clearEncounter(cleared: RunState): { state: RunState; events: re
   const charmIncome = encounterEndIncome(state);
   const lines: readonly BillLine[] = [...bountyLines, ...bowLines, ...earnedLines, ...charmIncome.map(({ line }) => line)];
   const bill = { lines, total: lines.reduce((sum, line) => sum + line.bouquets, 0) };
-  const paid = { ...state, bouquets: state.bouquets + bill.total, wordOfMouth: bowed ? rewards.wordOfMouth : state.wordOfMouth };
+  const after = afterEncounter({ ...state, bouquets: state.bouquets + bill.total, wordOfMouth: bowed ? rewards.wordOfMouth : state.wordOfMouth });
+  const paid = after.state;
   const gained: readonly GameEvent[] = [
     ...carried.events,
     ...[...bountyLines, ...bowLines, ...earnedLines].map((line): GameEvent => ({ type: 'bouquetsGained', ...line })),
     ...(bowed ? [{ type: 'wordOfMouthCarried', score: rewards.wordOfMouth } as const] : []),
     ...charmIncome.flatMap(({ events }) => events),
+    ...after.events,
   ];
   if (state.round >= ROUNDS) return { state: { ...paid, phase: { kind: 'victory' } }, events: [...gained, { type: 'runWon' }] };
   return { state: { ...paid, phase: { kind: 'cleared', bill } }, events: gained };

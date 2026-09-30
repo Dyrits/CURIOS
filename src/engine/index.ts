@@ -42,6 +42,7 @@ export type {
   Phase,
   RoundChoice,
   RunState,
+  Tally,
   TrickStack,
 } from './state';
 export type { Applied, Rejected, Step } from './step';
