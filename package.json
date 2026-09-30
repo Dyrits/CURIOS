@@ -3,12 +3,22 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "vite src/interface",
+    "build": "vite build src/interface",
+    "preview": "vite preview src/interface --outDir ../../dist",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/interface"
   },
   "devDependencies": {
+    "@foldkit/vite-plugin": "0.24.0",
     "typescript": "7.0.2",
+    "vite": "8.2.2",
     "vitest": "5.0.2"
+  },
+  "dependencies": {
+    "@effect/platform-browser": "4.0.0-rc.116",
+    "effect": "4.0.0-rc.116",
+    "foldkit": "0.163.0"
   }
 }

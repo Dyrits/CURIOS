@@ -1,0 +1,123 @@
+// The screen's Model: the engine's state as the engine returned it, plus presentation state only.
+// Presentation state is what the engine knows nothing about: sprites, selection, animation clocks and the queue of events still to replay.
+
+import { Option, Schema } from 'effect'
+
+import { type GameEvent, type RunState, startRun } from '../engine'
+import { STAGE_HEIGHT, STAGE_WIDTH } from './stage'
+
+// The engine's state is plain TypeScript; the Model must be a Schema, so the state enters it opaquely.
+const isRunState = (value: unknown): value is RunState =>
+  typeof value === 'object' && value !== null && 'pool' in value && 'encounter' in value && 'phase' in value
+
+const isGameEvent = (value: unknown): value is GameEvent =>
+  typeof value === 'object' && value !== null && 'type' in value
+
+export const EngineState = Schema.declare<RunState>(isRunState)
+export const EngineEvent = Schema.declare<GameEvent>(isGameEvent)
+
+export const DieSprite = Schema.Struct({
+  id: Schema.Number,
+  // The number of faces, which names the die's size: 6 reads D6.
+  size: Schema.Number,
+  value: Schema.Number,
+  // False from the moment the die is rolled until the stage has chosen where it lands.
+  placed: Schema.Boolean,
+  x: Schema.Number,
+  y: Schema.Number,
+  angle: Schema.Number,
+  fromX: Schema.Number,
+  fromY: Schema.Number,
+  fromAngle: Schema.Number,
+  // The clock reading at which the throw began.
+  thrownAt: Schema.Number,
+  // Set while the die's act is being scored.
+  lit: Schema.Boolean,
+})
+export type DieSprite = typeof DieSprite.Type
+
+export const Tone = Schema.Literals(['applause', 'encore', 'ensemble', 'score'])
+export type Tone = typeof Tone.Type
+
+export const Floater = Schema.Struct({
+  id: Schema.Number,
+  x: Schema.Number,
+  y: Schema.Number,
+  text: Schema.String,
+  tone: Tone,
+  bornAt: Schema.Number,
+})
+export type Floater = typeof Floater.Type
+
+export const ScoredActRow = Schema.Struct({
+  act: Schema.String,
+  values: Schema.Array(Schema.Number),
+  applause: Schema.Number,
+  encore: Schema.Number,
+})
+export type ScoredActRow = typeof ScoredActRow.Type
+
+export const Outcome = Schema.Literals(['performing', 'cleared', 'missed'])
+export type Outcome = typeof Outcome.Type
+
+// What the screen has shown so far. It lags the engine's state while a committed turn's events replay.
+export const Shown = Schema.Struct({
+  turn: Schema.Number,
+  turns: Schema.Number,
+  rerollsLeft: Schema.Number,
+  goal: Schema.Number,
+  score: Schema.Number,
+  outcome: Outcome,
+})
+export type Shown = typeof Shown.Type
+
+export const Cascade = Schema.Struct({
+  acts: Schema.Array(ScoredActRow),
+  ensemble: Schema.Option(Schema.Number),
+  turnScore: Schema.Option(Schema.Number),
+})
+export type Cascade = typeof Cascade.Type
+
+export const Model = Schema.Struct({
+  state: EngineState,
+  dice: Schema.Array(DieSprite),
+  selected: Schema.Array(Schema.Number),
+  hovered: Schema.Option(Schema.Number),
+  queue: Schema.Array(EngineEvent),
+  clock: Schema.Number,
+  // Replay waits until the clock reaches this.
+  resumeAt: Schema.Number,
+  shown: Shown,
+  scoreCounter: Schema.Number,
+  cascade: Cascade,
+  floaters: Schema.Array(Floater),
+  nextFloaterId: Schema.Number,
+  rejection: Schema.Option(Schema.String),
+})
+export type Model = typeof Model.Type
+
+export const emptyCascade: Cascade = { acts: [], ensemble: Option.none(), turnScore: Option.none() }
+
+export const initialShown: Shown = { turn: 1, turns: 0, rerollsLeft: 0, goal: 0, score: 0, outcome: 'performing' }
+
+// A run's opening: the engine's first state and the events that led to it, still to be replayed.
+export const modelForSeed = (seed: number): Model => {
+  const started = startRun(seed)
+  return {
+    state: started.state,
+    dice: [],
+    selected: [],
+    hovered: Option.none(),
+    queue: started.events,
+    clock: 0,
+    resumeAt: 0,
+    shown: initialShown,
+    scoreCounter: 0,
+    cascade: emptyCascade,
+    floaters: [],
+    nextFloaterId: 0,
+    rejection: Option.none(),
+  }
+}
+
+export const STAGE_CENTRE = { x: STAGE_WIDTH / 2, y: STAGE_HEIGHT / 2 }

@@ -1,0 +1,25 @@
+import { Schema } from 'effect'
+import { defineMessageUnion } from 'foldkit/message'
+
+export const Placement = Schema.Struct({
+  die: Schema.Number,
+  x: Schema.Number,
+  y: Schema.Number,
+  angle: Schema.Number,
+  fromX: Schema.Number,
+  fromY: Schema.Number,
+  fromAngle: Schema.Number,
+})
+
+export const Message = defineMessageUnion({
+  TickedFrame: { deltaTime: Schema.Number },
+  ClickedStage: { x: Schema.Number, y: Schema.Number },
+  MovedPointerOverStage: { x: Schema.Number, y: Schema.Number },
+  ToggledDie: { die: Schema.Number },
+  ClickedReroll: {},
+  ClickedCommit: {},
+  ClickedNewRun: {},
+  CompletedPlaceDice: { placements: Schema.Array(Placement) },
+  CompletedDrawSeed: { seed: Schema.Number },
+})
+export type Message = typeof Message.Type
