@@ -6,7 +6,7 @@ import { Array, Match, Option, pipe } from 'effect'
 import type { Update } from 'foldkit'
 import { modifyFields } from 'foldkit/struct'
 
-import { favourCatalogue, type GameEvent } from '../engine'
+import { charmById, favourCatalogue, type GameEvent } from '../engine'
 import { PlaceDice } from './command'
 import type { Message } from './message'
 import { emptyCascade, initialShown, STAGE_CENTRE, type DieSprite, type Model, type Tone } from './model'
@@ -205,6 +205,13 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       juryRedrawn: () => ({ model: note(model, 'Jury redrawn') }),
       alterationTaken: () => ({ model: note(model, 'Alteration taken') }),
       actLeveled: ({ level }) => ({ model: note(model, `Act at level ${level}`) }),
+      // The Charms' triggers and the retriggered dice are not shown yet.
+      charmTriggered: () => ({ model }),
+      dieScoredAgain: () => ({ model }),
+      charmGained: ({ charm }) => ({ model: note(model, `${charmById(charm).name} gained`) }),
+      charmReplaced: ({ charm }) => ({ model: note(model, `${charmById(charm).name} gained`) }),
+      charmLetGo: () => ({ model }),
+      charmMoved: () => ({ model }),
       encounterWon: () => ({ model: note(model, 'Cleared') }),
       encounterLost: () => ({ model: note(model, 'Goal missed') }),
       runWon: () => ({ model }),

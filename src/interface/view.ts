@@ -4,7 +4,7 @@ import { Array, Match, Option, Order, pipe } from 'effect'
 import { Canvas } from 'foldkit'
 import type { Document, Html, HtmlBuilder } from 'foldkit/html'
 
-import { favourCatalogue, previewLineUp, type ActKind, type Offer, type FavourId, type PendingChoice } from '../engine'
+import { charmById, favourCatalogue, previewLineUp, type ActKind, type Offer, type FavourId, type PendingChoice } from '../engine'
 import { Message } from './message'
 import type { Model, ScoredActRow } from './model'
 import { hasLanded, isIdle } from './playback'
@@ -191,6 +191,26 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
                   ),
                 ),
                 h.button([h.Class('pill'), h.OnClick(Message.DeclinedDieUpgrade())], ['Let it go']),
+              ],
+              h,
+            ),
+          ],
+        ),
+      charmSlot: ({ charm }) =>
+        h.div(
+          [h.Class('banner'), h.Role('group'), h.AriaLabel('Every Charm slot is full')],
+          [
+            h.p([h.Class('banner-title')], ['Every Charm slot is full']),
+            h.p([], [`${charmById(charm).name} is on offer. Choose the stack to replace.`]),
+            buttonRow(
+              [
+                ...Array.map(model.state.charms, (stack, slot) =>
+                  h.button(
+                    [h.Class('pill'), h.OnClick(Message.ChoseCharmReplaced({ slot }))],
+                    [`Replace ${charmById(stack.id).name} x${stack.copies}`],
+                  ),
+                ),
+                h.button([h.Class('pill'), h.OnClick(Message.DeclinedCharm())], ['Let it go']),
               ],
               h,
             ),

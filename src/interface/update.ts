@@ -33,6 +33,7 @@ const rejectionText = (reason: Rejection): string =>
     Match.when('dieChosenTwice', () => 'A die was chosen twice.'),
     Match.when('unskippableRound', () => 'This round cannot be skipped.'),
     Match.when('sleevesFull', () => 'Both Sleeves are full: choose the one to replace.'),
+    Match.when('noSuchCharm', () => 'There is no Charm in that slot.'),
     Match.exhaustive,
   )
 
@@ -132,6 +133,16 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
     DeclinedDieUpgrade: () => ({
       model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'dieUpgrade', decline: true } })),
     }),
+
+    ChoseCharmReplaced: ({ slot }) => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'charmSlot', replace: slot } })),
+    }),
+
+    DeclinedCharm: () => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'charmSlot', decline: true } })),
+    }),
+
+    MovedCharm: ({ from, to }) => ({ model: whenIdle(model, () => perform(model, { type: 'moveCharm', from, to })) }),
 
     ClickedNewRun: () => ({ model, commands: [DrawSeed()] }),
 

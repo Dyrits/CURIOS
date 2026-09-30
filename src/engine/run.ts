@@ -2,6 +2,7 @@
 
 import type { Action } from './actions';
 import { answer } from './choices';
+import { moveCharm } from './charms';
 import { newD6 } from './dice';
 import { commit, fit, reroll } from './encounter';
 import { seededGenerator } from './random';
@@ -63,6 +64,8 @@ function applyDuringRoundChoice(state: RunState, phase: RoundChoice, action: Act
       return chooseEncounter(state, phase, action.index);
     case 'skipRound':
       return skipRound(state, phase);
+    case 'moveCharm':
+      return moveCharm(state, action.from, action.to);
     case 'reroll':
     case 'commit':
     case 'fit':
@@ -78,6 +81,8 @@ function applyWhenCleared(state: RunState, action: Action): Step {
   switch (action.type) {
     case 'skipShop':
       return skipShop(state);
+    case 'moveCharm':
+      return moveCharm(state, action.from, action.to);
     case 'chooseEncounter':
     case 'skipRound':
     case 'reroll':
@@ -98,6 +103,8 @@ function applyDuringEncounter(state: RunState, action: Action): Step {
       return commit(state);
     case 'fit':
       return fit(state, action.toRequest);
+    case 'moveCharm':
+      return moveCharm(state, action.from, action.to);
     case 'chooseEncounter':
     case 'skipRound':
     case 'skipShop':

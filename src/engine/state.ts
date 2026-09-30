@@ -63,10 +63,12 @@ export interface Offer {
 }
 
 // Where bouquets came from: a line of a cleared bill, or a gain outside one, during a turn or between encounters.
-export type IncomeSource = 'bounty' | 'momentum' | 'skipShop';
+export type IncomeSource = 'bounty' | 'momentum' | 'skipShop' | 'charm';
 
 export interface BillLine {
   readonly source: IncomeSource;
+  // The Charm that paid, for a line whose source is a Charm.
+  readonly charm?: string;
   readonly bouquets: number;
 }
 
@@ -94,7 +96,7 @@ export interface TrickStack {
   readonly strain: number;
 }
 
-// A Charm stack occupies one of the Charm slots; the Charm framework gives it its rules.
+// A Charm stack occupies one of the Charm slots; the Charm's own record gives it its rules, and the stack's position in the slots its trigger order.
 export interface CharmStack {
   readonly id: string;
   readonly copies: number;
@@ -116,7 +118,9 @@ export type PendingChoice =
   // A Favour's act level: raise one of these acts by a level.
   | { readonly type: 'actLevel'; readonly options: readonly ActKind[] }
   // A Favour's die upgrade: upgrade a die of the pool, or let it go.
-  | { readonly type: 'dieUpgrade' };
+  | { readonly type: 'dieUpgrade' }
+  // A Charm gained with every slot full: replace a stack, discarding its copies, or let the Charm go.
+  | { readonly type: 'charmSlot'; readonly charm: string };
 
 // The round's encounters are on offer, and the player picks one, or skips the round for its Favour.
 export interface RoundChoice {

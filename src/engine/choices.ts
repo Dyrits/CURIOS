@@ -2,6 +2,7 @@
 
 import type { PendingAnswer } from './actions';
 import { conclude } from './encounter';
+import { replaceCharm } from './charms';
 import { applied, placeDie, reviveDie, upgradeDie } from './pool';
 import { answerFavourChoice } from './taking-favours';
 import type { PendingChoice, RunState } from './state';
@@ -41,5 +42,9 @@ function resolve(state: RunState, choice: PendingChoice, given: PendingAnswer): 
     case 'actLevel':
     case 'dieUpgrade':
       return answerFavourChoice(state, choice, given);
+    case 'charmSlot':
+      if (given.kind !== 'charmSlot') return rejected('wrongAnswer');
+      if ('decline' in given) return applied(state, [{ type: 'charmLetGo', charm: choice.charm }]);
+      return replaceCharm(state, given.replace, choice.charm);
   }
 }

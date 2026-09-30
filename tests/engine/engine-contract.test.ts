@@ -43,10 +43,18 @@ describe('the engine', () => {
     vi.restoreAllMocks();
   });
 
-  it('offers starting a run and applying an action as its only entry points, beside pure queries, the default tuning and the Favour catalogue', async () => {
+  it('offers starting a run and applying an action as its only entry points, beside pure queries, the default tuning and the Favour and Charm catalogues', async () => {
     const engine = await import('../../src/engine');
 
-    expect(Object.keys(engine).sort()).toEqual(['apply', 'defaultTuning', 'favourCatalogue', 'previewFit', 'previewLineUp', 'startRun']);
+    expect(Object.keys(engine).sort()).toEqual([
+      'apply',
+      'charmById',
+      'defaultTuning',
+      'favourCatalogue',
+      'previewFit',
+      'previewLineUp',
+      'startRun',
+    ]);
   });
 
   it('gives the same states and events from the same seed and the same actions', () => {

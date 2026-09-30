@@ -32,6 +32,9 @@ export const Message = defineMessageUnion({
   ChoseActLevel: { act: Schema.String },
   ChoseDieUpgrade: { die: Schema.Number },
   DeclinedDieUpgrade: {},
+  ChoseCharmReplaced: { slot: Schema.Number },
+  DeclinedCharm: {},
+  MovedCharm: { from: Schema.Number, to: Schema.Number },
   CompletedPlaceDice: { placements: Schema.Array(Placement) },
   CompletedDrawSeed: { seed: Schema.Number },
 })
