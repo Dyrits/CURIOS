@@ -14,3 +14,7 @@ On 2026-09-27 (DECISIONS round 33, answers 12 to 16) we decided to end whole-gam
 - **Code is written for humans and structured for agents.** Names come from `CONTEXT.md`; types are strict and every message is handled exhaustively; modules are deep, with small interfaces; tests are named in the domain's words; tuning numbers are data, not code. The test is whether the user can read any module cold.
 
 Consequences: V11 becomes the frozen reference for behaviour once its last playtest is in. Prototypes after that answer narrow questions, such as the Foldkit spike or the mobile layout (touch targets, portrait, tooltips without hover), and never the whole game. Mobile is a design question more than a technical one: the wrapper costs little, but hover tooltips and the 1280 × 720 layout do not carry over to a phone.
+
+## Update: Foldkit kept
+
+The spike (2026-09-30) built one encounter screen with its canvas stage in Foldkit on the engine, and it held up: the engine's state-and-action shape fits Foldkit's update, exhaustive matching caught every engine change, and the interface tests run without a DOM. Foldkit stays the interface framework. Its costs are pinned pre-release versions of Foldkit and Effect, and a canvas that needs hand-made hit testing and an HTML layer for accessibility and tooltips. See `.refinement/core-gameplay/foldkit-spike/FINDINGS.md`.
