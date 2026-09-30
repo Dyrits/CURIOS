@@ -27,3 +27,4 @@ Screens are in `src/interface/screens.ts` (title and curtain, round choice, clea
 - **Skip the shop** shows its payout from the engine's `skipPayout` query.
 - **The run log** writes a line for each event (`src/interface/log.ts`, exhaustive over `GameEvent`); an event with no line is one that only moves the picture.
 - **Not built:** a shop screen for the mobile layout, and sound (ticket 21).
+- **The static build** (`npm run build`, then `npm run preview` or any static server) plays from the title to the ending in headless Chrome. Opened straight from disk (`file://`) the page stays blank, since browsers refuse module scripts there; a web server or a wrapper serving its own origin (Capacitor, Tauri) is needed.
