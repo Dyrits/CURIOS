@@ -72,6 +72,8 @@ export interface Encounter {
   readonly trickTargets?: Readonly<Partial<Record<DieId, number>>>;
   // Whether a Sheltering face already granted its Parasol this encounter.
   readonly sheltered?: boolean;
+  // The Charms with a use once per encounter that have spent it this encounter, by id.
+  readonly charmsUsed?: readonly string[];
 }
 
 // What the run has done so far, which some Charms count.

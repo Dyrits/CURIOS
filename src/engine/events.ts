@@ -10,7 +10,7 @@ import type { TraitEffectValue, TraitId } from './traits';
 import type { ActKind } from './tuning';
 
 // What a Charm's effect changed: an act's Applause or Encore, the Éclat by addition or by multiplication, a die's number of retriggers, or the bouquets it paid.
-export type CharmEffect = 'applause' | 'encore' | 'eclatAdded' | 'eclatMultiplied' | 'retrigger' | 'bouquets';
+export type CharmEffect = 'applause' | 'encore' | 'eclatAdded' | 'eclatMultiplied' | 'retrigger' | 'bouquets' | 'parasols';
 
 export type CharmEvent = Extract<GameEvent, { readonly type: 'charmTriggered' | 'dieScoredAgain' }>;
 
@@ -64,6 +64,8 @@ export type GameEvent =
   | { readonly type: 'requestFailed'; readonly turn: number; readonly request: RequestType }
   | { readonly type: 'parasolGained'; readonly parasols: number }
   | { readonly type: 'parasolSpent'; readonly parasols: number }
+  // A Charm let the player pay bouquets instead of a Heckle's decay, in the slot it acts from.
+  | { readonly type: 'heckleRansomed'; readonly slot: number; readonly charm: string; readonly bouquets: number }
   // What a fulfilled request paid; the counts are those the player holds afterwards.
   | { readonly type: 'rerollsGained'; readonly count: number; readonly rerollsLeft: number }
   | { readonly type: 'strainEased'; readonly trick: string; readonly strain: number }

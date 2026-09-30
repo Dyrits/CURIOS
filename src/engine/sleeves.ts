@@ -35,6 +35,7 @@ export function useAlteration(state: RunState, sleeve: number, chosen: readonly 
       ...state,
       pool: state.pool.map((die) => changed.find((candidate) => candidate.id === die.id) ?? die),
       sleeves: emptied(state, sleeve),
+      tally: { ...state.tally, alterationsUsed: state.tally.alterationsUsed + 1 },
     },
     [{ type: 'alterationUsed', sleeve, alteration: item, dice: chosen }],
   );
@@ -49,7 +50,9 @@ export function useClaque(state: RunState, sleeve: number): Step {
   if (currentRequest(encounter) === undefined) return rejected('noRequest');
   if (encounter.claqued === true) return rejected('claqueSpent');
   if (encounter.coveredByMastery === true) return rejected('requestCovered');
-  return applied({ ...state, sleeves: emptied(state, sleeve), encounter: { ...encounter, claqued: true } }, [
+  // V11 counts a Claque among the Alterations used, for Fortune Teller.
+  const tally = { ...state.tally, alterationsUsed: state.tally.alterationsUsed + 1 };
+  return applied({ ...state, tally, sleeves: emptied(state, sleeve), encounter: { ...encounter, claqued: true } }, [
     { type: 'claqueUsed', sleeve },
   ]);
 }

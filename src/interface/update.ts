@@ -44,6 +44,7 @@ const rejectionText = (reason: Rejection): string =>
     Match.when('noRequest', () => 'The crowd asks nothing of this turn.'),
     Match.when('claqueSpent', () => 'A Claque already answers this turn.'),
     Match.when('requestCovered', () => 'Mastery already covers this request.'),
+    Match.when('noRansom', () => 'No Charm lets you pay instead of the decay.'),
     Match.exhaustive,
   )
 

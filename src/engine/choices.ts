@@ -2,7 +2,7 @@
 
 import type { PendingAnswer } from './actions';
 import { conclude } from './encounter';
-import { replaceCharm } from './charms';
+import { afterHeckle, payRansom, replaceCharm } from './charms';
 import { applied, decayDie, placeDie, reviveDie, upgradeDie } from './pool';
 import { fillSleeve } from './sleeves';
 import { answerFavourChoice } from './taking-favours';
@@ -32,7 +32,8 @@ function resolve(state: RunState, choice: PendingChoice, given: PendingAnswer): 
       if (given.kind !== 'momentum') return rejected('wrongAnswer');
       return 'revive' in given ? reviveDie(state) : upgradeDie(state, given.upgrade);
     case 'heckle':
-      return given.kind === 'heckle' ? decayDie(state, given.die) : rejected('wrongAnswer');
+      if (given.kind !== 'heckle') return rejected('wrongAnswer');
+      return afterHeckle('ransom' in given ? payRansom(state) : decayDie(state, given.die));
     case 'fullPool': {
       if (given.kind !== 'fullPool') return rejected('wrongAnswer');
       if ('decline' in given) return applied(state, [{ type: 'rewardDeclined' }]);

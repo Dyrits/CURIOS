@@ -150,6 +150,7 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       requestWarded: () => ({ model: note(model, 'Request warded') }),
       requestFailed: () => ({ model: note(model, 'Request failed') }),
       parasolGained: () => ({ model: note(model, 'Parasol gained') }),
+      heckleRansomed: ({ bouquets }) => ({ model: note(model, `Heckle paid off with ${bouquets} bouquets`) }),
       parasolSpent: () => ({ model: note(model, 'Parasol spent') }),
       rerollsGained: ({ count, rerollsLeft }) => ({
         model: note(modifyFields(model, { shown: shown => ({ ...shown, rerollsLeft }) }), `+${count} rerolls`),

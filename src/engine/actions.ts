@@ -19,6 +19,8 @@ export type PendingAnswer =
   | { readonly kind: 'charmSlot'; readonly decline: true }
   // The die a failed Heckle decays.
   | { readonly kind: 'heckle'; readonly die: DieId }
+  // Pays the ransom a Charm offers instead of the decay.
+  | { readonly kind: 'heckle'; readonly ransom: true }
   // Replaces the item of one Sleeve with the item that arrived, or lets that item go.
   | { readonly kind: 'fullSleeves'; readonly replace: number }
   | { readonly kind: 'fullSleeves'; readonly letGo: true };
@@ -68,4 +70,5 @@ export type Rejection =
   | 'wrongDiceCount'
   | 'noRequest'
   | 'claqueSpent'
-  | 'requestCovered';
+  | 'requestCovered'
+  | 'noRansom';
