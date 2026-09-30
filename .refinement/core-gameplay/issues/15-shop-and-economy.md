@@ -9,13 +9,13 @@ Category: enhancement
 
 **Status:** draft
 
-- [ ] Prices snap to 4, 6, 8, 10, 12, 18, 24, 30, 36 (nearest, ties up); the product of the day is half, snapped down
-- [ ] A copy of a held Charm costs its price × the stack it makes, and the shop shows that stack
-- [ ] Selling a stack returns half the base price per copy
-- [ ] A refresh costs 2, +1 per refresh in the same shop, and redraws wares and the product of the day but never the Patronage
-- [ ] Charm rarity weights come from tuning (62 / 30 / 8)
-- [ ] One Patronage per cycle, on offer until bought or until the Jury, priced from tuning
-- [ ] Spectacles apply on purchase (The Hermit doubles bouquets up to +24; The Twins copies a chosen die exactly)
-- [ ] Buying an act level raises that act's level
-- [ ] Skip the shop pays 2 per full 6 bouquets held, at most 12 (20 with "A savings book"); leaving a seen shop pays nothing
-- [ ] V11's Spectacles and Patronages ship as data
+- [x] Prices snap to 4, 6, 8, 10, 12, 18, 24, 30, 36 (nearest, ties up); the product of the day is half, snapped down
+- [x] A copy of a held Charm costs its price × the stack it makes, and the shop shows that stack
+- [x] Selling a stack returns half the base price per copy
+- [x] A refresh costs 2, +1 per refresh in the same shop, and redraws wares and the product of the day but never the Patronage
+- [x] Charm rarity weights come from tuning (62 / 30 / 8)
+- [x] One Patronage per cycle, on offer until bought or until the Jury, priced from tuning
+- [x] Spectacles apply on purchase (The Hermit doubles bouquets up to +24; The Twins copies a chosen die exactly)
+- [x] Buying an act level raises that act's level
+- [x] Skip the shop pays 2 per full 6 bouquets held, at most 12 (20 with "A savings book"); leaving a seen shop pays nothing
+- [x] V11's Spectacles and Patronages ship as data

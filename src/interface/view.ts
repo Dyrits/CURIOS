@@ -4,7 +4,7 @@ import { Array, Match, Option, Order, pipe } from 'effect'
 import { Canvas } from 'foldkit'
 import type { Document, Html, HtmlBuilder } from 'foldkit/html'
 
-import { charmById, currentRequest, diceBoxes, favourCatalogue, previewLineUp, trickCatalogue, type ActKind, type Offer, type FavourId, type PendingChoice } from '../engine'
+import { charmById, currentRequest, diceBoxes, favourCatalogue, previewLineUp, refreshCost, trickCatalogue, warePrice, type ActKind, type Offer, type FavourId, type PendingChoice } from '../engine'
 import { Message } from './message'
 import type { Model, ScoredActRow } from './model'
 import { hasLanded, isIdle } from './playback'
@@ -335,11 +335,33 @@ const bannerView = (model: Model, h: HtmlBuilder<Message>): Html => {
               ],
               h,
             ),
+          shop: ({ shop }) =>
+            endBand(
+              'The shop',
+              `You hold ${model.state.bouquets} bouquets.`,
+              [
+                ...Array.flatMap(shop.wares, (ware, index) =>
+                  ware.sold
+                    ? []
+                    : ware.kind === 'level'
+                      ? Array.map(ware.options ?? [], act =>
+                          h.button([h.Class('pill'), h.OnClick(Message.ClickedBuy({ ware: index, act }))], [`Level ${actName(act)}: ${warePrice(model.state, shop, ware)}`]),
+                        )
+                      : [h.button([h.Class('pill'), h.OnClick(Message.ClickedBuy({ ware: index }))], [`${ware.kind} ${ware.id}: ${warePrice(model.state, shop, ware)}`])],
+                ),
+                h.button([h.Class('pill'), h.OnClick(Message.ClickedRefresh())], [`Refresh: ${refreshCost(model.state, shop)}`]),
+                h.button([h.Class('pill'), h.OnClick(Message.ClickedLeaveShop())], ['Leave the shop']),
+              ],
+              h,
+            ),
           cleared: ({ bill }) =>
             endBand(
               'Encounter cleared',
               `The goal of ${model.shown.goal} is reached. Income: ${bill.total} bouquets.`,
-              [h.button([h.Class('pill'), h.OnClick(Message.ClickedSkipShop())], ['Skip the shop'])],
+              [
+                h.button([h.Class('pill'), h.OnClick(Message.ClickedToShop())], ['Enter the shop']),
+                h.button([h.Class('pill'), h.OnClick(Message.ClickedSkipShop())], ['Skip the shop']),
+              ],
               h,
             ),
           victory: () => endBand('Victory', 'The Academy is cleared.', [newRunButton(h)], h),

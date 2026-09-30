@@ -9,14 +9,14 @@ Category: enhancement
 
 **Status:** draft
 
-- [ ] Every Charm in V11's catalogue exists with V11's numbers
-- [ ] Each Charm has at least one test stating its effect as a rule, including what its copies do
+- [x] Every Charm in V11's catalogue exists with V11's numbers
+- [x] Each Charm has at least one test stating its effect as a rule, including what its copies do
 - [x] Charms that change turns or rerolls do so through the encounter's counts, not special cases in the flow
 - [x] Any disagreement between V11 and the ledger is listed for the user, not silently resolved
 
 ## Notes
 
-Nest Egg exists as a record marked `awaiting` the shop; it gets its effect with ticket 15, which is why the first two boxes stay open until then. Sleight and Improvisation work since ticket 14.
+Sleight and Improvisation got their effects with ticket 14 and Nest Egg with ticket 15 (the shop), so every Charm works.
 
 Disagreements between V11 and the ledger, for the user:
 

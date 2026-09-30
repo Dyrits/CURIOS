@@ -5,7 +5,8 @@ import type { FavourId } from './favours';
 import type { ActDie } from './line-up';
 import type { FulfilledBy, RequestType, ScandalId } from './request';
 import type { AlterationId, SleeveItem } from './sleeves';
-import type { DefeatReason, DieId, IncomeSource, Offer, TrickId } from './state';
+import type { PatronageId } from './shop-catalogue';
+import type { DefeatReason, DieId, IncomeSource, Offer, TrickId, Ware, WareKind } from './state';
 import type { TraitEffectValue, TraitId } from './traits';
 import type { ActKind } from './tuning';
 
@@ -67,6 +68,21 @@ export type GameEvent =
   | { readonly type: 'requestWarded'; readonly turn: number; readonly request: RequestType }
   | { readonly type: 'requestFailed'; readonly turn: number; readonly request: RequestType }
   | { readonly type: 'parasolGained'; readonly parasols: number }
+  // The shop opened with these wares.
+  | { readonly type: 'shopOpened'; readonly wares: readonly Ware[] }
+  | { readonly type: 'wareBought'; readonly ware: number; readonly kind: WareKind; readonly id: string; readonly price: number }
+  | { readonly type: 'charmSold'; readonly slot: number; readonly charm: string; readonly copies: number; readonly bouquets: number }
+  | { readonly type: 'shopRefreshed'; readonly cost: number }
+  // The ware Nest Egg now keeps, or none.
+  | { readonly type: 'wareReserved'; readonly ware: number | null }
+  | { readonly type: 'shopLeft' }
+  | { readonly type: 'patronageGained'; readonly patronage: PatronageId }
+  // The Wheel promised rerolls to the next encounter.
+  | { readonly type: 'rerollsPromised'; readonly rerolls: number }
+  // The Star added scorings toward an act's Mastery.
+  | { readonly type: 'scoringsAdded'; readonly act: ActKind; readonly scorings: number }
+  // The Magician cleared every Trick's Strain.
+  | { readonly type: 'strainCleared' }
   // A Trick was used: what it cost in bouquets and the Strain it now stands at.
   | { readonly type: 'trickUsed'; readonly slot: number; readonly trick: TrickId; readonly cost: number; readonly strain: number }
   // A die's showing value changed by a Trick, which counts as that value from now on.

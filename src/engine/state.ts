@@ -3,6 +3,7 @@
 import type { FavourId } from './favours';
 import type { Generator } from './random';
 import type { Request, ScandalId } from './request';
+import type { PatronageId } from './shop-catalogue';
 import type { SleeveItem } from './sleeves';
 import type { DieTraitId, FaceTraitId } from './traits';
 import type { ActKind, EncounterKind, Tuning } from './tuning';
@@ -112,7 +113,7 @@ export interface Offer {
 }
 
 // Where bouquets came from: a line of a cleared bill, or a gain outside one, during a turn or between encounters.
-export type IncomeSource = 'bounty' | 'bow' | 'ovation' | 'momentum' | 'skipShop' | 'charm';
+export type IncomeSource = 'bounty' | 'bow' | 'ovation' | 'momentum' | 'skipShop' | 'charm' | 'spectacle' | 'sale';
 
 export interface BillLine {
   readonly source: IncomeSource;
@@ -200,6 +201,41 @@ export interface BowChoice {
   readonly wordOfMouth: number;
 }
 
+// What a shop ware is: a Charm, an Alteration, an act level, a Spectacle or a Patronage.
+export type WareKind = 'charm' | 'alteration' | 'level' | 'spectacle' | 'patronage';
+
+export interface Ware {
+  readonly kind: WareKind;
+  // The Charm, Alteration, Spectacle or Patronage; 'level' for an act level.
+  readonly id: string;
+  // The base price after the price scale, before any stack, product of the day or free Charm.
+  readonly price: number;
+  // Whether this is the product of the day, at half price.
+  readonly daily: boolean;
+  readonly sold: boolean;
+  // The acts an act level offers to raise one of.
+  readonly options?: readonly ActKind[];
+  // The cycle a Patronage belongs to.
+  readonly cycle?: number;
+}
+
+export interface Shop {
+  readonly wares: readonly Ware[];
+  // The refreshes made in this shop, which raise the next one's cost.
+  readonly refreshes: number;
+  // The ware Nest Egg keeps across refreshes, by position.
+  readonly reserved: number | null;
+  // How many Charms are free of charge in this shop, from Favours.
+  readonly freeCharms: number;
+  readonly freeRefresh: boolean;
+}
+
+// The player is in the shop after a cleared encounter.
+export interface ShopPhase {
+  readonly kind: 'shop';
+  readonly shop: Shop;
+}
+
 // Where the run stands, which decides the actions it accepts.
 export type Phase =
   | RoundChoice
@@ -209,6 +245,7 @@ export type Phase =
   // Once the last is answered, the run goes on to `resume` when there is one, and to the end of the turn otherwise.
   | { readonly kind: 'pending'; readonly choices: readonly PendingChoice[]; readonly resume?: RoundChoice }
   | BowChoice
+  | ShopPhase
   // The encounter's goal was reached and its choices are made; its bill is paid.
   | { readonly kind: 'cleared'; readonly bill: Bill }
   // The run is over: the Academy of round 18 was cleared.
@@ -245,6 +282,10 @@ export interface RunState {
   readonly favoursSeen: readonly FavourId[];
   // Whether "An encore of favour" doubles the next Favour taken, however many rounds are played before.
   readonly favourDoubled: boolean;
+  // The Patronages bought, each a permanent upgrade of the run.
+  readonly patronages: readonly PatronageId[];
+  // The Patronage on offer in each cycle's shops, by cycle counted from 0: drawn once, on offer until bought or until the Jury.
+  readonly patronageOffers: Readonly<Partial<Record<number, { readonly id: PatronageId; readonly bought: boolean } | null>>>;
   // The score a Bow carries into the next encounter played, kept through skipped rounds and spent when that encounter starts.
   readonly wordOfMouth: number;
   // What the next encounter played starts with beyond the tuning, spent when it starts.

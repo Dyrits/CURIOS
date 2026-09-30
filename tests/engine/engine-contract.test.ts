@@ -49,6 +49,8 @@ describe('the engine', () => {
     const engine = await import('../../src/engine');
 
     expect(Object.keys(engine).sort()).toEqual([
+      'PATRONAGES',
+      'SPECTACLES',
       'apply',
       'charmById',
       'currentRequest',
@@ -58,9 +60,12 @@ describe('the engine', () => {
       'masteryStars',
       'previewFit',
       'previewLineUp',
+      'refreshCost',
+      'sellValue',
       'startRun',
       'trickCatalogue',
       'trickCost',
+      'warePrice',
     ]);
   });
 

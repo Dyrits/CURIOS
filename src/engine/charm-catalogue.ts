@@ -461,8 +461,8 @@ const CHARMS: readonly Charm[] = [
     name: 'Nest Egg',
     rarity: 'common',
     price: 4,
+    // The core makes it a rule, as the shop reads it: one ware is kept across refreshes, and copies add nothing.
     description: 'Reserve 1 shop offer across refreshes.',
-    awaiting: 'the shop',
   },
   {
     id: 'repertoire',

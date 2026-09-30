@@ -9,8 +9,9 @@ import { seededGenerator } from './random';
 import { chooseEncounter, cycleOf, noEncounterYet, openRound, skipShop } from './round';
 import { useAlteration, useClaque } from './sleeves';
 import { useTrick } from './tricks';
+import { buy, leaveShop, refresh, reserve, sell, toShop } from './shop';
 import { skipRound } from './taking-favours';
-import type { BowChoice, RoundChoice, RunState } from './state';
+import type { BowChoice, RoundChoice, RunState, ShopPhase } from './state';
 import { rejected, type Applied, type Step } from './step';
 import { defaultTuning, type Tuning } from './tuning';
 
@@ -24,6 +25,8 @@ export function startRun(seed: number, tuning: Tuning = defaultTuning()): Applie
     removed: [],
     favoursSeen: [],
     favourDoubled: false,
+    patronages: [],
+    patronageOffers: {},
     wordOfMouth: 0,
     nextEncounter: { rerolls: 0 },
     shopPerks: { freeCharms: 0, freeRefresh: false },
@@ -57,6 +60,8 @@ export function apply(state: RunState, action: Action): Step {
       return action.type === 'answer' ? answer(state, state.phase.choices, action.choice) : rejected('choicePending');
     case 'bowChoice':
       return applyAtBowChoice(state, state.phase, action);
+    case 'shop':
+      return applyInShop(state, state.phase, action);
     case 'cleared':
       return applyWhenCleared(state, action);
     case 'victory':
@@ -84,6 +89,12 @@ function applyDuringRoundChoice(state: RunState, phase: RoundChoice, action: Act
     case 'skipShop':
     case 'bow':
     case 'curtainCall':
+    case 'toShop':
+    case 'buy':
+    case 'sell':
+    case 'refresh':
+    case 'reserve':
+    case 'leaveShop':
     case 'answer':
       return rejected('outOfPhase');
     default:
@@ -93,6 +104,8 @@ function applyDuringRoundChoice(state: RunState, phase: RoundChoice, action: Act
 
 function applyWhenCleared(state: RunState, action: Action): Step {
   switch (action.type) {
+    case 'toShop':
+      return toShop(state);
     case 'skipShop':
       return skipShop(state);
     case 'moveCharm':
@@ -105,6 +118,45 @@ function applyWhenCleared(state: RunState, action: Action): Step {
     case 'useAlteration':
     case 'useClaque':
     case 'useTrick':
+    case 'bow':
+    case 'curtainCall':
+    case 'buy':
+    case 'sell':
+    case 'refresh':
+    case 'reserve':
+    case 'leaveShop':
+    case 'answer':
+      return rejected('outOfPhase');
+    default:
+      return unhandled(action);
+  }
+}
+
+// In the shop, the wares can be bought, Charms sold and moved, the shop refreshed, and the shop left.
+function applyInShop(state: RunState, phase: ShopPhase, action: Action): Step {
+  switch (action.type) {
+    case 'buy':
+      return buy(state, phase, action);
+    case 'sell':
+      return sell(state, phase, action.slot);
+    case 'refresh':
+      return refresh(state, phase);
+    case 'reserve':
+      return reserve(state, phase, action.ware);
+    case 'moveCharm':
+      return moveCharm(state, action.from, action.to);
+    case 'leaveShop':
+      return leaveShop(state);
+    case 'chooseEncounter':
+    case 'skipRound':
+    case 'reroll':
+    case 'commit':
+    case 'fit':
+    case 'useAlteration':
+    case 'useClaque':
+    case 'useTrick':
+    case 'toShop':
+    case 'skipShop':
     case 'bow':
     case 'curtainCall':
     case 'answer':
@@ -131,6 +183,12 @@ function applyAtBowChoice(state: RunState, phase: BowChoice, action: Action): St
     case 'useClaque':
     case 'useTrick':
     case 'skipShop':
+    case 'toShop':
+    case 'buy':
+    case 'sell':
+    case 'refresh':
+    case 'reserve':
+    case 'leaveShop':
     case 'answer':
       return rejected('outOfPhase');
     default:
@@ -159,6 +217,12 @@ function applyDuringEncounter(state: RunState, action: Action): Step {
     case 'skipShop':
     case 'bow':
     case 'curtainCall':
+    case 'toShop':
+    case 'buy':
+    case 'sell':
+    case 'refresh':
+    case 'reserve':
+    case 'leaveShop':
     case 'answer':
       return rejected('outOfPhase');
     default:

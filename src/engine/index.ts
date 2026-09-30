@@ -4,6 +4,9 @@ export { apply, startRun } from './run';
 export { previewFit, previewLineUp } from './line-up';
 export type { ActDie, Fit, ScoredAct, ScoredLineUp } from './line-up';
 export { masteryStars } from './mastery';
+export { refreshCost, sellValue, warePrice } from './shop';
+export { PATRONAGES, SPECTACLES } from './shop-catalogue';
+export type { PatronageId, SpectacleId } from './shop-catalogue';
 export { currentRequest, diceBoxes } from './request';
 export type {
   Depth,
@@ -43,6 +46,10 @@ export type {
   Phase,
   RoundChoice,
   RunState,
+  Shop,
+  ShopPhase,
+  Ware,
+  WareKind,
   Tally,
   TrickId,
   TrickStack,

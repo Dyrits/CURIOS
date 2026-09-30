@@ -6,6 +6,7 @@ import { rollDice } from './dice';
 import type { GameEvent } from './events';
 import { drawFavour, type FavourId } from './favours';
 import { beginTurn } from './mastery';
+import { hasPatronage, skipCap } from './patronage';
 import { drawFraction, type Generator } from './random';
 import { drawRequests } from './request-draw';
 import { carryOver, hideIfFrightened, landCarried } from './scandal';
@@ -92,7 +93,7 @@ export function chooseEncounter(state: RunState, phase: RoundChoice, index: numb
   if (offer === undefined) return rejected('noSuchOffer');
   const shape = encounterShapeOf(state);
   const turns = state.tuning.turns + shape.turns;
-  const startingRerolls = state.tuning.rerolls + shape.rerolls + state.nextEncounter.rerolls;
+  const startingRerolls = state.tuning.rerolls + shape.rerolls + state.nextEncounter.rerolls + (hasPatronage(state, 'rerolls') ? 1 : 0);
   const encounter: Encounter = {
     ...offer,
     score: state.wordOfMouth,
@@ -169,8 +170,8 @@ export function clearEncounter(cleared: RunState): { state: RunState; events: re
 
 // Leaves the cleared screen for the next round without seeing the shop, for 2 bouquets per full 6 held, at most 12.
 export function skipShop(state: RunState): Applied {
-  const { gain, per, cap } = state.tuning.skipShop;
-  const bouquets = Math.min(cap, Math.floor(state.bouquets / per) * gain);
+  const { gain, per } = state.tuning.skipShop;
+  const bouquets = Math.min(skipCap(state), Math.floor(state.bouquets / per) * gain);
   const paid = { ...state, bouquets: state.bouquets + bouquets };
   const next = openRound(paid, state.round + 1);
   const gained: readonly GameEvent[] = bouquets > 0 ? [{ type: 'bouquetsGained', source: 'skipShop', bouquets }] : [];

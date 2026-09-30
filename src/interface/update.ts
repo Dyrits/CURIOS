@@ -49,6 +49,13 @@ const rejectionText = (reason: Rejection): string =>
     Match.when('wrongTargets', () => 'Choose different dice for this Trick.'),
     Match.when('noFaceThatWay', () => 'No active face lies that way.'),
     Match.when('requestNamesNoValues', () => 'This request names no values to shift.'),
+  ).pipe(
+    // And the shop's and the Bow's refusals in a third.
+    Match.when('noSuchWare', () => 'There is no such ware.'),
+    Match.when('wareSold', () => 'That ware is sold.'),
+    Match.when('notEnoughBouquets', () => 'You do not hold enough bouquets.'),
+    Match.when('choiceNeeded', () => 'Make the choice this ware needs first.'),
+    Match.when('cannotReserve', () => 'Nest Egg reserves any ware but a Patronage.'),
     Match.when('curtainUnavailable', () => 'No request is left to play: only the Bow is open.'),
     Match.when('noRansom', () => 'No Charm lets you pay instead of the decay.'),
     Match.exhaustive,
@@ -113,6 +120,22 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
     DeclinedTrick: () => ({
       model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'trickSlot', decline: true } })),
     }),
+
+    ClickedToShop: () => ({ model: whenIdle(model, () => perform(model, { type: 'toShop' })) }),
+
+    ClickedBuy: ({ ware, act }) => ({
+      model: whenIdle(model, () =>
+        perform(model, { type: 'buy', ware, ...(act === undefined ? {} : { act: act as ActKind }) }),
+      ),
+    }),
+
+    ClickedSell: ({ slot }) => ({ model: whenIdle(model, () => perform(model, { type: 'sell', slot })) }),
+
+    ClickedRefresh: () => ({ model: whenIdle(model, () => perform(model, { type: 'refresh' })) }),
+
+    ClickedReserve: ({ ware }) => ({ model: whenIdle(model, () => perform(model, { type: 'reserve', ware })) }),
+
+    ClickedLeaveShop: () => ({ model: whenIdle(model, () => perform(model, { type: 'leaveShop' })) }),
 
     ClickedBow: () => ({ model: whenIdle(model, () => perform(model, { type: 'bow' })) }),
 

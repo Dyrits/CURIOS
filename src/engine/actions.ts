@@ -64,6 +64,25 @@ export type Action =
   | { readonly type: 'bow' }
   // Commits to every request left, with full penalties; the encounter ends with the last request.
   | { readonly type: 'curtainCall' }
+  // Enters the shop from the cleared screen.
+  | { readonly type: 'toShop' }
+  // Buys a ware of the shop by its position; a ware that needs a choice carries it: the act of an act level, the Charm stack to replace when every slot is full, the die The Twins copies (and the one it discards when the pool is full).
+  | {
+      readonly type: 'buy';
+      readonly ware: number;
+      readonly act?: ActKind;
+      readonly replaceCharm?: number;
+      readonly copy?: DieId;
+      readonly discard?: DieId;
+    }
+  // Sells the Charm stack in a slot for half the price of a copy each.
+  | { readonly type: 'sell'; readonly slot: number }
+  // Redraws the shop's wares, never its Patronage.
+  | { readonly type: 'refresh' }
+  // With Nest Egg, keeps a ware across refreshes; reserving it again lets it go.
+  | { readonly type: 'reserve'; readonly ware: number }
+  // Leaves the shop for the next round, which pays nothing.
+  | { readonly type: 'leaveShop' }
   // Leaves the cleared screen for the next round without seeing the shop, for the pay Skip the shop gives.
   | { readonly type: 'skipShop' }
   // Answers the first pending choice, the only action legal while one is open.
@@ -99,4 +118,9 @@ export type Rejection =
   | 'wrongTargets'
   | 'noFaceThatWay'
   | 'requestNamesNoValues'
+  | 'noSuchWare'
+  | 'wareSold'
+  | 'notEnoughBouquets'
+  | 'choiceNeeded'
+  | 'cannotReserve'
   | 'noRansom';

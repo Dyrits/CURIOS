@@ -130,10 +130,10 @@ describe('the Charm catalogue', () => {
     expect([...charmCatalogue.keys()].sort()).toEqual(v11.map(([id]) => id).sort());
   });
 
-  it('marks the Charms whose effect waits for a rule the engine does not have yet', () => {
+  it('waits for no rule: every Charm has its effect', () => {
     const waiting = [...charmCatalogue.values()].filter((charm) => charm.awaiting !== undefined).map((charm) => charm.id);
 
-    expect(waiting.sort()).toEqual(['nestEgg']);
+    expect(waiting).toEqual([]);
   });
 });
 
@@ -719,22 +719,6 @@ describe('Weighted Soul', () => {
 
     expect(showingValues(applied(apply(plain, rerollDiceAt(plain, 0))).state)[0]).toBe(1);
     expect(showingValues(applied(apply(mirrored, rerollDiceAt(mirrored, 0))).state)[0]).toBe(6);
-  });
-});
-
-describe('a Charm that waits for a rule not built yet', () => {
-  it('is in the catalogue with its name, rarity, price and description, and says what it waits for', () => {
-    expect(charmById('nestEgg')).toMatchObject({
-      name: 'Nest Egg',
-      rarity: 'common',
-      price: 4,
-      description: 'Reserve 1 shop offer across refreshes.',
-    });
-    expect(charmById('nestEgg').awaiting).toMatch(/shop/);
-  });
-
-  it('does nothing yet, so holding it changes no score', () => {
-    expect(previewLineUp(aTurn([3, 3, 3, 1], 'nestEgg')).score).toBe(previewLineUp(aTurn([3, 3, 3, 1])).score);
   });
 });
 

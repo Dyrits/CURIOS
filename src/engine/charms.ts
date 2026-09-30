@@ -155,6 +155,9 @@ export function triggersOf({ charms }: RunState): readonly Trigger[] {
 export const doubleTakeHeld = (state: RunState): boolean =>
   triggersOf(state).some(({ charm }) => charm.id === DOUBLE_TAKE);
 
+// The Charm slots the run has: the tuning's, and one more with the Patronage of a seventh slot.
+export const charmSlotsOf = (state: RunState): number => state.tuning.charmSlots + (state.patronages.includes('charmSlot') ? 1 : 0);
+
 // Adds a Charm: a copy joins the stack already held, a new stack takes the first free slot, and with every slot full the player must choose.
 export function gainCharm(state: RunState, id: string): Applied {
   charmById(id);
@@ -166,7 +169,7 @@ export function gainCharm(state: RunState, id: string): Applied {
       { type: 'charmGained', charm: id, slot: slotHeld, copies },
     ]);
   }
-  if (state.charms.length < state.tuning.charmSlots) {
+  if (state.charms.length < charmSlotsOf(state)) {
     const slot = state.charms.length;
     return applied({ ...state, charms: [...state.charms, { id, copies: 1 }] }, [
       { type: 'charmGained', charm: id, slot, copies: 1 },

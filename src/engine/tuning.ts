@@ -63,6 +63,26 @@ export interface TraitTuning {
   readonly metronome: number;
 }
 
+// The shop's prices, refreshes and draws.
+export interface ShopTuning {
+  // Base prices are multiplied by this, then snapped to the nearest price step, ties up.
+  readonly priceScale: number;
+  readonly priceSteps: readonly number[];
+  // A refresh costs this plus a step for each refresh already made in the same shop.
+  readonly refreshBase: number;
+  readonly refreshStep: number;
+  // The base prices of a Patronage, an Alteration and an act level.
+  readonly patronagePrice: number;
+  readonly alterationPrice: number;
+  readonly levelPrice: number;
+  // How many acts an act level offers to choose from.
+  readonly levelOptions: number;
+  // The weights of Common, Uncommon and Rare Charms in a draw.
+  readonly rarityWeights: readonly [number, number, number];
+  // What Skipping the shop can pay at most with "A savings book".
+  readonly savingsBookCap: number;
+}
+
 export interface Tuning {
   readonly turns: number;
   readonly rerolls: number;
@@ -72,6 +92,7 @@ export interface Tuning {
   // The chance that a regular round offers two of its three encounters instead of all three.
   readonly twoOffersChance: number;
   readonly skipShop: SkipShopTuning;
+  readonly shop: ShopTuning;
   readonly goal: GoalTuning;
   readonly acts: Readonly<Record<ActKind, ActValues>>;
   // How many scorings of an act earn it a Mastery star, up to three stars.
@@ -129,6 +150,18 @@ export function defaultTuning(): Tuning {
     bounty: { matinee: 6, soiree: 12, gala: 18, jury: 24, academy: 0 },
     twoOffersChance: 0.35,
     skipShop: { gain: 2, per: 6, cap: 12 },
+    shop: {
+      priceScale: 2,
+      priceSteps: [4, 6, 8, 10, 12, 18, 24, 30, 36],
+      refreshBase: 2,
+      refreshStep: 1,
+      patronagePrice: 12,
+      alterationPrice: 3,
+      levelPrice: 4,
+      levelOptions: 3,
+      rarityWeights: [62, 30, 8],
+      savingsBookCap: 20,
+    },
     poolLimit: 8,
     charmSlots: 6,
     eclatScale: 1,
