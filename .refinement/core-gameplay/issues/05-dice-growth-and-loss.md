@@ -9,11 +9,11 @@ Category: enhancement
 
 **Status:** draft
 
-- [ ] A die holds faces with value 1–12, up to two face-trait slots, an active flag and the size it appeared at; up to two die-trait slots
-- [ ] Downgrade deactivates the highest-value active faces with no choice; a decayed D6 reads 1 2 3 4
-- [ ] Upgrade reactivates faces held at the new size with values and traits intact, otherwise creates new ones
-- [ ] A D4 that decays leaves the pool into a removed list; revival returns a removed die as a bare D4
-- [ ] The run is lost when the pool is empty, and continues while one die remains
-- [ ] Momentum triggers once per turn when every die scores, offering an upgrade or a revival, or 4 bouquets when neither is possible
-- [ ] With 8 dice, a die reward opens a choice to discard a die for it or decline
-- [ ] While a choice is pending, its answers are the only legal actions; each choice has its own type
+- [x] A die holds faces with value 1–12, up to two face-trait slots, an active flag and the size it appeared at; up to two die-trait slots
+- [x] Downgrade deactivates the highest-value active faces with no choice; a decayed D6 reads 1 2 3 4
+- [x] Upgrade reactivates faces held at the new size with values and traits intact, otherwise creates new ones
+- [x] A D4 that decays leaves the pool into a removed list; revival returns a removed die as a bare D4
+- [x] The run is lost when the pool is empty, and continues while one die remains
+- [x] Momentum triggers once per turn when every die scores, offering an upgrade or a revival, or 4 bouquets when neither is possible
+- [x] With 8 dice, a die reward opens a choice to discard a die for it or decline
+- [x] While a choice is pending, its answers are the only legal actions; each choice has its own type

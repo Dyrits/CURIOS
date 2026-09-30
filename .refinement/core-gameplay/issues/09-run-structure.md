@@ -9,11 +9,11 @@ Category: enhancement
 
 **Status:** draft
 
-- [ ] The starting state matches the specification
-- [ ] Rounds, cycles and the Jury position follow the 18-round layout; the cycle's Jury is known from its start
-- [ ] Goals follow one curve times the encounter kind (×1, ×1.5, ×2, ×2.5, ×3.75) and the goal scale, all from tuning
-- [ ] Bounties Matinée 6, Soirée 12, Gala 18, Jury 24 (tuning) are shown before choosing
-- [ ] Every choice an encounter leaves is made before its cleared bill; the bill itemises bounty and other income
-- [ ] Streaks and per-encounter uses reset each encounter; Strain drops by one
-- [ ] Defeat names its reason (goal missed, empty pool); victory follows clearing round 18
-- [ ] Actions outside their phase are rejected with a reason
+- [x] The starting state matches the specification
+- [x] Rounds, cycles and the Jury position follow the 18-round layout; the cycle's Jury is known from its start
+- [x] Goals follow one curve times the encounter kind (×1, ×1.5, ×2, ×2.5, ×3.75) and the goal scale, all from tuning
+- [x] Bounties Matinée 6, Soirée 12, Gala 18, Jury 24 (tuning) are shown before choosing
+- [x] Every choice an encounter leaves is made before its cleared bill; the bill itemises bounty and other income
+- [x] Streaks and per-encounter uses reset each encounter; Strain drops by one
+- [x] Defeat names its reason (goal missed, empty pool); victory follows clearing round 18
+- [x] Actions outside their phase are rejected with a reason

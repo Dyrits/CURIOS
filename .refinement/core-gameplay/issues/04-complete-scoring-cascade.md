@@ -9,11 +9,11 @@ Category: enhancement
 
 **Status:** draft
 
-- [ ] The act table follows the single rule (Encore = number of dice, Applause doubling per die) and is read from tuning
-- [ ] Die power is 0, 1, 2, 3, 4 for D4 to D12; a D4 joins acts and earns bonuses with no face Applause
-- [ ] Each act level adds the base Applause and Encore again
-- [ ] An act's streak counts the preceding consecutive turns it scored, reset by a turn without it or a new encounter
-- [ ] The Lead act is the act with the highest Applause × Encore before Charms
-- [ ] Ensemble equals the number of acts
-- [ ] Events come in cascade order: each act's Applause and Encore, then (later) Charms, then Ensemble and Éclat
-- [ ] The V11 worked scoring examples reproduce exactly
+- [x] The act table follows the single rule (Encore = number of dice, Applause doubling per die) and is read from tuning
+- [x] Die power is 0, 1, 2, 3, 4 for D4 to D12; a D4 joins acts and earns bonuses with no face Applause
+- [x] Each act level adds the base Applause and Encore again
+- [x] An act's streak counts the preceding consecutive turns it scored, reset by a turn without it or a new encounter
+- [x] The Lead act is the act with the highest Applause × Encore before Charms
+- [x] Ensemble equals the number of acts
+- [x] Events come in cascade order: each act's Applause and Encore, then (later) Charms, then Ensemble and Éclat
+- [x] The V11 worked scoring examples reproduce exactly

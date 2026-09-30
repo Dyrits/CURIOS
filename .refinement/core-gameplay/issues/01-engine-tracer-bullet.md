@@ -9,12 +9,12 @@ Category: enhancement
 
 **Status:** draft
 
-- [ ] Starting a run and applying an action are the only entry points; each returns the state and its events, or a rejection that leaves the state unchanged
-- [ ] The engine uses no DOM, clock or global randomness; all randomness comes from the generator in the state
-- [ ] Same seed and same actions give the same state and events (determinism test)
-- [ ] Rerolls are shared across the encounter's turns; turns and rerolls come from the tuning table
-- [ ] The line-up takes at most one same-value act per value and a High die only when one die outside every act holds the top value
-- [ ] A turn's score is Σ (Applause × Encore) × Ensemble, using the tuning table's act values
-- [ ] The encounter ends won when the goal is reached and lost after the last turn otherwise
-- [ ] The fixture builder lives with the tests, not in the engine's public interface
-- [ ] Names follow CONTEXT.md; actions and events are handled exhaustively
+- [x] Starting a run and applying an action are the only entry points; each returns the state and its events, or a rejection that leaves the state unchanged
+- [x] The engine uses no DOM, clock or global randomness; all randomness comes from the generator in the state
+- [x] Same seed and same actions give the same state and events (determinism test)
+- [x] Rerolls are shared across the encounter's turns; turns and rerolls come from the tuning table
+- [x] The line-up takes at most one same-value act per value and a High die only when one die outside every act holds the top value
+- [x] A turn's score is Σ (Applause × Encore) × Ensemble, using the tuning table's act values
+- [x] The encounter ends won when the goal is reached and lost after the last turn otherwise
+- [x] The fixture builder lives with the tests, not in the engine's public interface
+- [x] Names follow CONTEXT.md; actions and events are handled exhaustively

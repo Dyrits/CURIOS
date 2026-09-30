@@ -9,11 +9,11 @@ Category: enhancement
 
 **Status:** draft
 
-- [ ] Up to two traits per face and per die; hidden faces keep their traits dormant
-- [ ] A Wild face counts as whatever value the search needs and reports it for sorting; muted faces are never Wild
+- [x] Up to two traits per face and per die; hidden faces keep their traits dormant
+- [x] A Wild face counts as whatever value the search needs and reports it for sorting; muted faces are never Wild
 - [ ] An Etched face counts twice toward its act's Mastery (once Mastery exists)
-- [ ] An Eager die counts as scoring for Momentum when left out
-- [ ] Each trait has a test stating its effect as a rule
-- [ ] An Alteration is used before committing on the showing faces of chosen dice; values stay within 1–12
-- [ ] An Alteration arriving with both Sleeves full opens a choice to replace one or let it go
+- [x] An Eager die counts as scoring for Momentum when left out
+- [x] Each trait has a test stating its effect as a rule
+- [x] An Alteration is used before committing on the showing faces of chosen dice; values stay within 1–12
+- [x] An Alteration arriving with both Sleeves full opens a choice to replace one or let it go
 - [ ] A Claque fulfils the turn's request and pays its bonus; it is unusable on a turn Mastery already covers

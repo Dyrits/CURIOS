@@ -9,9 +9,9 @@ Category: enhancement
 
 **Status:** draft
 
-- [ ] The screen holds only presentation state (animation, selection, tooltips) and sends engine actions
-- [ ] Dice roll onto a canvas stage, land at random without overlapping, and show numerals
-- [ ] Rerolling chosen dice, the line-up preview and Commit work against the real engine
-- [ ] The score and goal bar animate from the returned events, not from recomputed rules
-- [ ] The build produces a static single-page app that a Capacitor wrapper can load
-- [ ] A keep-or-drop decision on Foldkit is recorded with its reasons; the engine does not change either way
+- [x] The screen holds only presentation state (animation, selection, tooltips) and sends engine actions
+- [x] Dice roll onto a canvas stage, land at random without overlapping, and show numerals
+- [x] Rerolling chosen dice, the line-up preview and Commit work against the real engine
+- [x] The score and goal bar animate from the returned events, not from recomputed rules
+- [x] The build produces a static single-page app that a Capacitor wrapper can load
+- [x] A keep-or-drop decision on Foldkit is recorded with its reasons; the engine does not change either way

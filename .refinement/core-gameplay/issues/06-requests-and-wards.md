@@ -9,13 +9,13 @@ Category: enhancement
 
 **Status:** draft
 
-- [ ] The mix per encounter kind comes from tuning (Matinée 2/2/2/0, Soirée 1/2/2/1, Gala and Jury 0/2/2/2 Wishes/Heckles/Snubs/Scandals)
-- [ ] Requests never need more dice than the pool held when drawn
-- [ ] Depths General, Qualified, Exact grow with cycle and encounter kind; compound requests appear from cycle 2 and take their hardest part's depth
-- [ ] The line-up fulfils a request automatically; a Wish has a larger bonus and no penalty
-- [ ] A failed Heckle opens a choice of die to decay (a D4 is destroyed)
-- [ ] A failed Snub makes the turn's line-up score nothing
-- [ ] A Scandal on the last turn whose effect only touches later turns carries over to the next encounter
-- [ ] Bonuses: rerolls, −1 Strain on a named Trick held, a Parasol, a free Alteration if a Sleeve is empty
-- [ ] A Parasol wards one failed Heckle or Snub, is spent automatically, and a ward earned by the turn's scoring wards that turn; Scandals are never warded
-- [ ] Each request exposes its dice-box notation (`[?][?]`, `[?][?][+]`, `|`, `[↑]`, `[6↑]`) for display
+- [x] The mix per encounter kind comes from tuning (Matinée 2/2/2/0, Soirée 1/2/2/1, Gala and Jury 0/2/2/2 Wishes/Heckles/Snubs/Scandals)
+- [x] Requests never need more dice than the pool held when drawn
+- [x] Depths General, Qualified, Exact grow with cycle and encounter kind; compound requests appear from cycle 2 and take their hardest part's depth
+- [x] The line-up fulfils a request automatically; a Wish has a larger bonus and no penalty
+- [x] A failed Heckle opens a choice of die to decay (a D4 is destroyed)
+- [x] A failed Snub makes the turn's line-up score nothing
+- [x] A Scandal on the last turn whose effect only touches later turns carries over to the next encounter
+- [x] Bonuses: rerolls, −1 Strain on a named Trick held, a Parasol, a free Alteration if a Sleeve is empty
+- [x] A Parasol wards one failed Heckle or Snub, is spent automatically, and a ward earned by the turn's scoring wards that turn; Scandals are never warded
+- [x] Each request exposes its dice-box notation (`[?][?]`, `[?][?][+]`, `|`, `[↑]`, `[6↑]`) for display

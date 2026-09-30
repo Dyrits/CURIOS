@@ -9,12 +9,12 @@ Category: enhancement
 
 **Status:** draft
 
-- [ ] Straights of 4 to 8 are acts of their own; straights past 6 need faces above 6; values run 1 to 12
-- [ ] A die belongs to at most one act; same-value dice never split into two same-value acts
-- [ ] A straight can take one die of a value that also forms a kind (5 5 5 2 3 4 6 plays a straight and a Pair)
-- [ ] A High die is an act only when one die outside every other act is strictly highest; alone it is the line-up when nothing else scores
-- [ ] At most four acts in a line-up
-- [ ] When a value has dice of different strength in a straight, both the weakest and strongest die are tried
-- [ ] Ties favour the arrangement fulfilling the request, then more dice
-- [ ] Fit is offered only when the chosen line-up misses the request and an answering arrangement exists; switching back restores the best score; the next turn starts from the best score
-- [ ] The preview and the Fit alternative are pure queries of the state
+- [x] Straights of 4 to 8 are acts of their own; straights past 6 need faces above 6; values run 1 to 12
+- [x] A die belongs to at most one act; same-value dice never split into two same-value acts
+- [x] A straight can take one die of a value that also forms a kind (5 5 5 2 3 4 6 plays a straight and a Pair)
+- [x] A High die is an act only when one die outside every other act is strictly highest; alone it is the line-up when nothing else scores
+- [x] At most four acts in a line-up
+- [x] When a value has dice of different strength in a straight, both the weakest and strongest die are tried
+- [x] Ties favour the arrangement fulfilling the request, then more dice
+- [x] Fit is offered only when the chosen line-up misses the request and an answering arrangement exists; switching back restores the best score; the next turn starts from the best score
+- [x] The preview and the Fit alternative are pure queries of the state

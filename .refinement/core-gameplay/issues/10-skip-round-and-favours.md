@@ -9,10 +9,10 @@ Category: enhancement
 
 **Status:** draft
 
-- [ ] Each regular round shows a Favour; the Jury round cannot be skipped
-- [ ] Favours are drawn at random with no repeat within a cycle
-- [ ] Favours from consecutive skips stack; "An encore of favour" doubles the next
-- [ ] A Favour needing a choice opens it immediately as a pending choice
-- [ ] No Favour pays bouquets
-- [ ] "A stagehand joins" and "The luthier" add dice through the full-pool rule
-- [ ] V11's Favour catalogue ships as data
+- [x] Each regular round shows a Favour; the Jury round cannot be skipped
+- [x] Favours are drawn at random with no repeat within a cycle
+- [x] Favours from consecutive skips stack; "An encore of favour" doubles the next
+- [x] A Favour needing a choice opens it immediately as a pending choice
+- [x] No Favour pays bouquets
+- [x] "A stagehand joins" and "The luthier" add dice through the full-pool rule
+- [x] V11's Favour catalogue ships as data
