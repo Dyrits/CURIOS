@@ -19,6 +19,8 @@ export type { Action, PendingAnswer, Rejection } from './actions';
 export { charmById } from './charms';
 export type { Charm, CharmRarity } from './charms';
 export type { Roll } from './dice';
+export type { AlterationId, SleeveItem } from './sleeves';
+export type { DieTraitId, FaceTraitId, TraitEffect, TraitEffectValue, TraitId } from './traits';
 export type { CharmEffect, GameEvent } from './events';
 export type { Generator } from './random';
 export type {
@@ -38,7 +40,6 @@ export type {
   Phase,
   RoundChoice,
   RunState,
-  TraitId,
   TrickStack,
 } from './state';
 export type { Applied, Rejected, Step } from './step';
@@ -53,5 +54,6 @@ export type {
   GoalTuning,
   RequestTuning,
   SkipShopTuning,
+  TraitTuning,
   Tuning,
 } from './tuning';

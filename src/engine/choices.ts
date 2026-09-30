@@ -4,6 +4,7 @@ import type { PendingAnswer } from './actions';
 import { conclude } from './encounter';
 import { replaceCharm } from './charms';
 import { applied, decayDie, placeDie, reviveDie, upgradeDie } from './pool';
+import { fillSleeve } from './sleeves';
 import { answerFavourChoice } from './taking-favours';
 import type { PendingChoice, RunState } from './state';
 import { rejected, type Step } from './step';
@@ -49,5 +50,12 @@ function resolve(state: RunState, choice: PendingChoice, given: PendingAnswer): 
       if (given.kind !== 'charmSlot') return rejected('wrongAnswer');
       if ('decline' in given) return applied(state, [{ type: 'charmLetGo', charm: choice.charm }]);
       return replaceCharm(state, given.replace, choice.charm);
+    case 'fullSleeves':
+      if (given.kind !== 'fullSleeves') return rejected('wrongAnswer');
+      if ('letGo' in given) return applied(state, [{ type: 'rewardDeclined' }]);
+      if (!Number.isInteger(given.replace) || given.replace < 0 || given.replace >= state.sleeves.length) {
+        return rejected('noSuchSleeve');
+      }
+      return fillSleeve(state, given.replace, choice.item);
   }
 }

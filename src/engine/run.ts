@@ -7,6 +7,7 @@ import { newD6 } from './dice';
 import { commit, fit, reroll } from './encounter';
 import { seededGenerator } from './random';
 import { chooseEncounter, cycleOf, noEncounterYet, openRound, skipShop } from './round';
+import { useAlteration, useClaque } from './sleeves';
 import { skipRound } from './taking-favours';
 import type { RoundChoice, RunState } from './state';
 import { rejected, type Applied, type Step } from './step';
@@ -71,6 +72,8 @@ function applyDuringRoundChoice(state: RunState, phase: RoundChoice, action: Act
     case 'reroll':
     case 'commit':
     case 'fit':
+    case 'useAlteration':
+    case 'useClaque':
     case 'skipShop':
     case 'answer':
       return rejected('outOfPhase');
@@ -90,6 +93,8 @@ function applyWhenCleared(state: RunState, action: Action): Step {
     case 'reroll':
     case 'commit':
     case 'fit':
+    case 'useAlteration':
+    case 'useClaque':
     case 'answer':
       return rejected('outOfPhase');
     default:
@@ -107,6 +112,10 @@ function applyDuringEncounter(state: RunState, action: Action): Step {
       return fit(state, action.toRequest);
     case 'moveCharm':
       return moveCharm(state, action.from, action.to);
+    case 'useAlteration':
+      return useAlteration(state, action.sleeve, action.dice);
+    case 'useClaque':
+      return useClaque(state, action.sleeve);
     case 'chooseEncounter':
     case 'skipRound':
     case 'skipShop':

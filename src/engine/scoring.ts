@@ -1,21 +1,25 @@
-// Scoring a line-up: each act's Applause and Encore, the Charms that act on them, the Lead act, the Ensemble and the Éclat, and the score they make.
+// Scoring a line-up: each act's Applause and Encore with the traits that build it, the Charms that act on them, the Lead act, the Ensemble and the Éclat, and the score they make.
 
 import { shapeOf } from './acts';
 import { doubleTakeHeld, triggersOf, type ActInfo, type Bonus, type DieContext, type LineUpInfo } from './charms';
-import { power, showingValue } from './dice';
+import { SMALLEST_SIZE, power, showingFace, size } from './dice';
 import type { CharmEvent } from './events';
 import type { ActDie, ScoredAct, ScoredLineUp } from './line-up';
-import type { Act } from './line-up-search';
+import type { Act, Counted } from './line-up-search';
 import { lineUpName } from './naming';
-import type { Curio, RunState } from './state';
+import type { Encounter, RunState } from './state';
+import { activeFaceTraits, carriesDieTrait, isMuted, type TraitEffect } from './traits';
 
-const facesOf = (die: Curio): number => showingValue(die) * power(die);
+// What a die adds to its act's Applause each time it scores: the value it counts as times its power, or nothing when its face is muted.
+const facesOf = (encounter: Encounter, { die, value }: Counted): number =>
+  isMuted(encounter, showingFace(die)) ? 0 : value * power(die);
 
-// An act as the cascade builds it: its dice, and the Applause and Encore it has so far.
+// An act as the cascade builds it: its dice, the trait effects that built it, and the Applause and Encore it has so far.
 interface Staged {
   readonly scored: ScoredAct;
-  readonly dice: readonly { readonly curio: Curio; readonly counted: ActDie }[];
+  readonly dice: readonly { readonly counted: Counted; readonly told: ActDie }[];
   readonly info: ActInfo;
+  readonly effects: readonly Omit<TraitEffect, 'act'>[];
   applause: number;
   encore: number;
 }
@@ -28,19 +32,74 @@ function pairsOf(act: ScoredAct['act'], doubleTake: boolean): number {
   return doubleTake && shape.count % 2 === 0 ? shape.count / 2 : 0;
 }
 
-// An act's Applause is its base times its level plus each die's face × power; its Encore is its base times its level plus a step per preceding turn it scored.
-function stage({ tuning, actLevels, encounter }: RunState, { act, dice }: Act, doubleTake: boolean): Staged {
+// An act's Applause is its base times its level plus each die's face × power and the Applause its traits add.
+// Its Encore is its base times its level plus a step per preceding turn it scored and the Encore its traits add, doubled by each Glass face.
+// A muted die adds nothing and triggers no trait.
+// This is the act before any Charm acts on it.
+function stage(state: RunState, { act, dice }: Act, doubleTake: boolean): Staged {
+  const { tuning, actLevels, encounter } = state;
+  const traits = tuning.traits;
   const base = tuning.acts[act];
   const level = actLevels[act] ?? 1;
-  const streak = encounter.streaks[act] ?? 0;
-  const applause = base.applause * level + dice.reduce((sum, die) => sum + facesOf(die), 0);
-  const encore = base.encore * level + tuning.streakEncore * streak;
-  const counted = dice.map((curio) => ({ curio, counted: { die: curio.id, value: showingValue(curio) } }));
-  const told = counted.map((die) => die.counted);
+  const effects: Omit<TraitEffect, 'act'>[] = [];
+  const metronome = (encounter.streaks[act] ?? 0) > 0 ? dice.find(({ die }) => carriesDieTrait(die, 'metronome')) : undefined;
+  const streak = (encounter.streaks[act] ?? 0) + (metronome === undefined ? 0 : traits.metronome);
+  if (metronome !== undefined) effects.push({ trait: 'metronome', die: metronome.die.id, effect: { streak: traits.metronome } });
+
+  let applause = base.applause * level;
+  let encore = base.encore * level + tuning.streakEncore * streak;
+  let encoreTimes = 1;
+  let scorings = 1;
+  for (const counted of dice) {
+    const { die } = counted;
+    if (isMuted(encounter, showingFace(die))) continue;
+    applause += facesOf(encounter, counted);
+    const trigger = (trait: TraitEffect['trait'], effect: TraitEffect['effect']) => effects.push({ trait, die: die.id, effect });
+    if (carriesDieTrait(die, 'weathered') && size(die) === SMALLEST_SIZE) {
+      applause += traits.weathered;
+      trigger('weathered', { applause: traits.weathered });
+    }
+    const tricks = encounter.trickTargets?.[die.id] ?? 0;
+    if (carriesDieTrait(die, 'tempered') && tricks > 0) {
+      applause += traits.tempered * tricks;
+      trigger('tempered', { applause: traits.tempered * tricks });
+    }
+    for (const trait of activeFaceTraits(encounter, die)) {
+      switch (trait) {
+        case 'bright':
+          applause += traits.bright;
+          trigger(trait, { applause: traits.bright });
+          break;
+        case 'fervent':
+          encore += traits.fervent;
+          trigger(trait, { encore: traits.fervent });
+          break;
+        case 'glass':
+          encoreTimes *= traits.glass;
+          trigger(trait, { encoreTimes: traits.glass });
+          break;
+        case 'gilded':
+          trigger(trait, { bouquets: traits.gilded });
+          break;
+        case 'etched':
+          scorings += 1;
+          break;
+        case 'wild':
+        case 'steel':
+        case 'sheltering':
+          break;
+      }
+    }
+  }
+  encore *= encoreTimes;
+
+  const counted = dice.map((die) => ({ counted: die, told: { die: die.die.id, value: die.value } }));
+  const told = counted.map((die) => die.told);
   return {
-    scored: { act, dice: told, applause, encore, beforeCharms: { applause, encore }, level, streak },
+    scored: { act, dice: told, applause, encore, beforeCharms: { applause, encore }, level, streak, scorings },
     dice: counted,
     info: { act, dice: told, pairs: pairsOf(act, doubleTake) },
+    effects,
     applause,
     encore,
   };
@@ -61,9 +120,12 @@ function leadOf(acts: readonly Staged[]): number | undefined {
   return lead;
 }
 
-// The line-up these acts make with the state's levels, streaks and Charms, its acts from the highest worth before Charms down.
-// Each act's dice trigger their Charms in slot order, retriggers repeating them, then its act Charms; then the hand-wide Charms add to the Lead act and the Éclat.
+// The line-up these acts make with the state's levels, streaks, traits and Charms, its acts from the highest worth before Charms down.
+// Each act is built with its traits; its dice then trigger their Charms in slot order, retriggers repeating them, then its act Charms; then the hand-wide Charms add to the Lead act and the Éclat.
+// The Éclat starts at 1 less what Whispers took, the Charms add to it and multiply it in slot order, then each Steel face left out multiplies it.
+// The traits that took part are told in the order the cascade replays them: those that build each act, Sheltering's Parasol, then the Steel faces and the Frugal dice left out.
 export function scoreLineUp(state: RunState, acts: readonly Act[]): ScoredLineUp {
+  const { pool, encounter, tuning } = state;
   const doubleTake = doubleTakeHeld(state);
   const staged = acts.map((act) => stage(state, act, doubleTake)).sort((a, b) => worth(b.scored) - worth(a.scored));
   const lead = leadOf(staged);
@@ -92,19 +154,20 @@ export function scoreLineUp(state: RunState, acts: readonly Act[]): ScoredLineUp
 
   let position = 0;
   staged.forEach((act, index) => {
-    for (const { curio, counted } of act.dice) {
-      const context: DieContext = { lineUp, act: act.info, die: counted, position };
+    for (const { counted, told } of act.dice) {
+      const context: DieContext = { lineUp, act: act.info, die: told, position };
       const triggerDie = (): void => {
-        for (const { slot, charm, copies } of triggers) credit(index, slot, charm.id, charm.die?.(context, copies), counted.die);
+        for (const { slot, charm, copies } of triggers) credit(index, slot, charm.id, charm.die?.(context, copies), told.die);
       };
       triggerDie();
       for (const { slot, charm, copies } of triggers) {
         const again = charm.retrigger?.(context, copies) ?? 0;
         if (again <= 0) continue;
-        events.push({ type: 'charmTriggered', slot, charm: charm.id, effect: 'retrigger', count: again, act: index, die: counted.die });
+        events.push({ type: 'charmTriggered', slot, charm: charm.id, effect: 'retrigger', count: again, act: index, die: told.die });
+        const applause = facesOf(encounter, counted);
         for (let repeat = 0; repeat < again; repeat++) {
-          act.applause += facesOf(curio);
-          events.push({ type: 'dieScoredAgain', act: index, die: counted.die, applause: facesOf(curio) });
+          act.applause += applause;
+          events.push({ type: 'dieScoredAgain', act: index, die: told.die, applause });
           triggerDie();
         }
       }
@@ -113,8 +176,7 @@ export function scoreLineUp(state: RunState, acts: readonly Act[]): ScoredLineUp
     for (const { slot, charm, copies } of triggers) credit(index, slot, charm.id, charm.act?.({ lineUp, act: act.info }, copies));
   });
 
-  // The Éclat starts at 1, less what Whispers took, and the Charms then add to it and multiply it.
-  let eclat = Math.max(MIN_ECLAT, 1 - state.encounter.eclatPenalty);
+  let eclat = Math.max(MIN_ECLAT, 1 - encounter.eclatPenalty);
   for (const { slot, charm, copies } of triggers) {
     const effect = charm.hand?.(lineUp, copies);
     if (effect === undefined) continue;
@@ -129,8 +191,39 @@ export function scoreLineUp(state: RunState, acts: readonly Act[]): ScoredLineUp
     }
   }
 
+  const effects: TraitEffect[] = staged.flatMap((act, index) => act.effects.map((effect) => ({ ...effect, act: index })));
+
+  // The first Sheltering face that scores grants its Parasol, unless one did already this encounter.
+  if (encounter.sheltered !== true) {
+    for (const [index, { dice }] of staged.entries()) {
+      const sheltering = dice.find(({ counted }) => activeFaceTraits(encounter, counted.die).includes('sheltering'));
+      if (sheltering === undefined) continue;
+      effects.push({ trait: 'sheltering', die: sheltering.told.die, act: index, effect: { parasols: tuning.traits.sheltering } });
+      break;
+    }
+  }
+
+  const scoring = new Set(acts.flatMap(({ dice }) => dice.map(({ die }) => die.id)));
+  const leftOut = pool.filter((die) => !scoring.has(die.id));
+  for (const die of leftOut.filter((candidate) => activeFaceTraits(encounter, candidate).includes('steel'))) {
+    eclat *= tuning.traits.steel;
+    effects.push({ trait: 'steel', die: die.id, effect: { eclatTimes: tuning.traits.steel } });
+  }
+  for (const die of leftOut.filter((candidate) => carriesDieTrait(candidate, 'frugal'))) {
+    effects.push({ trait: 'frugal', die: die.id, effect: { bouquets: tuning.traits.frugal } });
+  }
+
   const scored = staged.map(({ scored, applause, encore }): ScoredAct => ({ ...scored, applause, encore }));
   const ensemble = lineUp.acts.reduce((sum, { pairs }) => sum + Math.max(1, pairs), 0);
   const score = Math.floor(scored.reduce((sum, act) => sum + worth(act), 0) * ensemble * eclat);
-  return { name: lineUpName(scored.map((act) => act.act)), acts: scored, lead, ensemble, eclat, score, charmEvents: events };
+  return {
+    name: lineUpName(scored.map((act) => act.act)),
+    acts: scored,
+    lead,
+    ensemble,
+    eclat,
+    score,
+    charmEvents: events,
+    traits: effects,
+  };
 }

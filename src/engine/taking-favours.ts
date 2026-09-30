@@ -1,30 +1,17 @@
 // Taking a Favour: skipping a round for it, its effects, and the answers to the choices some of them open.
 
 import type { PendingAnswer } from './actions';
+import { ALTERATION_IDS } from './alterations';
 import { LARGEST_SIZE, size } from './dice';
 import type { GameEvent } from './events';
 import { favourCatalogue, type FavourId } from './favours';
 import { applied, grantDie, openChoice, upgradeDie } from './pool';
 import { drawFraction, type Generator } from './random';
 import { openRound } from './round';
+import { withSleeveItem } from './sleeves';
 import type { PendingChoice, RoundChoice, RunState } from './state';
 import { rejected, type Applied, type Step } from './step';
 import type { ActKind } from './tuning';
-
-// The Alterations a Favour may offer, until the Alteration catalogue holds them; the Claque is never among them.
-const alterationPool: readonly string[] = [
-  'gilder',
-  'glazier',
-  'azure',
-  'ember',
-  'wildcard',
-  'anvil',
-  'emboss',
-  'file',
-  'transfer',
-  'etcher',
-  'awning',
-];
 
 // Skips the round for its Favour: the round's encounters, bounty and shop are forgone, and the next round opens.
 // Nothing the last encounter carried forward is touched, so Word of mouth survives a skip.
@@ -66,7 +53,7 @@ function grant(state: RunState, favour: FavourId): Applied {
     applied(openChoice({ ...state, generator }, choice), granted);
   switch (effect.kind) {
     case 'alteration': {
-      const { drawn, generator } = drawDistinct(alterationPool, effect.options, state.generator);
+      const { drawn, generator } = drawDistinct(ALTERATION_IDS, effect.options, state.generator);
       return opened({ type: 'alteration', options: drawn }, generator);
     }
     case 'actLevel': {
@@ -110,13 +97,13 @@ export function answerFavourChoice(
     case 'alteration': {
       if (given.kind !== 'alteration') return rejected('wrongAnswer');
       if ('decline' in given) return applied(state, [{ type: 'rewardDeclined' }]);
-      if (!choice.options.includes(given.take)) return rejected('wrongAnswer');
+      const take = choice.options.find((option) => option === given.take);
+      if (take === undefined) return rejected('wrongAnswer');
+      // The answer names the Sleeve to replace when both are full, which is how this choice holds the full-Sleeves rule.
       const sleeve = given.replace ?? (state.sleeves[0] === null ? 0 : state.sleeves[1] === null ? 1 : undefined);
       if (sleeve === undefined) return rejected('sleevesFull');
       if (sleeve !== 0 && sleeve !== 1) return rejected('wrongAnswer');
-      const sleeves: [string | null, string | null] = [state.sleeves[0], state.sleeves[1]];
-      sleeves[sleeve] = given.take;
-      return applied({ ...state, sleeves }, [{ type: 'alterationTaken', alteration: given.take, sleeve }]);
+      return applied(withSleeveItem(state, sleeve, take), [{ type: 'alterationTaken', alteration: take, sleeve }]);
     }
     case 'actLevel': {
       if (given.kind !== 'actLevel' || !choice.options.includes(given.act)) return rejected('wrongAnswer');

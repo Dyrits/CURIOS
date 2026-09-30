@@ -3,19 +3,18 @@
 import type { FavourId } from './favours';
 import type { Generator } from './random';
 import type { Request, ScandalId } from './request';
+import type { SleeveItem } from './sleeves';
+import type { DieTraitId, FaceTraitId } from './traits';
 import type { ActKind, EncounterKind, Tuning } from './tuning';
 
 export type DieId = number;
-
-// Names a die trait or a face trait; the traits themselves come with the trait catalogue.
-export type TraitId = string;
 
 // One physical face of a die.
 export interface Face {
   // Between 1 and 12.
   readonly value: number;
   // Up to two face traits, dormant while the face is inactive.
-  readonly traits: readonly TraitId[];
+  readonly traits: readonly FaceTraitId[];
   // A face that a downgrade deactivated is kept, inactive, until an upgrade reactivates it.
   readonly active: boolean;
   // The die size at which the face joined the die, which decides which upgrades reactivate it.
@@ -28,7 +27,7 @@ export interface Curio {
   // Every physical face the die has ever had, active or not; the active ones make its size.
   readonly faces: readonly Face[];
   // Up to two die traits.
-  readonly traits: readonly TraitId[];
+  readonly traits: readonly DieTraitId[];
   // The index in faces of the face showing.
   readonly showing: number;
 }
@@ -59,6 +58,16 @@ export interface Encounter {
   readonly carrying: readonly ScandalId[];
   // Whether the player chose Fit this turn, which lasts until the turn is committed.
   readonly fitted?: boolean;
+  // Whether a Claque fulfils this turn's request, whatever the line-up; it lasts for the turn.
+  readonly claqued?: boolean;
+  // Whether Mastery already covers this turn's request, which a Claque cannot then be used on; set when the turn begins.
+  readonly coveredByMastery?: boolean;
+  // The face values a rule silences for the encounter: their dice add nothing to an act, trigger no trait and are never Wild.
+  readonly mutedValues?: readonly number[];
+  // For each die, the Tricks that targeted it this encounter, which Tempered dice count.
+  readonly trickTargets?: Readonly<Partial<Record<DieId, number>>>;
+  // Whether a Sheltering face already granted its Parasol this encounter.
+  readonly sheltered?: boolean;
 }
 
 export type DefeatReason = 'goalMissed' | 'emptyPool';
@@ -124,7 +133,7 @@ export type PendingChoice =
   // A die reward with a full pool: discard a die for it, or decline.
   | { readonly type: 'fullPool'; readonly reward: DieReward }
   // A Favour's Alteration: take one of these into a Sleeve, or let it go.
-  | { readonly type: 'alteration'; readonly options: readonly string[] }
+  | { readonly type: 'alteration'; readonly options: readonly SleeveItem[] }
   // A Favour's act level: raise one of these acts by a level.
   | { readonly type: 'actLevel'; readonly options: readonly ActKind[] }
   // A Favour's die upgrade: upgrade a die of the pool, or let it go.
@@ -132,7 +141,9 @@ export type PendingChoice =
   // A Charm gained with every slot full: replace a stack, discarding its copies, or let the Charm go.
   | { readonly type: 'charmSlot'; readonly charm: string }
   // A failed Heckle: a die of the player's choice decays, or is destroyed at D4.
-  | { readonly type: 'heckle' };
+  | { readonly type: 'heckle' }
+  // An item arriving with both Sleeves full: replace the item of one Sleeve with it, or let it go.
+  | { readonly type: 'fullSleeves'; readonly item: SleeveItem };
 
 // The round's encounters are on offer, and the player picks one, or skips the round for its Favour.
 export interface RoundChoice {
@@ -172,8 +183,8 @@ export interface RunState {
   // Two Trick slots, each empty or holding a stack.
   readonly tricks: readonly [TrickStack | null, TrickStack | null];
   readonly charms: readonly CharmStack[];
-  // Two Sleeves, left and right, each empty or holding an Alteration.
-  readonly sleeves: readonly [string | null, string | null];
+  // Two Sleeves, left and right, each empty or holding an Alteration or a Claque.
+  readonly sleeves: readonly (SleeveItem | null)[];
   // The current round, counted from 1 to 18.
   readonly round: number;
   readonly cycle: Cycle;

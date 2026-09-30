@@ -10,6 +10,7 @@ import { clearEncounter } from './round';
 import { hideIfFrightened } from './scandal';
 import type { DieId, RunState } from './state';
 import { rejected, type Applied, type Step } from './step';
+import { settleTraits, traitEvents } from './trait-effects';
 
 export function reroll(state: RunState, dice: readonly DieId[]): Step {
   const { encounter } = state;
@@ -41,36 +42,36 @@ export function fit(state: RunState, toRequest: boolean): Step {
   };
 }
 
-
-// Scores the line-up, resolves the turn's request, then Momentum if every die scored, and carries on to the turn's end once no choice is pending.
+// Scores the line-up, settles its traits, resolves the turn's request, then Momentum if every die scored, and carries on to the turn's end once no choice is pending.
 // A failed Snub voids the score; a failed Heckle asks which die decays, before any Momentum choice.
 export function commit(state: RunState): Applied {
   const lineUp = previewLineUp(state);
-  // Wards the scoring earns join state.parasols before this point, so they ward this turn's request.
-  const resolved = resolveRequest(state, lineUp);
+  // The traits settle first, so that a Parasol a Sheltering face earned this turn wards its request.
+  const settled = settleTraits(state, lineUp);
+  const resolved = resolveRequest(settled.state, lineUp);
   const turnScore = resolved.voided ? 0 : lineUp.score;
   const score = resolved.state.encounter.score + turnScore;
   // An act scored again extends its streak by a turn; an act missing from the line-up loses it.
-  const streaks = Object.fromEntries(lineUp.acts.map(({ act, streak }) => [act, streak + 1]));
+  // The streak an act keeps is the turns it scored, without the step a Metronome die adds to what it counts.
+  const streaks = Object.fromEntries(lineUp.acts.map(({ act }) => [act, (state.encounter.streaks[act] ?? 0) + 1]));
   const scored = { ...resolved.state, encounter: { ...resolved.state.encounter, score, streaks, hidden: [] } };
+  const traits = traitEvents(lineUp);
   const cascade: GameEvent[] = [
-    ...lineUp.acts.map(
-      ({ act, dice, beforeCharms, level, streak }): GameEvent => ({
-        type: 'actScored',
-        act,
-        dice,
-        applause: beforeCharms.applause,
-        encore: beforeCharms.encore,
-        level,
-        streak,
-      }),
+    ...lineUp.acts.flatMap(
+      ({ act, dice, beforeCharms, level, streak }, position): GameEvent[] => [
+        ...traits.building(position),
+        { type: 'actScored', act, dice, applause: beforeCharms.applause, encore: beforeCharms.encore, level, streak },
+      ],
     ),
     ...(lineUp.lead === undefined ? [] : [{ type: 'leadActFound', lead: lineUp.lead } as const]),
     ...lineUp.charmEvents,
     { type: 'ensembleCounted', ensemble: lineUp.ensemble },
+    ...traits.beforeEclat,
     { type: 'eclatCounted', eclat: lineUp.eclat },
+    ...settled.events,
     ...resolved.events,
     { type: 'turnScored', score: turnScore, encounterScore: score },
+    ...traits.afterScore,
   ];
   const paid = momentum(scored, lineUp);
   const events = [...cascade, ...paid.events];
@@ -104,7 +105,7 @@ export function conclude(state: RunState, events: readonly GameEvent[]): Applied
     pool: roll.pool,
     generator: roll.generator,
     phase: { kind: 'encounter' },
-    encounter: { ...state.encounter, turn: turn + 1, fitted: false, carrying: [] },
+    encounter: { ...state.encounter, turn: turn + 1, fitted: false, claqued: false, carrying: [] },
   });
   return applied(frightened.state, [
     ...events,

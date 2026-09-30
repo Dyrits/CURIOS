@@ -233,6 +233,13 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       charmReplaced: ({ charm }) => ({ model: note(model, `${charmById(charm).name} gained`) }),
       charmLetGo: () => ({ model }),
       charmMoved: () => ({ model }),
+      // The traits' effects are not shown yet.
+      traitTriggered: () => ({ model }),
+      glassShattered: () => ({ model: note(model, 'Glass shattered') }),
+      alterationUsed: () => ({ model: note(model, 'Alteration used') }),
+      claqueUsed: () => ({ model: note(model, 'Claque') }),
+      sleeveFilled: () => ({ model: note(model, 'Sleeve filled') }),
+      sleeveItemDiscarded: () => ({ model }),
       encounterWon: () => ({ model: note(model, 'Cleared') }),
       encounterLost: () => ({ model: note(model, 'Goal missed') }),
       runWon: () => ({ model }),

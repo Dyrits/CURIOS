@@ -230,6 +230,23 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
             ),
           ],
         ),
+      fullSleeves: ({ item }) =>
+        h.div(
+          [h.Class('banner'), h.Role('group'), h.AriaLabel('Both Sleeves are full')],
+          [
+            h.p([h.Class('banner-title')], ['Both Sleeves are full']),
+            h.p([], [`${item} arrived. Choose the Sleeve to replace.`]),
+            buttonRow(
+              [
+                ...Array.map(model.state.sleeves, (held, sleeve) =>
+                  h.button([h.Class('pill'), h.OnClick(Message.ChoseSleeveReplaced({ sleeve }))], [`Replace ${held ?? 'nothing'}`]),
+                ),
+                h.button([h.Class('pill'), h.OnClick(Message.LetSleeveItemGo())], ['Let it go']),
+              ],
+              h,
+            ),
+          ],
+        ),
       fullPool: ({ reward }) =>
         h.div(
           [h.Class('banner'), h.Role('group'), h.AriaLabel('The pool is full')],
@@ -438,6 +455,20 @@ const actionsView = (model: Model, h: HtmlBuilder<Message>): Html => {
       h.button(
         [h.Class('pill'), h.Disabled(!canAct), h.OnClick(Message.ClickedFit({ toRequest: model.state.encounter.fitted !== true }))],
         [model.state.encounter.fitted === true ? 'Best score' : 'Fit to the request'],
+      ),
+      ...Array.flatMap(model.state.sleeves, (held, sleeve) =>
+        held === null
+          ? []
+          : [
+              h.button(
+                [
+                  h.Class('pill'),
+                  h.Disabled(!canAct),
+                  h.OnClick(held === 'claque' ? Message.ClickedUseClaque({ sleeve }) : Message.ClickedUseAlteration({ sleeve })),
+                ],
+                [held === 'claque' ? 'Claque' : `${held} on ${chosen} ${chosen === 1 ? 'die' : 'dice'}`],
+              ),
+            ],
       ),
       h.button(
         [h.Class('commit'), h.Disabled(!canAct), h.OnClick(Message.ClickedCommit())],

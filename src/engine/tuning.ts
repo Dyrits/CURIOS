@@ -39,6 +39,30 @@ export interface SkipShopTuning {
   readonly cap: number;
 }
 
+// What each trait gives, as far as it gives a number.
+export interface TraitTuning {
+  // Bouquets a Gilded face pays while it scores.
+  readonly gilded: number;
+  // What a Bright face adds to its act's Applause.
+  readonly bright: number;
+  // What a Fervent face adds to its act's Encore.
+  readonly fervent: number;
+  // What a Glass face multiplies its act's Encore by, and the chance it shatters after scoring.
+  readonly glass: number;
+  readonly glassShatterChance: number;
+  // What a Steel face multiplies the Éclat by while it shows without scoring.
+  readonly steel: number;
+  // Parasols a Sheltering face grants, once per encounter.
+  readonly sheltering: number;
+  // Bouquets a Frugal die earns on a turn it does not score.
+  readonly frugal: number;
+  // What a Tempered die adds to Applause per Trick that targeted it, and a Weathered D4 adds outright.
+  readonly tempered: number;
+  readonly weathered: number;
+  // The steps a Metronome die adds to its act's streak.
+  readonly metronome: number;
+}
+
 export interface Tuning {
   readonly turns: number;
   readonly rerolls: number;
@@ -61,6 +85,7 @@ export interface Tuning {
   // What Momentum pays when there is no die to upgrade or revive.
   readonly momentumBouquets: number;
   readonly requests: RequestTuning;
+  readonly traits: TraitTuning;
 }
 
 // One weight for each of General, Qualified and Exact requests.
@@ -125,6 +150,19 @@ export function defaultTuning(): Tuning {
       compoundShare: 0.3,
       bonusRerolls: { wish: 2, other: 1 },
       scandals: { grumbleRerolls: 2, whispersEclat: 0.5, withdrawnBouquets: 3, criticsGoal: 1.1 },
+    },
+    traits: {
+      gilded: 1,
+      bright: 25,
+      fervent: 4,
+      glass: 2,
+      glassShatterChance: 0.25,
+      steel: 1.5,
+      sheltering: 1,
+      frugal: 1,
+      tempered: 2,
+      weathered: 4,
+      metronome: 1,
     },
     acts: {
       highDie: act(6, 1),

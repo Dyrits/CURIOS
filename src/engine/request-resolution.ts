@@ -2,25 +2,12 @@
 
 import type { GameEvent } from './events';
 import type { ScoredLineUp } from './line-up';
+import { ALTERATION_IDS } from './alterations';
 import { drawFraction } from './random';
 import { currentRequest, fulfils, type Request, type RequestBonus, type RequestResult } from './request';
 import { strike } from './scandal';
+import { withSleeveItem } from './sleeves';
 import type { RunState, TrickStack } from './state';
-
-// Ticket 13 owns the Alteration catalogue; a Wish's free Alteration draws among V11's until it does.
-const FREE_ALTERATIONS: readonly string[] = [
-  'gilder',
-  'glazier',
-  'azure',
-  'ember',
-  'wildcard',
-  'anvil',
-  'emboss',
-  'file',
-  'transfer',
-  'etcher',
-  'awning',
-];
 
 interface Paid {
   readonly state: RunState;
@@ -56,11 +43,9 @@ function payBonus(state: RunState, bonus: RequestBonus): Paid {
       const sleeve = state.sleeves.indexOf(null);
       if (sleeve < 0) return { state, events: [] };
       const drawn = drawFraction(state.generator);
-      const alteration = FREE_ALTERATIONS[Math.floor(drawn.fraction * FREE_ALTERATIONS.length)] ?? 'gilder';
-      const [left, right] = state.sleeves;
-      const sleeves = sleeve === 0 ? ([alteration, right] as const) : ([left, alteration] as const);
+      const alteration = ALTERATION_IDS[Math.floor(drawn.fraction * ALTERATION_IDS.length)] ?? 'gilder';
       return {
-        state: { ...state, generator: drawn.generator, sleeves },
+        state: withSleeveItem({ ...state, generator: drawn.generator }, sleeve, alteration),
         events: [{ type: 'alterationGained', sleeve, alteration }],
       };
     }
@@ -86,13 +71,14 @@ export interface Resolution {
 }
 
 // Resolves the request of the turn just scored, with the Parasols held once the scoring is done, so that a ward the scoring earned wards this turn.
+// A Claque used this turn fulfils the request whatever the line-up, and its bonus is paid as for any fulfilled request.
 export function resolveRequest(state: RunState, lineUp: ScoredLineUp): Resolution {
   const request = currentRequest(state.encounter);
   if (request === undefined) return { state, events: [], voided: false, decays: false };
   const { turn } = state.encounter;
   const type = request.type;
 
-  if (fulfils(request, lineUp.acts)) {
+  if (state.encounter.claqued === true || fulfils(request, lineUp.acts)) {
     const paid = payBonus(marked(state, 'fulfilled'), request.bonus);
     return {
       state: paid.state,
