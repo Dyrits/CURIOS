@@ -1,5 +1,6 @@
 // The line-up: the acts a turn scores, found automatically from the showing values, and its score.
 
+import type { CharmEvent } from './events';
 import { arrangements, type Arrangement } from './line-up-search';
 import { fulfils } from './request';
 import { scoreLineUp } from './scoring';
@@ -17,8 +18,11 @@ export interface ActDie {
 export interface ScoredAct {
   readonly act: ActKind;
   readonly dice: readonly ActDie[];
+  // What the act is worth once the Charms have acted on it.
   readonly applause: number;
   readonly encore: number;
+  // What it was worth before any Charm: its base and level, each die's face × power, and its streak.
+  readonly beforeCharms: { readonly applause: number; readonly encore: number };
   readonly level: number;
   // The preceding consecutive turns the act scored, each adding to its Encore.
   readonly streak: number;
@@ -36,9 +40,11 @@ export interface ScoredLineUp {
   // Starts at 1 and multiplies the score once Charms change it.
   readonly eclat: number;
   readonly score: number;
+  // What the Charms did, in the order the cascade tells it.
+  readonly charmEvents: readonly CharmEvent[];
 }
 
-// An arrangement scored with the state's levels and streaks, with what ranks it against the others.
+// An arrangement scored with the state's levels, streaks and Charms, with what ranks it against the others.
 interface Candidate {
   readonly lineUp: ScoredLineUp;
   // The sum of Applause × Encore over its acts, before the Ensemble.
@@ -58,7 +64,7 @@ function candidate(state: RunState, arrangement: Arrangement): Candidate {
 
 const diceIn = (option: Candidate): number => option.lineUp.acts.reduce((sum, act) => sum + act.dice.length, 0);
 
-// Every arrangement of the showing dice, best first: the highest sum of Applause × Encore with levels and streaks, ties favouring the request, then more dice.
+// Every arrangement of the showing dice, best first: the highest sum of Applause × Encore with levels, streaks and Charms, ties favouring the request, then more dice.
 function ranked(state: RunState): Candidate[] {
   return arrangements(state.pool)
     .map((arrangement) => candidate(state, arrangement))

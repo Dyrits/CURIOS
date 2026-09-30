@@ -5,8 +5,10 @@ export { previewFit, previewLineUp } from './line-up';
 export type { ActDie, Fit, ScoredAct, ScoredLineUp } from './line-up';
 export type { Request, RequestPart, RequestType } from './request';
 export type { Action, PendingAnswer, Rejection } from './actions';
+export { charmById } from './charms';
+export type { Charm, CharmRarity } from './charms';
 export type { Roll } from './dice';
-export type { GameEvent } from './events';
+export type { CharmEffect, GameEvent } from './events';
 export type { Generator } from './random';
 export type {
   Bill,

@@ -49,17 +49,18 @@ export function commit(state: RunState): Applied {
   const scored = { ...state, encounter: { ...state.encounter, score, streaks } };
   const cascade: GameEvent[] = [
     ...lineUp.acts.map(
-      ({ act, dice, applause, encore, level, streak }): GameEvent => ({
+      ({ act, dice, beforeCharms, level, streak }): GameEvent => ({
         type: 'actScored',
         act,
         dice,
-        applause,
-        encore,
+        applause: beforeCharms.applause,
+        encore: beforeCharms.encore,
         level,
         streak,
       }),
     ),
     ...(lineUp.lead === undefined ? [] : [{ type: 'leadActFound', lead: lineUp.lead } as const]),
+    ...lineUp.charmEvents,
     { type: 'ensembleCounted', ensemble: lineUp.ensemble },
     { type: 'eclatCounted', eclat: lineUp.eclat },
     { type: 'turnScored', score: lineUp.score, encounterScore: score },

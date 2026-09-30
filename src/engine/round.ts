@@ -1,5 +1,6 @@
 // The run around its encounters: the layout of rounds and cycles, the encounters a round offers, and the moves between rounds.
 
+import { encounterEndIncome } from './charms';
 import { rollDice } from './dice';
 import type { GameEvent } from './events';
 import { drawFraction, type Generator } from './random';
@@ -96,14 +97,19 @@ export function chooseEncounter(state: RunState, phase: { readonly offers: reado
   };
 }
 
-// Pays a won encounter's bounty and shows its bill; clearing the Academy wins the run instead.
+// Pays a won encounter's bounty and what its Charms pay, and shows the bill; clearing the Academy wins the run instead.
 // Every choice the encounter leaves is made before this point, so the bill is final.
 export function clearEncounter(state: RunState): { state: RunState; events: readonly GameEvent[] } {
   const { bounty } = state.encounter;
-  const lines: readonly BillLine[] = bounty > 0 ? [{ source: 'bounty', bouquets: bounty }] : [];
+  const bountyLines: readonly BillLine[] = bounty > 0 ? [{ source: 'bounty', bouquets: bounty }] : [];
+  const charmIncome = encounterEndIncome(state);
+  const lines: readonly BillLine[] = [...bountyLines, ...charmIncome.map(({ line }) => line)];
   const bill = { lines, total: lines.reduce((sum, line) => sum + line.bouquets, 0) };
   const paid = { ...state, bouquets: state.bouquets + bill.total };
-  const gained = lines.map((line): GameEvent => ({ type: 'bouquetsGained', ...line }));
+  const gained: readonly GameEvent[] = [
+    ...bountyLines.map((line): GameEvent => ({ type: 'bouquetsGained', ...line })),
+    ...charmIncome.flatMap(({ events }) => events),
+  ];
   if (state.round >= ROUNDS) return { state: { ...paid, phase: { kind: 'victory' } }, events: [...gained, { type: 'runWon' }] };
   return { state: { ...paid, phase: { kind: 'cleared', bill } }, events: gained };
 }

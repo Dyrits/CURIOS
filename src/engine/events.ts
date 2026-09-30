@@ -5,6 +5,11 @@ import type { ActDie } from './line-up';
 import type { DefeatReason, DieId, IncomeSource, Offer } from './state';
 import type { ActKind } from './tuning';
 
+// What a Charm's effect changed: an act's Applause or Encore, the Éclat by addition or by multiplication, a die's number of retriggers, or the bouquets it paid.
+export type CharmEffect = 'applause' | 'encore' | 'eclatAdded' | 'eclatMultiplied' | 'retrigger' | 'bouquets';
+
+export type CharmEvent = Extract<GameEvent, { readonly type: 'charmTriggered' | 'dieScoredAgain' }>;
+
 export type GameEvent =
   | { readonly type: 'runStarted'; readonly seed: number }
   | { readonly type: 'roundOffered'; readonly round: number; readonly offers: readonly Offer[] }
@@ -13,7 +18,7 @@ export type GameEvent =
   | { readonly type: 'diceRolled'; readonly rolls: readonly Roll[] }
   | { readonly type: 'rerollSpent'; readonly rerollsLeft: number }
   | { readonly type: 'fitChosen'; readonly toRequest: boolean }
-  // The cascade of a committed turn: each act, the Lead act, the Ensemble, the Éclat, then the turn's score.
+  // The cascade of a committed turn: each act as it stands before the Charms, the Lead act, what the Charms did, the Ensemble, the Éclat, then the turn's score.
   | {
       readonly type: 'actScored';
       readonly act: ActKind;
@@ -26,6 +31,22 @@ export type GameEvent =
   // The position among the acts told before it of the Lead act.
   | { readonly type: 'leadActFound'; readonly lead: number }
   | { readonly type: 'ensembleCounted'; readonly ensemble: number }
+  // A Charm acting, told after the acts it acts on and the Lead act, in the order it acts: each act's die-triggered Charms by die, then its act Charms, then the hand-wide Charms.
+  | {
+      readonly type: 'charmTriggered';
+      // The slot the Charm acted from, which a Mirror's copy has too, and the Charm whose rule ran.
+      readonly slot: number;
+      readonly charm: string;
+      readonly effect: CharmEffect;
+      // What it added, or multiplied by, or retriggered, or paid: the number that floats over the Charm.
+      readonly count: number;
+      // The position, among the acts told, of the act it acted on; a hand-wide Éclat or bouquets effect has none.
+      readonly act?: number;
+      // The die a die-triggered effect or a retrigger belongs to.
+      readonly die?: DieId;
+    }
+  // A retriggered die scoring its face × power again, after the retrigger that caused it.
+  | { readonly type: 'dieScoredAgain'; readonly act: number; readonly die: DieId; readonly applause: number }
   | { readonly type: 'eclatCounted'; readonly eclat: number }
   | { readonly type: 'turnScored'; readonly score: number; readonly encounterScore: number }
   // Every die scored in the line-up.
@@ -38,8 +59,19 @@ export type GameEvent =
   | { readonly type: 'dieGained'; readonly die: DieId; readonly size: number }
   | { readonly type: 'dieDiscarded'; readonly die: DieId }
   | { readonly type: 'rewardDeclined' }
+  // The Charm's stack after the gain: its slot, and its number of copies, 1 for a new stack.
+  | { readonly type: 'charmGained'; readonly charm: string; readonly slot: number; readonly copies: number }
+  | {
+      readonly type: 'charmReplaced';
+      readonly slot: number;
+      readonly charm: string;
+      readonly discarded: string;
+      readonly discardedCopies: number;
+    }
+  | { readonly type: 'charmLetGo'; readonly charm: string }
+  | { readonly type: 'charmMoved'; readonly from: number; readonly to: number }
   | { readonly type: 'encounterWon'; readonly score: number; readonly goal: number }
-  | { readonly type: 'bouquetsGained'; readonly source: IncomeSource; readonly bouquets: number }
+  | { readonly type: 'bouquetsGained'; readonly source: IncomeSource; readonly charm?: string; readonly bouquets: number }
   | { readonly type: 'encounterLost'; readonly score: number; readonly goal: number }
   | { readonly type: 'runWon' }
   | { readonly type: 'defeat'; readonly reason: DefeatReason };

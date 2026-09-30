@@ -7,7 +7,9 @@ export type PendingAnswer =
   | { readonly kind: 'momentum'; readonly upgrade: DieId }
   | { readonly kind: 'momentum'; readonly revive: true }
   | { readonly kind: 'fullPool'; readonly discard: DieId }
-  | { readonly kind: 'fullPool'; readonly decline: true };
+  | { readonly kind: 'fullPool'; readonly decline: true }
+  | { readonly kind: 'charmSlot'; readonly replace: number }
+  | { readonly kind: 'charmSlot'; readonly decline: true };
 
 export type Action =
   // Picks one of the round's offered encounters, by its position in the offers, and starts it.
@@ -18,6 +20,8 @@ export type Action =
   | { readonly type: 'commit' }
   // Switches the line-up to the best arrangement answering the request, or back to the best score.
   | { readonly type: 'fit'; readonly toRequest: boolean }
+  // Moves the Charm stack in one slot to another slot, shifting the stacks between, which changes the order they trigger in.
+  | { readonly type: 'moveCharm'; readonly from: number; readonly to: number }
   // Leaves the cleared screen for the next round without seeing the shop, for the pay Skip the shop gives.
   | { readonly type: 'skipShop' }
   // Answers the first pending choice, the only action legal while one is open.
@@ -35,4 +39,5 @@ export type Rejection =
   | 'fitUnavailable'
   | 'noSuchOffer'
   | 'dieAtLargestSize'
-  | 'nothingToRevive';
+  | 'nothingToRevive'
+  | 'noSuchCharm';

@@ -52,6 +52,10 @@ export interface Tuning {
   readonly streakEncore: number;
   // The most dice the pool holds.
   readonly poolLimit: number;
+  // The Charm slots a run starts with, each holding one stack.
+  readonly charmSlots: number;
+  // What one step of additive Éclat is worth: Charms that add Éclat multiply their bonus by it.
+  readonly eclatScale: number;
   // What Momentum pays when there is no die to upgrade or revive.
   readonly momentumBouquets: number;
 }
@@ -68,6 +72,8 @@ export function defaultTuning(): Tuning {
     twoOffersChance: 0.35,
     skipShop: { gain: 2, per: 6, cap: 12 },
     poolLimit: 8,
+    charmSlots: 6,
+    eclatScale: 1,
     momentumBouquets: 4,
     acts: {
       highDie: act(6, 1),
