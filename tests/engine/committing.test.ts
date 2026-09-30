@@ -20,7 +20,8 @@ describe('committing a turn', () => {
 
     const { events } = applied(apply(state, commit));
 
-    expect(events.slice(0, 4)).toEqual([
+    const told = events.filter((event) => ['actScored', 'ensembleCounted', 'turnScored'].includes(event.type));
+    expect(told).toEqual([
       {
         type: 'actScored',
         act: 'pair',
@@ -30,8 +31,18 @@ describe('committing a turn', () => {
         ],
         applause: 18,
         encore: 2,
+        level: 1,
+        streak: 0,
       },
-      { type: 'actScored', act: 'highDie', dice: [{ die: second, value: 6 }], applause: 12, encore: 1 },
+      {
+        type: 'actScored',
+        act: 'highDie',
+        dice: [{ die: second, value: 6 }],
+        applause: 12,
+        encore: 1,
+        level: 1,
+        streak: 0,
+      },
       { type: 'ensembleCounted', ensemble: 2 },
       { type: 'turnScored', score: 96, encounterScore: 196 },
     ]);
@@ -50,19 +61,19 @@ describe('committing a turn', () => {
 
 describe('the end of an encounter', () => {
   it('is won when a commit reaches the goal', () => {
-    // A Four of a kind of 5s scores 272.
-    const state = anEncounter({ showing: [5, 5, 5, 5], score: 100, goal: 372, turn: 2 });
+    // A Three of a kind of 5s scores 117, and the 2 left out keeps Momentum away.
+    const state = anEncounter({ showing: [5, 5, 5, 2], score: 100, goal: 217, turn: 2 });
 
     const next = applied(apply(state, commit));
 
-    expect(next.state.phase).toEqual({ kind: 'cleared' });
-    expect(next.events.at(-1)).toEqual({ type: 'encounterWon', score: 372, goal: 372 });
+    expect(next.state.phase.kind).toBe('cleared');
+    expect(next.events).toContainEqual({ type: 'encounterWon', score: 217, goal: 217 });
   });
 
   it('is won when the goal is reached on the last turn', () => {
-    const state = anEncounter({ showing: [5, 5, 5, 5], goal: 200, turn: 6 });
+    const state = anEncounter({ showing: [5, 5, 5, 2], goal: 100, turn: 6 });
 
-    expect(applied(apply(state, commit)).state.phase).toEqual({ kind: 'cleared' });
+    expect(applied(apply(state, commit)).state.phase.kind).toBe('cleared');
   });
 
   it('is not lost while turns remain', () => {
@@ -93,7 +104,7 @@ describe('the end of an encounter', () => {
   });
 
   it('rolls no further turn once decided', () => {
-    const state = anEncounter({ showing: [5, 5, 5, 5], goal: 10 });
+    const state = anEncounter({ showing: [5, 5, 5, 2], goal: 10 });
 
     const { events } = applied(apply(state, commit));
 
@@ -101,7 +112,7 @@ describe('the end of an encounter', () => {
   });
 
   it('refuses any further reroll or commit', () => {
-    const cleared = applied(apply(anEncounter({ showing: [5, 5, 5, 5], goal: 10 }), commit)).state;
+    const cleared = applied(apply(anEncounter({ showing: [5, 5, 5, 2], goal: 10 }), commit)).state;
 
     expect(apply(cleared, commit)).toEqual({ kind: 'rejected', reason: 'outOfPhase' });
     expect(apply(cleared, rerollDiceAt(cleared, 0))).toEqual({ kind: 'rejected', reason: 'outOfPhase' });
