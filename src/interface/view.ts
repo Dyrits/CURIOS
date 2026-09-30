@@ -1,10 +1,10 @@
 // The encounter screen: HTML around a canvas stage, all read from the Model.
 
-import { Array, Option, Order, pipe } from 'effect'
+import { Array, Match, Option, Order, pipe } from 'effect'
 import { Canvas } from 'foldkit'
 import type { Document, Html, HtmlBuilder } from 'foldkit/html'
 
-import { previewLineUp, type ActKind } from '../engine'
+import { previewLineUp, type ActKind, type Offer, type PendingChoice } from '../engine'
 import { Message } from './message'
 import type { Model, ScoredActRow } from './model'
 import { hasLanded, isIdle } from './playback'
@@ -29,7 +29,7 @@ const ACT_NAMES: Readonly<Record<ActKind, string>> = {
 
 const actName = (act: string): string => ACT_NAMES[act as ActKind] ?? act
 
-const isPerforming = (model: Model): boolean => model.shown.outcome === 'performing'
+const isPerforming = (model: Model): boolean => model.state.phase.kind === 'encounter'
 
 // The line-up the dice would score now, in the same rows the cascade fills once the turn is committed.
 const previewRows = (model: Model): ReadonlyArray<ScoredActRow> =>
@@ -62,36 +62,133 @@ const headerView = (model: Model, h: HtmlBuilder<Message>): Html =>
     [h.Class('topline')],
     [
       h.h1([], ['Curios']),
-      h.p(
-        [h.Class('counter')],
-        [h.span([h.Class('label')], ['Turn']), `${model.shown.turn} of ${model.shown.turns}`, dots(model.shown.turn, model.shown.turns, h)],
-      ),
-      h.p(
-        [h.Class('counter')],
-        [h.span([h.Class('label')], ['Rerolls']), `${model.shown.rerollsLeft}`, dots(model.shown.rerollsLeft, 6, h)],
-      ),
+      ...(model.shown.turns === 0
+        ? []
+        : [
+        h.p(
+          [h.Class('counter')],
+          [h.span([h.Class('label')], ['Turn']), `${model.shown.turn} of ${model.shown.turns}`, dots(model.shown.turn, model.shown.turns, h)],
+        ),
+        h.p(
+          [h.Class('counter')],
+          [h.span([h.Class('label')], ['Rerolls']), `${model.shown.rerollsLeft}`, dots(model.shown.rerollsLeft, 6, h)],
+        ),
+        ]),
       h.p([h.Class('seed')], [`Seed ${model.state.seed}`]),
     ],
   )
 
-const bannerView = (model: Model, h: HtmlBuilder<Message>): Html =>
-  isPerforming(model) || !isIdle(model)
-    ? h.empty
-    : h.div(
-        [h.Class('banner'), h.Role('status')],
-        [
-          h.p([h.Class('banner-title')], [model.shown.outcome === 'cleared' ? 'Encounter cleared' : 'Defeat']),
-          h.p(
-            [],
-            [
-              model.shown.outcome === 'cleared'
-                ? `The goal of ${model.shown.goal} is reached.`
-                : `The goal of ${model.shown.goal} was not reached in ${model.shown.turns} turns.`,
-            ],
+const dieLabel = (size: number): string => `D${size}`
+
+const buttonRow = (buttons: ReadonlyArray<Html>, h: HtmlBuilder<Message>): Html => h.div([h.Class('band-buttons')], buttons)
+
+const offersBand = (offers: ReadonlyArray<Offer>, h: HtmlBuilder<Message>): Html =>
+  h.div(
+    [h.Class('banner'), h.Role('group'), h.AriaLabel('Encounters on offer')],
+    [
+      h.p([h.Class('banner-title')], ['Choose a performance']),
+      buttonRow(
+        Array.map(offers, (offer, index) =>
+          h.button(
+            [h.Class('pill offer'), h.OnClick(Message.ClickedOffer({ index }))],
+            [`${offer.kind}: goal ${offer.goal}, ${offer.bounty} bouquets`],
           ),
-          h.button([h.Class('pill'), h.OnClick(Message.ClickedNewRun())], ['New run']),
-        ],
+        ),
+        h,
+      ),
+    ],
+  )
+
+const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>): Html => {
+  const pool = model.state.pool.map(die => ({ id: die.id, size: Array.filter(die.faces, face => face.active).length }))
+  return Match.value(choice).pipe(
+    Match.discriminatorsExhaustive('type')({
+      momentum: ({ canUpgrade, canRevive }) =>
+        h.div(
+          [h.Class('banner'), h.Role('group'), h.AriaLabel('Momentum')],
+          [
+            h.p([h.Class('banner-title')], ['Momentum']),
+            h.p([], ['Every die scored. Upgrade a die, or bring a removed die back.']),
+            buttonRow(
+              [
+                ...(canUpgrade
+                  ? pipe(
+                      pool,
+                      Array.filter(die => die.size < 12),
+                      Array.map(die =>
+                        h.button(
+                          [h.Class('pill'), h.OnClick(Message.ChoseUpgrade({ die: die.id }))],
+                          [`Die ${die.id}: ${dieLabel(die.size)} to ${dieLabel(die.size + 2)}`],
+                        ),
+                      ),
+                    )
+                  : []),
+                ...(canRevive ? [h.button([h.Class('pill'), h.OnClick(Message.ChoseRevive())], ['Revive a removed die'])] : []),
+              ],
+              h,
+            ),
+          ],
+        ),
+      fullPool: ({ reward }) =>
+        h.div(
+          [h.Class('banner'), h.Role('group'), h.AriaLabel('The pool is full')],
+          [
+            h.p([h.Class('banner-title')], ['The pool is full']),
+            h.p([], [reward.kind === 'newDie' ? `A D${reward.size} is on offer. Discard a die to make room.` : 'A die is waiting for a revival. Discard a die to make room.']),
+            buttonRow(
+              [
+                ...Array.map(pool, die =>
+                  h.button([h.Class('pill'), h.OnClick(Message.ChoseDiscard({ die: die.id }))], [`Discard die ${die.id} (${dieLabel(die.size)})`]),
+                ),
+                h.button([h.Class('pill'), h.OnClick(Message.ChoseDecline())], ['Let it go']),
+              ],
+              h,
+            ),
+          ],
+        ),
+    }),
+  )
+}
+
+const endBand = (title: string, text: string, buttons: ReadonlyArray<Html>, h: HtmlBuilder<Message>): Html =>
+  h.div([h.Class('banner'), h.Role('status')], [h.p([h.Class('banner-title')], [title]), h.p([], [text]), buttonRow(buttons, h)])
+
+const newRunButton = (h: HtmlBuilder<Message>): Html => h.button([h.Class('pill'), h.OnClick(Message.ClickedNewRun())], ['New run'])
+
+// Whatever the engine's phase asks of the player once the replay is done, laid over the stage.
+const bannerView = (model: Model, h: HtmlBuilder<Message>): Html => {
+  const phase = model.state.phase
+  return !isIdle(model)
+    ? h.empty
+    : Match.value(phase).pipe(
+        Match.discriminatorsExhaustive('kind')({
+          encounter: () => h.empty,
+          roundChoice: ({ offers }) => offersBand(offers, h),
+          pending: ({ choices }) =>
+            pipe(
+              Array.head(choices),
+              Option.match({ onNone: () => h.empty, onSome: choice => choiceBand(model, choice, h) }),
+            ),
+          cleared: ({ bill }) =>
+            endBand(
+              'Encounter cleared',
+              `The goal of ${model.shown.goal} is reached. Income: ${bill.total} bouquets.`,
+              [h.button([h.Class('pill'), h.OnClick(Message.ClickedSkipShop())], ['Skip the shop'])],
+              h,
+            ),
+          victory: () => endBand('Victory', 'The Academy is cleared.', [newRunButton(h)], h),
+          defeat: ({ reason }) =>
+            endBand(
+              'Defeat',
+              reason === 'goalMissed'
+                ? `The goal of ${model.shown.goal} was not reached in ${model.shown.turns} turns.`
+                : 'The dice pool is empty.',
+              [newRunButton(h)],
+              h,
+            ),
+        }),
       )
+}
 
 const stageView = (model: Model, h: HtmlBuilder<Message>): Html => {
   const rings = ringColours(model)

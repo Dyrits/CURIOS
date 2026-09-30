@@ -30,9 +30,34 @@ const afterFrames = (screen: Model, count: number): Model =>
 
 const settled = (screen: Model): Model => afterFrames(screen, 400)
 
-const openedWith = (seed: number): Model => settled(modelForSeed(seed))
+// The run's first round, its encounters on offer.
+const offeredWith = (seed: number): Model => settled(modelForSeed(seed))
+
+// The first offered encounter, chosen and its opening roll landed.
+const openedWith = (seed: number): Model => settled(dispatch(offeredWith(seed), Message.ClickedOffer({ index: 0 })))
 
 const opened = (): Model => openedWith(SEED)
+
+const phaseOf = (screen: Model): string => screen.state.phase.kind
+
+// Plays a run's encounter to its end the way a player would: commit every turn and take the first answer to every choice.
+const playedOut = (start: Model): Model => {
+  let screen = start
+  while (phaseOf(screen) === 'encounter' || phaseOf(screen) === 'pending') {
+    const phase = screen.state.phase
+    const first = phase.kind === 'pending' ? phase.choices[0] : undefined
+    const send =
+      first === undefined
+        ? Message.ClickedCommit()
+        : first.type === 'momentum'
+          ? first.canUpgrade
+            ? Message.ChoseUpgrade({ die: screen.state.pool[0]?.id ?? 0 })
+            : Message.ChoseRevive()
+          : Message.ChoseDecline()
+    screen = settled(dispatch(screen, send))
+  }
+  return screen
+}
 
 const spotOf = (screen: Model, die: number) => {
   const sprite = Array.findFirst(screen.dice, candidate => candidate.id === die)
@@ -40,19 +65,35 @@ const spotOf = (screen: Model, die: number) => {
 }
 
 describe('opening a run', () => {
-  test('replays the engine opening and lands the four dice before the player may act', () => {
-    const uniforms = Array.makeBy(800, index => ((index * 37) % 101) / 101)
+  test('replays the engine opening and offers the round to the player', () => {
     story(
       update,
       given(modelForSeed(SEED)),
-      // runStarted, encounterStarted, turnStarted, diceRolled
-      ...Array.makeBy(4, () => message(Message.TickedFrame({ deltaTime: FRAME_MS }))),
+      // runStarted, roundOffered
+      ...Array.makeBy(2, () => message(Message.TickedFrame({ deltaTime: FRAME_MS }))),
+      model(screen => {
+        expect(isIdle(screen)).toBe(true)
+        expect(phaseOf(screen)).toBe('roundChoice')
+        expect(screen.dice).toHaveLength(0)
+      }),
+    )
+  })
+
+  test('sends the chosen encounter to the engine, rolls the four dice and lands them before the player may act', () => {
+    const uniforms = Array.makeBy(800, index => ((index * 37) % 101) / 101)
+    story(
+      update,
+      given(offeredWith(SEED)),
+      message(Message.ClickedOffer({ index: 0 })),
+      // encounterStarted, turnStarted, diceRolled
+      ...Array.makeBy(3, () => message(Message.TickedFrame({ deltaTime: FRAME_MS }))),
       Command.expectHas(PlaceDice),
       Command.resolve(PlaceDice, Message.CompletedPlaceDice({ placements: scatter([1, 2, 3, 4], [], uniforms) })),
       // A throw takes 700 ms to land.
       ...Array.makeBy(24, () => message(Message.TickedFrame({ deltaTime: FRAME_MS }))),
       model(screen => {
         expect(isIdle(screen)).toBe(true)
+        expect(phaseOf(screen)).toBe('encounter')
         expect(screen.dice).toHaveLength(4)
         expect(screen.shown.goal).toBe(screen.state.encounter.goal)
         expect(screen.shown.rerollsLeft).toBe(screen.state.encounter.rerollsLeft)
@@ -147,13 +188,34 @@ describe('committing a turn', () => {
     )
   })
 
-  test('offers a new run once the encounter is over', () => {
-    const played = Array.reduce(Array.makeBy(6, () => Message.ClickedCommit()), opened(), (screen, commit) =>
-      settled(dispatch(settled(screen), commit)),
-    )
-    expect(played.shown.outcome).not.toBe('performing')
-    expect(played.state.phase.kind).not.toBe('encounter')
-    const again = dispatch(played, Message.ClickedNewRun())
-    expect(again.shown.outcome).toBe('performing')
+  test('leaves a choice to the engine and goes on once it is answered', () => {
+    // On this seed the first turn scores every die, so Momentum opens a choice.
+    const committed = settled(dispatch(opened(), Message.ClickedCommit()))
+    expect(phaseOf(committed)).toBe('pending')
+    const refused = dispatch(committed, Message.ClickedCommit())
+    expect(refused.state).toBe(committed.state)
+    const upgraded = settled(dispatch(committed, Message.ChoseUpgrade({ die: 1 })))
+    expect(phaseOf(upgraded)).toBe('encounter')
+    expect(upgraded.dice.find(die => die.id === 1)?.size).toBe(8)
+  })
+})
+
+describe('the end of an encounter', () => {
+  test('shows the goal bar at the score the engine ended on and offers Skip the shop when it is cleared', () => {
+    const cleared = playedOut(openedWith(10))
+    expect(phaseOf(cleared)).toBe('cleared')
+    expect(cleared.shown.score).toBe(cleared.state.encounter.score)
+    const nextRound = settled(dispatch(cleared, Message.ClickedSkipShop()))
+    expect(phaseOf(nextRound)).toBe('roundChoice')
+    expect(nextRound.state.round).toBe(2)
+    expect(nextRound.dice).toHaveLength(0)
+  })
+
+  test('offers a new run once the run is lost', () => {
+    const lost = playedOut(openedWith(3))
+    expect(phaseOf(lost)).toBe('defeat')
+    const again = settled(dispatch(lost, Message.ClickedNewRun()))
+    expect(phaseOf(again)).toBe('roundChoice')
+    expect(again.state.seed).not.toBe(lost.state.seed)
   })
 })

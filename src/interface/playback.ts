@@ -9,12 +9,13 @@ import { modifyFields } from 'foldkit/struct'
 import type { GameEvent } from '../engine'
 import { PlaceDice } from './command'
 import type { Message } from './message'
-import { emptyCascade, STAGE_CENTRE, type DieSprite, type Model, type Tone } from './model'
+import { emptyCascade, initialShown, STAGE_CENTRE, type DieSprite, type Model, type Tone } from './model'
 import { FLIGHT_MS } from './stage'
 
 export const MAX_FRAME_MS = 32
 const ACT_MS = 700
 const ENSEMBLE_MS = 550
+const NOTE_MS = 500
 const TURN_SCORED_MS = 950
 export const FLOATER_LIFE_MS = 1300
 const COUNTER_HALF_LIFE_MS = 110
@@ -75,7 +76,7 @@ const spriteFor = (model: Model, id: number, value: number): DieSprite => {
   const known = Array.findFirst(model.dice, die => die.id === id)
   const faces = pipe(
     Array.findFirst(model.state.pool, die => die.id === id),
-    Option.match({ onNone: () => 6, onSome: die => die.faces.length }),
+    Option.match({ onNone: () => 6, onSome: die => Array.filter(die.faces, face => face.active).length }),
   )
   return pipe(
     known,
@@ -110,13 +111,25 @@ const rollDice = (model: Model, rolls: ReadonlyArray<{ readonly die: number; rea
   }
 }
 
+const note = (model: Model, text: string, tone: Tone = 'note'): Model =>
+  holdFor(float(model, STAGE_CENTRE.x, STAGE_CENTRE.y - 150, text, tone), NOTE_MS)
+
+const withDie = (model: Model, id: number, change: (die: DieSprite) => DieSprite): Model =>
+  modifyFields(model, { dice: Array.map(die => (die.id === id ? change(die) : die)) })
+
+const withoutDie = (model: Model, id: number): Model => modifyFields(model, { dice: Array.filter(die => die.id !== id) })
+
 const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message> =>
   Match.value(event).pipe(
     Match.discriminatorsExhaustive('type')({
       runStarted: () => ({ model }),
+      // A new round clears the stage; the offers themselves are read from the engine's state once the replay is done.
+      roundOffered: () => ({
+        model: modifyFields(model, { dice: () => [], cascade: () => emptyCascade, selected: () => [], shown: () => initialShown }),
+      }),
       encounterStarted: ({ goal, turns, rerolls }) => ({
         model: modifyFields(model, {
-          shown: shown => ({ ...shown, goal, turns, rerollsLeft: rerolls, turn: 1 }),
+          shown: () => ({ goal, turns, rerollsLeft: rerolls, turn: 1, score: 0 }),
         }),
       }),
       turnStarted: ({ turn }) => ({
@@ -131,6 +144,7 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       rerollSpent: ({ rerollsLeft }) => ({
         model: modifyFields(model, { shown: shown => ({ ...shown, rerollsLeft }) }),
       }),
+      fitChosen: () => ({ model }),
       actScored: ({ act, dice, applause, encore }) => {
         const ids = Array.map(dice, actDie => actDie.die)
         const middle = centroid(model, ids)
@@ -142,6 +156,7 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
         const withApplause = float(lit, middle.x - 46, middle.y - 76, `+${applause}`, 'applause')
         return { model: holdFor(float(withApplause, middle.x + 46, middle.y - 76, `×${encore}`, 'encore'), ACT_MS) }
       },
+      leadActFound: () => ({ model }),
       ensembleCounted: ({ ensemble }) => ({
         model: holdFor(
           float(
@@ -151,6 +166,12 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
             `×${ensemble}`,
             'ensemble',
           ),
+          ENSEMBLE_MS,
+        ),
+      }),
+      eclatCounted: ({ eclat }) => ({
+        model: holdFor(
+          float(model, STAGE_CENTRE.x, STAGE_CENTRE.y - 70, `×${eclat}`, 'eclat'),
           ENSEMBLE_MS,
         ),
       }),
@@ -169,8 +190,19 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
           TURN_SCORED_MS,
         ),
       }),
-      encounterWon: () => ({ model: modifyFields(model, { shown: shown => ({ ...shown, outcome: 'cleared' }) }) }),
-      encounterLost: () => ({ model: modifyFields(model, { shown: shown => ({ ...shown, outcome: 'missed' }) }) }),
+      momentumTriggered: () => ({ model: note(model, 'Momentum') }),
+      dieUpgraded: ({ die, to }) => ({ model: withDie(model, die, sprite => modifyFields(sprite, { size: () => to })) }),
+      dieDecayed: ({ die, to }) => ({ model: withDie(model, die, sprite => modifyFields(sprite, { size: () => to })) }),
+      dieRemoved: ({ die }) => ({ model: withoutDie(model, die) }),
+      dieDiscarded: ({ die }) => ({ model: withoutDie(model, die) }),
+      // Revived and gained dice reach the stage with the next roll, sized by the pool then.
+      dieRevived: () => ({ model }),
+      dieGained: () => ({ model }),
+      rewardDeclined: () => ({ model }),
+      bouquetsGained: ({ bouquets }) => ({ model: note(model, `+${bouquets} bouquets`) }),
+      encounterWon: () => ({ model: note(model, 'Cleared') }),
+      encounterLost: () => ({ model: note(model, 'Goal missed') }),
+      runWon: () => ({ model }),
       defeat: () => ({ model }),
     }),
   )

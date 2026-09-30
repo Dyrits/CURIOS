@@ -300,3 +300,17 @@ button:disabled {
 .commit:hover:not(:disabled) {
   background: var(--blue);
 }
+
+.band-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  max-width: 900px;
+}
+
+.offer {
+  padding: 12px 26px;
+  font-size: 17px;
+  text-transform: capitalize;
+}

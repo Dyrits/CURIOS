@@ -36,7 +36,7 @@ export const DieSprite = Schema.Struct({
 })
 export type DieSprite = typeof DieSprite.Type
 
-export const Tone = Schema.Literals(['applause', 'encore', 'ensemble', 'score'])
+export const Tone = Schema.Literals(['applause', 'encore', 'ensemble', 'eclat', 'score', 'note'])
 export type Tone = typeof Tone.Type
 
 export const Floater = Schema.Struct({
@@ -57,9 +57,6 @@ export const ScoredActRow = Schema.Struct({
 })
 export type ScoredActRow = typeof ScoredActRow.Type
 
-export const Outcome = Schema.Literals(['performing', 'cleared', 'missed'])
-export type Outcome = typeof Outcome.Type
-
 // What the screen has shown so far. It lags the engine's state while a committed turn's events replay.
 export const Shown = Schema.Struct({
   turn: Schema.Number,
@@ -67,7 +64,6 @@ export const Shown = Schema.Struct({
   rerollsLeft: Schema.Number,
   goal: Schema.Number,
   score: Schema.Number,
-  outcome: Outcome,
 })
 export type Shown = typeof Shown.Type
 
@@ -98,7 +94,7 @@ export type Model = typeof Model.Type
 
 export const emptyCascade: Cascade = { acts: [], ensemble: Option.none(), turnScore: Option.none() }
 
-export const initialShown: Shown = { turn: 1, turns: 0, rerollsLeft: 0, goal: 0, score: 0, outcome: 'performing' }
+export const initialShown: Shown = { turn: 1, turns: 0, rerollsLeft: 0, goal: 0, score: 0 }
 
 // A run's opening: the engine's first state and the events that led to it, still to be replayed.
 export const modelForSeed = (seed: number): Model => {

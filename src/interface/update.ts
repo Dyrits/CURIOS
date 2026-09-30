@@ -20,7 +20,13 @@ export const init = (flags: Flags): Update.Return<Model, Message> => ({ model: m
 const rejectionText = (reason: Rejection): string =>
   Match.value(reason).pipe(
     Match.withReturnType<string>(),
-    Match.when('outOfPhase', () => 'The encounter is over.'),
+    Match.when('outOfPhase', () => 'That is not possible right now.'),
+    Match.when('choicePending', () => 'A choice must be made first.'),
+    Match.when('wrongAnswer', () => 'That is not an answer to the choice.'),
+    Match.when('fitUnavailable', () => 'There is nothing to fit.'),
+    Match.when('noSuchOffer', () => 'That encounter is not on offer.'),
+    Match.when('dieAtLargestSize', () => 'That die is already a D12.'),
+    Match.when('nothingToRevive', () => 'No die is waiting for a revival.'),
     Match.when('noRerollsLeft', () => 'No rerolls left in this encounter.'),
     Match.when('noDiceChosen', () => 'Choose the dice to reroll first.'),
     Match.when('dieNotInPool', () => 'That die is not in the pool.'),
@@ -44,6 +50,9 @@ const perform = (model: Model, action: Action): Model => {
     }),
   )
 }
+
+// The player may act only once the previous action's events have been shown; the engine decides whether the action is legal.
+const whenIdle = (model: Model, act: () => Model): Model => (isIdle(model) ? act() : model)
 
 const landedDice = (model: Model): ReadonlyArray<DieSprite> => Array.filter(model.dice, die => hasLanded(model, die))
 
@@ -71,11 +80,29 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
 
     ToggledDie: ({ die }) => ({ model: toggleDie(model, die) }),
 
-    ClickedReroll: () => ({
-      model: isIdle(model) ? perform(model, { type: 'reroll', dice: model.selected }) : model,
+    ClickedReroll: () => ({ model: whenIdle(model, () => perform(model, { type: 'reroll', dice: model.selected })) }),
+
+    ClickedCommit: () => ({ model: whenIdle(model, () => perform(model, { type: 'commit' })) }),
+
+    ClickedOffer: ({ index }) => ({ model: whenIdle(model, () => perform(model, { type: 'chooseEncounter', index })) }),
+
+    ClickedSkipShop: () => ({ model: whenIdle(model, () => perform(model, { type: 'skipShop' })) }),
+
+    ChoseUpgrade: ({ die }) => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'momentum', upgrade: die } })),
     }),
 
-    ClickedCommit: () => ({ model: isIdle(model) ? perform(model, { type: 'commit' }) : model }),
+    ChoseRevive: () => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'momentum', revive: true } })),
+    }),
+
+    ChoseDiscard: ({ die }) => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'fullPool', discard: die } })),
+    }),
+
+    ChoseDecline: () => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'fullPool', decline: true } })),
+    }),
 
     ClickedNewRun: () => ({ model, commands: [DrawSeed()] }),
 

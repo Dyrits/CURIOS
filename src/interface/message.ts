@@ -19,6 +19,12 @@ export const Message = defineMessageUnion({
   ClickedReroll: {},
   ClickedCommit: {},
   ClickedNewRun: {},
+  ClickedOffer: { index: Schema.Number },
+  ClickedSkipShop: {},
+  ChoseUpgrade: { die: Schema.Number },
+  ChoseRevive: {},
+  ChoseDiscard: { die: Schema.Number },
+  ChoseDecline: {},
   CompletedPlaceDice: { placements: Schema.Array(Placement) },
   CompletedDrawSeed: { seed: Schema.Number },
 })

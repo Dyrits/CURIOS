@@ -154,9 +154,9 @@ const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, 
 }
 
 const toneFill = (tone: Tone): string =>
-  tone === 'applause' ? PALETTE.yellow : tone === 'encore' ? PALETTE.red : tone === 'ensemble' ? PALETTE.blue : PALETTE.paper
+  tone === 'applause' ? PALETTE.yellow : tone === 'encore' ? PALETTE.red : tone === 'ensemble' || tone === 'eclat' ? PALETTE.blue : PALETTE.paper
 
-const toneSize = (tone: Tone): number => (tone === 'score' ? 72 : 46)
+const toneSize = (tone: Tone): number => (tone === 'score' ? 72 : tone === 'note' ? 34 : 46)
 
 const floaterShape = (clock: number, floater: Floater): Canvas.Shape => {
   const age = clamp((clock - floater.bornAt) / FLOATER_LIFE_MS, 0, 1)
