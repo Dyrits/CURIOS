@@ -3,6 +3,7 @@
 import type { PendingAnswer } from './actions';
 import { conclude } from './encounter';
 import { applied, placeDie, reviveDie, upgradeDie } from './pool';
+import { answerFavourChoice } from './taking-favours';
 import type { PendingChoice, RunState } from './state';
 import { rejected, type Step } from './step';
 
@@ -10,10 +11,14 @@ import { rejected, type Step } from './step';
 export function answer(state: RunState, choices: readonly PendingChoice[], given: PendingAnswer): Step {
   const [choice, ...rest] = choices;
   if (choice === undefined) return rejected('outOfPhase');
-  const resolved = resolve({ ...state, phase: { kind: 'pending', choices: rest } }, choice, given);
+  const { resume } = state.phase.kind === 'pending' ? state.phase : { resume: undefined };
+  const waiting: RunState = { ...state, phase: { kind: 'pending', choices: rest, ...(resume === undefined ? {} : { resume }) } };
+  const resolved = resolve(waiting, choice, given);
   if (resolved.kind === 'rejected') return resolved;
   const { phase } = resolved.state;
   if (phase.kind === 'pending' && phase.choices.length > 0) return resolved;
+  // A choice left at a round choice puts the run back there, and one left in an encounter goes on to the turn's end.
+  if (resume !== undefined) return applied({ ...resolved.state, phase: resume }, resolved.events);
   return conclude(resolved.state, resolved.events);
 }
 
@@ -32,5 +37,9 @@ function resolve(state: RunState, choice: PendingChoice, given: PendingAnswer): 
       const placed = placeDie(room, choice.reward);
       return applied(placed.state, [{ type: 'dieDiscarded', die: gone.id }, ...placed.events]);
     }
+    case 'alteration':
+    case 'actLevel':
+    case 'dieUpgrade':
+      return answerFavourChoice(state, choice, given);
   }
 }

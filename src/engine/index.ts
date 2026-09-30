@@ -23,10 +23,13 @@ export type {
   Offer,
   PendingChoice,
   Phase,
+  RoundChoice,
   RunState,
   TraitId,
   TrickStack,
 } from './state';
 export type { Applied, Rejected, Step } from './step';
+export { favourCatalogue } from './favours';
+export type { Favour, FavourEffect, FavourId } from './favours';
 export { defaultTuning } from './tuning';
 export type { ActKind, ActValues, EncounterKind, GoalTuning, SkipShopTuning, Tuning } from './tuning';

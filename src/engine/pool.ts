@@ -47,10 +47,11 @@ export function upgradeDie(state: RunState, id: DieId): Step {
   ]);
 }
 
-// Puts a choice ahead of any already pending.
+// Puts a choice ahead of any already pending; opened at a round choice, it leaves the run back at that round choice once answered.
 export function openChoice(state: RunState, choice: PendingChoice): RunState {
-  const waiting = state.phase.kind === 'pending' ? state.phase.choices : [];
-  return { ...state, phase: { kind: 'pending', choices: [choice, ...waiting] } };
+  const { phase } = state;
+  if (phase.kind === 'pending') return { ...state, phase: { ...phase, choices: [choice, ...phase.choices] } };
+  return { ...state, phase: { kind: 'pending', choices: [choice], ...(phase.kind === 'roundChoice' ? { resume: phase } : {}) } };
 }
 
 // A die reward joins the pool, or asks which die to discard for it when the pool is full.

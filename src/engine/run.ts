@@ -6,7 +6,8 @@ import { newD6 } from './dice';
 import { commit, fit, reroll } from './encounter';
 import { seededGenerator } from './random';
 import { chooseEncounter, cycleOf, noEncounterYet, openRound, skipShop } from './round';
-import type { Offer, RunState } from './state';
+import { skipRound } from './taking-favours';
+import type { RoundChoice, RunState } from './state';
 import { rejected, type Applied, type Step } from './step';
 import { defaultTuning, type Tuning } from './tuning';
 
@@ -18,6 +19,10 @@ export function startRun(seed: number, tuning: Tuning = defaultTuning()): Applie
     generator: seededGenerator(seed),
     pool: dice,
     removed: [],
+    favoursSeen: [],
+    favourDoubled: false,
+    nextEncounter: { rerolls: 0 },
+    shopPerks: { freeCharms: 0, freeRefresh: false },
     nextDieId: dice.length + 1,
     actLevels: {},
     bouquets: tuning.startingBouquets,
@@ -52,10 +57,12 @@ export function apply(state: RunState, action: Action): Step {
   }
 }
 
-function applyDuringRoundChoice(state: RunState, phase: { readonly offers: readonly Offer[] }, action: Action): Step {
+function applyDuringRoundChoice(state: RunState, phase: RoundChoice, action: Action): Step {
   switch (action.type) {
     case 'chooseEncounter':
       return chooseEncounter(state, phase, action.index);
+    case 'skipRound':
+      return skipRound(state, phase);
     case 'reroll':
     case 'commit':
     case 'fit':
@@ -72,6 +79,7 @@ function applyWhenCleared(state: RunState, action: Action): Step {
     case 'skipShop':
       return skipShop(state);
     case 'chooseEncounter':
+    case 'skipRound':
     case 'reroll':
     case 'commit':
     case 'fit':
@@ -91,6 +99,7 @@ function applyDuringEncounter(state: RunState, action: Action): Step {
     case 'fit':
       return fit(state, action.toRequest);
     case 'chooseEncounter':
+    case 'skipRound':
     case 'skipShop':
     case 'answer':
       return rejected('outOfPhase');
