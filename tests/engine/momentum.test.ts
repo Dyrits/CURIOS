@@ -123,7 +123,7 @@ describe('answering Momentum', () => {
   });
 
   it('lets the encounter be won once the choice is answered', () => {
-    const state = anEncounter({ showing: [3, 3, 4, 4], goal: 150 });
+    const state = anEncounter({ showing: [3, 3, 4, 4], goal: 150, turn: 6 });
     const opened = applied(apply(state, commit));
     expect(opened.state.phase.kind).toBe('pending');
 

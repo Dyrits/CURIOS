@@ -60,9 +60,9 @@ describe('committing a turn', () => {
 });
 
 describe('the end of an encounter', () => {
-  it('is won when a commit reaches the goal', () => {
+  it('is won when a commit reaches the goal on the last turn', () => {
     // A Three of a kind of 5s scores 117, and the 2 left out keeps Momentum away.
-    const state = anEncounter({ showing: [5, 5, 5, 2], score: 100, goal: 217, turn: 2 });
+    const state = anEncounter({ showing: [5, 5, 5, 2], score: 100, goal: 217, turn: 6 });
 
     const next = applied(apply(state, commit));
 

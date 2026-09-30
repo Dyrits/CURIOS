@@ -20,7 +20,7 @@ describe('Fit within the run structure', () => {
 
 describe('a new encounter', () => {
   it('starts with no streaks and no Fit chosen, whatever the previous encounter left', () => {
-    const streaking = anEncounter({ showing: [1, 1, 2, 3], goal: 1 });
+    const streaking = anEncounter({ showing: [1, 1, 2, 3], goal: 1, turn: 6 });
     const cleared = applied(apply(streaking, { type: 'commit' })).state;
     expect(cleared.encounter.streaks).toMatchObject({ pair: 1 });
 

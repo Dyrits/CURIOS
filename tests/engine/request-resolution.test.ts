@@ -363,7 +363,7 @@ describe('a Scandal on the last turn', () => {
   });
 
   it('is carried when the goal ends the encounter on the turn it struck', () => {
-    const { state } = committed(onTurn(3, aRequest('scandal', [straight], { scandal: 'grumble' }), { goal: 1 }));
+    const { state } = committed(onTurn(6, aRequest('scandal', [straight], { scandal: 'grumble' }), { goal: 1 }));
 
     expect(state.phase.kind).toBe('cleared');
     expect(state.carried).toEqual(['grumble']);

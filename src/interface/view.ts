@@ -230,6 +230,22 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
             ),
           ],
         ),
+      ovation: ({ canUpgrade }) =>
+        h.div(
+          [h.Class('banner'), h.Role('group'), h.AriaLabel('Ovation')],
+          [
+            h.p([h.Class('banner-title')], ['Ovation']),
+            h.p([], ['Every request was answered. Choose a prize.']),
+            buttonRow(
+              [
+                h.button([h.Class('pill'), h.OnClick(Message.ChoseOvation({ take: 'bouquets' }))], ['6 bouquets']),
+                h.button([h.Class('pill'), h.OnClick(Message.ChoseOvation({ take: 'die' }))], ['A new D6']),
+                ...(canUpgrade ? [h.button([h.Class('pill'), h.OnClick(Message.ChoseOvation({ take: 'upgrades' }))], ['Two die upgrades'])] : []),
+              ],
+              h,
+            ),
+          ],
+        ),
       fullSleeves: ({ item }) =>
         h.div(
           [h.Class('banner'), h.Role('group'), h.AriaLabel('Both Sleeves are full')],
@@ -286,6 +302,16 @@ const bannerView = (model: Model, h: HtmlBuilder<Message>): Html => {
             pipe(
               Array.head(choices),
               Option.match({ onNone: () => h.empty, onSome: choice => choiceBand(model, choice, h) }),
+            ),
+          bowChoice: ({ canCurtain, pay, wordOfMouth }) =>
+            endBand(
+              'The goal is reached',
+              `A Bow ends the encounter: ${pay} bouquets for the turns left and ${wordOfMouth} carried by Word of mouth. A Curtain call plays every request left.`,
+              [
+                h.button([h.Class('pill'), h.OnClick(Message.ClickedBow())], ['Bow']),
+                ...(canCurtain ? [h.button([h.Class('pill'), h.OnClick(Message.ClickedCurtainCall())], ['Curtain call'])] : []),
+              ],
+              h,
             ),
           cleared: ({ bill }) =>
             endBand(

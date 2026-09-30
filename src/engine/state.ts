@@ -58,6 +58,14 @@ export interface Encounter {
   readonly carrying: readonly ScandalId[];
   // Whether the player chose Fit this turn, which lasts until the turn is committed.
   readonly fitted?: boolean;
+  // Whether the player took a Curtain call: every request left is played, and the encounter ends with the last one.
+  readonly curtain?: boolean;
+  // Whether the player bowed: the encounter ended early, and pays for the turns left.
+  readonly bowed?: boolean;
+  // Whether the encounter is won and only the choices it leaves remain before its bill.
+  readonly won?: boolean;
+  // Income the encounter has earned beyond its bounty, itemised on the bill.
+  readonly earned?: readonly BillLine[];
   // Whether a Claque fulfils this turn's request, whatever the line-up; it lasts for the turn.
   readonly claqued?: boolean;
   // Whether Mastery already covers this turn's request, which a Claque cannot then be used on; set when the turn begins.
@@ -82,7 +90,7 @@ export interface Offer {
 }
 
 // Where bouquets came from: a line of a cleared bill, or a gain outside one, during a turn or between encounters.
-export type IncomeSource = 'bounty' | 'momentum' | 'skipShop' | 'charm';
+export type IncomeSource = 'bounty' | 'bow' | 'ovation' | 'momentum' | 'skipShop' | 'charm';
 
 export interface BillLine {
   readonly source: IncomeSource;
@@ -142,6 +150,8 @@ export type PendingChoice =
   | { readonly type: 'charmSlot'; readonly charm: string }
   // A failed Heckle: a die of the player's choice decays, or is destroyed at D4.
   | { readonly type: 'heckle' }
+  // A clean performance: take 6 bouquets, a new D6, or two die upgrades (when a die can grow).
+  | { readonly type: 'ovation'; readonly canUpgrade: boolean }
   // An item arriving with both Sleeves full: replace the item of one Sleeve with it, or let it go.
   | { readonly type: 'fullSleeves'; readonly item: SleeveItem };
 
@@ -153,6 +163,15 @@ export interface RoundChoice {
   readonly favour?: FavourId;
 }
 
+// The goal was reached before the last turn: bow, ending the encounter with its pay, or call a Curtain call over every request left.
+// A Curtain call is offered only while a request remains; the pay and Word of mouth are those a Bow would give.
+export interface BowChoice {
+  readonly kind: 'bowChoice';
+  readonly canCurtain: boolean;
+  readonly pay: number;
+  readonly wordOfMouth: number;
+}
+
 // Where the run stands, which decides the actions it accepts.
 export type Phase =
   | RoundChoice
@@ -161,6 +180,7 @@ export type Phase =
   // The player must answer the first choice, and only its answers are legal.
   // Once the last is answered, the run goes on to `resume` when there is one, and to the end of the turn otherwise.
   | { readonly kind: 'pending'; readonly choices: readonly PendingChoice[]; readonly resume?: RoundChoice }
+  | BowChoice
   // The encounter's goal was reached and its choices are made; its bill is paid.
   | { readonly kind: 'cleared'; readonly bill: Bill }
   // The run is over: the Academy of round 18 was cleared.
@@ -196,6 +216,8 @@ export interface RunState {
   readonly favoursSeen: readonly FavourId[];
   // Whether "An encore of favour" doubles the next Favour taken, however many rounds are played before.
   readonly favourDoubled: boolean;
+  // The score a Bow carries into the next encounter played, kept through skipped rounds and spent when that encounter starts.
+  readonly wordOfMouth: number;
   // What the next encounter played starts with beyond the tuning, spent when it starts.
   readonly nextEncounter: { readonly rerolls: number };
   // What the next shop entered gives, spent when it opens: Charms free of charge, and whether refreshes cost nothing.

@@ -44,6 +44,7 @@ const rejectionText = (reason: Rejection): string =>
     Match.when('noRequest', () => 'The crowd asks nothing of this turn.'),
     Match.when('claqueSpent', () => 'A Claque already answers this turn.'),
     Match.when('requestCovered', () => 'Mastery already covers this request.'),
+    Match.when('curtainUnavailable', () => 'No request is left to play: only the Bow is open.'),
     Match.exhaustive,
   )
 
@@ -98,6 +99,14 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
     ClickedCommit: () => ({ model: whenIdle(model, () => perform(model, { type: 'commit' })) }),
 
     ClickedOffer: ({ index }) => ({ model: whenIdle(model, () => perform(model, { type: 'chooseEncounter', index })) }),
+
+    ClickedBow: () => ({ model: whenIdle(model, () => perform(model, { type: 'bow' })) }),
+
+    ClickedCurtainCall: () => ({ model: whenIdle(model, () => perform(model, { type: 'curtainCall' })) }),
+
+    ChoseOvation: ({ take }) => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'ovation', take } })),
+    }),
 
     ClickedSkipShop: () => ({ model: whenIdle(model, () => perform(model, { type: 'skipShop' })) }),
 

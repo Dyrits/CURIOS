@@ -19,6 +19,8 @@ export type PendingAnswer =
   | { readonly kind: 'charmSlot'; readonly decline: true }
   // The die a failed Heckle decays.
   | { readonly kind: 'heckle'; readonly die: DieId }
+  // The Ovation's prize: 6 bouquets, a new D6, or two die upgrades.
+  | { readonly kind: 'ovation'; readonly take: 'bouquets' | 'die' | 'upgrades' }
   // Replaces the item of one Sleeve with the item that arrived, or lets that item go.
   | { readonly kind: 'fullSleeves'; readonly replace: number }
   | { readonly kind: 'fullSleeves'; readonly letGo: true };
@@ -40,6 +42,10 @@ export type Action =
   | { readonly type: 'useAlteration'; readonly sleeve: number; readonly dice: readonly DieId[] }
   // Uses the Claque in a Sleeve, before committing: the turn's request counts as fulfilled whatever the line-up.
   | { readonly type: 'useClaque'; readonly sleeve: number }
+  // Ends the encounter at the goal, before the last turn, for the bounty, 2 bouquets per turn left and Word of mouth.
+  | { readonly type: 'bow' }
+  // Commits to every request left, with full penalties; the encounter ends with the last request.
+  | { readonly type: 'curtainCall' }
   // Leaves the cleared screen for the next round without seeing the shop, for the pay Skip the shop gives.
   | { readonly type: 'skipShop' }
   // Answers the first pending choice, the only action legal while one is open.
@@ -68,4 +74,5 @@ export type Rejection =
   | 'wrongDiceCount'
   | 'noRequest'
   | 'claqueSpent'
-  | 'requestCovered';
+  | 'requestCovered'
+  | 'curtainUnavailable';

@@ -1,5 +1,6 @@
 // The run around its encounters: the layout of rounds and cycles, the encounters a round offers, and the moves between rounds.
 
+import { bowRewards } from './bow';
 import { encounterEndIncome } from './charms';
 import { rollDice } from './dice';
 import type { GameEvent } from './events';
@@ -85,7 +86,7 @@ export function openRound(state: RunState, round: number): Applied {
   };
 }
 
-// Starts the offered encounter: fresh score, turns, rerolls (with those a Favour promised) and streaks, the offered requests, Scandals carried over from the last encounter, every die rolled, and each Trick's Strain one lower.
+// Starts the offered encounter: the score Word of mouth carried in (else none), turns, rerolls (with those a Favour promised) and streaks, the offered requests, Scandals carried over from the last encounter, every die rolled, and each Trick's Strain one lower.
 export function chooseEncounter(state: RunState, phase: RoundChoice, index: number): Step {
   const offer = Number.isInteger(index) ? phase.offers[index] : undefined;
   if (offer === undefined) return rejected('noSuchOffer');
@@ -93,7 +94,7 @@ export function chooseEncounter(state: RunState, phase: RoundChoice, index: numb
   const startingRerolls = rerolls + state.nextEncounter.rerolls;
   const encounter: Encounter = {
     ...offer,
-    score: 0,
+    score: state.wordOfMouth,
     turn: 1,
     turns,
     rerollsLeft: startingRerolls,
@@ -106,7 +107,7 @@ export function chooseEncounter(state: RunState, phase: RoundChoice, index: numb
   const [left, right] = state.tricks;
   const eased = (slot: TrickStack | null): TrickStack | null =>
     slot === null ? null : { ...slot, strain: Math.max(0, slot.strain - 1) };
-  const begun = landCarried({ ...state, tricks: [eased(left), eased(right)], nextEncounter: { rerolls: 0 }, phase: { kind: 'encounter' }, encounter });
+  const begun = landCarried({ ...state, tricks: [eased(left), eased(right)], wordOfMouth: 0, nextEncounter: { rerolls: 0 }, phase: { kind: 'encounter' }, encounter });
   const roll = rollDice(begun.state.pool, new Set(begun.state.pool.map((die) => die.id)), begun.state.generator);
   const rolled = { ...begun.state, pool: roll.pool, generator: roll.generator };
   const frightened = hideIfFrightened(rolled);
@@ -117,6 +118,7 @@ export function chooseEncounter(state: RunState, phase: RoundChoice, index: numb
     events: [
       { type: 'encounterStarted', goal: encounter.goal, turns, rerolls: startingRerolls },
       ...begun.events,
+      ...(state.wordOfMouth > 0 ? [{ type: 'wordOfMouthLanded', score: state.wordOfMouth } as const] : []),
       { type: 'turnStarted', turn: 1 },
       ...covered.events,
       { type: 'diceRolled', rolls: roll.rolls },
@@ -133,13 +135,19 @@ export function clearEncounter(cleared: RunState): { state: RunState; events: re
   const state = carried.state;
   const { bounty } = state.encounter;
   const bountyLines: readonly BillLine[] = bounty > 0 ? [{ source: 'bounty', bouquets: bounty }] : [];
+  // A Bow pays for the turns left and carries Word of mouth into the next encounter played.
+  const bowed = state.encounter.bowed === true;
+  const rewards = bowRewards(state);
+  const bowLines: readonly BillLine[] = bowed && rewards.pay > 0 ? [{ source: 'bow', bouquets: rewards.pay }] : [];
+  const earnedLines = state.encounter.earned ?? [];
   const charmIncome = encounterEndIncome(state);
-  const lines: readonly BillLine[] = [...bountyLines, ...charmIncome.map(({ line }) => line)];
+  const lines: readonly BillLine[] = [...bountyLines, ...bowLines, ...earnedLines, ...charmIncome.map(({ line }) => line)];
   const bill = { lines, total: lines.reduce((sum, line) => sum + line.bouquets, 0) };
-  const paid = { ...state, bouquets: state.bouquets + bill.total };
+  const paid = { ...state, bouquets: state.bouquets + bill.total, wordOfMouth: bowed ? rewards.wordOfMouth : state.wordOfMouth };
   const gained: readonly GameEvent[] = [
     ...carried.events,
-    ...bountyLines.map((line): GameEvent => ({ type: 'bouquetsGained', ...line })),
+    ...[...bountyLines, ...bowLines, ...earnedLines].map((line): GameEvent => ({ type: 'bouquetsGained', ...line })),
+    ...(bowed ? [{ type: 'wordOfMouthCarried', score: rewards.wordOfMouth } as const] : []),
     ...charmIncome.flatMap(({ events }) => events),
   ];
   if (state.round >= ROUNDS) return { state: { ...paid, phase: { kind: 'victory' } }, events: [...gained, { type: 'runWon' }] };

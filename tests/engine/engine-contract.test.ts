@@ -10,15 +10,17 @@ function playEncounter(seed: number): { actions: Action[]; steps: Applied[] } {
   const steps: Applied[] = [started, entered];
   const actions: Action[] = [choose];
   let state: RunState = entered.state;
-  while (state.phase.kind === 'encounter' || state.phase.kind === 'pending') {
+  while (state.phase.kind === 'encounter' || state.phase.kind === 'pending' || state.phase.kind === 'bowChoice') {
     const scoring = new Set(previewLineUp(state).acts.flatMap((act) => act.dice.map((die) => die.die)));
     const idle = state.pool.filter((die) => !scoring.has(die.id)).map((die) => die.id);
     const action: Action =
-      state.phase.kind === 'pending'
-        ? answerTo(state)
-        : idle.length > 0 && state.encounter.rerollsLeft > 0 && actions.at(-1)?.type !== 'reroll'
-          ? { type: 'reroll', dice: idle }
-          : { type: 'commit' };
+      state.phase.kind === 'bowChoice'
+        ? { type: 'bow' }
+        : state.phase.kind === 'pending'
+          ? answerTo(state)
+          : idle.length > 0 && state.encounter.rerollsLeft > 0 && actions.at(-1)?.type !== 'reroll'
+            ? { type: 'reroll', dice: idle }
+            : { type: 'commit' };
     const step = applied(apply(state, action));
     actions.push(action);
     steps.push(step);

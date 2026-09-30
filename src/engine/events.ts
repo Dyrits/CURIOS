@@ -117,6 +117,16 @@ export type GameEvent =
   | { readonly type: 'claqueUsed'; readonly sleeve: number }
   | { readonly type: 'sleeveFilled'; readonly sleeve: number; readonly item: SleeveItem }
   | { readonly type: 'sleeveItemDiscarded'; readonly sleeve: number; readonly item: SleeveItem }
+  // The goal was reached before the last turn: the Bow and the Curtain call are offered, with what a Bow would give.
+  | { readonly type: 'bowOffered'; readonly turn: number; readonly canCurtain: boolean; readonly pay: number; readonly wordOfMouth: number }
+  | { readonly type: 'bowed'; readonly turn: number; readonly turnsLeft: number }
+  // The remaining requests will be played, through the given turn.
+  | { readonly type: 'curtainCalled'; readonly lastTurn: number }
+  // The Bow's Word of mouth, which the next encounter played starts with.
+  | { readonly type: 'wordOfMouthCarried'; readonly score: number }
+  | { readonly type: 'wordOfMouthLanded'; readonly score: number }
+  // Every request was played and fulfilled or warded: the Ovation's prize is offered.
+  | { readonly type: 'ovationEarned' }
   | { readonly type: 'encounterWon'; readonly score: number; readonly goal: number }
   | { readonly type: 'bouquetsGained'; readonly source: IncomeSource; readonly charm?: string; readonly bouquets: number }
   | { readonly type: 'encounterLost'; readonly score: number; readonly goal: number }

@@ -3,7 +3,7 @@
 import type { PendingAnswer } from './actions';
 import { conclude } from './encounter';
 import { replaceCharm } from './charms';
-import { applied, decayDie, placeDie, reviveDie, upgradeDie } from './pool';
+import { applied, decayDie, grantDie, openChoice, placeDie, reviveDie, upgradeDie } from './pool';
 import { fillSleeve } from './sleeves';
 import { answerFavourChoice } from './taking-favours';
 import type { PendingChoice, RunState } from './state';
@@ -42,6 +42,8 @@ function resolve(state: RunState, choice: PendingChoice, given: PendingAnswer): 
       const placed = placeDie(room, choice.reward);
       return applied(placed.state, [{ type: 'dieDiscarded', die: gone.id }, ...placed.events]);
     }
+    case 'ovation':
+      return given.kind === 'ovation' ? takeOvation(state, choice, given.take) : rejected('wrongAnswer');
     case 'alteration':
     case 'actLevel':
     case 'dieUpgrade':
@@ -57,5 +59,21 @@ function resolve(state: RunState, choice: PendingChoice, given: PendingAnswer): 
         return rejected('noSuchSleeve');
       }
       return fillSleeve(state, given.replace, choice.item);
+  }
+}
+
+// The Ovation's prize: bouquets go on the bill, a new D6 joins the pool (through the full-pool rule), or two die upgrades follow as choices.
+function takeOvation(state: RunState, choice: Extract<PendingChoice, { type: 'ovation' }>, take: 'bouquets' | 'die' | 'upgrades'): Step {
+  switch (take) {
+    case 'bouquets': {
+      const line = { source: 'ovation', bouquets: state.tuning.ovationBouquets } as const;
+      const encounter = { ...state.encounter, earned: [...(state.encounter.earned ?? []), line] };
+      return applied({ ...state, encounter }, []);
+    }
+    case 'die':
+      return grantDie(state, 6);
+    case 'upgrades':
+      if (!choice.canUpgrade) return rejected('wrongAnswer');
+      return applied(openChoice(openChoice(state, { type: 'dieUpgrade' }), { type: 'dieUpgrade' }), []);
   }
 }

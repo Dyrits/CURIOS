@@ -122,7 +122,7 @@ describe('a Charm at the end of the encounter', () => {
   });
 
   it('tells the trigger with its count, then the bouquets it paid', () => {
-    const state = withCharms(anEncounter({ showing: [1, 2, 3, 6], goal: 1 }), 'piggyBank');
+    const state = withCharms(anEncounter({ showing: [1, 2, 3, 6], goal: 1, turn: 6 }), 'piggyBank');
 
     const { events } = applied(apply(state, { type: 'commit' }));
 

@@ -86,6 +86,10 @@ export interface Tuning {
   readonly eclatScale: number;
   // What Momentum pays when there is no die to upgrade or revive.
   readonly momentumBouquets: number;
+  // What a Bow pays for each turn left when it ends the encounter.
+  readonly bowPerTurn: number;
+  // What an Ovation pays when its bouquets are chosen.
+  readonly ovationBouquets: number;
   readonly requests: RequestTuning;
   readonly traits: TraitTuning;
 }
@@ -129,6 +133,8 @@ export function defaultTuning(): Tuning {
     charmSlots: 6,
     eclatScale: 1,
     momentumBouquets: 4,
+    bowPerTurn: 2,
+    ovationBouquets: 6,
     requests: {
       mix: {
         matinee: { wish: 2, heckle: 2, snub: 2, scandal: 0 },

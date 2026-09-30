@@ -1,6 +1,7 @@
 // A turn within an encounter: rerolling chosen dice, then committing to score the line-up.
 
-import { rollDice } from './dice';
+import { bowRewards, curtainEnd, ovationEarned } from './bow';
+import { LARGEST_SIZE, rollDice, size } from './dice';
 import type { GameEvent } from './events';
 import { previewFit, previewLineUp } from './line-up';
 import { beginTurn, countScorings } from './mastery';
@@ -9,7 +10,7 @@ import { applied, openChoice } from './pool';
 import { resolveRequest } from './request-resolution';
 import { clearEncounter } from './round';
 import { hideIfFrightened } from './scandal';
-import type { DieId, RunState } from './state';
+import type { BowChoice, DieId, RunState } from './state';
 import { rejected, type Applied, type Step } from './step';
 import { settleTraits, traitEvents } from './trait-effects';
 
@@ -83,18 +84,22 @@ export function commit(state: RunState): Applied {
   return asked.phase.kind === 'pending' ? applied(asked, events) : conclude(asked, events);
 }
 
-// Ends a scored turn once its choices are made: ends the run when no die is left, clears the encounter at the goal, loses it after the last turn, or starts the next turn.
+// Ends a scored turn once its choices are made: ends the run when no die is left, then, with the goal reached, wins on the last turn (or the Curtain call's last request) or offers the Bow and the Curtain call once; otherwise loses after the last turn or starts the next turn.
 export function conclude(state: RunState, events: readonly GameEvent[]): Applied {
-  const { goal, score, turn, turns } = state.encounter;
+  const { encounter } = state;
+  const { goal, score, turn, turns } = encounter;
   if (state.pool.length === 0) {
     return applied({ ...state, phase: { kind: 'defeat', reason: 'emptyPool' } }, [
       ...events,
       { type: 'defeat', reason: 'emptyPool' },
     ]);
   }
+  // The encounter was won and only its choices remained.
+  if (encounter.won === true) return finish(state, events);
   if (score >= goal) {
-    const cleared = clearEncounter(state);
-    return applied(cleared.state, [...events, { type: 'encounterWon', score, goal }, ...cleared.events]);
+    if (turn >= turns) return win(state, events);
+    if (encounter.curtain === true) return turn >= curtainEnd(encounter) ? win(state, events) : startNextTurn(state, events);
+    return offerBow(state, events);
   }
   if (turn >= turns) {
     return applied({ ...state, phase: { kind: 'defeat', reason: 'goalMissed' } }, [
@@ -103,20 +108,66 @@ export function conclude(state: RunState, events: readonly GameEvent[]): Applied
       { type: 'defeat', reason: 'goalMissed' },
     ]);
   }
+  return startNextTurn(state, events);
+}
+
+function startNextTurn(state: RunState, events: readonly GameEvent[]): Applied {
   const roll = rollDice(state.pool, new Set(state.pool.map((die) => die.id)), state.generator);
   const frightened = hideIfFrightened({
     ...state,
     pool: roll.pool,
     generator: roll.generator,
     phase: { kind: 'encounter' },
-    encounter: { ...state.encounter, turn: turn + 1, fitted: false, claqued: false, carrying: [] },
+    encounter: { ...state.encounter, turn: state.encounter.turn + 1, fitted: false, claqued: false, carrying: [] },
   });
   const begun = beginTurn(frightened.state);
   return applied(begun.state, [
     ...events,
-    { type: 'turnStarted', turn: turn + 1 },
+    { type: 'turnStarted', turn: state.encounter.turn + 1 },
     ...begun.events,
     { type: 'diceRolled', rolls: roll.rolls },
     ...frightened.events,
   ]);
+}
+
+// The goal is reached before the last turn and no Curtain call runs: the player bows or calls the curtain, once.
+function offerBow(state: RunState, events: readonly GameEvent[]): Applied {
+  const { turn } = state.encounter;
+  const { pay, wordOfMouth } = bowRewards(state);
+  const canCurtain = turn < curtainEnd(state.encounter);
+  return applied({ ...state, phase: { kind: 'bowChoice', canCurtain, pay, wordOfMouth } }, [
+    ...events,
+    { type: 'bowOffered', turn, canCurtain, pay, wordOfMouth },
+  ]);
+}
+
+// Ends the encounter at the goal, before the last turn, for its pay and Word of mouth, and never with an Ovation.
+export function bow(state: RunState): Step {
+  const { turn } = state.encounter;
+  const { turnsLeft } = bowRewards(state);
+  const bowed = { ...state, encounter: { ...state.encounter, bowed: true } };
+  return win(bowed, [{ type: 'bowed', turn, turnsLeft }]);
+}
+
+// Commits to every request left, with full penalties, and starts the next turn.
+export function curtainCall(state: RunState, phase: BowChoice): Step {
+  if (!phase.canCurtain) return rejected('curtainUnavailable');
+  const lastTurn = curtainEnd(state.encounter);
+  return startNextTurn({ ...state, encounter: { ...state.encounter, curtain: true } }, [{ type: 'curtainCalled', lastTurn }]);
+}
+
+// The encounter is won: a clean performance first offers its Ovation, and every choice is made before the bill.
+function win(state: RunState, events: readonly GameEvent[]): Applied {
+  const { score, goal } = state.encounter;
+  const won = { ...state, encounter: { ...state.encounter, won: true } };
+  const told: readonly GameEvent[] = [...events, { type: 'encounterWon', score, goal }];
+  if (!ovationEarned(won.encounter)) return finish(won, told);
+  const canUpgrade = won.pool.some((die) => size(die) < LARGEST_SIZE);
+  return applied(openChoice(won, { type: 'ovation', canUpgrade }), [...told, { type: 'ovationEarned' }]);
+}
+
+// Pays the won encounter's bill.
+function finish(state: RunState, events: readonly GameEvent[]): Applied {
+  const cleared = clearEncounter(state);
+  return applied(cleared.state, [...events, ...cleared.events]);
 }

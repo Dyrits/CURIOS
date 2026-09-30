@@ -4,12 +4,12 @@ import type { Action } from './actions';
 import { answer } from './choices';
 import { moveCharm } from './charms';
 import { newD6 } from './dice';
-import { commit, fit, reroll } from './encounter';
+import { bow, commit, curtainCall, fit, reroll } from './encounter';
 import { seededGenerator } from './random';
 import { chooseEncounter, cycleOf, noEncounterYet, openRound, skipShop } from './round';
 import { useAlteration, useClaque } from './sleeves';
 import { skipRound } from './taking-favours';
-import type { RoundChoice, RunState } from './state';
+import type { BowChoice, RoundChoice, RunState } from './state';
 import { rejected, type Applied, type Step } from './step';
 import { defaultTuning, type Tuning } from './tuning';
 
@@ -23,6 +23,7 @@ export function startRun(seed: number, tuning: Tuning = defaultTuning()): Applie
     removed: [],
     favoursSeen: [],
     favourDoubled: false,
+    wordOfMouth: 0,
     nextEncounter: { rerolls: 0 },
     shopPerks: { freeCharms: 0, freeRefresh: false },
     nextDieId: dice.length + 1,
@@ -52,6 +53,8 @@ export function apply(state: RunState, action: Action): Step {
       return applyDuringEncounter(state, action);
     case 'pending':
       return action.type === 'answer' ? answer(state, state.phase.choices, action.choice) : rejected('choicePending');
+    case 'bowChoice':
+      return applyAtBowChoice(state, state.phase, action);
     case 'cleared':
       return applyWhenCleared(state, action);
     case 'victory':
@@ -76,6 +79,8 @@ function applyDuringRoundChoice(state: RunState, phase: RoundChoice, action: Act
     case 'useAlteration':
     case 'useClaque':
     case 'skipShop':
+    case 'bow':
+    case 'curtainCall':
     case 'answer':
       return rejected('outOfPhase');
     default:
@@ -96,6 +101,31 @@ function applyWhenCleared(state: RunState, action: Action): Step {
     case 'fit':
     case 'useAlteration':
     case 'useClaque':
+    case 'bow':
+    case 'curtainCall':
+    case 'answer':
+      return rejected('outOfPhase');
+    default:
+      return unhandled(action);
+  }
+}
+
+// The goal was reached early: only the Bow and the Curtain call are legal.
+function applyAtBowChoice(state: RunState, phase: BowChoice, action: Action): Step {
+  switch (action.type) {
+    case 'bow':
+      return bow(state);
+    case 'curtainCall':
+      return curtainCall(state, phase);
+    case 'chooseEncounter':
+    case 'skipRound':
+    case 'reroll':
+    case 'commit':
+    case 'fit':
+    case 'moveCharm':
+    case 'useAlteration':
+    case 'useClaque':
+    case 'skipShop':
     case 'answer':
       return rejected('outOfPhase');
     default:
@@ -120,6 +150,8 @@ function applyDuringEncounter(state: RunState, action: Action): Step {
     case 'chooseEncounter':
     case 'skipRound':
     case 'skipShop':
+    case 'bow':
+    case 'curtainCall':
     case 'answer':
       return rejected('outOfPhase');
     default:

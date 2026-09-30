@@ -117,13 +117,16 @@ export function answerTo(state: RunState): Action {
       ? { type: 'answer', choice: { kind: 'momentum', revive: true } }
       : { type: 'answer', choice: { kind: 'momentum', upgrade: growing.id } };
   }
+  if (choice?.type === 'ovation') return { type: 'answer', choice: { kind: 'ovation', take: 'bouquets' } };
+  if (choice?.type === 'dieUpgrade') return { type: 'answer', choice: { kind: 'dieUpgrade', decline: true } };
   if (choice?.type === 'heckle') return { type: 'answer', choice: { kind: 'heckle', die: state.pool[0]?.id ?? 0 } };
   return { type: 'answer', choice: { kind: 'fullPool', decline: true } };
 }
 
 // The cleared screen after winning the encounter the state is in, whatever its goal, answering the choices the win leaves the simple way.
 export function aClearedEncounter(state: RunState): RunState {
-  const easy = { ...state, encounter: { ...state.encounter, goal: 1, requests: [] } };
+  // The goal falls on the last turn, which wins outright without a Bow.
+  const easy = { ...state, encounter: { ...state.encounter, goal: 1, requests: [], turn: state.encounter.turns } };
   let next = applied(apply(easy, { type: 'commit' })).state;
   while (next.phase.kind === 'pending') next = applied(apply(next, answerTo(next))).state;
   if (next.phase.kind !== 'cleared') throw new Error(`Expected a cleared encounter, found ${next.phase.kind}.`);

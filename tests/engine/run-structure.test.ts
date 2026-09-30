@@ -152,7 +152,7 @@ describe('choosing an encounter', () => {
 describe('clearing an encounter', () => {
   it('pays the bounty and shows a cleared bill itemising it', () => {
     // The 1 left out of the Four of a kind keeps Momentum away.
-    const state = anEncounter({ showing: [5, 5, 5, 5, 1], goal: 100 });
+    const state = anEncounter({ showing: [5, 5, 5, 5, 1], goal: 100, turn: 6 });
     const bounty = state.encounter.bounty;
 
     const { state: cleared, events } = applied(apply(state, commit));
@@ -173,14 +173,14 @@ describe('clearing an encounter', () => {
   });
 
   it('goes straight from the winning commit to the cleared bill when no choice is left', () => {
-    const state = anEncounter({ showing: [5, 5, 5, 5, 1], goal: 100 });
+    const state = anEncounter({ showing: [5, 5, 5, 5, 1], goal: 100, turn: 6 });
 
     expect(applied(apply(state, commit)).state.phase.kind).toBe('cleared');
   });
 
   it('holds the bill back until the choices the winning turn left are made', () => {
     // Every die scores, so Momentum asks for an upgrade before the encounter is cleared.
-    const state = anEncounter({ showing: [5, 5, 5, 5], goal: 100 });
+    const state = anEncounter({ showing: [5, 5, 5, 5], goal: 100, turn: 6 });
     const bounty = state.encounter.bounty;
 
     const won = applied(apply(state, commit));
@@ -232,7 +232,7 @@ describe('the end of a run', () => {
   it('is a victory once the Academy of round 18 is cleared', () => {
     const academy = enteringAnEncounter(aRunAtRound(18)).state;
 
-    const { state, events } = applied(apply({ ...academy, encounter: { ...academy.encounter, goal: 1, requests: [] } }, commit));
+    const { state, events } = applied(apply({ ...academy, encounter: { ...academy.encounter, goal: 1, requests: [], turn: academy.encounter.turns } }, commit));
 
     expect(state.phase).toEqual({ kind: 'victory' });
     expect(events.at(-1)).toEqual({ type: 'runWon' });
