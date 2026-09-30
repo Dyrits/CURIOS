@@ -190,7 +190,7 @@ describe('committing a turn', () => {
 
   test('leaves a choice to the engine and goes on once it is answered', () => {
     // On this seed the first turn scores every die, so Momentum opens a choice.
-    const committed = settled(dispatch(opened(), Message.ClickedCommit()))
+    const committed = settled(dispatch(openedWith(10), Message.ClickedCommit()))
     expect(phaseOf(committed)).toBe('pending')
     const refused = dispatch(committed, Message.ClickedCommit())
     expect(refused.state).toBe(committed.state)

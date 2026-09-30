@@ -5,7 +5,7 @@ import { Array, Match, Option, Schema, pipe } from 'effect'
 import { Subscription, type Update } from 'foldkit'
 import { modifyFields } from 'foldkit/struct'
 
-import { apply, type Action, type Rejection } from '../engine'
+import { apply, type Action, type ActKind, type Rejection } from '../engine'
 import { DrawSeed } from './command'
 import { Message } from './message'
 import { modelForSeed, type DieSprite, type Model } from './model'
@@ -31,6 +31,8 @@ const rejectionText = (reason: Rejection): string =>
     Match.when('noDiceChosen', () => 'Choose the dice to reroll first.'),
     Match.when('dieNotInPool', () => 'That die is not in the pool.'),
     Match.when('dieChosenTwice', () => 'A die was chosen twice.'),
+    Match.when('unskippableRound', () => 'This round cannot be skipped.'),
+    Match.when('sleevesFull', () => 'Both Sleeves are full: choose the one to replace.'),
     Match.exhaustive,
   )
 
@@ -102,6 +104,33 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
 
     ChoseDecline: () => ({
       model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'fullPool', decline: true } })),
+    }),
+
+    ClickedSkipRound: () => ({ model: whenIdle(model, () => perform(model, { type: 'skipRound' })) }),
+
+    ChoseAlteration: ({ take }) => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'alteration', take } })),
+    }),
+
+    ChoseAlterationReplacing: ({ take, sleeve }) => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'alteration', take, replace: sleeve } })),
+    }),
+
+    DeclinedAlteration: () => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'alteration', decline: true } })),
+    }),
+
+    // The choice's options come from the engine, so the act is one of its ActKinds.
+    ChoseActLevel: ({ act }) => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'actLevel', act: act as ActKind } })),
+    }),
+
+    ChoseDieUpgrade: ({ die }) => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'dieUpgrade', die } })),
+    }),
+
+    DeclinedDieUpgrade: () => ({
+      model: whenIdle(model, () => perform(model, { type: 'answer', choice: { kind: 'dieUpgrade', decline: true } })),
     }),
 
     ClickedNewRun: () => ({ model, commands: [DrawSeed()] }),

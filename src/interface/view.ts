@@ -4,7 +4,7 @@ import { Array, Match, Option, Order, pipe } from 'effect'
 import { Canvas } from 'foldkit'
 import type { Document, Html, HtmlBuilder } from 'foldkit/html'
 
-import { previewLineUp, type ActKind, type Offer, type PendingChoice } from '../engine'
+import { favourCatalogue, previewLineUp, type ActKind, type Offer, type FavourId, type PendingChoice } from '../engine'
 import { Message } from './message'
 import type { Model, ScoredActRow } from './model'
 import { hasLanded, isIdle } from './playback'
@@ -82,18 +82,26 @@ const dieLabel = (size: number): string => `D${size}`
 
 const buttonRow = (buttons: ReadonlyArray<Html>, h: HtmlBuilder<Message>): Html => h.div([h.Class('band-buttons')], buttons)
 
-const offersBand = (offers: ReadonlyArray<Offer>, h: HtmlBuilder<Message>): Html =>
+const skipButton = (favour: FavourId, h: HtmlBuilder<Message>): Html => {
+  const { name, description } = favourCatalogue[favour]
+  return h.button([h.Class('pill'), h.OnClick(Message.ClickedSkipRound())], [`Skip the round: ${name} (${description})`])
+}
+
+const offersBand = (offers: ReadonlyArray<Offer>, favour: FavourId | undefined, h: HtmlBuilder<Message>): Html =>
   h.div(
     [h.Class('banner'), h.Role('group'), h.AriaLabel('Encounters on offer')],
     [
       h.p([h.Class('banner-title')], ['Choose a performance']),
       buttonRow(
-        Array.map(offers, (offer, index) =>
-          h.button(
-            [h.Class('pill offer'), h.OnClick(Message.ClickedOffer({ index }))],
-            [`${offer.kind}: goal ${offer.goal}, ${offer.bounty} bouquets`],
+        [
+          ...Array.map(offers, (offer, index) =>
+            h.button(
+              [h.Class('pill offer'), h.OnClick(Message.ClickedOffer({ index }))],
+              [`${offer.kind}: goal ${offer.goal}, ${offer.bounty} bouquets`],
+            ),
           ),
-        ),
+          ...(favour === undefined ? [] : [skipButton(favour, h)]),
+        ],
         h,
       ),
     ],
@@ -124,6 +132,65 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
                     )
                   : []),
                 ...(canRevive ? [h.button([h.Class('pill'), h.OnClick(Message.ChoseRevive())], ['Revive a removed die'])] : []),
+              ],
+              h,
+            ),
+          ],
+        ),
+      alteration: ({ options }) => {
+        const [left, right] = model.state.sleeves
+        const full = left !== null && right !== null
+        return h.div(
+          [h.Class('banner'), h.Role('group'), h.AriaLabel('An Alteration')],
+          [
+            h.p([h.Class('banner-title')], ['An Alteration']),
+            h.p([], [full ? 'Both Sleeves are full. Choose the one to replace.' : 'Take an Alteration into a Sleeve.']),
+            buttonRow(
+              [
+                ...Array.flatMap(options, take =>
+                  full
+                    ? [
+                        h.button([h.Class('pill'), h.OnClick(Message.ChoseAlterationReplacing({ take, sleeve: 0 }))], [`${take}, replacing ${left}`]),
+                        h.button([h.Class('pill'), h.OnClick(Message.ChoseAlterationReplacing({ take, sleeve: 1 }))], [`${take}, replacing ${right}`]),
+                      ]
+                    : [h.button([h.Class('pill'), h.OnClick(Message.ChoseAlteration({ take }))], [take])],
+                ),
+                h.button([h.Class('pill'), h.OnClick(Message.DeclinedAlteration())], ['Let it go']),
+              ],
+              h,
+            ),
+          ],
+        )
+      },
+      actLevel: ({ options }) =>
+        h.div(
+          [h.Class('banner'), h.Role('group'), h.AriaLabel('Raise an act')],
+          [
+            h.p([h.Class('banner-title')], ['Raise an act']),
+            buttonRow(
+              Array.map(options, act => h.button([h.Class('pill'), h.OnClick(Message.ChoseActLevel({ act }))], [actName(act)])),
+              h,
+            ),
+          ],
+        ),
+      dieUpgrade: () =>
+        h.div(
+          [h.Class('banner'), h.Role('group'), h.AriaLabel('Upgrade a die')],
+          [
+            h.p([h.Class('banner-title')], ['Upgrade a die']),
+            buttonRow(
+              [
+                ...pipe(
+                  pool,
+                  Array.filter(die => die.size < 12),
+                  Array.map(die =>
+                    h.button(
+                      [h.Class('pill'), h.OnClick(Message.ChoseDieUpgrade({ die: die.id }))],
+                      [`Die ${die.id}: ${dieLabel(die.size)} to ${dieLabel(die.size + 2)}`],
+                    ),
+                  ),
+                ),
+                h.button([h.Class('pill'), h.OnClick(Message.DeclinedDieUpgrade())], ['Let it go']),
               ],
               h,
             ),
@@ -163,7 +230,7 @@ const bannerView = (model: Model, h: HtmlBuilder<Message>): Html => {
     : Match.value(phase).pipe(
         Match.discriminatorsExhaustive('kind')({
           encounter: () => h.empty,
-          roundChoice: ({ offers }) => offersBand(offers, h),
+          roundChoice: ({ offers, favour }) => offersBand(offers, favour, h),
           pending: ({ choices }) =>
             pipe(
               Array.head(choices),

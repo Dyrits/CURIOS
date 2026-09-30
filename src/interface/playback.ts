@@ -6,7 +6,7 @@ import { Array, Match, Option, pipe } from 'effect'
 import type { Update } from 'foldkit'
 import { modifyFields } from 'foldkit/struct'
 
-import type { GameEvent } from '../engine'
+import { favourCatalogue, type GameEvent } from '../engine'
 import { PlaceDice } from './command'
 import type { Message } from './message'
 import { emptyCascade, initialShown, STAGE_CENTRE, type DieSprite, type Model, type Tone } from './model'
@@ -200,6 +200,11 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       dieGained: () => ({ model }),
       rewardDeclined: () => ({ model }),
       bouquetsGained: ({ bouquets }) => ({ model: note(model, `+${bouquets} bouquets`) }),
+      roundSkipped: () => ({ model: note(model, 'Round skipped') }),
+      favourGranted: ({ favour }) => ({ model: note(model, favourCatalogue[favour].name) }),
+      juryRedrawn: () => ({ model: note(model, 'Jury redrawn') }),
+      alterationTaken: () => ({ model: note(model, 'Alteration taken') }),
+      actLeveled: ({ level }) => ({ model: note(model, `Act at level ${level}`) }),
       encounterWon: () => ({ model: note(model, 'Cleared') }),
       encounterLost: () => ({ model: note(model, 'Goal missed') }),
       runWon: () => ({ model }),
