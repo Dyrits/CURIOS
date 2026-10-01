@@ -16,6 +16,10 @@ This repository uses a single-context domain-doc layout: [`CONTEXT.md`](CONTEXT.
 
 Keep shared handoff history in `.agents/handoffs/YYYY-MM-DD-HHMM-<short-slug>.md`, using the creation time in Europe/Paris. Include handoffs in version control.
 
+### AI tooling
+
+Before changing agent tooling (CodeGraph, MCP servers, hooks) or recovering a session, read [`documentation/agents/ai-tooling.md`](documentation/agents/ai-tooling.md).
+
 ### Prototypes
 
 Runnable throwaway prototypes live in `prototypes/<slug>/` as self-contained HTML files with a `README.md`. Their rules, findings, and playtest notes are refinement material and live in `.refinement/<feature-slug>/`.
