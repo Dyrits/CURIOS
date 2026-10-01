@@ -1,118 +1,132 @@
 # AI tooling
 
-Record of the agent tooling set up for this repository by `/setup-ai-tooling`, with the checks that passed and the gaps that remain.
-Rerun the skill to refresh it; run `/monitor-ai-tooling` for an on-demand usage report.
+## Current setup
 
-## Setup
+Verified on 2026-10-01 at approximately 22:20 CEST for the CURIOS repository root.
+This supersedes the earlier setup record. Global installations and ignored indexes do not travel with Git.
+Recheck the active machine before relying on these results.
 
-- Project root: this repository (TypeScript, Vite, Vitest, Effect and Foldkit; 106 indexed files).
-- Setup time: 2026-10-01 07:16 CEST.
-- Scope: project index and ignore rule (project); the opencode MCP entry repair (global).
-- Automation: no Makefile; the scripts in `package.json` are the project commands (`test`, `typecheck`, `build`, `dev`, `bot`).
+- Project scope: installed locked dependencies with `npm ci`, initialized the ignored `.codegraph/` index, and refreshed this record. No application code or lockfile changed.
+- Global scope: installed CodeGraph 1.6.1 and ast-grep 0.45.3 through npm; added CodeGraph and Context7 to Claude Code and OpenCode through their own MCP configuration commands.
+- Existing clients: Claude Code 2.1.275 and OpenCode 1.18.31. Codex CLI was not on PATH and was not installed.
+- CodeGraph telemetry is disabled. No automatic command-output filtering or permission-bypass hooks were added.
 
-## Selected tools
+## Tool selection and client coverage
 
-| Tool | Version | Scope | Status |
-| --- | --- | --- | --- |
-| CodeGraph | 1.6.0 (1.6.1 available; upgrade is the user's call with `codegraph upgrade`) | global binary and MCP entries, project index in `.codegraph/` | Configured and verified |
-| Context7 | API key `CONTEXT7_API_KEY` exported in fish, zsh and bash from `~/.config/context7/` (mode 0600) | global, outside this repository | Key verified against the Context7 API; the MCP server in the Claude Code session still holds a different, rejected key |
-| ast-grep | 0.45.3 (Homebrew) | global binary | Installed and verified for search mode |
-| RTK | 0.50.0 (Homebrew), verified as Rust Token Killer through `rtk gain` | global binary | Installed, hook not enabled: patch and rename output is lossy |
-| Playwright CLI | not installed | n/a | Offered, not installed |
-| GitHub and GitLab CLIs | not installed | n/a | Not needed: the tracker is local Markdown under `backlog/` |
-| Serena | not installed | n/a | Not selected: CodeGraph and native TypeScript support cover navigation |
+| Capability | Decision and verification |
+| --- | --- |
+| CodeGraph | Installed for cross-file symbols and callers. Both clients report the MCP server connected. CLI source retrieval and caller lookup passed the checks below. No model-driven tool call through either client was run. |
+| Context7 | Both clients report the remote MCP server connected. Direct MCP queries resolved Effect and returned version-specific documentation without a key. No model-driven query through either client was run. |
+| ast-grep | Installed for syntax-aware searches. Positive and negative call-pattern checks passed. Both clients can invoke the shared CLI through their shell tools. |
+| TypeScript | Reused project TypeScript 7.0.2. `npm run typecheck` passed. OpenCode LSP diagnostics returned `{}` and document symbols returned `[]`; those results do not verify a working language server. Claude Code has no installed LSP plugin. |
+| Web reading | Delta provides search and page fetching. OpenCode's resolved build agent exposes `webfetch` and `websearch`. Claude Code has native web tools, but their operation was not tested here. |
+| Browser automation | Playwright CLI was not installed. Page reading already exists; add automation only when a task needs rendered DOM inspection, clicks, screenshots, or browser assertions that the active client cannot already perform. No browser-interaction workflow was verified. |
+| RTK | Not on PATH; not installed. Previous setup found lossy patch output. Keep complete source, patch, search, and diagnostic output. |
+| Serena | Not selected. Use CodeGraph and compiler checks for now; revisit if a task needs the unverified LSP capability. |
+| Tracker CLIs | Not selected. Published tickets use local Markdown under `backlog/`. |
 
-## Client integration
+No global skills were rewritten. The setup skill already calls for reusing existing integrations.
 
-| Client | Version | CodeGraph | Functional check |
-| --- | --- | --- | --- |
-| Claude Code | 2.1.285 | `codegraph` MCP in the user config, `mcp__codegraph__*` allowed, `UserPromptSubmit` hook `codegraph prompt-hook` | `claude mcp list` reports connected; the tool answered `explore` queries in this session |
-| Codex CLI | 0.157.0 | `[mcp_servers.codegraph]` in the user config | `codex mcp get codegraph` reports enabled over stdio; no model-driven query was run |
-| opencode | 1.14.30 | `mcp.codegraph` in the user config | `opencode mcp list` reports connected |
+## Configuration and reruns
 
-A direct MCP handshake against `codegraph serve --mcp` returned `initialize` and a `tools/list` of `codegraph_explore`.
+Claude Code user configuration was merged through:
 
-The opencode config previously nested the entry under `mcp.servers` with `disabled` and `codemode` keys, which failed schema validation and broke `opencode mcp list`.
-It now uses `mcp.codegraph` with `enabled: true`, the shape `codegraph install --print-config opencode` prints.
-The previous file is kept beside it as `opencode.jsonc.pre-ai-tooling.bak`.
+```sh
+claude mcp add --scope user codegraph -- codegraph serve --mcp
+claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp
+```
 
-## Verification
+On reruns, inspect `claude mcp list` and reuse matching entries instead of adding them again.
+Existing unrelated Claude connections remained connected.
 
-- `codegraph init --yes`: 106 files, 1,730 nodes, 10,745 edges.
-- `codegraph status`: index up to date; `codegraph sync` rerun reported already up to date.
-- Known symbol `scoreLineUp`: `codegraph node` returned `src/engine/scoring.ts:132` with a body identical to the file at those lines.
-- `codegraph callers scoreLineUp` returned `src/engine/line-up.ts:63`; grep shows the call on line 64 inside that function, so the graph names the enclosing function and the line of its declaration.
-- Rerun safety: `init` runs only when `.codegraph/` is missing; `sync` refreshes an existing index.
+OpenCode user configuration was merged through:
 
-## ast-grep
+```sh
+opencode mcp add codegraph -- codegraph serve --mcp
+opencode mcp add context7 --url https://mcp.context7.com/mcp
+```
 
-Use search mode only (`ast-grep run -l ts -p '<pattern>' src`); rewrites need a separate request.
-It earns its place on shapes that line-based search misses:
+Repeating both commands preserved one entry per server and both connections still passed.
+Use the client's adapter. CodeGraph 1.6.1's `install --print-config opencode` emits an incompatible nested `mcp.servers` structure. OpenCode expects `mcp.<name>` with `enabled`, not `disabled`.
 
-- `Schema.Struct($$$)`: 13 matches, equal to the 13 grep lines.
-- `export function $N(state: RunState, $$$): $R { $$$ }`: 45 matches. Four of them (`momentum`, `answerFavourChoice`, `encounterEndIncome`, `afterRoll`) span several lines, so a line-based grep for `state: RunState` does not find them.
-- Negative check: the same shape with a nonexistent type name returned 0, and `export const Slot = Schema.Union($$$)` returned nothing where `Schema.Struct` matches `src/interface/model.ts:46`.
-- Count matches with `--json=compact`; the plain output prints one line per source line of a multi-line match.
+For the project index:
 
-## RTK
+```sh
+if test -d .codegraph; then codegraph sync; else codegraph init --yes; fi
+codegraph status
+```
 
-The hook is not installed in any client, so no command output is rewritten.
-`rtk init -g --dry-run` would patch `~/.claude/settings.json`, and with `--codex` would add `~/.codex/RTK.md`, an `AGENTS.md` reference and `~/.codex/hooks.json`.
+Initialization indexed 113 files, 2,472 nodes and 12,739 edges.
+Repeated sync reported already up to date. The index includes refinement JavaScript as well as current source.
+Use `node` or direct file reads when `explore` elides sections.
 
-Checks on the unhooked binary (compare `rtk <cmd>` with `<cmd>`):
+## Functional checks
 
-| Case | Original | Through RTK | Result |
-| --- | --- | --- | --- |
-| `git diff -U10 HEAD~4 HEAD` | 227,365 B, 1,613 changed lines, 54 file headers, 103 hunks | 35,289 B, 95 changed lines, 0 file headers, 21 hunks, "more changes truncated" | Unsafe for review |
-| Rename with `git show -M` | `rename from`, `rename to`, `similarity index 95%` | `old.txt => new.txt` only | Detail lost |
-| Failing script, stderr marker, exit 7 | exit 7, marker printed | exit 7, marker printed | Passes |
-| `rtk tsc` where `tsc` is not on PATH | not applicable | fell through to `npx` and tried to install the unrelated `tsc@2.0.4` package | Unsafe |
+- `codegraph node scoreLineUp` returned `src/engine/scoring.ts:132-234`. Removing its line-number prefix produced an exact match with the current source, including indentation and blank lines.
+- `codegraph callers scoreLineUp` identified `candidate` at `src/engine/line-up.ts:63` and the file's import. The actual call is on line 64.
+- `codegraph explore scoreLineUp` returned source and related symbols. It also included refinement code and explicitly elided sections, so it is not a substitute for complete review evidence.
+- `ast-grep run -l ts -p 'scoreLineUp($$$)' src/engine/line-up.ts` matched the call on line 64 and exited 0. Replacing the name with `nonexistentSetupSymbol` produced no output and exited 1.
+- Initial ast-grep declaration patterns produced no matches. Only the verified call-pattern form above is recommended; an empty result alone is not evidence that a symbol is absent.
+- `npm run typecheck` passed. Tests and browser workflows were not run for this tooling-only change.
 
-`rtk rewrite` would rewrite `git diff`, `git show`, `cat`, `grep`, `ast-grep`, `npm run typecheck`, `npx vitest run` and `npx tsc` into `rtk` forms.
-`[hooks].exclude_commands` in `~/Library/Application Support/rtk/config.toml` suppresses that in `rtk hook check` for `git diff`, `git show`, `git -C ... diff`, `cat`, `grep`, `ast-grep`, `npm`, `npx`, `tsc`, `vitest`, `cd . && git diff` and `env FOO=1 git diff`. Only `git status` and `ls` stayed rewritten.
-That dry-run engine is not an installed adapter, and nothing left to rewrite justifies a global hook, so broad rewriting stays off.
+Context7's `resolve-library-id` returned `/effect-ts/effect`.
+Its indexed releases included `effect_4.0.0-rc.112`, not the project's rc.116.
+`query-docs` with `/effect-ts/effect/effect_4.0.0-rc.112` returned `Schema.Struct` examples with [versioned source links](https://github.com/effect-ts/effect/blob/effect%404.0.0-rc.112/migration/schema.md).
+Check installed types for rc.116 differences.
 
-Protected commands if a hook is ever added: `git diff`, `git show`, `git log`, `git -C`, `cat`, `grep`, `rg`, `ast-grep`, `tsc`, `vitest`, `npm`, `npx`, `pnpm`, `codegraph`.
-Before enabling, check the installed adapter's rewritten output and exit status on a large patch with context, a rename and a failing command, as above.
-Raw bypasses: `RTK_DISABLED=1`, `rtk proxy <cmd>` and `rtk git diff --no-compact` were not verified for any adapter.
-Use explicit `rtk` commands only for summaries you choose, such as `rtk git status`, never for evidence you will cite.
+No Context7 key was present in the environment or the previously recorded configuration directory.
+Anonymous queries worked, but are subject to service limits; remaining quota was not measured.
+If authentication becomes necessary, supply credentials through the client's secret mechanism, outside this repository.
+An initial Python HTTPS probe failed certificate verification; curl succeeded with normal TLS verification. No certificate checks were disabled.
+
+## Output protection
+
+Run Git patches and history, file reads, text and structural searches, CodeGraph, and all npm/typecheck/test/build commands directly.
+No RTK adapter is installed by this setup, so no bypass variable is needed.
+Keep stdout, stderr, and exit codes intact. Broad filtering remains off until its actual client adapter passes complete-patch, rename, and failing-command checks.
 
 ## Measurement baseline
 
-- RTK tracking is enabled (`~/Library/Application Support/rtk/history.db`, 90-day history, telemetry disabled). At setup it held 6 commands from the checks above (59.7K input tokens, 10.5K output, 82.4% reduction); that figure comes from lossy output and says nothing about task quality.
-- CodeGraph keeps no local savings counter. Personal token savings: unavailable, since no comparable task baseline exists.
-- Claude Code transcripts for this project: 5 sessions on 2026-10-01, stored per project under `~/.claude/projects/`. The user's Token Monitor is the usage source; its schema and retention are not read by this setup, so they are unknown.
-- Codex rollouts live under `~/.codex/sessions/` and `~/.codex/archived_sessions/`. opencode keeps its sessions in its own store, listed by `opencode session list` (empty at setup time).
+Local evidence lives in ignored `.codegraph/tooling-baseline.json`, schema version 1.
+It records project `CURIOS`, an ISO setup timestamp, and each command's argument array, duration in seconds, stdout/stderr byte counts, and exit code.
+The file also records the successful source-body comparison.
+It covers this setup only, not historical agent usage. There is no scheduled collection or automatic retention policy; it lasts until locally removed or replaced.
 
-Read-only lookups on `scoreLineUp`, measured once on 2026-10-01 (wall time, output bytes):
+| Read-only task | Correctness criterion | Seconds | Stdout bytes |
+| --- | --- | ---: | ---: |
+| `codegraph node scoreLineUp` | Exact source-body match | 0.2996 | 6,013 |
+| `codegraph callers scoreLineUp` | Correct caller and import | 0.1441 | 206 |
+| `codegraph explore scoreLineUp` | Includes symbol source and relationships | 0.2914 | 16,890 |
+| `grep -n scoreLineUp src/engine/line-up.ts` | Finds import and invocation | 0.0036 | 96 |
 
-| Task | Correct when | CodeGraph | Plain search |
-| --- | --- | --- | --- |
-| Callers | names `line-up.ts` as the only caller | 0.15 s, 132 B | `grep -rn` 0.02 s, 249 B |
-| Impact | lists dependants of the symbol | 0.14 s, 213 B | not measured |
-| Explore | returns the symbol source and related callers | 0.17 s, 17,456 B | not measured |
+These are single runs with different output scopes, not equivalent-task token savings.
+Personal token savings, provider allowance, and output-reduction benefit are unknown.
 
-These are single runs on a 106-file index; they show lookup behaviour, not task token cost.
+OpenCode exposes `opencode stats --project ''`, but its result reported 10 sessions while an exact current-root session-list check found zero.
+Treat those displayed counters as unattributed, not as CURIOS usage.
+Claude has 13 transcript files whose records name the current root; token counters, transcript schema version, and retention were not established.
+RTK counters are unavailable on this machine. Existing monitoring was not changed.
 
 ## Session recovery
 
-Recovery needs no new model-generated handoff: every client resumes from stored transcripts.
+| Client | Recovery method | Evidence and gap |
+| --- | --- | --- |
+| Claude Code | `claude --continue` or `claude --resume <session-id>` | Flags verified in help; 13 matching transcript files under `~/.claude/projects/`. No end-to-end resume was executed. |
+| OpenCode | `opencode --continue` or `opencode --session <id>` | Flags verified; session listing works, but no session matched this root. Project recovery remains unverified. |
+| Codex CLI | Not configured | Executable absent from PATH. |
+| Delta | Continue this thread | This session has the transcript; persisted recovery after restart was not tested. CLI MCP registrations do not add tools to the current Delta session. |
 
-| Client | Resume | Transcript location | Verified |
-| --- | --- | --- | --- |
-| Claude Code | `claude --continue` or `claude --resume <session-id>` | `~/.claude/projects/<project-slug>/<session-id>.jsonl` | Flags present in `--help`; 5 transcripts exist for this project |
-| Codex CLI | `codex resume --last` or `codex resume <session-id>` | `~/.codex/sessions/<year>/<month>/` | Command present; rollouts exist |
-| opencode | `opencode --continue` or `opencode --session <id>` | managed by opencode | Flags present; no stored session to resume |
+Resume from persisted history when allowance is exhausted; that must not depend on generating a fresh handoff.
+Repository handoffs in `.agents/handoffs/` remain available for planned context transitions.
+No new checkpoint mechanism or model-driven monitoring job was installed.
 
-No resume was executed, so none is confirmed end to end.
-Handoffs in `.agents/handoffs/` cover compaction; transcripts cover an exhausted plan allowance.
-No existing checkpoint mechanism was found in any client.
+## Sources and follow-up
 
-## Known gaps
+- [CodeGraph installation and commands](https://github.com/colbymchenry/codegraph)
+- [OpenCode MCP configuration](https://opencode.ai/docs/mcp-servers/)
+- [Context7 setup](https://github.com/upstash/context7) and [service limits](https://context7.com/docs/search-api)
+- [ast-grep pattern syntax](https://ast-grep.github.io/guide/pattern-syntax)
+- Installed CLI help was checked before configuration.
 
-- The Context7 MCP server in the Claude Code session returns "Invalid API key". Its definition is not in this repository or the user configs inspected, so the exported `CONTEXT7_API_KEY` reaches it only if that server reads the variable. Until a new session confirms it, treat the MCP lookup as failing.
-- The key itself works: `/api/v2/libs/search` found `/effect-ts/effect`, and a query pinned to `effect_4.0.0-rc.112` returned documentation with a source link. Context7 lists no `rc.116`, so the nearest version is the match for this project's `effect` 4.0.0-rc.116.
-- The official Context7 plugin is not enabled in Claude Code; enabling it would add a second Context7 server.
-- Codex and opencode have no model-driven CodeGraph query check.
-- CodeGraph 1.6.1 is available; the running MCP server stays on 1.6.0 until the user upgrades.
-- The index includes JavaScript under `.refinement/` as well as `src/` and `tests/`.
+Run `/monitor-ai-tooling` later for an on-demand report.
+Keep measurement history and raw diagnostics local and ignored; commit only this credential-free configuration record.
