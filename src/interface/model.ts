@@ -1,26 +1,25 @@
 // The screen's Model: the engine's state as the engine returned it, plus presentation state only.
 // Presentation state is what the engine knows nothing about: sprites, selection, animation clocks and the queue of events still to replay.
 
-import { DragAndDrop } from '@foldkit/ui'
-import { Option, Schema } from 'effect'
+import { DragAndDrop } from "@foldkit/ui";
+import { Option, Schema } from "effect";
 
-import { type Action, type GameEvent, type RunState, startRun } from '../engine'
-import { isAction } from './save'
-import { defaultSettings, Settings } from './settings'
-import { STAGE_HEIGHT, STAGE_WIDTH } from './stage'
-import { designViewport, Viewport } from './viewport'
+import { type Action, type GameEvent, type RunState, startRun } from "../engine";
+import { isAction } from "./save";
+import { defaultSettings, Settings } from "./settings";
+import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage";
+import { designViewport, Viewport } from "./viewport";
 
 // The engine's state is plain TypeScript; the Model must be a Schema, so the state enters it opaquely.
 const isRunState = (value: unknown): value is RunState =>
-  typeof value === 'object' && value !== null && 'pool' in value && 'encounter' in value && 'phase' in value
+  typeof value === "object" && value !== null && "pool" in value && "encounter" in value && "phase" in value;
 
-const isGameEvent = (value: unknown): value is GameEvent =>
-  typeof value === 'object' && value !== null && 'type' in value
+const isGameEvent = (value: unknown): value is GameEvent => typeof value === "object" && value !== null && "type" in value;
 
-const EngineState = Schema.declare<RunState>(isRunState)
-const EngineEvent = Schema.declare<GameEvent>(isGameEvent)
+const EngineState = Schema.declare<RunState>(isRunState);
+const EngineEvent = Schema.declare<GameEvent>(isGameEvent);
 
-const EngineAction = Schema.declare<Action>(isAction)
+const EngineAction = Schema.declare<Action>(isAction);
 
 export const DieSprite = Schema.Struct({
   id: Schema.Number,
@@ -39,33 +38,33 @@ export const DieSprite = Schema.Struct({
   thrownAt: Schema.Number,
   // Set while the die's act is being scored.
   lit: Schema.Boolean,
-})
-export type DieSprite = typeof DieSprite.Type
+});
+export type DieSprite = typeof DieSprite.Type;
 
 // Where a die goes when the dice sort into the line-up's act rows.
-export const Slot = Schema.Struct({ id: Schema.Number, x: Schema.Number, y: Schema.Number, aside: Schema.Boolean })
-export type Slot = typeof Slot.Type
+export const Slot = Schema.Struct({ id: Schema.Number, x: Schema.Number, y: Schema.Number, aside: Schema.Boolean });
+export type Slot = typeof Slot.Type;
 
 // What a purchase in the shop still needs from the player.
 const ShopChoice = Schema.Struct({
   ware: Schema.Number,
-  need: Schema.Literals(['replaceCharm', 'copyDie', 'discardDie']),
+  need: Schema.Literals(["replaceCharm", "copyDie", "discardDie"]),
   // The die already chosen to copy, when a full pool asks which die to discard for the copy.
   copy: Schema.optional(Schema.Number),
-})
-type ShopChoice = typeof ShopChoice.Type
+});
+type ShopChoice = typeof ShopChoice.Type;
 
 // A Trick or an Alteration the player has picked up and is choosing the dice for: the Trick's slot or the Sleeve, and the dice chosen so far in the order chosen.
 const Armed = Schema.Struct({
-  kind: Schema.Literals(['trick', 'alteration']),
+  kind: Schema.Literals(["trick", "alteration"]),
   slot: Schema.Number,
   picks: Schema.Array(Schema.Number),
-})
-export type Armed = typeof Armed.Type
+});
+export type Armed = typeof Armed.Type;
 
 // What a count is, which colours it: Applause yellow, Encore red, the Ensemble and Éclat blue, bouquets rose, a note or an effect without a count plain, a silenced die black.
-export const Tone = Schema.Literals(['applause', 'encore', 'ensemble', 'eclat', 'score', 'note', 'bouquets', 'info', 'muted'])
-export type Tone = typeof Tone.Type
+export const Tone = Schema.Literals(["applause", "encore", "ensemble", "eclat", "score", "note", "bouquets", "info", "muted"]);
+export type Tone = typeof Tone.Type;
 
 export const Floater = Schema.Struct({
   id: Schema.Number,
@@ -74,8 +73,8 @@ export const Floater = Schema.Struct({
   text: Schema.String,
   tone: Tone,
   bornAt: Schema.Number,
-})
-export type Floater = typeof Floater.Type
+});
+export type Floater = typeof Floater.Type;
 
 // A count that pops beside the Charm that made it, in the Charms column.
 export const CharmPop = Schema.Struct({
@@ -84,16 +83,16 @@ export const CharmPop = Schema.Struct({
   text: Schema.String,
   tone: Tone,
   bornAt: Schema.Number,
-})
-export type CharmPop = typeof CharmPop.Type
+});
+export type CharmPop = typeof CharmPop.Type;
 
 export const ScoredActRow = Schema.Struct({
   act: Schema.String,
   values: Schema.Array(Schema.Number),
   applause: Schema.Number,
   encore: Schema.Number,
-})
-export type ScoredActRow = typeof ScoredActRow.Type
+});
+export type ScoredActRow = typeof ScoredActRow.Type;
 
 // What the screen has shown so far. It lags the engine's state while a committed turn's events replay.
 export const Shown = Schema.Struct({
@@ -104,8 +103,8 @@ export const Shown = Schema.Struct({
   rerolls: Schema.Number,
   goal: Schema.Number,
   score: Schema.Number,
-})
-export type Shown = typeof Shown.Type
+});
+export type Shown = typeof Shown.Type;
 
 const Cascade = Schema.Struct({
   acts: Schema.Array(ScoredActRow),
@@ -116,8 +115,8 @@ const Cascade = Schema.Struct({
   turnScore: Schema.Option(Schema.Number),
   // The clock when the turn's total was told, which the Commit button counts up from.
   turnScoreAt: Schema.Option(Schema.Number),
-})
-type Cascade = typeof Cascade.Type
+});
+type Cascade = typeof Cascade.Type;
 
 export const Model = Schema.Struct({
   state: EngineState,
@@ -158,16 +157,23 @@ export const Model = Schema.Struct({
   dirty: Schema.Boolean,
   // The saved run found when the page opened, as written, if it still replays: the title offers to continue it.
   saved: Schema.Option(Schema.String),
-})
-export type Model = typeof Model.Type
+});
+export type Model = typeof Model.Type;
 
-export const emptyCascade: Cascade = { acts: [], lead: Option.none(), ensemble: Option.none(), eclat: Option.none(), turnScore: Option.none(), turnScoreAt: Option.none() }
+export const emptyCascade: Cascade = {
+  acts: [],
+  lead: Option.none(),
+  ensemble: Option.none(),
+  eclat: Option.none(),
+  turnScore: Option.none(),
+  turnScoreAt: Option.none(),
+};
 
-export const initialShown: Shown = { turn: 1, turns: 0, rerollsLeft: 0, rerolls: 0, goal: 0, score: 0 }
+export const initialShown: Shown = { turn: 1, turns: 0, rerollsLeft: 0, rerolls: 0, goal: 0, score: 0 };
 
 // A run's opening: the engine's first state and the events that led to it, still to be replayed.
 export const modelForSeed = (seed: number, settings: Settings = defaultSettings(false), viewport: Viewport = designViewport): Model => {
-  const started = startRun(seed)
+  const started = startRun(seed);
   return {
     state: started.state,
     dice: [],
@@ -189,7 +195,7 @@ export const modelForSeed = (seed: number, settings: Settings = defaultSettings(
     started: true,
     log: [],
     logOpen: false,
-    dragAndDrop: DragAndDrop.init({ id: 'charms', orientation: 'Horizontal' }),
+    dragAndDrop: DragAndDrop.init({ id: "charms", orientation: "Horizontal" }),
     shopChoice: Option.none(),
     settings,
     viewport,
@@ -197,24 +203,47 @@ export const modelForSeed = (seed: number, settings: Settings = defaultSettings(
     actions: [],
     dirty: false,
     saved: Option.none(),
-  }
-}
+  };
+};
 
 // A saved run resumed: the state its actions replay to, shown at once, with the dice thrown again onto the stage.
-export const restoredModel = (seed: number, state: RunState, actions: ReadonlyArray<Action>, settings: Settings, viewport: Viewport = designViewport): Model => {
-  const base = modelForSeed(seed, settings, viewport)
-  const { encounter, phase } = state
-  const onStage = phase.kind === 'encounter' || phase.kind === 'pending' || phase.kind === 'bowChoice'
+export const restoredModel = (
+  seed: number,
+  state: RunState,
+  actions: ReadonlyArray<Action>,
+  settings: Settings,
+  viewport: Viewport = designViewport,
+): Model => {
+  const base = modelForSeed(seed, settings, viewport);
+  const { encounter, phase } = state;
+  const onStage = phase.kind === "encounter" || phase.kind === "pending" || phase.kind === "bowChoice";
   return {
     ...base,
     state,
     actions,
-    queue: onStage ? [{ type: 'diceRolled', rolls: state.pool.map(die => ({ die: die.id, value: die.faces[die.showing]?.borrowed ?? die.faces[die.showing]?.value ?? 0 })) }] : [],
-    shown: onStage || phase.kind === 'cleared' || phase.kind === 'shop' ? { turn: encounter.turn, turns: encounter.turns, rerollsLeft: encounter.rerollsLeft, rerolls: state.tuning.rerolls, goal: encounter.goal, score: encounter.score } : initialShown,
+    queue: onStage
+      ? [
+          {
+            type: "diceRolled",
+            rolls: state.pool.map((die) => ({ die: die.id, value: die.faces[die.showing]?.borrowed ?? die.faces[die.showing]?.value ?? 0 })),
+          },
+        ]
+      : [],
+    shown:
+      onStage || phase.kind === "cleared" || phase.kind === "shop"
+        ? {
+            turn: encounter.turn,
+            turns: encounter.turns,
+            rerollsLeft: encounter.rerollsLeft,
+            rerolls: state.tuning.rerolls,
+            goal: encounter.goal,
+            score: encounter.score,
+          }
+        : initialShown,
     scoreCounter: onStage ? encounter.score : 0,
-    log: ['The run is resumed from where it was left.'],
+    log: ["The run is resumed from where it was left."],
     started: true,
-  }
-}
+  };
+};
 
-export const STAGE_CENTRE = { x: STAGE_WIDTH / 2, y: STAGE_HEIGHT / 2 }
+export const STAGE_CENTRE = { x: STAGE_WIDTH / 2, y: STAGE_HEIGHT / 2 };

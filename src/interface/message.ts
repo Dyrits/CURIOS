@@ -1,6 +1,6 @@
-import { Schema } from 'effect'
-import { DragAndDrop } from '@foldkit/ui'
-import { defineMessageUnion } from 'foldkit/message'
+import { DragAndDrop } from "@foldkit/ui";
+import { Schema } from "effect";
+import { defineMessageUnion } from "foldkit/message";
 
 export const Placement = Schema.Struct({
   die: Schema.Number,
@@ -10,7 +10,7 @@ export const Placement = Schema.Struct({
   fromX: Schema.Number,
   fromY: Schema.Number,
   fromAngle: Schema.Number,
-})
+});
 
 export const Message = defineMessageUnion({
   TickedFrame: { deltaTime: Schema.Number },
@@ -37,10 +37,10 @@ export const Message = defineMessageUnion({
   ClickedRaiseCurtain: {},
   ClickedContinue: {},
   ClickedSettings: {},
-  ToggledSetting: { setting: Schema.Literals(['sortDice', 'flatDice', 'muted', 'reducedMotion']) },
+  ToggledSetting: { setting: Schema.Literals(["sortDice", "flatDice", "muted", "reducedMotion"]) },
   CompletedSound: {},
   CompletedSave: {},
-  WantedShopChoice: { ware: Schema.Number, need: Schema.Literals(['replaceCharm', 'copyDie', 'discardDie']), copy: Schema.optional(Schema.Number) },
+  WantedShopChoice: { ware: Schema.Number, need: Schema.Literals(["replaceCharm", "copyDie", "discardDie"]), copy: Schema.optional(Schema.Number) },
   DroppedShopChoice: {},
   ToggledLog: {},
   GotDragAndDropMessage: { message: DragAndDrop.Message },
@@ -50,7 +50,7 @@ export const Message = defineMessageUnion({
   ClickedLeaveShop: {},
   ClickedBow: {},
   ClickedCurtainCall: {},
-  ChoseOvation: { take: Schema.Literals(['bouquets', 'die', 'upgrades']) },
+  ChoseOvation: { take: Schema.Literals(["bouquets", "die", "upgrades"]) },
   ChoseUpgrade: { die: Schema.Number },
   ChoseRevive: {},
   ChoseDiscard: { die: Schema.Number },
@@ -65,19 +65,19 @@ export const Message = defineMessageUnion({
   DeclinedCharm: {},
   ChoseHeckleDie: { die: Schema.Number },
   PaidRansom: {},
-  ChoseTrick: { trick: Schema.Literals(['nudge', 'echo', 'exchange', 'whistle']) },
+  ChoseTrick: { trick: Schema.Literals(["nudge", "echo", "exchange", "whistle"]) },
   ChoseTrickReplaced: { slot: Schema.Literals([0, 1]) },
   DeclinedTrick: {},
   MovedCharm: { from: Schema.Number, to: Schema.Number },
   ArmedTrick: { slot: Schema.Number },
   ArmedAlteration: { sleeve: Schema.Number },
   Disarmed: {},
-  ChoseArmedDirection: { direction: Schema.Literals(['up', 'down']), steps: Schema.Number },
+  ChoseArmedDirection: { direction: Schema.Literals(["up", "down"]), steps: Schema.Number },
   AppliedArmed: {},
   ClickedUseClaque: { sleeve: Schema.Number },
   ChoseSleeveReplaced: { sleeve: Schema.Number },
   LetSleeveItemGo: {},
   CompletedPlaceDice: { placements: Schema.Array(Placement) },
   CompletedDrawSeed: { seed: Schema.Number },
-})
-export type Message = typeof Message.Type
+});
+export type Message = typeof Message.Type;

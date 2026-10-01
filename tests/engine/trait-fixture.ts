@@ -1,8 +1,8 @@
 // Test-only helpers for trait scenarios: traits set on the pool's dice and on the faces they show.
 // None of this is part of the engine's public interface.
 
-import type { Curio, DieTraitIdentifier, FaceTraitIdentifier, RunState } from '../../src/engine';
-import { aRoll, type DieSpec } from './line-up-fixture';
+import type { Curio, DieTraitIdentifier, FaceTraitIdentifier, RunState } from "../../src/engine";
+import { aRoll, type DieSpec } from "./line-up-fixture";
 
 export interface Traits {
   // Face traits on the face the die shows.
@@ -29,7 +29,7 @@ export function aRollWith(showing: readonly DieSpec[], traits: Readonly<Record<n
   return state;
 }
 
-export const withSleeves = (state: RunState, ...sleeves: RunState['sleeves']): RunState => ({ ...state, sleeves });
+export const withSleeves = (state: RunState, ...sleeves: RunState["sleeves"]): RunState => ({ ...state, sleeves });
 
 // The traits of the face the die at this position shows.
 export function faceTraitsOn(state: RunState, position: number): readonly string[] {

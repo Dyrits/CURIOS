@@ -1,10 +1,10 @@
 // Mastery: the stars an act earns every so many scorings in the run, and the requests they cover.
 
-import type { GameEvent } from './events';
-import type { ScoredLineUp } from './line-up';
-import { currentRequest, type Request } from './request';
-import type { RunState } from './state';
-import type { ActKind } from './tuning';
+import type { GameEvent } from "./events";
+import type { ScoredLineUp } from "./line-up";
+import { currentRequest, type Request } from "./request";
+import type { RunState } from "./state";
+import type { ActKind } from "./tuning";
 
 const MOST_STARS = 3;
 
@@ -22,7 +22,7 @@ export function covers(state: RunState, request: Request): boolean {
 
 // Counts the line-up's acts toward their Mastery, an Etched face making its act count again, and tells each star earned.
 export function countScorings(state: RunState, lineUp: ScoredLineUp): { state: RunState; events: readonly GameEvent[] } {
-  const counted = lineUp.acts.reduce<RunState['scorings']>(
+  const counted = lineUp.acts.reduce<RunState["scorings"]>(
     (scorings, { act, scorings: times }) => ({ ...scorings, [act]: (scorings[act] ?? 0) + times }),
     state.scorings,
   );
@@ -30,7 +30,7 @@ export function countScorings(state: RunState, lineUp: ScoredLineUp): { state: R
   const events = lineUp.acts.flatMap(({ act }): GameEvent[] => {
     const before = masteryStars(state, act);
     const after = masteryStars(next, act);
-    return Array.from({ length: after - before }, (_, step) => ({ type: 'starEarned', act, stars: before + step + 1 }));
+    return Array.from({ length: after - before }, (_, step) => ({ type: "starEarned", act, stars: before + step + 1 }));
   });
   return { state: next, events };
 }
@@ -41,6 +41,6 @@ export function beginTurn(state: RunState): { state: RunState; events: readonly 
   const covered = request !== undefined && covers(state, request);
   return {
     state: { ...state, encounter: { ...state.encounter, coveredByMastery: covered } },
-    events: covered ? [{ type: 'requestCovered', turn: state.encounter.turn, request: request.type }] : [],
+    events: covered ? [{ type: "requestCovered", turn: state.encounter.turn, request: request.type }] : [],
   };
 }

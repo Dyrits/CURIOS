@@ -1,15 +1,15 @@
 // Resolving the turn's request after scoring: fulfilled by the line-up, else warded by a Parasol, else its penalty applies.
 
-import type { GameEvent } from './events';
-import type { ScoredLineUp } from './line-up';
-import { ALTERATION_IDS } from './alterations';
-import { drawFraction } from './random';
-import { doubleTakeHeld } from './charms';
-import { covers } from './mastery';
-import { currentRequest, fulfils, type FulfilledBy, type Request, type RequestBonus, type RequestResult } from './request';
-import { strike } from './scandal';
-import { withSleeveItem } from './sleeves';
-import type { RunState, TrickStack } from './state';
+import { ALTERATION_IDS } from "./alterations";
+import { doubleTakeHeld } from "./charms";
+import type { GameEvent } from "./events";
+import type { ScoredLineUp } from "./line-up";
+import { covers } from "./mastery";
+import { drawFraction } from "./random";
+import { currentRequest, type FulfilledBy, fulfils, type Request, type RequestBonus, type RequestResult } from "./request";
+import { strike } from "./scandal";
+import { withSleeveItem } from "./sleeves";
+import type { RunState, TrickStack } from "./state";
 
 interface Paid {
   readonly state: RunState;
@@ -19,18 +19,18 @@ interface Paid {
 // What a fulfilled request pays, which lasts for the rest of the encounter.
 function payBonus(state: RunState, bonus: RequestBonus): Paid {
   switch (bonus.kind) {
-    case 'rerolls': {
+    case "rerolls": {
       const rerollsLeft = state.encounter.rerollsLeft + bonus.count;
       return {
         state: { ...state, encounter: { ...state.encounter, rerollsLeft } },
-        events: [{ type: 'rerollsGained', count: bonus.count, rerollsLeft }],
+        events: [{ type: "rerollsGained", count: bonus.count, rerollsLeft }],
       };
     }
-    case 'parasol': {
+    case "parasol": {
       const parasols = state.parasols + 1;
-      return { state: { ...state, parasols }, events: [{ type: 'parasolGained', parasols }] };
+      return { state: { ...state, parasols }, events: [{ type: "parasolGained", parasols }] };
     }
-    case 'strain': {
+    case "strain": {
       const [left, right] = state.tricks;
       const ease = (stack: TrickStack | null): TrickStack | null =>
         stack !== null && stack.id === bonus.trick && stack.strain > 0 ? { ...stack, strain: stack.strain - 1 } : stack;
@@ -38,17 +38,17 @@ function payBonus(state: RunState, bonus: RequestBonus): Paid {
       const changed = tricks.find((stack, slot) => stack !== state.tricks[slot]);
       return {
         state: { ...state, tricks },
-        events: changed == null ? [] : [{ type: 'strainEased', trick: changed.id, strain: changed.strain }],
+        events: changed == null ? [] : [{ type: "strainEased", trick: changed.id, strain: changed.strain }],
       };
     }
-    case 'alteration': {
+    case "alteration": {
       const sleeve = state.sleeves.indexOf(null);
       if (sleeve < 0) return { state, events: [] };
       const drawn = drawFraction(state.generator);
-      const alteration = ALTERATION_IDS[Math.floor(drawn.fraction * ALTERATION_IDS.length)] ?? 'gilder';
+      const alteration = ALTERATION_IDS[Math.floor(drawn.fraction * ALTERATION_IDS.length)] ?? "gilder";
       return {
         state: withSleeveItem({ ...state, generator: drawn.generator }, sleeve, alteration),
-        events: [{ type: 'alterationGained', sleeve, alteration }],
+        events: [{ type: "alterationGained", sleeve, alteration }],
       };
     }
   }
@@ -57,8 +57,8 @@ function payBonus(state: RunState, bonus: RequestBonus): Paid {
 // The turn's request marked with how it went.
 function marked(state: RunState, result: RequestResult, via?: FulfilledBy): RunState {
   const { encounter } = state;
-  const requests = encounter.requests.map((request, index): Request =>
-    index === encounter.turn - 1 ? { ...request, result, ...(via === undefined ? {} : { via }) } : request,
+  const requests = encounter.requests.map(
+    (request, index): Request => (index === encounter.turn - 1 ? { ...request, result, ...(via === undefined ? {} : { via }) } : request),
   );
   return { ...state, encounter: { ...encounter, requests } };
 }
@@ -83,46 +83,49 @@ export function resolveRequest(state: RunState, lineUp: ScoredLineUp, coveredBef
   // In V11's order: a Claque, Mastery held before the turn, the roll, then the star this scoring earned.
   const via: FulfilledBy | undefined =
     state.encounter.claqued === true
-      ? 'claque'
+      ? "claque"
       : coveredBefore
-        ? 'mastery'
+        ? "mastery"
         : fulfils(request, lineUp.acts, doubleTakeHeld(state))
-          ? 'lineUp'
+          ? "lineUp"
           : covers(state, request)
-            ? 'mastery'
+            ? "mastery"
             : undefined;
   if (via !== undefined) {
-    const paid = payBonus(marked(state, 'fulfilled', via), request.bonus);
+    const paid = payBonus(marked(state, "fulfilled", via), request.bonus);
     return {
       state: paid.state,
-      events: [{ type: 'requestFulfilled', turn, request: type, via }, ...paid.events],
+      events: [{ type: "requestFulfilled", turn, request: type, via }, ...paid.events],
       voided: false,
       decays: false,
     };
   }
 
-  const wards = type === 'heckle' || type === 'snub';
+  const wards = type === "heckle" || type === "snub";
   if (wards && state.parasols > 0) {
     const parasols = state.parasols - 1;
     return {
-      state: marked({ ...state, parasols }, 'warded'),
-      events: [{ type: 'requestWarded', turn, request: type }, { type: 'parasolSpent', parasols }],
+      state: marked({ ...state, parasols }, "warded"),
+      events: [
+        { type: "requestWarded", turn, request: type },
+        { type: "parasolSpent", parasols },
+      ],
       voided: false,
       decays: false,
     };
   }
 
-  const failed = marked(state, 'failed');
-  const failure: GameEvent = { type: 'requestFailed', turn, request: type };
+  const failed = marked(state, "failed");
+  const failure: GameEvent = { type: "requestFailed", turn, request: type };
   switch (type) {
-    case 'wish':
+    case "wish":
       return { state: failed, events: [failure], voided: false, decays: false };
-    case 'heckle':
+    case "heckle":
       return { state: failed, events: [failure], voided: false, decays: true };
-    case 'snub':
-      return { state: failed, events: [failure, { type: 'lineUpVoided' }], voided: true, decays: false };
-    case 'scandal': {
-      if (request.scandal === undefined) throw new Error('A Scandal request names no effect.');
+    case "snub":
+      return { state: failed, events: [failure, { type: "lineUpVoided" }], voided: true, decays: false };
+    case "scandal": {
+      if (request.scandal === undefined) throw new Error("A Scandal request names no effect.");
       const struck = strike(failed, request.scandal);
       return { state: struck.state, events: [failure, ...struck.events], voided: false, decays: false };
     }

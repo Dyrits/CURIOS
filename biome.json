@@ -5,15 +5,15 @@
       "source": {
         "organizeImports": "on",
         "useSortedAttributes": "on",
-        "useSortedKeys": "on",
-        "useSortedProperties": "on"
+        "useSortedKeys": "off",
+        "useSortedProperties": "off"
       }
     },
     "enabled": true
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!**/dist", "!**/generated"]
+    "includes": ["**", "!**/dist", "!**/dist-bot", "!**/generated", "!prototypes", "!.refinement", "!.agents", "!.zcode", "!index.html", "!skills-lock.json"]
   },
   "formatter": {
     "enabled": true,

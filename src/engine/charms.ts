@@ -1,16 +1,16 @@
 // Charms: records with hooks by trigger point, the stacks that hold them in slot order, and gaining, replacing and moving them.
 
-import { showingValue, type Roll } from './dice';
-import type { GameEvent } from './events';
-import type { ActDie } from './line-up';
-import { charmCatalogue } from './charm-catalogue';
-import { applied, openChoice } from './pool';
-import { drawFraction } from './random';
-import type { BillLine, CharmStack, Curio, RunState } from './state';
-import { rejected, type Applied, type Step } from './step';
-import type { ActKind } from './tuning';
+import { charmCatalogue } from "./charm-catalogue";
+import { type Roll, showingValue } from "./dice";
+import type { GameEvent } from "./events";
+import type { ActDie } from "./line-up";
+import { applied, openChoice } from "./pool";
+import { drawFraction } from "./random";
+import type { BillLine, CharmStack, Curio, RunState } from "./state";
+import { type Applied, rejected, type Step } from "./step";
+import type { ActKind } from "./tuning";
 
-export type CharmRarity = 'common' | 'uncommon' | 'rare';
+export type CharmRarity = "common" | "uncommon" | "rare";
 
 // An act of the turn's line-up as a Charm reads it.
 export interface ActInfo {
@@ -118,8 +118,8 @@ export interface Charm {
 }
 
 // The core knows two Charms by name, because the ledger makes each a rule: Mirror copies the Charm to its right, Double Take changes how Pairs count.
-const MIRROR = 'mirror';
-const DOUBLE_TAKE = 'doubleTake';
+const MIRROR = "mirror";
+const DOUBLE_TAKE = "doubleTake";
 
 export function charmByIdentifier(id: string): Charm {
   const charm = charmCatalogue.get(id);
@@ -149,11 +149,10 @@ export function triggersOf({ charms }: RunState): readonly Trigger[] {
   });
 }
 
-export const doubleTakeHeld = (state: RunState): boolean =>
-  triggersOf(state).some(({ charm }) => charm.id === DOUBLE_TAKE);
+export const doubleTakeHeld = (state: RunState): boolean => triggersOf(state).some(({ charm }) => charm.id === DOUBLE_TAKE);
 
 // The Charm slots the run has: the tuning's, and one more with the Patronage of a seventh slot.
-export const charmSlotsOf = (state: RunState): number => state.tuning.charmSlots + (state.patronages.includes('charmSlot') ? 1 : 0);
+export const charmSlotsOf = (state: RunState): number => state.tuning.charmSlots + (state.patronages.includes("charmSlot") ? 1 : 0);
 
 // Adds a Charm: a copy joins the stack already held, a new stack takes the first free slot, and with every slot full the player must choose.
 export function gainCharm(state: RunState, id: string): Applied {
@@ -162,17 +161,13 @@ export function gainCharm(state: RunState, id: string): Applied {
   const stackHeld = state.charms[slotHeld];
   if (stackHeld !== undefined) {
     const copies = stackHeld.copies + 1;
-    return applied(withStackAt(state, slotHeld, { ...stackHeld, copies }), [
-      { type: 'charmGained', charm: id, slot: slotHeld, copies },
-    ]);
+    return applied(withStackAt(state, slotHeld, { ...stackHeld, copies }), [{ type: "charmGained", charm: id, slot: slotHeld, copies }]);
   }
   if (state.charms.length < charmSlotsOf(state)) {
     const slot = state.charms.length;
-    return applied({ ...state, charms: [...state.charms, { id, copies: 1 }] }, [
-      { type: 'charmGained', charm: id, slot, copies: 1 },
-    ]);
+    return applied({ ...state, charms: [...state.charms, { id, copies: 1 }] }, [{ type: "charmGained", charm: id, slot, copies: 1 }]);
   }
-  return applied(openChoice(state, { type: 'charmSlot', charm: id }), []);
+  return applied(openChoice(state, { type: "charmSlot", charm: id }), []);
 }
 
 const withStackAt = (state: RunState, slot: number, stack: CharmStack): RunState => ({
@@ -183,32 +178,30 @@ const withStackAt = (state: RunState, slot: number, stack: CharmStack): RunState
 // Replaces the stack in a slot with a new Charm, discarding all the copies it held.
 export function replaceCharm(state: RunState, slot: number, id: string): Step {
   const discarded = Number.isInteger(slot) ? state.charms[slot] : undefined;
-  if (discarded === undefined) return rejected('noSuchCharm');
+  if (discarded === undefined) return rejected("noSuchCharm");
   return applied(withStackAt(state, slot, { id, copies: 1 }), [
-    { type: 'charmReplaced', slot, charm: id, discarded: discarded.id, discardedCopies: discarded.copies },
+    { type: "charmReplaced", slot, charm: id, discarded: discarded.id, discardedCopies: discarded.copies },
   ]);
 }
 
 // Moves the stack in one slot to another, shifting the stacks between.
 export function moveCharm(state: RunState, from: number, to: number): Step {
   const moved = Number.isInteger(from) ? state.charms[from] : undefined;
-  if (moved === undefined || !Number.isInteger(to) || state.charms[to] === undefined) return rejected('noSuchCharm');
+  if (moved === undefined || !Number.isInteger(to) || state.charms[to] === undefined) return rejected("noSuchCharm");
   const others = state.charms.filter((_, slot) => slot !== from);
   const charms = [...others.slice(0, to), moved, ...others.slice(to)];
-  return applied({ ...state, charms }, [{ type: 'charmMoved', from, to }]);
+  return applied({ ...state, charms }, [{ type: "charmMoved", from, to }]);
 }
 
 // What the Charms pay when an encounter is won: a bill line for each, and the events that tell it.
-export function encounterEndIncome(
-  state: RunState,
-): readonly { readonly line: BillLine; readonly events: readonly GameEvent[] }[] {
+export function encounterEndIncome(state: RunState): readonly { readonly line: BillLine; readonly events: readonly GameEvent[] }[] {
   return triggersOf(state).flatMap(({ slot, charm, copies }) => {
     const bouquets = charm.encounterEnd?.({ state }, copies)?.bouquets ?? 0;
     if (bouquets <= 0) return [];
-    const line: BillLine = { source: 'charm', charm: charm.id, bouquets };
+    const line: BillLine = { source: "charm", charm: charm.id, bouquets };
     const events: GameEvent[] = [
-      { type: 'charmTriggered', slot, charm: charm.id, effect: 'bouquets', count: bouquets },
-      { type: 'bouquetsGained', ...line },
+      { type: "charmTriggered", slot, charm: charm.id, effect: "bouquets", count: bouquets },
+      { type: "bouquetsGained", ...line },
     ];
     return [{ line, events }];
   });
@@ -237,12 +230,10 @@ function remembering(state: RunState, next: (memory: CharmMemory, number: number
 }
 
 // Lets the Charms that remember count the turn just scored.
-export const rememberTurn = (state: RunState, turn: TurnRecord): RunState =>
-  remembering(state, (memory, number) => memory.afterTurn?.(turn, number));
+export const rememberTurn = (state: RunState, turn: TurnRecord): RunState => remembering(state, (memory, number) => memory.afterTurn?.(turn, number));
 
 // Lets the Charms that remember count a reroll.
-export const rememberReroll = (state: RunState): RunState =>
-  remembering(state, (memory, number) => memory.onReroll?.(number));
+export const rememberReroll = (state: RunState): RunState => remembering(state, (memory, number) => memory.onReroll?.(number));
 
 // What follows a cleared encounter for the Charms: those that remember count it, and each copy of a Charm that breaks may be destroyed.
 export function afterEncounter(state: RunState): { readonly state: RunState; readonly events: readonly GameEvent[] } {
@@ -263,7 +254,7 @@ export function afterEncounter(state: RunState): { readonly state: RunState; rea
       if (draw.fraction < chance) lost++;
     }
     const copies = stack.copies - lost;
-    if (lost > 0) events.push({ type: 'charmBroke', slot: charms.length, charm: stack.id, lost, copies });
+    if (lost > 0) events.push({ type: "charmBroke", slot: charms.length, charm: stack.id, lost, copies });
     if (copies > 0) charms.push({ ...stack, copies });
   }
   return { state: { ...counted, charms, generator }, events };
@@ -284,7 +275,7 @@ export function afterRoll(
     for (const { slot, charm, copies } of triggers) {
       const next = charm.afterRoll?.(current, copies);
       if (next === undefined) continue;
-      events.push({ type: 'dieTurned', slot, charm: charm.id, die: die.id, from: showingValue(current), to: showingValue(next) });
+      events.push({ type: "dieTurned", slot, charm: charm.id, die: die.id, from: showingValue(current), to: showingValue(next) });
       current = next;
     }
     return current;
@@ -301,8 +292,8 @@ const markedUsed = (state: RunState, charm: string): RunState => ({
 
 const grantingParasols = (state: RunState, slot: number, charm: string, parasols: number): Applied =>
   applied({ ...markedUsed(state, charm), parasols: state.parasols + parasols }, [
-    { type: 'charmTriggered', slot, charm, effect: 'parasols', count: parasols },
-    { type: 'parasolGained', parasols: state.parasols + parasols },
+    { type: "charmTriggered", slot, charm, effect: "parasols", count: parasols },
+    { type: "parasolGained", parasols: state.parasols + parasols },
   ]);
 
 // Lets the Charms that shelter grant their Parasols for the turn just scored, once per encounter each.
@@ -331,15 +322,13 @@ export function ransomOffer(state: RunState): { readonly charm: string; readonly
 export function payRansom(state: RunState): Step {
   const trigger = triggersOf(state).find(({ charm }) => charm.ransom !== undefined && !usedThisEncounter(state, charm.id));
   const bouquets = trigger?.charm.ransom;
-  if (trigger === undefined || bouquets === undefined || state.bouquets < bouquets) return rejected('noRansom');
-  return applied({ ...markedUsed(state, trigger.charm.id), bouquets: state.bouquets - bouquets }, [
-    { type: 'ransomPaid', charm: trigger.charm.id, bouquets },
-  ]);
+  if (trigger === undefined || bouquets === undefined || state.bouquets < bouquets) return rejected("noRansom");
+  return applied({ ...markedUsed(state, trigger.charm.id), bouquets: state.bouquets - bouquets }, [{ type: "ransomPaid", charm: trigger.charm.id, bouquets }]);
 }
 
 // Lets the Charms that follow a Heckle grant their Parasols once it has resolved, the first one each encounter.
 export function afterHeckle(step: Step): Step {
-  if (step.kind !== 'applied' || step.state.phase.kind === 'defeat') return step;
+  if (step.kind !== "applied" || step.state.phase.kind === "defeat") return step;
   const { state } = step;
   const trigger = triggersOf(state).find(({ charm }) => charm.afterHeckle !== undefined && !usedThisEncounter(state, charm.id));
   const parasols = trigger?.charm.afterHeckle?.parasols;

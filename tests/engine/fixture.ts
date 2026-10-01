@@ -2,19 +2,19 @@
 // None of this is part of the engine's public interface.
 
 import {
-  apply,
-  startRun,
   type Action,
   type Applied,
+  apply,
   type Curio,
   type PendingChoice,
   type Request,
   type RunState,
   type Step,
+  startRun,
   type Tuning,
-} from '../../src/engine';
-import { newDie } from '../../src/engine/dice';
-import { withForcedValues } from '../../src/engine/random';
+} from "../../src/engine";
+import { newDie } from "../../src/engine/dice";
+import { withForcedValues } from "../../src/engine/random";
 
 export interface EncounterFixture {
   readonly seed?: number;
@@ -61,7 +61,7 @@ export function anEncounter(fixture: EncounterFixture = {}): RunState {
     nextDieIdentifier: Math.max(0, ...pool.map((die) => die.id), ...(fixture.removed ?? []).map((die) => die.id)) + 1,
     ...(fixture.bouquets === undefined ? {} : { bouquets: fixture.bouquets }),
     ...(fixture.parasols === undefined ? {} : { parasols: fixture.parasols }),
-    ...(fixture.pending === undefined ? {} : { phase: { kind: 'pending', choices: fixture.pending } as const }),
+    ...(fixture.pending === undefined ? {} : { phase: { kind: "pending", choices: fixture.pending } as const }),
     generator: withForcedValues(state.generator, fixture.rolls ?? []),
     encounter: {
       ...state.encounter,
@@ -76,7 +76,7 @@ export function anEncounter(fixture: EncounterFixture = {}): RunState {
 
 // The step an action produced, which the test expects to be applied rather than rejected.
 export function applied(step: Step): Applied {
-  if (step.kind === 'rejected') throw new Error(`Expected the action to apply, but it was rejected: ${step.reason}.`);
+  if (step.kind === "rejected") throw new Error(`Expected the action to apply, but it was rejected: ${step.reason}.`);
   return step;
 }
 
@@ -90,9 +90,9 @@ export function showingValues(state: RunState): number[] {
 }
 
 // A reroll of the pool’s dice at these positions, counted from 0.
-export function rerollDiceAt(state: RunState, ...positions: number[]): Action & { type: 'reroll' } {
+export function rerollDiceAt(state: RunState, ...positions: number[]): Action & { type: "reroll" } {
   return {
-    type: 'reroll',
+    type: "reroll",
     dice: positions.map((position) => {
       const die = state.pool[position];
       if (die === undefined) throw new Error(`The pool has no die at position ${position}.`);
@@ -103,35 +103,35 @@ export function rerollDiceAt(state: RunState, ...positions: number[]): Action & 
 
 // The round's Matinée when it is on offer, otherwise its first encounter, chosen and started.
 export function enteringAnEncounter(state: RunState): Applied {
-  if (state.phase.kind !== 'roundChoice') throw new Error('The run is not at a round choice.');
-  const matinee = state.phase.offers.findIndex((offer) => offer.kind === 'matinee');
-  return applied(apply(state, { type: 'chooseEncounter', index: Math.max(0, matinee) }));
+  if (state.phase.kind !== "roundChoice") throw new Error("The run is not at a round choice.");
+  const matinee = state.phase.offers.findIndex((offer) => offer.kind === "matinee");
+  return applied(apply(state, { type: "chooseEncounter", index: Math.max(0, matinee) }));
 }
 
 // Answers the pending choice the simple way: upgrade the first die that can grow, else revive, else decline; a failed Heckle decays the first die.
 export function answerTo(state: RunState): Action {
-  const choice = state.phase.kind === 'pending' ? state.phase.choices[0] : undefined;
-  if (choice?.type === 'momentum') {
+  const choice = state.phase.kind === "pending" ? state.phase.choices[0] : undefined;
+  if (choice?.type === "momentum") {
     const growing = state.pool.find((die) => die.faces.filter((face) => face.active).length < 12);
     return growing === undefined
-      ? { type: 'answer', choice: { kind: 'momentum', revive: true } }
-      : { type: 'answer', choice: { kind: 'momentum', upgrade: growing.id } };
+      ? { type: "answer", choice: { kind: "momentum", revive: true } }
+      : { type: "answer", choice: { kind: "momentum", upgrade: growing.id } };
   }
-  if (choice?.type === 'trick') return { type: 'answer', choice: { kind: 'trick', take: choice.options[0] ?? 'nudge' } };
-  if (choice?.type === 'trickSlot') return { type: 'answer', choice: { kind: 'trickSlot', decline: true } };
-  if (choice?.type === 'ovation') return { type: 'answer', choice: { kind: 'ovation', take: 'bouquets' } };
-  if (choice?.type === 'dieUpgrade') return { type: 'answer', choice: { kind: 'dieUpgrade', decline: true } };
-  if (choice?.type === 'heckle') return { type: 'answer', choice: { kind: 'heckle', die: state.pool[0]?.id ?? 0 } };
-  return { type: 'answer', choice: { kind: 'fullPool', decline: true } };
+  if (choice?.type === "trick") return { type: "answer", choice: { kind: "trick", take: choice.options[0] ?? "nudge" } };
+  if (choice?.type === "trickSlot") return { type: "answer", choice: { kind: "trickSlot", decline: true } };
+  if (choice?.type === "ovation") return { type: "answer", choice: { kind: "ovation", take: "bouquets" } };
+  if (choice?.type === "dieUpgrade") return { type: "answer", choice: { kind: "dieUpgrade", decline: true } };
+  if (choice?.type === "heckle") return { type: "answer", choice: { kind: "heckle", die: state.pool[0]?.id ?? 0 } };
+  return { type: "answer", choice: { kind: "fullPool", decline: true } };
 }
 
 // The cleared screen after winning the encounter the state is in, whatever its goal, answering the choices the win leaves the simple way.
 export function aClearedEncounter(state: RunState): RunState {
   // The goal falls on the last turn, which wins outright without a Bow.
   const easy = { ...state, encounter: { ...state.encounter, goal: 1, requests: [], turn: state.encounter.turns } };
-  let next = applied(apply(easy, { type: 'commit' })).state;
-  while (next.phase.kind === 'pending') next = applied(apply(next, answerTo(next))).state;
-  if (next.phase.kind !== 'cleared') throw new Error(`Expected a cleared encounter, found ${next.phase.kind}.`);
+  let next = applied(apply(easy, { type: "commit" })).state;
+  while (next.phase.kind === "pending") next = applied(apply(next, answerTo(next))).state;
+  if (next.phase.kind !== "cleared") throw new Error(`Expected a cleared encounter, found ${next.phase.kind}.`);
   return next;
 }
 
@@ -139,7 +139,7 @@ export function aClearedEncounter(state: RunState): RunState {
 export function aRunAtRound(round: number, seed = 1): RunState {
   let state = startRun(seed).state;
   while (state.round < round) {
-    state = applied(apply(aClearedEncounter(enteringAnEncounter(state).state), { type: 'skipShop' })).state;
+    state = applied(apply(aClearedEncounter(enteringAnEncounter(state).state), { type: "skipShop" })).state;
   }
   return state;
 }

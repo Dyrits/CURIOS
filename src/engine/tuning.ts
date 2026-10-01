@@ -1,23 +1,23 @@
 // The tuning table: every balance number the rules read, passed at run start. Defaults equal V11's.
 
-import type { RequestType } from './request';
+import type { RequestType } from "./request";
 
-export type EncounterKind = 'matinee' | 'soiree' | 'gala' | 'jury' | 'academy';
+export type EncounterKind = "matinee" | "soiree" | "gala" | "jury" | "academy";
 
 export type ActKind =
-  | 'highDie'
-  | 'pair'
-  | 'threeOfAKind'
-  | 'fourOfAKind'
-  | 'fiveOfAKind'
-  | 'sixOfAKind'
-  | 'sevenOfAKind'
-  | 'eightOfAKind'
-  | 'straightOf4'
-  | 'straightOf5'
-  | 'straightOf6'
-  | 'straightOf7'
-  | 'straightOf8';
+  | "highDie"
+  | "pair"
+  | "threeOfAKind"
+  | "fourOfAKind"
+  | "fiveOfAKind"
+  | "sixOfAKind"
+  | "sevenOfAKind"
+  | "eightOfAKind"
+  | "straightOf4"
+  | "straightOf5"
+  | "straightOf6"
+  | "straightOf7"
+  | "straightOf8";
 
 // An act's base Applause and Encore.
 export interface ActValues {

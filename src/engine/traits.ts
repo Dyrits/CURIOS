@@ -1,13 +1,13 @@
 // Traits: what a face or a die can carry, how many, and the effects they name.
 
-import { showingFace } from './dice';
-import type { Curio, DieIdentifier, Encounter, Face } from './state';
+import { showingFace } from "./dice";
+import type { Curio, DieIdentifier, Encounter, Face } from "./state";
 
 // A property attached to one physical face of a die.
-export type FaceTraitIdentifier = 'gilded' | 'glass' | 'bright' | 'fervent' | 'wild' | 'steel' | 'etched' | 'sheltering';
+export type FaceTraitIdentifier = "gilded" | "glass" | "bright" | "fervent" | "wild" | "steel" | "etched" | "sheltering";
 
 // A property attached to an entire die.
-export type DieTraitIdentifier = 'eager' | 'frugal' | 'tempered' | 'weathered' | 'metronome';
+export type DieTraitIdentifier = "eager" | "frugal" | "tempered" | "weathered" | "metronome";
 
 export type TraitIdentifier = FaceTraitIdentifier | DieTraitIdentifier;
 
@@ -47,7 +47,7 @@ export const carriesDieTrait = (die: Curio, trait: DieTraitIdentifier): boolean 
 // The Blank disables face traits for the whole encounter.
 export function activeFaceTraits(encounter: Encounter, die: Curio): readonly FaceTraitIdentifier[] {
   const face = showingFace(die);
-  return encounter.rule === 'blank' || isMuted(encounter, face) ? [] : face.traits;
+  return encounter.rule === "blank" || isMuted(encounter, face) ? [] : face.traits;
 }
 
-export const isWild = (encounter: Encounter, die: Curio): boolean => activeFaceTraits(encounter, die).includes('wild');
+export const isWild = (encounter: Encounter, die: Curio): boolean => activeFaceTraits(encounter, die).includes("wild");

@@ -1,21 +1,10 @@
 // The Alterations: single-use items that reshape the showing faces of chosen dice.
 
-import { HIGHEST_VALUE, LOWEST_VALUE, changeShowingFace, showingValue } from './dice';
-import type { Curio } from './state';
-import { withTrait, type FaceTraitIdentifier } from './traits';
+import { changeShowingFace, HIGHEST_VALUE, LOWEST_VALUE, showingValue } from "./dice";
+import type { Curio } from "./state";
+import { type FaceTraitIdentifier, withTrait } from "./traits";
 
-export type AlterationIdentifier =
-  | 'gilder'
-  | 'glazier'
-  | 'azure'
-  | 'ember'
-  | 'wildcard'
-  | 'anvil'
-  | 'emboss'
-  | 'file'
-  | 'transfer'
-  | 'etcher'
-  | 'awning';
+export type AlterationIdentifier = "gilder" | "glazier" | "azure" | "ember" | "wildcard" | "anvil" | "emboss" | "file" | "transfer" | "etcher" | "awning";
 
 interface AlterationRule {
   // How many dice it is used on.
@@ -34,30 +23,26 @@ const grants = (trait: FaceTraitIdentifier, most: number): AlterationRule => ({
 const shifts = (step: 1 | -1): AlterationRule => ({
   dice: { min: 1, max: 2 },
   change: (dice) =>
-    dice.map((die) =>
-      changeShowingFace(die, (face) => ({ ...face, value: Math.min(HIGHEST_VALUE, Math.max(LOWEST_VALUE, face.value + step)) })),
-    ),
+    dice.map((die) => changeShowingFace(die, (face) => ({ ...face, value: Math.min(HIGHEST_VALUE, Math.max(LOWEST_VALUE, face.value + step)) }))),
 });
 
 export const ALTERATIONS: Readonly<Record<AlterationIdentifier, AlterationRule>> = {
-  gilder: grants('gilded', 2),
-  glazier: grants('glass', 1),
-  azure: grants('bright', 2),
-  ember: grants('fervent', 2),
-  wildcard: grants('wild', 1),
-  anvil: grants('steel', 1),
+  gilder: grants("gilded", 2),
+  glazier: grants("glass", 1),
+  azure: grants("bright", 2),
+  ember: grants("fervent", 2),
+  wildcard: grants("wild", 1),
+  anvil: grants("steel", 1),
   emboss: shifts(1),
   file: shifts(-1),
   // The first die's showing face takes the value the second die shows.
   transfer: {
     dice: { min: 2, max: 2 },
     change: ([first, second]) =>
-      first === undefined || second === undefined
-        ? []
-        : [changeShowingFace(first, (face) => ({ ...face, value: showingValue(second) })), second],
+      first === undefined || second === undefined ? [] : [changeShowingFace(first, (face) => ({ ...face, value: showingValue(second) })), second],
   },
-  etcher: grants('etched', 1),
-  awning: grants('sheltering', 1),
+  etcher: grants("etched", 1),
+  awning: grants("sheltering", 1),
 };
 
 // Every Alteration, in catalogue order: the pool Favours and Wishes draw from, in which the Claque never is.

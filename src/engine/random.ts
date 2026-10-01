@@ -37,10 +37,7 @@ function nextFraction(data: GeneratorData): { fraction: number; data: GeneratorD
 
 // Picks which of a die's faces lands up, each equally likely, and returns its index.
 // A forced value is used up by the roll; a die without a face of that value rolls at random, as in V11.
-export function rollFace(
-  generator: Generator,
-  faceValues: readonly number[],
-): { face: number; generator: Generator } {
+export function rollFace(generator: Generator, faceValues: readonly number[]): { face: number; generator: Generator } {
   const [forced, ...laterForced] = unwrap(generator).forcedValues;
   const data = { ...unwrap(generator), forcedValues: forced === undefined ? [] : laterForced };
   const forcedFace = forced === undefined ? -1 : faceValues.indexOf(forced);

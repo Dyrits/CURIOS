@@ -1,31 +1,45 @@
 // The run around its encounters: the layout of rounds and cycles, the encounters a round offers, and the moves between rounds.
 
-import { bowRewards } from './bow';
-import { afterEncounter, afterRoll, encounterEndIncome, encounterShapeOf } from './charms';
-import { rollDice, unborrowed } from './dice';
-import type { GameEvent } from './events';
-import { drawFavour, type FavourIdentifier } from './favours';
-import { beginTurn } from './mastery';
-import { withJuryRule, type RuleIdentifier } from './jury';
-import { CYCLE_LENGTH, ROUNDS, cycleNumberOf, juryRoundOf } from './layout';
-import { hasPatronage, skipCap } from './patronage';
-import { drawFraction, type Generator } from './random';
-import { drawRequests } from './request-draw';
-import { carryOver, hideIfFrightened, landCarried } from './scandal';
-import type { BillLine, Cycle, Encounter, Offer, RoundChoice, RunState, TrickStack } from './state';
-import { rejected, type Applied, type Step } from './step';
-import type { EncounterKind, Tuning } from './tuning';
-
+import { bowRewards } from "./bow";
+import { afterEncounter, afterRoll, encounterEndIncome, encounterShapeOf } from "./charms";
+import { rollDice, unborrowed } from "./dice";
+import type { GameEvent } from "./events";
+import { drawFavour, type FavourIdentifier } from "./favours";
+import { type RuleIdentifier, withJuryRule } from "./jury";
+import { CYCLE_LENGTH, cycleNumberOf, juryRoundOf, ROUNDS } from "./layout";
+import { beginTurn } from "./mastery";
+import { hasPatronage, skipCap } from "./patronage";
+import { drawFraction, type Generator } from "./random";
+import { drawRequests } from "./request-draw";
+import { carryOver, hideIfFrightened, landCarried } from "./scandal";
+import type { BillLine, Cycle, Encounter, Offer, RoundChoice, RunState, TrickStack } from "./state";
+import { type Applied, rejected, type Step } from "./step";
+import type { EncounterKind, Tuning } from "./tuning";
 
 // What the encounter of a run that has not begun one holds.
-export const noEncounterYet: Encounter = { kind: 'matinee', goal: 0, bounty: 0, score: 0, turn: 0, turns: 0, rerollsLeft: 0, streaks: {}, requests: [], eclatPenalty: 0, frightNext: false, hidden: [], carrying: [], rerolled: [], lineUps: [] };
+export const noEncounterYet: Encounter = {
+  kind: "matinee",
+  goal: 0,
+  bounty: 0,
+  score: 0,
+  turn: 0,
+  turns: 0,
+  rerollsLeft: 0,
+  streaks: {},
+  requests: [],
+  eclatPenalty: 0,
+  frightNext: false,
+  hidden: [],
+  carrying: [],
+  rerolled: [],
+  lineUps: [],
+};
 
 export function cycleOf(round: number, rule: RuleIdentifier): Cycle {
   const number = cycleNumberOf(round);
   const juryRound = juryRoundOf(round);
-  return { number, juryRound, jury: juryRound === ROUNDS ? 'academy' : 'jury', rule };
+  return { number, juryRound, jury: juryRound === ROUNDS ? "academy" : "jury", rule };
 }
-
 
 // The goal curve, interpolated geometrically between its anchor points over the run's rounds.
 function baseGoal(round: number, ante: readonly number[]): number {
@@ -33,17 +47,17 @@ function baseGoal(round: number, ante: readonly number[]): number {
   const anchor = Math.min(ante.length - 2, Math.floor(position));
   const from = ante[anchor] ?? 0;
   const to = ante[anchor + 1] ?? from;
-  return from * Math.pow(to / from, position - anchor);
+  return from * (to / from) ** (position - anchor);
 }
 
 // Goals round to the nearest ten, never below ten.
 export function goalOf(round: number, kind: EncounterKind, tuning: Tuning, rule?: RuleIdentifier): number {
   const { ante, scale, kindMultiplier } = tuning.goal;
-  const walled = rule === 'wall' ? tuning.jury.wallGoal : 1;
+  const walled = rule === "wall" ? tuning.jury.wallGoal : 1;
   return Math.max(10, Math.round((baseGoal(round, ante) * kindMultiplier[kind] * scale * walled) / 10) * 10);
 }
 
-const REGULAR_KINDS: readonly EncounterKind[] = ['matinee', 'soiree', 'gala'];
+const REGULAR_KINDS: readonly EncounterKind[] = ["matinee", "soiree", "gala"];
 
 // A regular round offers all three encounters, or two of them when the draw says so, gentlest first.
 function regularKinds(tuning: Tuning, generator: Generator): { kinds: readonly EncounterKind[]; generator: Generator } {
@@ -78,7 +92,7 @@ function openRoundOf(state: RunState, round: number, cycle: Cycle, drawnEvents: 
   const offers = kinds.map((kind): Offer => {
     const drawn = drawRequests(state, kind, cycle.number, generator);
     generator = drawn.generator;
-    const rule = kind === 'jury' || kind === 'academy' ? cycle.rule : undefined;
+    const rule = kind === "jury" || kind === "academy" ? cycle.rule : undefined;
     return {
       kind,
       goal: goalOf(round, kind, state.tuning, rule),
@@ -88,34 +102,34 @@ function openRoundOf(state: RunState, round: number, cycle: Cycle, drawnEvents: 
     };
   });
   return {
-    kind: 'applied',
+    kind: "applied",
     state: {
       ...state,
       generator,
       round,
       cycle,
       favoursSeen: favour === undefined ? favoursSeen : [...favoursSeen, favour],
-      phase: { kind: 'roundChoice', offers, ...(favour === undefined ? {} : { favour }) },
+      phase: { kind: "roundChoice", offers, ...(favour === undefined ? {} : { favour }) },
     },
-    events: [...drawnEvents, { type: 'roundOffered', round, offers }],
+    events: [...drawnEvents, { type: "roundOffered", round, offers }],
   };
 }
 
 // Starts the offered encounter: the score Word of mouth carried in (else none), turns, rerolls (with those a Favour promised) and streaks, the offered requests, Scandals carried over from the last encounter, every die rolled, and each Trick's Strain one lower.
 export function chooseEncounter(state: RunState, phase: RoundChoice, index: number): Step {
   const offer = Number.isInteger(index) ? phase.offers[index] : undefined;
-  if (offer === undefined) return rejected('noSuchOffer');
+  if (offer === undefined) return rejected("noSuchOffer");
   const shape = encounterShapeOf(state);
   const { rule } = offer;
   const { jury } = state.tuning;
   // The Needle leaves few turns, whatever Charms add.
-  const turns = rule === 'needle' ? jury.needleTurns : state.tuning.turns + shape.turns;
-  const startingRerolls = state.tuning.rerolls + shape.rerolls + state.nextEncounter.rerolls + (hasPatronage(state, 'rerolls') ? 1 : 0);
+  const turns = rule === "needle" ? jury.needleTurns : state.tuning.turns + shape.turns;
+  const startingRerolls = state.tuning.rerolls + shape.rerolls + state.nextEncounter.rerolls + (hasPatronage(state, "rerolls") ? 1 : 0);
   // The Weight and the Crook silence faces for the encounter.
   const mutedValues =
-    rule === 'weight'
+    rule === "weight"
       ? Array.from({ length: jury.weightUpTo }, (_, index) => index + 1)
-      : rule === 'crook'
+      : rule === "crook"
         ? Array.from({ length: 6 }, (_, index) => 2 * index + 1)
         : undefined;
   const encounter: Encounter = {
@@ -134,14 +148,20 @@ export function chooseEncounter(state: RunState, phase: RoundChoice, index: numb
     ...(mutedValues === undefined ? {} : { mutedValues }),
   };
   const [left, right] = state.tricks;
-  const eased = (slot: TrickStack | null): TrickStack | null =>
-    slot === null ? null : { ...slot, strain: Math.max(0, slot.strain - 1) };
-  const landed = landCarried({ ...state, tricks: [eased(left), eased(right)], wordOfMouth: 0, nextEncounter: { rerolls: 0 }, phase: { kind: 'encounter' }, encounter });
+  const eased = (slot: TrickStack | null): TrickStack | null => (slot === null ? null : { ...slot, strain: Math.max(0, slot.strain - 1) });
+  const landed = landCarried({
+    ...state,
+    tricks: [eased(left), eased(right)],
+    wordOfMouth: 0,
+    nextEncounter: { rerolls: 0 },
+    phase: { kind: "encounter" },
+    encounter,
+  });
   // The Miser and the Academy cut the rerolls once the Scandals carried over have landed.
   const rerollsLeft =
-    rule === 'miser'
+    rule === "miser"
       ? Math.min(jury.miserRerolls, landed.state.encounter.rerollsLeft)
-      : rule === 'academy'
+      : rule === "academy"
         ? Math.floor(landed.state.encounter.rerollsLeft * jury.academyRerolls)
         : landed.state.encounter.rerollsLeft;
   const begun = { ...landed, state: { ...landed.state, encounter: { ...landed.state.encounter, rerollsLeft } } };
@@ -151,21 +171,20 @@ export function chooseEncounter(state: RunState, phase: RoundChoice, index: numb
   const frightened = hideIfFrightened(rolled);
   const covered = beginTurn(frightened.state);
   return {
-    kind: 'applied',
+    kind: "applied",
     state: covered.state,
     events: [
-      { type: 'encounterStarted', goal: encounter.goal, turns, rerolls: rerollsLeft },
+      { type: "encounterStarted", goal: encounter.goal, turns, rerolls: rerollsLeft },
       ...begun.events,
-      ...(state.wordOfMouth > 0 ? [{ type: 'wordOfMouthLanded', score: state.wordOfMouth } as const] : []),
-      { type: 'turnStarted', turn: 1 },
+      ...(state.wordOfMouth > 0 ? [{ type: "wordOfMouthLanded", score: state.wordOfMouth } as const] : []),
+      { type: "turnStarted", turn: 1 },
       ...covered.events,
-      { type: 'diceRolled', rolls: roll.rolls },
+      { type: "diceRolled", rolls: roll.rolls },
       ...turned.events,
       ...frightened.events,
     ],
   };
 }
-
 
 // Pays a won encounter's bounty and what its Charms pay, and shows the bill; clearing the Academy wins the run instead.
 // Every choice the encounter leaves is made before this point, so the bill is final.
@@ -174,11 +193,11 @@ export function clearEncounter(cleared: RunState): { state: RunState; events: re
   const carried = carryOver(cleared);
   const state = carried.state;
   const { bounty } = state.encounter;
-  const bountyLines: readonly BillLine[] = bounty > 0 ? [{ source: 'bounty', bouquets: bounty }] : [];
+  const bountyLines: readonly BillLine[] = bounty > 0 ? [{ source: "bounty", bouquets: bounty }] : [];
   // A Bow pays for the turns left and carries Word of mouth into the next encounter played.
   const bowed = state.encounter.bowed === true;
   const rewards = bowRewards(state);
-  const bowLines: readonly BillLine[] = bowed && rewards.pay > 0 ? [{ source: 'bow', bouquets: rewards.pay }] : [];
+  const bowLines: readonly BillLine[] = bowed && rewards.pay > 0 ? [{ source: "bow", bouquets: rewards.pay }] : [];
   const earnedLines = state.encounter.earned ?? [];
   const charmIncome = encounterEndIncome(state);
   const lines: readonly BillLine[] = [...bountyLines, ...bowLines, ...earnedLines, ...charmIncome.map(({ line }) => line)];
@@ -188,13 +207,13 @@ export function clearEncounter(cleared: RunState): { state: RunState; events: re
   const paid = { ...after.state, pool: after.state.pool.map(unborrowed) };
   const gained: readonly GameEvent[] = [
     ...carried.events,
-    ...[...bountyLines, ...bowLines, ...earnedLines].map((line): GameEvent => ({ type: 'bouquetsGained', ...line })),
-    ...(bowed ? [{ type: 'wordOfMouthCarried', score: rewards.wordOfMouth } as const] : []),
+    ...[...bountyLines, ...bowLines, ...earnedLines].map((line): GameEvent => ({ type: "bouquetsGained", ...line })),
+    ...(bowed ? [{ type: "wordOfMouthCarried", score: rewards.wordOfMouth } as const] : []),
     ...charmIncome.flatMap(({ events }) => events),
     ...after.events,
   ];
-  if (state.round >= ROUNDS) return { state: { ...paid, phase: { kind: 'victory' } }, events: [...gained, { type: 'runWon' }] };
-  return { state: { ...paid, phase: { kind: 'cleared', bill } }, events: gained };
+  if (state.round >= ROUNDS) return { state: { ...paid, phase: { kind: "victory" } }, events: [...gained, { type: "runWon" }] };
+  return { state: { ...paid, phase: { kind: "cleared", bill } }, events: gained };
 }
 
 // What skipping the shop unseen pays now: 2 bouquets per full 6 held, at most 12 (20 with a savings book).
@@ -208,6 +227,6 @@ export function skipShop(state: RunState): Applied {
   const bouquets = skipPayout(state);
   const paid = { ...state, bouquets: state.bouquets + bouquets };
   const next = openRound(paid, state.round + 1);
-  const gained: readonly GameEvent[] = bouquets > 0 ? [{ type: 'bouquetsGained', source: 'skipShop', bouquets }] : [];
+  const gained: readonly GameEvent[] = bouquets > 0 ? [{ type: "bouquetsGained", source: "skipShop", bouquets }] : [];
   return { ...next, events: [...gained, ...next.events] };
 }

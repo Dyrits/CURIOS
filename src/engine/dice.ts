@@ -1,7 +1,7 @@
 // Dice: face sets, their power, and rolling them with the state's generator.
 
-import { rollFace, type Generator } from './random';
-import type { Curio, DieIdentifier, Face } from './state';
+import { type Generator, rollFace } from "./random";
+import type { Curio, DieIdentifier, Face } from "./state";
 
 export interface Roll {
   readonly die: DieIdentifier;
@@ -69,7 +69,10 @@ export function rollDice(
   const rolled = pool.map((die) => {
     if (!chosen.has(die.id)) return die;
     const active = die.faces.flatMap((face, index) => (face.active ? [index] : []));
-    const landed = rollFace(current, active.map((index) => die.faces[index]?.value ?? 0));
+    const landed = rollFace(
+      current,
+      active.map((index) => die.faces[index]?.value ?? 0),
+    );
     current = landed.generator;
     const next = { ...die, showing: active[landed.face] ?? 0 };
     rolls.push({ die: die.id, value: showingValue(next) });

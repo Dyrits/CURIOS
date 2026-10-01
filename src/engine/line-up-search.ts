@@ -1,9 +1,9 @@
 // The line-up search: every way to arrange the showing dice into acts.
 
-import { MAX_STRAIGHT, MIN_STRAIGHT, sameValueAct, straightAct } from './acts';
-import { power, showingFace } from './dice';
-import type { Curio } from './state';
-import type { ActKind } from './tuning';
+import { MAX_STRAIGHT, MIN_STRAIGHT, sameValueAct, straightAct } from "./acts";
+import { power, showingFace } from "./dice";
+import type { Curio } from "./state";
+import type { ActKind } from "./tuning";
 
 // A die with the value it counts as: its showing value, or the one a Wild face was given.
 export interface Counted {
@@ -45,7 +45,7 @@ export function arrangements(dice: readonly Counted[]): Arrangement[] {
       if (act !== undefined) acts.push({ act, dice: left });
     }
     const outside = available.get(top) ?? [];
-    if (topIsAlone && outside.length === 1) acts.push({ act: 'highDie', dice: outside });
+    if (topIsAlone && outside.length === 1) acts.push({ act: "highDie", dice: outside });
     return acts;
   };
 
@@ -63,7 +63,7 @@ export function arrangements(dice: readonly Counted[]): Arrangement[] {
           const taken: Counted[] = [];
           for (let value = start; value < start + length; value++) {
             const left = available.get(value) ?? [];
-            const die = pick === 'weakest' ? left[0] : left[left.length - 1];
+            const die = pick === "weakest" ? left[0] : left[left.length - 1];
             if (die === undefined) throw new Error(`No die counts as ${value}.`);
             taken.push(die);
             remaining.set(
@@ -81,14 +81,14 @@ export function arrangements(dice: readonly Counted[]): Arrangement[] {
 }
 
 // The strongest die matters only where a value holds dice of different strength.
-function picksFor(available: Available, start: number, length: number): readonly ('weakest' | 'strongest')[] {
+function picksFor(available: Available, start: number, length: number): readonly ("weakest" | "strongest")[] {
   for (let value = start; value < start + length; value++) {
     const left = available.get(value) ?? [];
     const weakest = left[0];
     const strongest = left[left.length - 1];
     if (weakest !== undefined && strongest !== undefined && strength(weakest) !== strength(strongest)) {
-      return ['weakest', 'strongest'];
+      return ["weakest", "strongest"];
     }
   }
-  return ['weakest'];
+  return ["weakest"];
 }

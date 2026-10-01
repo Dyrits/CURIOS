@@ -1,17 +1,17 @@
 // The line-up: the acts a turn scores, found automatically from the showing values, and its score.
 
-import type { CharmEvent } from './events';
-import { arrangements, type Arrangement } from './line-up-search';
-import { doubleTakeHeld } from './charms';
-import { covers } from './mastery';
-import { currentRequest, fulfils } from './request';
-import { scoreLineUp } from './scoring';
-import type { DieIdentifier, RunState } from './state';
-import type { TraitEffect } from './traits';
-import type { ActKind } from './tuning';
-import { countings } from './wild';
+import { doubleTakeHeld } from "./charms";
+import type { CharmEvent } from "./events";
+import { type Arrangement, arrangements } from "./line-up-search";
+import { covers } from "./mastery";
+import { currentRequest, fulfils } from "./request";
+import { scoreLineUp } from "./scoring";
+import type { DieIdentifier, RunState } from "./state";
+import type { TraitEffect } from "./traits";
+import type { ActKind } from "./tuning";
+import { countings } from "./wild";
 
-export type { Act, Arrangement } from './line-up-search';
+export type { Act, Arrangement } from "./line-up-search";
 
 // A die taking part in an act, with the value it counts as.
 export interface ActDie {
@@ -77,10 +77,7 @@ function ranked(state: RunState): Candidate[] {
   return countings(state)
     .flatMap(arrangements)
     .map((arrangement) => candidate(state, arrangement))
-    .sort(
-      (a, b) =>
-        b.total - a.total || Number(b.fulfilsRequest) - Number(a.fulfilsRequest) || diceIn(b) - diceIn(a),
-    );
+    .sort((a, b) => b.total - a.total || Number(b.fulfilsRequest) - Number(a.fulfilsRequest) || diceIn(b) - diceIn(a));
 }
 
 // The line-up the showing dice would score if the turn were committed now: the best one, or the best answering the request once Fit was chosen.
@@ -88,7 +85,7 @@ export function previewLineUp(state: RunState): ScoredLineUp {
   const options = ranked(state);
   const chosen = state.encounter.fitted === true ? options.find((option) => option.fulfilsRequest) : undefined;
   const line = chosen ?? options[0];
-  if (line === undefined) throw new Error('No dice show, so there is no line-up.');
+  if (line === undefined) throw new Error("No dice show, so there is no line-up.");
   return line.lineUp;
 }
 
@@ -115,7 +112,5 @@ export function previewFit(state: RunState): Fit | undefined {
   const best = options[0];
   const answering = options.find((option) => option.fulfilsRequest);
   if (best === undefined || answering === undefined || best.fulfilsRequest) return undefined;
-  return state.encounter.fitted === true
-    ? { toRequest: false, lineUp: best.lineUp }
-    : { toRequest: true, lineUp: answering.lineUp };
+  return state.encounter.fitted === true ? { toRequest: false, lineUp: best.lineUp } : { toRequest: true, lineUp: answering.lineUp };
 }

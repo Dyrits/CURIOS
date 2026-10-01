@@ -1,13 +1,13 @@
 // The state of a run: everything the rules need to continue it, as immutable data.
 
-import type { FavourIdentifier } from './favours';
-import type { Generator } from './random';
-import type { Request, ScandalIdentifier } from './request';
-import type { JuryRuleIdentifier, RuleIdentifier } from './jury';
-import type { PatronageIdentifier } from './shop-catalogue';
-import type { SleeveItem } from './sleeves';
-import type { DieTraitIdentifier, FaceTraitIdentifier } from './traits';
-import type { ActKind, EncounterKind, Tuning } from './tuning';
+import type { FavourIdentifier } from "./favours";
+import type { JuryRuleIdentifier, RuleIdentifier } from "./jury";
+import type { Generator } from "./random";
+import type { Request, ScandalIdentifier } from "./request";
+import type { PatronageIdentifier } from "./shop-catalogue";
+import type { SleeveItem } from "./sleeves";
+import type { DieTraitIdentifier, FaceTraitIdentifier } from "./traits";
+import type { ActKind, EncounterKind, Tuning } from "./tuning";
 
 export type DieIdentifier = number;
 
@@ -104,7 +104,7 @@ export interface Tally {
   readonly levelsBought: number;
 }
 
-export type DefeatReason = 'goalMissed' | 'emptyPool';
+export type DefeatReason = "goalMissed" | "emptyPool";
 
 // An encounter a round offers, with what the player sees before choosing it.
 export interface Offer {
@@ -118,7 +118,7 @@ export interface Offer {
 }
 
 // Where bouquets came from: a line of a cleared bill, or a gain outside one, during a turn or between encounters.
-export type IncomeSource = 'bounty' | 'bow' | 'ovation' | 'momentum' | 'skipShop' | 'charm' | 'spectacle' | 'sale';
+export type IncomeSource = "bounty" | "bow" | "ovation" | "momentum" | "skipShop" | "charm" | "spectacle" | "sale";
 
 export interface BillLine {
   readonly source: IncomeSource;
@@ -140,13 +140,13 @@ export interface Cycle {
   // The round that closes the cycle: 6, 12 or 18.
   readonly juryRound: number;
   // The final cycle closes on the Academy.
-  readonly jury: 'jury' | 'academy';
+  readonly jury: "jury" | "academy";
   // The rule its Jury sits under, known from the cycle's start.
   readonly rule: RuleIdentifier;
 }
 
 // A Trick held in a Trick slot; copies of one Trick stack in a slot.
-export type TrickIdentifier = 'nudge' | 'echo' | 'exchange' | 'whistle';
+export type TrickIdentifier = "nudge" | "echo" | "exchange" | "whistle";
 
 export interface TrickStack {
   readonly id: TrickIdentifier;
@@ -164,38 +164,36 @@ export interface CharmStack {
 }
 
 // What a die reward gives, held by the choice that asks which die makes room for it.
-export type DieReward =
-  | { readonly kind: 'newDie'; readonly size: number }
-  | { readonly kind: 'revival'; readonly die: DieIdentifier };
+export type DieReward = { readonly kind: "newDie"; readonly size: number } | { readonly kind: "revival"; readonly die: DieIdentifier };
 
 // A question the player must answer before anything else; each kind of choice has its own type and its own answers.
 export type PendingChoice =
   // Every die scored: upgrade a die, or revive a removed die, whichever is possible.
-  | { readonly type: 'momentum'; readonly canUpgrade: boolean; readonly canRevive: boolean }
+  | { readonly type: "momentum"; readonly canUpgrade: boolean; readonly canRevive: boolean }
   // A die reward with a full pool: discard a die for it, or decline.
-  | { readonly type: 'fullPool'; readonly reward: DieReward }
+  | { readonly type: "fullPool"; readonly reward: DieReward }
   // A Favour's Alteration: take one of these into a Sleeve, or let it go.
-  | { readonly type: 'alteration'; readonly options: readonly SleeveItem[] }
+  | { readonly type: "alteration"; readonly options: readonly SleeveItem[] }
   // A Favour's act level: raise one of these acts by a level.
-  | { readonly type: 'actLevel'; readonly options: readonly ActKind[] }
+  | { readonly type: "actLevel"; readonly options: readonly ActKind[] }
   // A Favour's die upgrade: upgrade a die of the pool, or let it go.
-  | { readonly type: 'dieUpgrade' }
+  | { readonly type: "dieUpgrade" }
   // A Charm gained with every slot full: replace a stack, discarding its copies, or let the Charm go.
-  | { readonly type: 'charmSlot'; readonly charm: string }
+  | { readonly type: "charmSlot"; readonly charm: string }
   // A failed Heckle: a die of the player's choice decays, or is destroyed at D4.
-  | { readonly type: 'heckle' }
+  | { readonly type: "heckle" }
   // Clearing a Jury: take one of three Tricks.
-  | { readonly type: 'trick'; readonly options: readonly TrickIdentifier[] }
+  | { readonly type: "trick"; readonly options: readonly TrickIdentifier[] }
   // A Trick gained with both Trick slots full: replace a stack, discarding its copies, or let the Trick go.
-  | { readonly type: 'trickSlot'; readonly trick: TrickIdentifier }
+  | { readonly type: "trickSlot"; readonly trick: TrickIdentifier }
   // A clean performance: take 6 bouquets, a new D6, or two die upgrades (when a die can grow).
-  | { readonly type: 'ovation'; readonly canUpgrade: boolean }
+  | { readonly type: "ovation"; readonly canUpgrade: boolean }
   // An item arriving with both Sleeves full: replace the item of one Sleeve with it, or let it go.
-  | { readonly type: 'fullSleeves'; readonly item: SleeveItem };
+  | { readonly type: "fullSleeves"; readonly item: SleeveItem };
 
 // The round's encounters are on offer, and the player picks one, or skips the round for its Favour.
 export interface RoundChoice {
-  readonly kind: 'roundChoice';
+  readonly kind: "roundChoice";
   readonly offers: readonly Offer[];
   // The Favour skipping the round grants; a Jury round shows none and cannot be skipped.
   readonly favour?: FavourIdentifier;
@@ -204,14 +202,14 @@ export interface RoundChoice {
 // The goal was reached before the last turn: bow, ending the encounter with its pay, or call a Curtain call over every request left.
 // A Curtain call is offered only while a request remains; the pay and Word of mouth are those a Bow would give.
 export interface BowChoice {
-  readonly kind: 'bowChoice';
+  readonly kind: "bowChoice";
   readonly canCurtain: boolean;
   readonly pay: number;
   readonly wordOfMouth: number;
 }
 
 // What a shop ware is: a Charm, an Alteration, an act level, a Spectacle or a Patronage.
-export type WareKind = 'charm' | 'alteration' | 'level' | 'spectacle' | 'patronage';
+export type WareKind = "charm" | "alteration" | "level" | "spectacle" | "patronage";
 
 export interface Ware {
   readonly kind: WareKind;
@@ -241,7 +239,7 @@ export interface Shop {
 
 // The player is in the shop after a cleared encounter.
 export interface ShopPhase {
-  readonly kind: 'shop';
+  readonly kind: "shop";
   readonly shop: Shop;
 }
 
@@ -249,18 +247,18 @@ export interface ShopPhase {
 export type Phase =
   | RoundChoice
   // A turn of the encounter is under way: the dice show, and the player may reroll or commit.
-  | { readonly kind: 'encounter' }
+  | { readonly kind: "encounter" }
   // The player must answer the first choice, and only its answers are legal.
   // Once the last is answered, the run goes on to `resume` when there is one, and to the end of the turn otherwise.
-  | { readonly kind: 'pending'; readonly choices: readonly PendingChoice[]; readonly resume?: RoundChoice }
+  | { readonly kind: "pending"; readonly choices: readonly PendingChoice[]; readonly resume?: RoundChoice }
   | BowChoice
   | ShopPhase
   // The encounter's goal was reached and its choices are made; its bill is paid.
-  | { readonly kind: 'cleared'; readonly bill: Bill }
+  | { readonly kind: "cleared"; readonly bill: Bill }
   // The run is over: the Academy of round 18 was cleared.
-  | { readonly kind: 'victory' }
+  | { readonly kind: "victory" }
   // The run is over.
-  | { readonly kind: 'defeat'; readonly reason: DefeatReason };
+  | { readonly kind: "defeat"; readonly reason: DefeatReason };
 
 export interface RunState {
   readonly seed: number;
