@@ -14,6 +14,7 @@ export const Placement = Schema.Struct({
 
 export const Message = defineMessageUnion({
   TickedFrame: { deltaTime: Schema.Number },
+  ResizedWindow: { width: Schema.Number, height: Schema.Number, pixelRatio: Schema.Number },
   ClickedStage: { x: Schema.Number, y: Schema.Number },
   MovedPointerOverStage: { x: Schema.Number, y: Schema.Number },
   ToggledDie: { die: Schema.Number },

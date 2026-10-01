@@ -55,14 +55,16 @@ button:disabled {
 }
 
 .screen {
-  min-height: 100vh;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
+  align-items: center;
   background: #2a2723;
 }
 
-/* The 1280 × 720 frame: everything is placed on it, as in V11's desktop screen. */
+/* The 1280 × 720 frame: everything is placed on it, as in V11's desktop screen, and the view scales it to fit the window. */
 .frame {
   position: relative;
   width: 1280px;

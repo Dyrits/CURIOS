@@ -7,6 +7,7 @@ import { defaultTuning, startRun, type Action } from '../../src/engine'
 import { ForgetKey, SaveText } from '../../src/interface/command'
 import { Message } from '../../src/interface/message'
 import { modelForSeed, type Model } from '../../src/interface/model'
+import { designViewport } from '../../src/interface/viewport'
 import { isAnimating, shownDice } from '../../src/interface/playback'
 import { SAVE_KEY, SAVE_VERSION, decodeSave, encodeSave, resume } from '../../src/interface/save'
 import { SETTINGS_KEY, decodeSettings, defaultSettings, encodeSettings } from '../../src/interface/settings'
@@ -21,6 +22,7 @@ const flags = (saved: string | undefined = undefined, settings: string | undefin
   saved: Option.fromNullishOr(saved),
   settings: Option.fromNullishOr(settings),
   prefersReducedMotion,
+  viewport: designViewport,
 })
 
 describe('the settings', () => {

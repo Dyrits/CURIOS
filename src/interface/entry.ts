@@ -40,5 +40,6 @@ Runtime.run(application, {
     saved: stored(SAVE_KEY),
     settings: stored(SETTINGS_KEY),
     prefersReducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    viewport: { width: window.innerWidth, height: window.innerHeight, pixelRatio: window.devicePixelRatio },
   })),
 })

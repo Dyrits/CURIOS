@@ -14,6 +14,7 @@ import { clearedView, curtainView, endView, logView, roundChoiceView, settingsVi
 import { STAGE_HEIGHT, STAGE_WIDTH } from './stage'
 import { ALTERATION_TEXT, actName } from './text'
 import { withTip } from './tooltip'
+import { canvasSize, frameScale } from './viewport'
 
 const ringColours = (model: Model): ReadonlyMap<number, string> =>
   showsPreview(model)
@@ -359,19 +360,23 @@ const bannerView = (model: Model, h: HtmlBuilder<Message>): Html => {
       )
 }
 
+// The stage is drawn at the resolution the window shows it at, so it stays sharp when the frame is scaled up; its shapes and the pointer stay in the stage's own units.
 const stageView = (model: Model, h: HtmlBuilder<Message>): Html => {
   const rings = ringColours(model)
+  const size = canvasSize(model.viewport, STAGE_WIDTH, STAGE_HEIGHT)
+  const toStageX = (x: number): number => (x * STAGE_WIDTH) / size.width
+  const toStageY = (y: number): number => (y * STAGE_HEIGHT) / size.height
   return h.div(
     [h.Class('stage-wrap')],
     [
       Canvas.view(
         {
-          width: STAGE_WIDTH,
-          height: STAGE_HEIGHT,
-          shapes: stageShapes(model, id => Option.fromNullishOr(rings.get(id))),
+          width: size.width,
+          height: size.height,
+          shapes: [Canvas.Group({ scale: { x: size.width / STAGE_WIDTH, y: size.height / STAGE_HEIGHT }, shapes: stageShapes(model, id => Option.fromNullishOr(rings.get(id))) })],
           className: 'stage',
-          onPointerDown: ({ x, y }) => Message.ClickedStage({ x, y }),
-          onPointerMove: ({ x, y }) => Message.MovedPointerOverStage({ x, y }),
+          onPointerDown: ({ x, y }) => Message.ClickedStage({ x: toStageX(x), y: toStageY(y) }),
+          onPointerMove: ({ x, y }) => Message.MovedPointerOverStage({ x: toStageX(x), y: toStageY(y) }),
         },
         h,
       ),
@@ -440,7 +445,7 @@ export const view = (model: Model, h: HtmlBuilder<Message>): Document => ({
     [h.Class('screen')],
     [
       h.div(
-        [h.Class('frame')],
+        [h.Class('frame'), h.Style({ transform: `scale(${frameScale(model.viewport)})` })],
         [
           ...(model.started ? [runLineView(model, h)] : []),
           ...body(model, h),

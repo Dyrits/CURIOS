@@ -8,6 +8,7 @@ import { aClearedEncounter, anEncounter, applied, enteringAnEncounter } from '..
 import { Message } from '../../src/interface/message'
 import { init } from '../../src/interface/update'
 import { modelForSeed, type Model } from '../../src/interface/model'
+import { designViewport } from '../../src/interface/viewport'
 import { update } from '../../src/interface/update'
 import { view } from '../../src/interface/view'
 import { dispatch, playedOut, settled } from './support'
@@ -24,7 +25,7 @@ const shopOf = (state: RunState) => {
 
 describe('the title', () => {
   test('shows the name and a button that raises the curtain, and nothing of the run before it', () => {
-    const { model } = init({ seed: 7, saved: Option.none(), settings: Option.none(), prefersReducedMotion: false })
+    const { model } = init({ seed: 7, saved: Option.none(), settings: Option.none(), prefersReducedMotion: false, viewport: designViewport })
     scene(
       { update, view },
       given(model),
@@ -37,7 +38,7 @@ describe('the title', () => {
   })
 
   test('leaves the run untouched while it waits', () => {
-    const { model } = init({ seed: 7, saved: Option.none(), settings: Option.none(), prefersReducedMotion: false })
+    const { model } = init({ seed: 7, saved: Option.none(), settings: Option.none(), prefersReducedMotion: false, viewport: designViewport })
 
     check(model.started).toBe(false)
     check(model.state.phase.kind).toBe('roundChoice')

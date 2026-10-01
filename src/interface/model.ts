@@ -8,6 +8,7 @@ import { type Action, type GameEvent, type RunState, startRun } from '../engine'
 import { isAction } from './save'
 import { defaultSettings, Settings } from './settings'
 import { STAGE_HEIGHT, STAGE_WIDTH } from './stage'
+import { designViewport, Viewport } from './viewport'
 
 // The engine's state is plain TypeScript; the Model must be a Schema, so the state enters it opaquely.
 const isRunState = (value: unknown): value is RunState =>
@@ -123,6 +124,8 @@ export const Model = Schema.Struct({
   // A ware whose purchase waits for a choice: the Charm stack to replace, the die The Twins copies, or the die it discards.
   shopChoice: Schema.Option(ShopChoice),
   settings: Settings,
+  // The window the frame is fitted to.
+  viewport: Viewport,
   settingsOpen: Schema.Boolean,
   // The actions the player has taken in this run, which the save replays.
   actions: Schema.Array(EngineAction),
@@ -138,7 +141,7 @@ export const emptyCascade: Cascade = { acts: [], ensemble: Option.none(), eclat:
 export const initialShown: Shown = { turn: 1, turns: 0, rerollsLeft: 0, rerolls: 0, goal: 0, score: 0 }
 
 // A run's opening: the engine's first state and the events that led to it, still to be replayed.
-export const modelForSeed = (seed: number, settings: Settings = defaultSettings(false)): Model => {
+export const modelForSeed = (seed: number, settings: Settings = defaultSettings(false), viewport: Viewport = designViewport): Model => {
   const started = startRun(seed)
   return {
     state: started.state,
@@ -162,6 +165,7 @@ export const modelForSeed = (seed: number, settings: Settings = defaultSettings(
     dragAndDrop: DragAndDrop.init({ id: 'charms', orientation: 'Horizontal' }),
     shopChoice: Option.none(),
     settings,
+    viewport,
     settingsOpen: false,
     actions: [],
     dirty: false,
@@ -170,8 +174,8 @@ export const modelForSeed = (seed: number, settings: Settings = defaultSettings(
 }
 
 // A saved run resumed: the state its actions replay to, shown at once, with the dice thrown again onto the stage.
-export const restoredModel = (seed: number, state: RunState, actions: ReadonlyArray<Action>, settings: Settings): Model => {
-  const base = modelForSeed(seed, settings)
+export const restoredModel = (seed: number, state: RunState, actions: ReadonlyArray<Action>, settings: Settings, viewport: Viewport = designViewport): Model => {
+  const base = modelForSeed(seed, settings, viewport)
   const { encounter, phase } = state
   const onStage = phase.kind === 'encounter' || phase.kind === 'pending' || phase.kind === 'bowChoice'
   return {

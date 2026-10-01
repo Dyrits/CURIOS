@@ -14,6 +14,7 @@ import { advanceClock, arranged, hasLanded, isAnimating, isIdle, replayNext, sho
 import { SAVE_KEY, decodeSave, encodeSave, resume } from './save'
 import { SETTINGS_KEY, decodeSettings, encodeSettings } from './settings'
 import { dieAt } from './stage'
+import { Viewport } from './viewport'
 
 export const Flags = Schema.Struct({
   seed: Schema.Number,
@@ -21,6 +22,7 @@ export const Flags = Schema.Struct({
   saved: Schema.Option(Schema.String),
   settings: Schema.Option(Schema.String),
   prefersReducedMotion: Schema.Boolean,
+  viewport: Viewport,
 })
 export type Flags = typeof Flags.Type
 
@@ -29,7 +31,7 @@ export const init = (flags: Flags): Update.Return<Model, Message> => {
   const settings = decodeSettings(flags.settings, flags.prefersReducedMotion)
   const replays = Option.isSome(Option.flatMap(decodeSave(flags.saved), resume))
   return {
-    model: modifyFields(modelForSeed(flags.seed, settings), { started: () => false, saved: () => (replays ? flags.saved : Option.none()) }),
+    model: modifyFields(modelForSeed(flags.seed, settings, flags.viewport), { started: () => false, saved: () => (replays ? flags.saved : Option.none()) }),
   }
 }
 
@@ -152,9 +154,11 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
         Option.flatMap(model.saved, text => Option.flatMap(decodeSave(Option.some(text)), save => Option.map(resume(save), resumed => ({ save, resumed })))),
         Option.match({
           onNone: () => ({ model: modifyFields(model, { saved: () => Option.none() }) }),
-          onSome: ({ save, resumed }) => ({ model: restoredModel(save.seed, resumed.state, resumed.actions, model.settings) }),
+          onSome: ({ save, resumed }) => ({ model: restoredModel(save.seed, resumed.state, resumed.actions, model.settings, model.viewport) }),
         }),
       ),
+
+    ResizedWindow: ({ width, height, pixelRatio }) => ({ model: modifyFields(model, { viewport: () => ({ width, height, pixelRatio }) }) }),
 
     ClickedSettings: () => ({ model: modifyFields(model, { settingsOpen: open => !open }) }),
 
@@ -341,7 +345,7 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
 
     ClickedNewRun: () => ({ model, commands: [DrawSeed()] }),
 
-    CompletedDrawSeed: ({ seed }) => ({ model: modifyFields(modelForSeed(seed, model.settings), { dirty: () => true }) }),
+    CompletedDrawSeed: ({ seed }) => ({ model: modifyFields(modelForSeed(seed, model.settings, model.viewport), { dirty: () => true }) }),
 
     CompletedPlaceDice: ({ placements }) => ({
       model: modifyFields(model, {
@@ -368,11 +372,23 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
     }),
   })
 
-const ownSubscriptions = Subscription.make<Model, Message>()(_entry => ({
+const ownSubscriptions = Subscription.make<Model, Message>()(entry => ({
   frame: Subscription.animationFrame({
     isActive: isAnimating,
     toMessage: deltaTime => Message.TickedFrame({ deltaTime }),
   }),
+  resize: entry(
+    { watching: Schema.Boolean },
+    {
+      modelToDependencies: () => ({ watching: true }),
+      dependenciesToStream: () =>
+        Subscription.fromEvent({
+          target: window,
+          type: 'resize',
+          mapEvent: () => Message.ResizedWindow({ width: window.innerWidth, height: window.innerHeight, pixelRatio: window.devicePixelRatio }),
+        }),
+    },
+  ),
 }))
 
 const dragAndDropSubscriptions = Subscription.lift(DragAndDrop.subscriptions)<Model, Message>({
