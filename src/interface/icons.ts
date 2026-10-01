@@ -3,7 +3,7 @@
 
 import type { Html, HtmlBuilder } from 'foldkit/html'
 
-import type { CharmRarity } from '../engine'
+import type { AlterationId, CharmRarity, SpectacleId, TrickId } from '../engine'
 import { COLOURS } from './glyphs'
 import type { Message } from './message'
 
@@ -13,7 +13,9 @@ const { yellow: Y, red: R, blue: B, violet: V, green: G, ink: K, paper: P, grey:
 const DIAMOND = 'M12 1.5 21.5 12 12 22.5 2.5 12Z'
 
 // A Trick's own colour: Nudge blue, Echo red, Exchange yellow, Whistle black.
-const ICONS: Readonly<Record<string, string>> = {
+export type IconName = TrickId | AlterationId | SpectacleId | 'claque' | 'level' | 'patronage'
+
+const ICONS: Readonly<Record<IconName, string>> = {
   nudge: `<path d="M12 1.5 19 9.4H5Z M5 14.6H19L12 22.5Z" fill="${B}"/><rect x="3" y="11" width="18" height="2" fill="${K}"/>`,
   echo: `<circle cx="8.2" cy="12" r="6.4" fill="${R}"/><circle cx="15.8" cy="12" r="6.4" fill="none" stroke="${K}" stroke-width="1.7"/>`,
   exchange: `<rect x="2.5" y="4" width="10" height="10" fill="${Y}"/><rect x="11.5" y="10" width="10" height="10" fill="none" stroke="${K}" stroke-width="1.7"/><path d="M4 21 20 3" stroke="${R}" stroke-width="1.8"/>`,
@@ -76,13 +78,11 @@ function bars(count: number): string {
   }).join('')
 }
 
-export const hasIcon = (name: string): boolean => name in ICONS
-
 const iconSvg = (h: H, markup: string, size: number, label: string, className: string): Html =>
   h.svg([h.Class(className), h.ViewBox('0 0 24 24'), h.Width(`${size}`), h.Height(`${size}`), h.Role('img'), h.AriaLabel(label), h.InnerHTML(markup)])
 
-// The picture named, on its grid; an unknown name draws nothing.
-export const iconView = (h: H, name: string, size = 24, label = name): Html => iconSvg(h, ICONS[name] ?? '', size, label, 'glyph')
+// The picture named, on its grid.
+export const iconView = (h: H, name: IconName, size = 24, label: string = name): Html => iconSvg(h, ICONS[name], size, label, 'glyph')
 
 // ------------------------------------------------------------------ Charm roundels
 

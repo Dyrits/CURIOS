@@ -75,7 +75,7 @@ describe('using a Trick, a Sleeve and Fit from the screen', () => {
     const die = Array.findFirst(screen.state.pool, candidate => (candidate.faces[candidate.showing]?.value ?? 6) < 6).pipe(Option.getOrThrow)
     const before = die.faces[die.showing]?.value ?? 0
 
-    const used = settled(dispatch(dispatch(screen, Message.ToggledDie({ die: die.id })), Message.ClickedUseTrick({ slot: 0, direction: 'up' })))
+    const used = settled(dispatch(dispatch(dispatch(screen, Message.ArmedTrick({ slot: 0 })), Message.ToggledDie({ die: die.id })), Message.ChoseArmedDirection({ direction: 'up', steps: 1 })))
 
     const after = used.state.pool.find(candidate => candidate.id === die.id)
     check(after === undefined ? 0 : (after.faces[after.showing]?.value ?? 0)).toBeGreaterThan(before)
@@ -84,7 +84,7 @@ describe('using a Trick, a Sleeve and Fit from the screen', () => {
   })
 
   test('says why when no die is chosen for a Trick that needs one', () => {
-    const refused = dispatch(opened(), Message.ClickedUseTrick({ slot: 0, direction: 'up' }))
+    const refused = dispatch(dispatch(opened(), Message.ArmedTrick({ slot: 0 })), Message.ChoseArmedDirection({ direction: 'up', steps: 1 }))
 
     check(Option.isSome(refused.rejection)).toBe(true)
     check(refused.state.tricks[0]?.strain).toBe(0)

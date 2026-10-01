@@ -384,10 +384,6 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
 
     MovedCharm: ({ from, to }) => ({ model: whenIdle(model, () => perform(model, { type: 'moveCharm', from, to })) }),
 
-    ClickedUseAlteration: ({ sleeve }) => ({
-      model: whenIdle(model, () => perform(model, { type: 'useAlteration', sleeve, dice: model.selected })),
-    }),
-
     ArmedTrick: ({ slot }) => ({ model: arm(model, 'trick', slot) }),
 
     ArmedAlteration: ({ sleeve }) => ({ model: arm(model, 'alteration', sleeve) }),
@@ -398,14 +394,6 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
 
     // An Alteration, or a Trick that took fewer dice than its copies allow, is used on the dice picked so far.
     AppliedArmed: () => ({ model: whenIdle(model, () => useArmed(model, 'up', undefined)) }),
-
-    ClickedUseTrick: ({ slot, direction, steps }) => ({
-      model: whenIdle(model, () => {
-        const stack = model.state.tricks[slot]
-        if (stack === null || stack === undefined) return perform(model, { type: 'useTrick', slot, targets: { trick: 'nudge', die: 0, direction } })
-        return perform(model, { type: 'useTrick', slot, targets: trickTargets(stack, model.selected, direction, steps) })
-      }),
-    }),
 
     ClickedUseClaque: ({ sleeve }) => ({ model: whenIdle(model, () => perform(model, { type: 'useClaque', sleeve })) }),
 

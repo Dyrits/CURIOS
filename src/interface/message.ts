@@ -74,8 +74,6 @@ export const Message = defineMessageUnion({
   Disarmed: {},
   ChoseArmedDirection: { direction: Schema.Literals(['up', 'down']), steps: Schema.Number },
   AppliedArmed: {},
-  ClickedUseTrick: { slot: Schema.Number, direction: Schema.Literals(['up', 'down']), steps: Schema.optional(Schema.Number) },
-  ClickedUseAlteration: { sleeve: Schema.Number },
   ClickedUseClaque: { sleeve: Schema.Number },
   ChoseSleeveReplaced: { sleeve: Schema.Number },
   LetSleeveItemGo: {},

@@ -331,8 +331,8 @@ const dots = (filled: number, total: number, h: H, colour: string): Html =>
     Array.makeBy(total, index => h.keyed('span')(`${index}`, [h.Class(index < filled ? 'pip pip-on' : 'pip'), h.Style({ background: index < filled ? colour : 'transparent', borderColor: colour })])),
   )
 
-const armedTrick = (model: Model, slot: number): boolean =>
-  Option.exists(model.armed, armed => armed.kind === 'trick' && armed.slot === slot)
+const isArmed = (model: Model, kind: 'trick' | 'alteration', slot: number): boolean =>
+  Option.exists(model.armed, armed => armed.kind === kind && armed.slot === slot)
 
 const trickView = (stack: TrickStack | null, slot: number, model: Model, h: H): Html => {
   if (stack === null) {
@@ -341,7 +341,7 @@ const trickView = (stack: TrickStack | null, slot: number, model: Model, h: H): 
   const trick = trickCatalogue[stack.id]
   const cost = trickCost(stack)
   const canUse = isIdle(model) && isPerforming(model)
-  const armed = armedTrick(model, slot)
+  const armed = isArmed(model, 'trick', slot)
   return h.keyed('div')(
     `${slot}`,
     [h.Class(`trick${armed ? ' trick-armed' : ''}`)],
@@ -380,7 +380,7 @@ const sleeveView = (held: SleeveItem | null, sleeve: number, model: Model, h: H)
   }
   const canUse = isIdle(model) && isPerforming(model)
   const text = held === 'claque' ? { name: 'Claque', description: 'Makes the turn’s request count as fulfilled, whatever the roll. Unusable when Mastery already covers it.' } : ALTERATION_TEXT[held]
-  const armed = Option.exists(model.armed, picked => picked.kind === 'alteration' && picked.slot === sleeve)
+  const armed = isArmed(model, 'alteration', sleeve)
   return h.keyed('div')(
     `${sleeve}`,
     [h.Class(`sleeve${armed ? ' sleeve-armed' : ''}`)],
