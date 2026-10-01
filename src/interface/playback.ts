@@ -222,37 +222,26 @@ const withDie = (model: Model, id: number, change: (die: DieSprite) => DieSprite
 
 const withoutDie = (model: Model, id: number): Model => modifyFields(model, { dice: Array.filter(die => die.id !== id) })
 
-const charmCountText = (effect: CharmEffect, count: number): string => {
-  switch (effect) {
-    case 'applause':
-    case 'encore':
-    case 'eclatAdded':
-    case 'bouquets':
-      return `+${counted(count)}`
-    case 'eclatMultiplied':
-      return `×${counted(count)}`
-    case 'retrigger':
-      return 'Again!'
-    case 'parasols':
-      return `+${count} ${count === 1 ? 'Parasol' : 'Parasols'}`
-  }
+const parasolText = (count: number): string => `+${count} ${count === 1 ? 'Parasol' : 'Parasols'}`
+
+const CHARM_COUNT_TEXT: Record<CharmEffect, (count: number) => string> = {
+  applause: count => `+${counted(count)}`,
+  encore: count => `+${counted(count)}`,
+  eclatAdded: count => `+${counted(count)}`,
+  bouquets: count => `+${counted(count)}`,
+  eclatMultiplied: count => `×${counted(count)}`,
+  retrigger: () => 'Again!',
+  parasols: parasolText,
 }
 
-const charmTone = (effect: CharmEffect): Tone => {
-  switch (effect) {
-    case 'applause':
-      return 'applause'
-    case 'encore':
-      return 'encore'
-    case 'eclatAdded':
-    case 'eclatMultiplied':
-      return 'eclat'
-    case 'bouquets':
-      return 'bouquets'
-    case 'retrigger':
-    case 'parasols':
-      return 'info'
-  }
+const CHARM_TONE: Record<CharmEffect, Tone> = {
+  applause: 'applause',
+  encore: 'encore',
+  eclatAdded: 'eclat',
+  eclatMultiplied: 'eclat',
+  bouquets: 'bouquets',
+  retrigger: 'info',
+  parasols: 'info',
 }
 
 const traitCountText = (effect: TraitEffectValue): string =>
@@ -267,7 +256,7 @@ const traitCountText = (effect: TraitEffectValue): string =>
           : 'bouquets' in effect
             ? `+${effect.bouquets}`
             : 'parasols' in effect
-              ? `+${effect.parasols} ${effect.parasols === 1 ? 'Parasol' : 'Parasols'}`
+              ? parasolText(effect.parasols)
               : `Streak +${effect.streak}`
 
 const traitTone = (effect: TraitEffectValue): Tone =>
@@ -395,8 +384,8 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       actLeveled: ({ level }) => ({ model: note(model, `Act at level ${level}`) }),
       // A Charm acting: its count floats over the die it belongs to and beside the Charm, and adds to the act row it acted on.
       charmTriggered: ({ slot, effect, count, act, die }) => {
-        const text = charmCountText(effect, count)
-        const tone = charmTone(effect)
+        const text = CHARM_COUNT_TEXT[effect](count)
+        const tone = CHARM_TONE[effect]
         const credited =
           effect === 'applause'
             ? creditRow(model, act, row => ({ ...row, applause: row.applause + count }))

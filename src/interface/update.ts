@@ -111,7 +111,7 @@ const landedDice = (model: Model): ReadonlyArray<{ readonly id: number; readonly
 }
 
 // How many dice a Trick takes before it can be used: one for a Nudge, a source and a target for each copy of an Echo, a pair for each copy of an Exchange, and none for a Whistle.
-const picksOf = (stack: TrickStack): number | undefined =>
+const diceTaken = (stack: TrickStack): number | undefined =>
   stack.id === 'nudge' ? 1 : stack.id === 'echo' ? 1 + stack.copies : stack.id === 'exchange' ? 2 * stack.copies : undefined
 
 // What a Trick is used on, from the dice chosen for it and the direction asked.
@@ -126,6 +126,8 @@ const trickTargets = (stack: TrickStack, dice: ReadonlyArray<number>, direction:
         ? { trick: 'exchange', swaps: pairs }
         : { trick: 'whistle', direction, ...(steps === undefined ? {} : { steps }) }
 }
+
+type Armed = NonNullable<ReturnType<typeof armedOf>>
 
 const armedOf = (model: Model) => Option.getOrUndefined(model.armed)
 
@@ -153,10 +155,10 @@ const arm = (model: Model, kind: 'trick' | 'alteration', slot: number): Model =>
   if (stack !== null && stack !== undefined && model.state.bouquets < trickCost(stack)) {
     return modifyFields(model, { rejection: () => Option.some(REJECTION_TEXT.trickNeedsBouquets), armed: () => Option.none() })
   }
-  const wanted = stack === null || stack === undefined ? alterationDice(heldAlteration(model, slot)).max : picksOf(stack)
+  const wanted = stack === null || stack === undefined ? alterationDice(heldAlteration(model, slot)).max : diceTaken(stack)
   const picks = wanted === undefined ? [] : Array.take(model.selected, wanted)
   const next = modifyFields(model, { armed: () => Option.some({ kind, slot, picks }), selected: () => [], rejection: () => Option.none() })
-  return stack !== null && stack !== undefined && picksOf(stack) === picks.length && stack.id !== 'nudge' ? useArmed(next, 'up', undefined) : next
+  return stack !== null && stack !== undefined && diceTaken(stack) === picks.length && stack.id !== 'nudge' ? useArmed(next, 'up', undefined) : next
 }
 
 const heldAlteration = (model: Model, sleeve: number): AlterationId => {
@@ -165,7 +167,7 @@ const heldAlteration = (model: Model, sleeve: number): AlterationId => {
 }
 
 // A die is clicked while a Trick or Alteration is armed: it is picked, or put back.
-const pickDie = (model: Model, armed: NonNullable<ReturnType<typeof armedOf>>, die: number): Model => {
+const pickDie = (model: Model, armed: Armed, die: number): Model => {
   if (Array.contains(armed.picks, die)) return modifyFields(model, { armed: () => Option.some({ ...armed, picks: Array.filter(armed.picks, other => other !== die) }) })
   const withPicks = (picks: ReadonlyArray<number>): Model => modifyFields(model, { armed: () => Option.some({ ...armed, picks }), rejection: () => Option.none() })
   if (armed.kind === 'alteration') {
@@ -174,7 +176,7 @@ const pickDie = (model: Model, armed: NonNullable<ReturnType<typeof armedOf>>, d
   }
   const stack = model.state.tricks[armed.slot]
   if (stack === null || stack === undefined) return model
-  const wanted = picksOf(stack)
+  const wanted = diceTaken(stack)
   if (wanted === undefined) return model
   if (stack.id === 'nudge') return withPicks([die])
   const picked = withPicks([...armed.picks, die])
