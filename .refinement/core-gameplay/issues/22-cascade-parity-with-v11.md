@@ -20,4 +20,4 @@ Category: enhancement
 
 Done 2026-10-02: the ramp (`rampedTotal`), V11's constants (act 300, Ensemble 280, Éclat 400, added 210) and a clamp of floaters to the stage, each pinned in `tests/interface/cascade.test.ts`. Not done: the Éclat sign and shake and the "Muted" count, because the engine emits no event for either (a muted die is skipped silently; `eclatCounted` carries only the final value); and the sound tests. The first two need an engine event first. The pacing still wants a playtest by eye.
 
-Issue 19 ticks "kept inside the stage" and "Non-score counts keep their word or icon (bouquets, wards, Muted)"; the review found neither fully true, so those two ticks should be re-read once this lands. Its Notes also still say Charm reordering by dragging is not drawn, though the interface now handles `DragAndDrop`.
+Issue 19's "kept inside the stage" tick holds now; its "Muted" tick is open until the engine emits a muted event.
