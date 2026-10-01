@@ -45,6 +45,9 @@ import { tipBody, withTip } from './tooltip'
 
 type H = HtmlBuilder<Message>
 
+// A Charm wiggles for this long when it acts.
+const CHARM_WIGGLE_MS = 340
+
 // How far above a die's centre the Nudge's arrows sit.
 const NUDGE_RISE = 68
 
@@ -293,10 +296,13 @@ export const charmsView = (model: Model, h: H): Html => {
         ? h.keyed('div')(`${slot}`, [h.Class('charm-slot charm-empty')], [h.span([h.Class('charm-disc')], []) ])
         : (() => {
             const charm = charmById(stack.id)
+            const pops = Array.filter(model.charmPops, pop => pop.slot === slot)
+            const triggered = Array.some(pops, pop => model.clock - pop.bornAt < CHARM_WIGGLE_MS)
             return h.keyed('div')(
               `${slot}`,
               [h.Class('charm-slot')],
               [
+                ...Array.map(pops, pop => h.keyed('span')(`pop-${pop.id}`, [h.Class(`pop pop-${pop.tone}`)], [pop.text])),
                 withTip(
                   h,
                   {
@@ -304,7 +310,7 @@ export const charmsView = (model: Model, h: H): Html => {
                     lines: [charm.description, `${charm.rarity}, base price ${charm.price}.`, ...(stack.copies > 1 ? [`${stack.copies} copies stack in this slot.`] : [])],
                   },
                   h.span(
-                    [h.Class('charm-art')],
+                    [h.Class(`charm-art${triggered ? ' charm-trig' : ''}`)],
                     [charmRoundel(h, charm.id, charm.rarity, 48, charm.name), ...(stack.copies > 1 ? [h.span([h.Class('charm-copies')], [`×${stack.copies}`])] : [])],
                   ),
                   '',
@@ -462,10 +468,10 @@ export const scoreView = (model: Model, h: H): Html => {
   )
 }
 
-const actRowView = (row: ScoredActRow, index: number, model: Model, h: H): Html =>
+const actRowView = (row: ScoredActRow, index: number, lead: number | undefined, model: Model, h: H): Html =>
   h.keyed('li')(
     `${index}`,
-    [h.Class('act-row'), h.Style({ borderLeftColor: ACT_COLOURS[index % ACT_COLOURS.length] ?? '#000' })],
+    [h.Class(`act-row${lead === index && lead !== undefined ? ' act-lead' : ''}`), h.Style({ borderLeftColor: ACT_COLOURS[index % ACT_COLOURS.length] ?? '#000' })],
     [
       withTip(
         h,
@@ -500,6 +506,7 @@ export const programmeView = (model: Model, h: H): Html => {
   const eclat = lineUp === undefined ? Option.getOrUndefined(model.cascade.eclat) : lineUp.eclat
   const total = lineUp === undefined ? Option.getOrUndefined(model.cascade.turnScore) : lineUp.score
   const fit = isPerforming(model) && isIdle(model) ? Option.fromNullishOr(seen === undefined ? undefined : previewFit(seen)) : Option.none()
+  const lead = lineUp === undefined ? Option.getOrUndefined(model.cascade.lead) : lineUp.lead
   const request = currentRequest(model.state.encounter)
   return h.section(
     [h.Class('programme'), h.AriaLabel('The programme')],
@@ -514,7 +521,7 @@ export const programmeView = (model: Model, h: H): Html => {
       ),
       Array.match(rows, {
         onEmpty: () => h.p([h.Class('muted programme-empty')], [preview ? 'No act in these dice.' : 'The dice are rolling.']),
-        onNonEmpty: nonEmpty => h.ul([h.Class('acts')], Array.map(nonEmpty, (row, index) => actRowView(row, index, model, h))),
+        onNonEmpty: nonEmpty => h.ul([h.Class(`acts${nonEmpty.length > 4 ? ' acts-small' : ''}`)], Array.map(nonEmpty, (row, index) => actRowView(row, index, lead, model, h))),
       }),
       ...Option.match(fit, {
         onNone: () => [],
@@ -541,13 +548,25 @@ export const programmeView = (model: Model, h: H): Html => {
 
 export const commitView = (model: Model, h: H): Html => {
   const canAct = isIdle(model) && isPerforming(model)
+  // While the turn is counted the button carries its running total, and says "this turn" under it.
+  const total = Option.getOrUndefined(model.cascade.turnScore)
+  const counting = total !== undefined && !canAct
   return withTip(
     h,
     { title: 'Commit', lines: ['Scores the line-up shown in the programme, resolves the turn’s request, and ends the turn.'], keywords: ['Act', 'Ensemble', 'Éclat'] },
-    h.button([h.Class('commit'), h.Disabled(!canAct), h.OnClick(Message.ClickedCommit()), h.AriaLabel('Commit the line-up')], ['Commit']),
+    h.button(
+      [h.Class(`commit${counting ? ' commit-counting' : ''}`), h.Disabled(!canAct), h.OnClick(Message.ClickedCommit()), h.AriaLabel(counting ? `${total} this turn` : 'Commit the line-up')],
+      counting ? [h.span([h.Class('turn-total'), h.Style({ fontSize: `${totalFontSize(total)}px` })], [total.toLocaleString('en-US')]), h.span([h.Class('turn-total-label')], ['this turn'])] : ['Commit'],
+    ),
     'commit-tip',
     'left',
   )
+}
+
+// A long total shrinks to stay inside the button.
+const totalFontSize = (total: number): number => {
+  const length = total.toLocaleString('en-US').length
+  return length > 9 ? 17 : length > 7 ? 21 : length > 5 ? 27 : length > 3 ? 33 : 40
 }
 
 // ------------------------------------------------------------------ choosing the dice for a Trick or an Alteration

@@ -6,21 +6,31 @@ import { Array, Match, Option, Order, pipe } from 'effect'
 import type { Update } from 'foldkit'
 import { modifyFields } from 'foldkit/struct'
 
-import { RULES, charmById, favourCatalogue, previewLineUp, trickCatalogue, type GameEvent, type RunState } from '../engine'
+import { RULES, charmById, favourCatalogue, previewLineUp, trickCatalogue, type CharmEffect, type GameEvent, type RunState, type TraitEffectValue } from '../engine'
 import { PlaceDice } from './command'
 import { logLine } from './log'
 import { REDUCED_MOTION_SPEED } from './settings'
 import { PlaySound, soundOf } from './sound'
 import type { Message } from './message'
-import { emptyCascade, initialShown, STAGE_CENTRE, type DieSprite, type Model, type Tone } from './model'
+import { emptyCascade, initialShown, STAGE_CENTRE, type DieSprite, type Model, type ScoredActRow, type Tone } from './model'
 import { FLIGHT_MS, SORT_DELAY_MS, SORT_MS, arrange, shownAt } from './stage'
 
 const MAX_FRAME_MS = 32
-const ACT_MS = 700
-const ENSEMBLE_MS = 550
+const ACT_MS = 500
+const ENSEMBLE_MS = 450
 const NOTE_MS = 500
 const TURN_SCORED_MS = 950
-export const FLOATER_LIFE_MS = 1300
+// How long each count of the cascade holds the replay: a Charm's addition, its multiplication, a retriggered die, a trait.
+const ADDED_MS = 230
+const MULTIPLIED_MS = 380
+const TRAIT_MS = 190
+const LEAD_MS = 100
+export const FLOATER_LIFE_MS = 1100
+export const CHARM_POP_LIFE_MS = 800
+// A count floats this far over a die's centre, and a count already floating there pushes the next one up.
+const FLOAT_OVER_DIE = 52
+const FLOAT_STACK = 26
+const FLOAT_STACK_WITHIN_MS = 450
 const COUNTER_HALF_LIFE_MS = 110
 const COUNTER_SNAP = 0.5
 
@@ -65,6 +75,7 @@ export const isAnimating = (model: Model): boolean =>
   (isEncounter(model) && !sortDone(model)) ||
   model.dirty ||
   Array.isReadonlyArrayNonEmpty(model.floaters) ||
+  Array.isReadonlyArrayNonEmpty(model.charmPops) ||
   Math.abs(model.shown.score - model.scoreCounter) > COUNTER_SNAP
 
 const followScore = (counter: number, target: number, deltaTime: number): number => {
@@ -80,6 +91,7 @@ export const advanceClock = (model: Model, deltaTime: number): Model => {
     clock: () => clock,
     scoreCounter: counter => followScore(counter, model.shown.score, step),
     floaters: Array.filter(floater => clock - floater.bornAt < FLOATER_LIFE_MS),
+    charmPops: Array.filter(pop => clock - pop.bornAt < CHARM_POP_LIFE_MS),
   })
 }
 
@@ -108,11 +120,35 @@ export const arranged = (model: Model): Model => {
 
 const canReplay = (model: Model): boolean => Array.isReadonlyArrayNonEmpty(model.queue) && isSettled(model)
 
-const float = (model: Model, x: number, y: number, text: string, tone: Tone): Model =>
-  modifyFields(model, {
-    floaters: Array.append({ id: model.nextFloaterId, x, y, text, tone, bornAt: model.clock }),
+const float = (model: Model, x: number, y: number, text: string, tone: Tone): Model => {
+  // Counts that land together over one spot stack upwards, so each can be read.
+  const crowd = Array.length(Array.filter(model.floaters, other => Math.abs(other.x - x) < 40 && model.clock - other.bornAt < FLOAT_STACK_WITHIN_MS))
+  return modifyFields(model, {
+    floaters: Array.append({ id: model.nextFloaterId, x, y: y - crowd * FLOAT_STACK, text, tone, bornAt: model.clock }),
     nextFloaterId: id => id + 1,
   })
+}
+
+// A count beside the Charm that made it, in the Charms column.
+const popCharm = (model: Model, slot: number, text: string, tone: Tone): Model =>
+  modifyFields(model, {
+    charmPops: Array.append({ id: model.nextFloaterId, slot, text, tone, bornAt: model.clock }),
+    nextFloaterId: id => id + 1,
+  })
+
+// A count over a die, where it sits on the stage; nothing when the die is not there.
+const floatOverDie = (model: Model, id: number, text: string, tone: Tone): Model =>
+  pipe(
+    Array.findFirst(model.dice, die => die.id === id),
+    Option.match({ onNone: () => model, onSome: die => float(model, die.x, die.y - FLOAT_OVER_DIE, text, tone) }),
+  )
+
+// A count that has no decimals to show when it is whole: ×1.5 and +0.5, but ×2.
+const counted = (value: number): string => `${Math.round(value * 100) / 100}`
+
+// The act row, among those the cascade has told, that a count adds to.
+const creditRow = (model: Model, index: number | undefined, change: (row: ScoredActRow) => ScoredActRow): Model =>
+  index === undefined ? model : modifyFields(model, { cascade: cascade => ({ ...cascade, acts: Array.map(cascade.acts, (row, at) => (at === index ? change(row) : row)) }) })
 
 const holdFor = (model: Model, milliseconds: number): Model =>
   modifyFields(model, { resumeAt: () => model.clock + milliseconds })
@@ -185,6 +221,57 @@ const withDie = (model: Model, id: number, change: (die: DieSprite) => DieSprite
   modifyFields(model, { dice: Array.map(die => (die.id === id ? change(die) : die)) })
 
 const withoutDie = (model: Model, id: number): Model => modifyFields(model, { dice: Array.filter(die => die.id !== id) })
+
+const charmCountText = (effect: CharmEffect, count: number): string => {
+  switch (effect) {
+    case 'applause':
+    case 'encore':
+    case 'eclatAdded':
+    case 'bouquets':
+      return `+${counted(count)}`
+    case 'eclatMultiplied':
+      return `×${counted(count)}`
+    case 'retrigger':
+      return 'Again!'
+    case 'parasols':
+      return `+${count} ${count === 1 ? 'Parasol' : 'Parasols'}`
+  }
+}
+
+const charmTone = (effect: CharmEffect): Tone => {
+  switch (effect) {
+    case 'applause':
+      return 'applause'
+    case 'encore':
+      return 'encore'
+    case 'eclatAdded':
+    case 'eclatMultiplied':
+      return 'eclat'
+    case 'bouquets':
+      return 'bouquets'
+    case 'retrigger':
+    case 'parasols':
+      return 'info'
+  }
+}
+
+const traitCountText = (effect: TraitEffectValue): string =>
+  'applause' in effect
+    ? `+${counted(effect.applause)}`
+    : 'encore' in effect
+      ? `+${counted(effect.encore)}`
+      : 'encoreTimes' in effect
+        ? `×${counted(effect.encoreTimes)}`
+        : 'eclatTimes' in effect
+          ? `×${counted(effect.eclatTimes)}`
+          : 'bouquets' in effect
+            ? `+${effect.bouquets}`
+            : 'parasols' in effect
+              ? `+${effect.parasols} ${effect.parasols === 1 ? 'Parasol' : 'Parasols'}`
+              : `Streak +${effect.streak}`
+
+const traitTone = (effect: TraitEffectValue): Tone =>
+  'applause' in effect ? 'applause' : 'encore' in effect || 'encoreTimes' in effect ? 'encore' : 'eclatTimes' in effect ? 'eclat' : 'bouquets' in effect ? 'bouquets' : 'info'
 
 const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message> =>
   Match.value(event).pipe(
@@ -262,31 +349,16 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
         const withApplause = float(lit, middle.x - 40, middle.y - 58, `+${applause}`, 'applause')
         return { model: holdFor(float(withApplause, middle.x + 40, middle.y - 58, `×${encore}`, 'encore'), ACT_MS) }
       },
-      leadActFound: () => ({ model }),
-      ensembleCounted: ({ ensemble }) => ({
-        model: holdFor(
-          float(
-            modifyFields(model, { cascade: cascade => ({ ...cascade, ensemble: Option.some(ensemble) }) }),
-            STAGE_CENTRE.x,
-            STAGE_CENTRE.y - 50,
-            `×${ensemble}`,
-            'ensemble',
-          ),
-          ENSEMBLE_MS,
-        ),
-      }),
-      eclatCounted: ({ eclat }) => ({
-        model: holdFor(
-          float(
-            modifyFields(model, { cascade: cascade => ({ ...cascade, eclat: Option.some(eclat) }) }),
-            STAGE_CENTRE.x,
-            STAGE_CENTRE.y - 50,
-            `×${eclat}`,
-            'eclat',
-          ),
-          ENSEMBLE_MS,
-        ),
-      }),
+      leadActFound: ({ lead }) => ({ model: holdFor(modifyFields(model, { cascade: cascade => ({ ...cascade, lead: Option.some(lead) }) }), LEAD_MS) }),
+      // A multiplier of 1 changes nothing, so it is shown in the programme without a pause or a count.
+      ensembleCounted: ({ ensemble }) => {
+        const shown = modifyFields(model, { cascade: cascade => ({ ...cascade, ensemble: Option.some(ensemble) }) })
+        return { model: ensemble > 1 ? holdFor(float(shown, STAGE_CENTRE.x, STAGE_CENTRE.y - 50, `×${counted(ensemble)}`, 'ensemble'), ENSEMBLE_MS) : holdFor(shown, LEAD_MS) }
+      },
+      eclatCounted: ({ eclat }) => {
+        const shown = modifyFields(model, { cascade: cascade => ({ ...cascade, eclat: Option.some(eclat) }) })
+        return { model: eclat !== 1 ? holdFor(float(shown, STAGE_CENTRE.x, STAGE_CENTRE.y - 50, `×${counted(eclat)}`, 'eclat'), ENSEMBLE_MS) : holdFor(shown, LEAD_MS) }
+      },
       turnScored: ({ score, encounterScore }) => ({
         model: holdFor(
           float(
@@ -321,9 +393,23 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       actLevelLost: ({ level }) => ({ model: note(model, `The Tide: an act drops to level ${level}`) }),
       alterationTaken: () => ({ model: note(model, 'Alteration taken') }),
       actLeveled: ({ level }) => ({ model: note(model, `Act at level ${level}`) }),
-      // The Charms' triggers and the retriggered dice are not shown yet.
-      charmTriggered: () => ({ model }),
-      dieScoredAgain: () => ({ model }),
+      // A Charm acting: its count floats over the die it belongs to and beside the Charm, and adds to the act row it acted on.
+      charmTriggered: ({ slot, effect, count, act, die }) => {
+        const text = charmCountText(effect, count)
+        const tone = charmTone(effect)
+        const credited =
+          effect === 'applause'
+            ? creditRow(model, act, row => ({ ...row, applause: row.applause + count }))
+            : effect === 'encore'
+              ? creditRow(model, act, row => ({ ...row, encore: row.encore + count }))
+              : model
+        // A retrigger is told beside the Charm alone: the die's repeated score floats when it comes.
+        const over = die === undefined || effect === 'retrigger' ? credited : floatOverDie(credited, die, text, tone)
+        return { model: holdFor(popCharm(over, slot, text, tone), effect === 'eclatMultiplied' ? MULTIPLIED_MS : ADDED_MS) }
+      },
+      dieScoredAgain: ({ act, die, applause }) => ({
+        model: holdFor(floatOverDie(creditRow(model, act, row => ({ ...row, applause: row.applause + applause })), die, `+${applause}`, 'applause'), ADDED_MS),
+      }),
       charmGained: ({ charm }) => ({ model: note(model, `${charmById(charm).name} gained`) }),
       charmReplaced: ({ charm }) => ({ model: note(model, `${charmById(charm).name} gained`) }),
       charmLetGo: () => ({ model }),
@@ -331,9 +417,9 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       charmBroke: ({ charm }) => ({ model: note(model, `${charmById(charm).name} broke`) }),
       // The die shows its new value as a roll would show it.
       dieTurned: ({ die, to }) => rollDice(model, [{ die, value: to }]),
-      // The traits' effects are not shown yet.
-      traitTriggered: () => ({ model }),
-      glassShattered: () => ({ model: note(model, 'Glass shattered') }),
+      // A trait's count floats over its die; the act it built already holds it.
+      traitTriggered: ({ die, effect }) => ({ model: holdFor(floatOverDie(model, die, traitCountText(effect), traitTone(effect)), TRAIT_MS) }),
+      glassShattered: ({ die }) => ({ model: holdFor(floatOverDie(model, die, 'Shattered!', 'info'), ADDED_MS) }),
       alterationUsed: ({ dice }) => ({ model: note(Array.reduce(dice, model, (turned, id) => turnedOver(turned, id, showingValueOf(model, id))), 'Alteration used') }),
       claqueUsed: () => ({ model: note(model, 'Claque') }),
       sleeveFilled: () => ({ model: note(model, 'Sleeve filled') }),

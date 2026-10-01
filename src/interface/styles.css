@@ -317,7 +317,53 @@ button:disabled {
 }
 
 .charm-slot {
+  position: relative;
   margin-left: -24px;
+}
+
+/* A count pops out to the right of the Charm that made it, in the gap before the stage. */
+.pop {
+  position: absolute;
+  left: 54px;
+  top: 50%;
+  transform: translate(0, -50%);
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 7;
+  animation: popup 0.8s forwards;
+}
+
+.pop-applause { background: var(--yellow); color: var(--ink); }
+.pop-encore { background: var(--red); color: var(--paper); }
+.pop-ensemble, .pop-eclat { background: var(--blue); color: var(--paper); }
+.pop-bouquets { background: #e6a5b8; color: var(--ink); }
+.pop-info, .pop-note, .pop-score, .pop-muted { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+@keyframes popup {
+  0% { opacity: 0; scale: 0.4; }
+  20% { opacity: 1; scale: 1.2; }
+  35% { scale: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; translate: 8px 0; }
+}
+
+.charm-trig .glyph {
+  animation: trig 0.34s;
+}
+
+@keyframes trig {
+  0% { transform: scale(1) rotate(0); }
+  35% { transform: scale(1.18) rotate(-9deg); }
+  70% { transform: scale(1.05) rotate(6deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop, .charm-trig .glyph { animation: none; }
 }
 
 .charm-art {
@@ -750,6 +796,16 @@ button:disabled {
   font-weight: 700;
 }
 
+/* The Lead act, which receives the hand-wide bonuses, has its name underlined in yellow. */
+.act-lead .act-name {
+  text-decoration: underline 3px var(--yellow);
+  text-underline-offset: 3px;
+}
+
+.acts-small .act-line {
+  font-size: 12.5px;
+}
+
 .act-dice {
   color: var(--grey);
   font-variant-numeric: tabular-nums;
@@ -813,6 +869,37 @@ button:disabled {
 
 .commit:hover:not(:disabled) {
   background: var(--red);
+}
+
+/* While the turn is counted the button holds its running total. */
+.commit-counting:disabled {
+  opacity: 1;
+  background: var(--ink);
+  color: var(--paper);
+  cursor: default;
+}
+
+.commit-counting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.turn-total {
+  display: block;
+  min-height: 40px;
+  color: var(--red);
+  font-size: 40px;
+  white-space: nowrap;
+}
+
+.turn-total-label {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 .muted {

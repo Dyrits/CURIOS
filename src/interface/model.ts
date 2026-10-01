@@ -63,7 +63,8 @@ const Armed = Schema.Struct({
 })
 export type Armed = typeof Armed.Type
 
-export const Tone = Schema.Literals(['applause', 'encore', 'ensemble', 'eclat', 'score', 'note'])
+// What a count is, which colours it: Applause yellow, Encore red, the Ensemble and Éclat blue, bouquets rose, a note or an effect without a count plain, a silenced die black.
+export const Tone = Schema.Literals(['applause', 'encore', 'ensemble', 'eclat', 'score', 'note', 'bouquets', 'info', 'muted'])
 export type Tone = typeof Tone.Type
 
 export const Floater = Schema.Struct({
@@ -75,6 +76,16 @@ export const Floater = Schema.Struct({
   bornAt: Schema.Number,
 })
 export type Floater = typeof Floater.Type
+
+// A count that pops beside the Charm that made it, in the Charms column.
+export const CharmPop = Schema.Struct({
+  id: Schema.Number,
+  slot: Schema.Number,
+  text: Schema.String,
+  tone: Tone,
+  bornAt: Schema.Number,
+})
+export type CharmPop = typeof CharmPop.Type
 
 export const ScoredActRow = Schema.Struct({
   act: Schema.String,
@@ -98,6 +109,8 @@ export type Shown = typeof Shown.Type
 
 const Cascade = Schema.Struct({
   acts: Schema.Array(ScoredActRow),
+  // The position among the acts of the Lead act, which receives the hand-wide bonuses.
+  lead: Schema.Option(Schema.Number),
   ensemble: Schema.Option(Schema.Number),
   eclat: Schema.Option(Schema.Number),
   turnScore: Schema.Option(Schema.Number),
@@ -118,6 +131,7 @@ export const Model = Schema.Struct({
   scoreCounter: Schema.Number,
   cascade: Cascade,
   floaters: Schema.Array(Floater),
+  charmPops: Schema.Array(CharmPop),
   // The slots the dice sort into once the screen has been idle for a moment, and the clock reading at which it became idle.
   slots: Schema.Array(Slot),
   arrangedAt: Schema.Option(Schema.Number),
@@ -145,7 +159,7 @@ export const Model = Schema.Struct({
 })
 export type Model = typeof Model.Type
 
-export const emptyCascade: Cascade = { acts: [], ensemble: Option.none(), eclat: Option.none(), turnScore: Option.none() }
+export const emptyCascade: Cascade = { acts: [], lead: Option.none(), ensemble: Option.none(), eclat: Option.none(), turnScore: Option.none() }
 
 export const initialShown: Shown = { turn: 1, turns: 0, rerollsLeft: 0, rerolls: 0, goal: 0, score: 0 }
 
@@ -165,6 +179,7 @@ export const modelForSeed = (seed: number, settings: Settings = defaultSettings(
     scoreCounter: 0,
     cascade: emptyCascade,
     floaters: [],
+    charmPops: [],
     slots: [],
     arrangedAt: Option.none(),
     nextFloaterId: 0,

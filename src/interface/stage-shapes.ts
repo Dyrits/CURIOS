@@ -9,7 +9,7 @@ import type { DieSprite, Floater, Model, Tone } from './model'
 import { COLOURS, FONT } from './glyphs'
 import { SOLID_HALF, solidBody, tableEllipse, type SolidDie } from './solid-dice'
 import { SIN_TILT } from './solids'
-import { DIE_SIZE, DISC, STAGE_HEIGHT, STAGE_WIDTH, shownAt } from './stage'
+import { DIE_SIZE, DISC, STAGE_WIDTH, shownAt } from './stage'
 
 const PALETTE = COLOURS
 
@@ -20,10 +20,8 @@ const HALF = DIE_SIZE / 2
 const CORNER = 14
 const SELECTED_LIFT = 12
 const NUMERAL_VISIBLE_FROM = 0.8
-const FLOATER_RISE = 70
-const FLOATER_FADE_FROM = 0.65
-const FLOATER_INSET_X = 70
-const FLOATER_INSET_Y = 44
+const FLOATER_RISE = 40
+const FLOATER_FADE_FROM = 0.75
 
 const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value))
 
@@ -278,27 +276,83 @@ const solidDieShapes = (model: Model, ringOf: (id: number) => Option.Option<stri
 const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, die: DieSprite): ReadonlyArray<Canvas.Shape> =>
   model.settings.flatDice ? flatDieShapes(model, ringOf, die) : solidDieShapes(model, ringOf, die)
 
-const toneFill = (tone: Tone): string =>
-  tone === 'applause' ? PALETTE.yellow : tone === 'encore' ? PALETTE.red : tone === 'ensemble' || tone === 'eclat' ? PALETTE.blue : PALETTE.paper
+// Each count is a coloured pill with its number in it: Applause yellow, Encore red, Éclat and Ensemble blue, bouquets rose; a note or an effect is paper with an outline.
+interface PillLook {
+  readonly fill: string
+  readonly ink: string
+  readonly outlined: boolean
+  readonly size: number
+}
 
-const toneSize = (tone: Tone): number => (tone === 'score' ? 58 : tone === 'note' ? 26 : 38)
+const PILLS: Readonly<Record<Tone, PillLook>> = {
+  applause: { fill: PALETTE.yellow, ink: PALETTE.ink, outlined: false, size: 24 },
+  encore: { fill: PALETTE.red, ink: PALETTE.paper, outlined: false, size: 24 },
+  ensemble: { fill: PALETTE.blue, ink: PALETTE.paper, outlined: false, size: 30 },
+  eclat: { fill: PALETTE.blue, ink: PALETTE.paper, outlined: false, size: 30 },
+  score: { fill: PALETTE.ink, ink: PALETTE.paper, outlined: false, size: 40 },
+  note: { fill: PALETTE.paper, ink: PALETTE.ink, outlined: true, size: 20 },
+  bouquets: { fill: '#e6a5b8', ink: PALETTE.ink, outlined: false, size: 22 },
+  info: { fill: PALETTE.paper, ink: PALETTE.ink, outlined: true, size: 18 },
+  muted: { fill: PALETTE.ink, ink: PALETTE.paper, outlined: false, size: 18 },
+}
+
+// The widest a digit or letter runs in the bold face, to size a pill around its text without measuring it.
+const GLYPH_WIDTH = 0.6
+const BEZIER_ROUND = 0.5523
+
+const pillPath = (halfWidth: number, halfHeight: number, fill: string, stroke: string | undefined): Canvas.Shape => {
+  const k = halfHeight * BEZIER_ROUND
+  return Canvas.Path({
+    instructions: [
+      Canvas.MoveTo({ x: -halfWidth + halfHeight, y: -halfHeight }),
+      Canvas.LineTo({ x: halfWidth - halfHeight, y: -halfHeight }),
+      Canvas.BezierTo({ cp1x: halfWidth - halfHeight + k, cp1y: -halfHeight, cp2x: halfWidth, cp2y: -k, x: halfWidth, y: 0 }),
+      Canvas.BezierTo({ cp1x: halfWidth, cp1y: k, cp2x: halfWidth - halfHeight + k, cp2y: halfHeight, x: halfWidth - halfHeight, y: halfHeight }),
+      Canvas.LineTo({ x: -halfWidth + halfHeight, y: halfHeight }),
+      Canvas.BezierTo({ cp1x: -halfWidth + halfHeight - k, cp1y: halfHeight, cp2x: -halfWidth, cp2y: k, x: -halfWidth, y: 0 }),
+      Canvas.BezierTo({ cp1x: -halfWidth, cp1y: -k, cp2x: -halfWidth + halfHeight - k, cp2y: -halfHeight, x: -halfWidth + halfHeight, y: -halfHeight }),
+      Canvas.Close(),
+    ],
+    fill,
+    ...(stroke === undefined ? {} : { stroke, lineWidth: 1.5 }),
+  })
+}
+
+// A tiny bouquet for a pill of bouquets: three balloons on a string.
+const bouquetShapes = (size: number): ReadonlyArray<Canvas.Shape> => {
+  const r = size * 0.19
+  return [
+    Canvas.Path({ instructions: [Canvas.MoveTo({ x: 0, y: size * 0.45 }), Canvas.LineTo({ x: -size * 0.22, y: -size * 0.1 }), Canvas.MoveTo({ x: 0, y: size * 0.45 }), Canvas.LineTo({ x: size * 0.22, y: -size * 0.1 })], stroke: PALETTE.ink, lineWidth: 1.2 }),
+    Canvas.Circle({ x: -size * 0.24, y: -size * 0.18, radius: r, fill: PALETTE.red }),
+    Canvas.Circle({ x: size * 0.24, y: -size * 0.18, radius: r, fill: PALETTE.blue }),
+    Canvas.Circle({ x: 0, y: -size * 0.32, radius: r, fill: PALETTE.yellow }),
+  ]
+}
+
+// A count pops in, settles, rises a little and fades.
+const POP_IN_UNTIL = 0.15
 
 const floaterShape = (clock: number, floater: Floater): Canvas.Shape => {
   const age = clamp((clock - floater.bornAt) / FLOATER_LIFE_MS, 0, 1)
   const fade = age < FLOATER_FADE_FROM ? 1 : 1 - (age - FLOATER_FADE_FROM) / (1 - FLOATER_FADE_FROM)
+  const grown = age < POP_IN_UNTIL ? 0.5 + (age / POP_IN_UNTIL) * 0.7 : 1.2 - Math.min(0.2, (age - POP_IN_UNTIL) * 2)
+  const look = PILLS[floater.tone]
+  const size = look.size
+  const icon = floater.tone === 'bouquets' ? size * 1.05 : 0
+  const width = floater.text.length * size * GLYPH_WIDTH + icon + size * 0.9
+  const height = size * 1.3
   const at = {
-    x: clamp(floater.x, FLOATER_INSET_X, STAGE_WIDTH - FLOATER_INSET_X),
-    y: clamp(floater.y - FLOATER_RISE * age, FLOATER_INSET_Y, STAGE_HEIGHT - FLOATER_INSET_Y),
-    content: floater.text,
-    font: `700 ${toneSize(floater.tone)}px ${FONT}`,
-    align: 'Center',
-    baseline: 'Middle',
-  } as const
+    x: clamp(floater.x, width / 2 + 2, STAGE_WIDTH - width / 2 - 2),
+    y: Math.max(height / 2 + 2, floater.y - FLOATER_RISE * age),
+  }
   return Canvas.Group({
     opacity: fade,
+    translate: at,
+    scale: { x: grown, y: grown },
     shapes: [
-      Canvas.Text({ ...at, stroke: PALETTE.ink, lineWidth: 9 }),
-      Canvas.Text({ ...at, fill: toneFill(floater.tone) }),
+      pillPath(width / 2, height / 2, look.fill, look.outlined ? PALETTE.ink : undefined),
+      Canvas.Text({ x: -icon / 2, y: size * 0.04, content: floater.text, font: `700 ${size}px ${FONT}`, fill: look.ink, align: 'Center', baseline: 'Middle' }),
+      ...(icon === 0 ? [] : [Canvas.Group({ translate: { x: width / 2 - icon / 2 - size * 0.25, y: 0 }, shapes: bouquetShapes(size) })]),
     ],
   })
 }

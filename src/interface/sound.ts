@@ -7,7 +7,7 @@ import { Command } from 'foldkit'
 import type { GameEvent } from '../engine'
 import { Message } from './message'
 
-export const SoundKind = Schema.Literals(['roll', 'act', 'ensemble', 'score', 'fulfilled', 'failed', 'star', 'buy', 'win', 'lose'])
+export const SoundKind = Schema.Literals(['roll', 'act', 'ensemble', 'score', 'fulfilled', 'failed', 'star', 'buy', 'win', 'lose', 'chip', 'mult', 'xmult', 'coin'])
 export type SoundKind = typeof SoundKind.Type
 
 // The sound an event makes, if any.
@@ -19,6 +19,13 @@ export const soundOf = (event: GameEvent): SoundKind | undefined => {
       return 'act'
     case 'ensembleCounted':
       return 'ensemble'
+    // The counts of the cascade: Applause chips, Encore and an added Éclat ring, a multiplier chimes, bouquets are coins.
+    case 'charmTriggered':
+      return event.effect === 'applause' ? 'chip' : event.effect === 'encore' || event.effect === 'eclatAdded' ? 'mult' : event.effect === 'eclatMultiplied' ? 'xmult' : event.effect === 'bouquets' ? 'coin' : undefined
+    case 'dieScoredAgain':
+      return 'chip'
+    case 'traitTriggered':
+      return 'applause' in event.effect ? 'chip' : 'encore' in event.effect ? 'mult' : 'encoreTimes' in event.effect || 'eclatTimes' in event.effect ? 'xmult' : 'bouquets' in event.effect ? 'coin' : undefined
     case 'turnScored':
       return 'score'
     case 'requestFulfilled':
@@ -46,11 +53,8 @@ export const soundOf = (event: GameEvent): SoundKind | undefined => {
     case 'turnStarted':
     case 'rerollSpent':
     case 'fitChosen':
-    case 'traitTriggered':
     case 'glassShattered':
     case 'leadActFound':
-    case 'charmTriggered':
-    case 'dieScoredAgain':
     case 'eclatCounted':
     case 'requestCovered':
     case 'requestWarded':
@@ -135,6 +139,15 @@ export const TONES: Readonly<Record<SoundKind, ReadonlyArray<Tone>>> = {
   star: [{ from: 880, to: 1175, seconds: 0.14, wave: 'sine', volume: 0.08 }, { from: 1175, to: 1568, seconds: 0.18, wave: 'sine', volume: 0.08, after: 0.1 }],
   buy: [{ from: 600, to: 600, seconds: 0.06, wave: 'square', volume: 0.05 }, { from: 900, to: 900, seconds: 0.09, wave: 'square', volume: 0.05, after: 0.06 }],
   win: [{ from: 523, to: 523, seconds: 0.14, wave: 'triangle', volume: 0.1 }, { from: 659, to: 659, seconds: 0.14, wave: 'triangle', volume: 0.1, after: 0.12 }, { from: 784, to: 1047, seconds: 0.3, wave: 'triangle', volume: 0.1, after: 0.24 }],
+  chip: [{ from: 587, to: 600, seconds: 0.12, wave: 'triangle', volume: 0.1 }, { from: 1174, to: 1174, seconds: 0.07, wave: 'sine', volume: 0.04 }],
+  mult: [{ from: 392, to: 392, seconds: 0.16, wave: 'sine', volume: 0.09 }, { from: 784, to: 784, seconds: 0.1, wave: 'triangle', volume: 0.05 }],
+  xmult: [
+    { from: 523, to: 523, seconds: 0.3, wave: 'triangle', volume: 0.05 },
+    { from: 659, to: 659, seconds: 0.3, wave: 'triangle', volume: 0.05, after: 0.035 },
+    { from: 784, to: 784, seconds: 0.3, wave: 'triangle', volume: 0.05, after: 0.07 },
+    { from: 1047, to: 1047, seconds: 0.3, wave: 'triangle', volume: 0.05, after: 0.105 },
+  ],
+  coin: [{ from: 1568, to: 1568, seconds: 0.08, wave: 'sine', volume: 0.07 }, { from: 2093, to: 2093, seconds: 0.18, wave: 'sine', volume: 0.06, after: 0.06 }],
   lose: [{ from: 330, to: 262, seconds: 0.26, wave: 'triangle', volume: 0.1 }, { from: 262, to: 175, seconds: 0.45, wave: 'triangle', volume: 0.1, after: 0.22 }],
 }
 
