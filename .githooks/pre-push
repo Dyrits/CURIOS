@@ -1,0 +1,6 @@
+#!/bin/bash
+# Refuses a push made without a terminal, which is how a coding agent pushes; a push typed by the user has one.
+if ! (: < /dev/tty) 2>/dev/null; then
+  echo "BLOCKED: pushes need the user at a terminal." >&2
+  exit 1
+fi

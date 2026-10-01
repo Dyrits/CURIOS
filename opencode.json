@@ -1,0 +1,18 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "deny": [
+      "bash(git push*)",
+      "bash(git reset --hard*)",
+      "bash(git clean -f*)",
+      "bash(git branch -D*)",
+      "bash(git checkout .*)",
+      "bash(git restore .*)",
+      "bash(git push --force*)",
+      "bash(*git push*)",
+      "bash(*git reset --hard*)",
+      "bash(*git clean -f*)",
+      "bash(*git branch -D*)"
+    ]
+  }
+}
