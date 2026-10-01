@@ -38,7 +38,7 @@ import {
 import { charmRoundel, iconView } from './icons'
 import { Message } from './message'
 import type { Armed, Model, ScoredActRow } from './model'
-import { isIdle, seenState, shownDice } from './playback'
+import { isIdle, rampedTotal, seenState, shownDice } from './playback'
 import { ACT_COLOURS } from './stage-shapes'
 import { ALTERATION_TEXT, KIND_NAMES, TRAIT_TEXT, REQUEST_NAMES, actName, bonusText, masteryText, needText, penaltyText } from './text'
 import { tipBody, withTip } from './tooltip'
@@ -549,7 +549,8 @@ export const programmeView = (model: Model, h: H): Html => {
 export const commitView = (model: Model, h: H): Html => {
   const canAct = isIdle(model) && isPerforming(model)
   // While the turn is counted the button carries its running total, and says "this turn" under it.
-  const total = Option.getOrUndefined(model.cascade.turnScore)
+  const told = Option.getOrUndefined(model.cascade.turnScore)
+  const total = told === undefined ? undefined : rampedTotal(told, model.clock - Option.getOrElse(model.cascade.turnScoreAt, () => model.clock))
   const counting = total !== undefined && !canAct
   return withTip(
     h,

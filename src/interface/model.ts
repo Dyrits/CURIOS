@@ -114,6 +114,8 @@ const Cascade = Schema.Struct({
   ensemble: Schema.Option(Schema.Number),
   eclat: Schema.Option(Schema.Number),
   turnScore: Schema.Option(Schema.Number),
+  // The clock when the turn's total was told, which the Commit button counts up from.
+  turnScoreAt: Schema.Option(Schema.Number),
 })
 type Cascade = typeof Cascade.Type
 
@@ -159,7 +161,7 @@ export const Model = Schema.Struct({
 })
 export type Model = typeof Model.Type
 
-export const emptyCascade: Cascade = { acts: [], lead: Option.none(), ensemble: Option.none(), eclat: Option.none(), turnScore: Option.none() }
+export const emptyCascade: Cascade = { acts: [], lead: Option.none(), ensemble: Option.none(), eclat: Option.none(), turnScore: Option.none(), turnScoreAt: Option.none() }
 
 export const initialShown: Shown = { turn: 1, turns: 0, rerollsLeft: 0, rerolls: 0, goal: 0, score: 0 }
 

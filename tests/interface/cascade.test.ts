@@ -7,6 +7,8 @@ import { anEncounter } from '../engine/fixture'
 import { Message } from '../../src/interface/message'
 import { restoredModel, type Model } from '../../src/interface/model'
 import { defaultSettings } from '../../src/interface/settings'
+import { rampedTotal } from '../../src/interface/playback'
+import { STAGE_HEIGHT, STAGE_WIDTH } from '../../src/interface/stage'
 import { dispatch, FRAME_MS, settled } from './support'
 
 const showing = (state: RunState): Model => restoredModel(1, state, [], defaultSettings(false))
@@ -76,5 +78,25 @@ describe('the dice and traits in the cascade', () => {
 
     check(frames.flatMap(frame => frame.charmPops).some(pop => pop.text === 'Again!')).toBe(true)
     check(frames.flatMap(frame => frame.floaters).filter(floater => floater.tone === 'applause').length).toBeGreaterThan(2)
+  })
+})
+
+describe('the Commit button’s total', () => {
+  test('climbs to the score in fourteen steps instead of jumping', () => {
+    check(rampedTotal(280, 0)).toBe(20)
+    check(rampedTotal(280, 18 * 6)).toBe(140)
+    check(rampedTotal(280, 18 * 13)).toBe(280)
+    check(rampedTotal(280, 10_000)).toBe(280)
+  })
+})
+
+describe('the counts on the stage', () => {
+  test('stay inside it, however near the edge their die lies', () => {
+    const model = withCharms([{ id: 'boxcars', copies: 1 }], [6, 6, 3, 3])
+    const frames = framesOf(dispatch(model, Message.ClickedCommit()))
+    const floaters = frames.flatMap(frame => frame.floaters)
+
+    check(floaters.length).toBeGreaterThan(0)
+    check(floaters.every(floater => floater.x >= 0 && floater.x <= STAGE_WIDTH && floater.y >= 0 && floater.y <= STAGE_HEIGHT)).toBe(true)
   })
 })

@@ -13,20 +13,24 @@ import { REDUCED_MOTION_SPEED } from './settings'
 import { PlaySound, soundOf } from './sound'
 import type { Message } from './message'
 import { emptyCascade, initialShown, STAGE_CENTRE, type DieSprite, type Model, type ScoredActRow, type Tone } from './model'
-import { FLIGHT_MS, SORT_DELAY_MS, SORT_MS, arrange, shownAt } from './stage'
+import { FLIGHT_MS, SORT_DELAY_MS, SORT_MS, STAGE_HEIGHT, STAGE_WIDTH, arrange, shownAt } from './stage'
 
 const MAX_FRAME_MS = 32
-const ACT_MS = 500
-const ENSEMBLE_MS = 450
+const ACT_MS = 300
+const ENSEMBLE_MS = 280
+const ECLAT_MS = 400
 const NOTE_MS = 500
 const TURN_SCORED_MS = 950
 // How long each count of the cascade holds the replay: a Charm's addition, its multiplication, a retriggered die, a trait.
-const ADDED_MS = 230
+const ADDED_MS = 210
 const MULTIPLIED_MS = 380
 const TRAIT_MS = 190
 const LEAD_MS = 100
 export const FLOATER_LIFE_MS = 1100
 export const CHARM_POP_LIFE_MS = 800
+// The Commit button's total climbs to the turn's score in this many steps, one every RAMP_STEP_MS.
+const RAMP_STEPS = 14
+const RAMP_STEP_MS = 18
 // A count floats this far over a die's centre, and a count already floating there pushes the next one up.
 const FLOAT_OVER_DIE = 52
 const FLOAT_STACK = 26
@@ -120,11 +124,19 @@ export const arranged = (model: Model): Model => {
 
 const canReplay = (model: Model): boolean => Array.isReadonlyArrayNonEmpty(model.queue) && isSettled(model)
 
+// The turn's total as the Commit button shows it, climbing to the score in steps.
+export const rampedTotal = (total: number, elapsed: number): number =>
+  Math.round((total * Math.min(RAMP_STEPS, Math.floor(Math.max(0, elapsed) / RAMP_STEP_MS) + 1)) / RAMP_STEPS)
+
+// Counts stay inside the stage, however near its edge their die lies.
+const FLOAT_MARGIN = 24
+const insideStage = (value: number, extent: number): number => Math.min(extent - FLOAT_MARGIN, Math.max(FLOAT_MARGIN, value))
+
 const float = (model: Model, x: number, y: number, text: string, tone: Tone): Model => {
   // Counts that land together over one spot stack upwards, so each can be read.
   const crowd = Array.length(Array.filter(model.floaters, other => Math.abs(other.x - x) < 40 && model.clock - other.bornAt < FLOAT_STACK_WITHIN_MS))
   return modifyFields(model, {
-    floaters: Array.append({ id: model.nextFloaterId, x, y: y - crowd * FLOAT_STACK, text, tone, bornAt: model.clock }),
+    floaters: Array.append({ id: model.nextFloaterId, x: insideStage(x, STAGE_WIDTH), y: insideStage(y - crowd * FLOAT_STACK, STAGE_HEIGHT), text, tone, bornAt: model.clock }),
     nextFloaterId: id => id + 1,
   })
 }
@@ -346,13 +358,13 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       },
       eclatCounted: ({ eclat }) => {
         const shown = modifyFields(model, { cascade: cascade => ({ ...cascade, eclat: Option.some(eclat) }) })
-        return { model: eclat !== 1 ? holdFor(float(shown, STAGE_CENTRE.x, STAGE_CENTRE.y - 50, `×${counted(eclat)}`, 'eclat'), ENSEMBLE_MS) : holdFor(shown, LEAD_MS) }
+        return { model: eclat !== 1 ? holdFor(float(shown, STAGE_CENTRE.x, STAGE_CENTRE.y - 50, `×${counted(eclat)}`, 'eclat'), ECLAT_MS) : holdFor(shown, LEAD_MS) }
       },
       turnScored: ({ score, encounterScore }) => ({
         model: holdFor(
           float(
             modifyFields(model, {
-              cascade: cascade => ({ ...cascade, turnScore: Option.some(score) }),
+              cascade: cascade => ({ ...cascade, turnScore: Option.some(score), turnScoreAt: Option.some(model.clock) }),
               shown: shown => ({ ...shown, score: encounterScore }),
             }),
             STAGE_CENTRE.x,
