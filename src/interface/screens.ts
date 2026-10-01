@@ -2,11 +2,13 @@
 // Each is a pure function of the Model; what the engine's state says is shown, and every rule stays in the engine.
 
 import { DragAndDrop } from '@foldkit/ui'
-import { Array, Option, pipe } from 'effect'
+import { Array, Option, Result, pipe } from 'effect'
 import type { Html, HtmlBuilder } from 'foldkit/html'
 
 import {
+  CYCLE_LENGTH,
   PATRONAGES,
+  ROUNDS,
   RULES,
   SPECTACLES,
   charmById,
@@ -25,7 +27,8 @@ import {
   type SpectacleId,
   type Ware,
 } from '../engine'
-import { COLOURS, bouquetGlyph, parasolGlyph, requestGlyph, starGlyph, trickFlag } from './glyphs'
+import { COLOURS, bouquetGlyph, parasolGlyph, requestGlyph } from './glyphs'
+import { charmRoundel, iconView } from './icons'
 import { Message } from './message'
 import type { Model } from './model'
 import { isIdle } from './playback'
@@ -294,40 +297,88 @@ const buyButtons = (model: Model, shop: Shop, ware: Ware, index: number, price: 
   ]
 }
 
-const wareCard = (model: Model, shop: Shop, ware: Ware, index: number, h: H): Html => {
+// The picture of a ware: a Charm's roundel, an Alteration's diamond, and one glyph each for the rest.
+const wareGlyph = (ware: Ware, h: H): Html => {
+  switch (ware.kind) {
+    case 'charm':
+      return charmRoundel(h, ware.id, charmById(ware.id).rarity, 54, charmById(ware.id).name)
+    case 'alteration':
+      return iconView(h, ware.id, 40, wareText(ware).name)
+    case 'level':
+      return iconView(h, 'level', 40, 'An act level')
+    case 'spectacle':
+      return iconView(h, ware.id, 40, wareText(ware).name)
+    case 'patronage':
+      return iconView(h, 'patronage', 42, 'Patronage')
+  }
+}
+
+const wareView = (model: Model, shop: Shop, ware: Ware, index: number, h: H): Html => {
   const { state } = model
   const text = wareText(ware)
   const price = warePrice(state, shop, ware)
   const held = ware.kind === 'charm' ? state.charms.find(stack => stack.id === ware.id) : undefined
   const list = held === undefined ? ware.price : ware.price * (held.copies + 1)
   const struck = ware.daily || (ware.kind === 'charm' && shop.freeCharms > 0)
+  const reserved = shop.reserved === index
+  const tip = {
+    title: text.name,
+    lines: [
+      text.kind,
+      text.description,
+      ...(held === undefined ? [] : [`You hold ${held.copies}: buying makes a stack of ${held.copies + 1}.`]),
+      ...(ware.daily ? ['The product of the day, at half price.'] : []),
+    ],
+  }
   return h.keyed('article')(
     `${index}`,
-    [h.Class(`ware${ware.sold ? ' ware-sold' : ''}${ware.daily ? ' ware-daily' : ''}`), h.AriaLabel(text.name)],
+    [h.Class(`ware ware-${ware.kind}${ware.sold ? ' ware-sold' : ''}`), h.AriaLabel(text.name)],
     [
-      h.p([h.Class('ware-kind')], [text.kind]),
       withTip(
         h,
-        { title: text.name, lines: [text.description, ...(held === undefined ? [] : [`You hold ${held.copies}: buying makes a stack of ${held.copies + 1}.`]), ...(ware.daily ? ['The product of the day, at half price.'] : [])] },
-        h.h3([h.Class('ware-name')], [text.name, ...(held === undefined || ware.sold ? [] : [h.span([h.Class('ware-stack')], [` ×${held.copies + 1}`])])]),
+        tip,
+        h.span(
+          [h.Class(`ware-glyph${reserved ? ' ware-reserved' : ''}`)],
+          [wareGlyph(ware, h), ...(held === undefined || ware.sold ? [] : [h.span([h.Class('stack-badge')], [`×${held.copies + 1}`])])],
+        ),
         '',
-        'below',
+        'above',
       ),
-      h.p([h.Class('ware-text')], [text.description]),
-      ware.sold
-        ? h.p([h.Class('ware-price')], ['Sold'])
-        : h.p(
-            [h.Class('ware-price')],
-            [
-              ...(struck && list !== price ? [h.s([h.Class('ware-was')], [`${list}`])] : []),
-              bouquets(price, h, 18),
-            ],
+      h.div(
+        [h.Class('ware-body')],
+        [
+          withTip(
+            h,
+            tip,
+            h.h3(
+              [h.Class('ware-name')],
+              [
+                h.span([h.Class(ware.daily && !ware.sold ? 'ware-daily' : '')], [text.name]),
+                ware.sold
+                  ? h.span([h.Class('ware-price')], ['Sold'])
+                  : h.span([h.Class('ware-price')], [...(struck && list !== price ? [h.s([h.Class('ware-was')], [`${list}`])] : []), price === 0 && struck ? 'free' : bouquets(price, h, 15)]),
+              ],
+            ),
+            '',
+            'above',
           ),
-      ...(ware.kind === 'patronage' && !ware.sold ? [h.p([h.Class('ware-note')], ['Stays until bought or the Jury.'])] : []),
-      ...(ware.sold ? [] : [h.div([h.Class('ware-buy')], buyButtons(model, shop, ware, index, price, h))]),
+          h.p([h.Class('ware-text')], [text.description]),
+          ...(ware.kind === 'patronage' && !ware.sold ? [h.p([h.Class('ware-note')], ['Stays until bought or the Jury.'])] : []),
+          ...(ware.sold ? [] : [h.div([h.Class('ware-buy')], [...buyButtons(model, shop, ware, index, price, h), ...(reserved ? [h.span([h.Class('ware-note')], ['reserved'])] : [])])]),
+        ],
+      ),
     ],
   )
 }
+
+// One line of the shop for each kind of ware, in this order, as on a staff.
+const SHOP_ROWS: ReadonlyArray<{ readonly kind: Ware['kind']; readonly label: string }> = [
+  { kind: 'charm', label: 'Charms' },
+  { kind: 'alteration', label: 'Alteration' },
+  { kind: 'level', label: 'Act level' },
+  { kind: 'spectacle', label: 'Spectacle' },
+  { kind: 'patronage', label: 'Patronage' },
+]
 
 // What a purchase still needs: the Charm stack to replace, or the die to copy and the die to discard.
 const choiceBand = (model: Model, h: H): Html =>
@@ -376,12 +427,12 @@ const heldCharms = (model: Model, h: H): Html => {
         [h.Class('held-charms'), ...DragAndDrop.droppable('charms', 'Your Charms')],
         Array.makeBy(slots, slot => {
           const stack = state.charms[slot]
-          if (stack === undefined) return h.keyed('div')(`empty-${slot}`, [h.Class('held-charm held-empty')], [h.span([], ['empty'])])
+          if (stack === undefined) return h.keyed('div')(`empty-${slot}`, [h.Class('held-charm held-empty')], [h.span([h.Class('held-hole')], []), h.span([h.Class('sr-only')], ['empty'])])
           const charm = charmById(stack.id)
           return h.keyed('div')(
             stack.id,
             [
-              h.Class(`held-charm charm-${charm.rarity}`),
+              h.Class('held-charm'),
               ...DragAndDrop.sortable(stack.id),
               ...DragAndDrop.draggable(
                 { model: dragAndDrop, toParentMessage: message => Message.GotDragAndDropMessage({ message }), itemId: stack.id, containerId: 'charms', index: slot },
@@ -391,8 +442,8 @@ const heldCharms = (model: Model, h: H): Html => {
             [
               withTip(
                 h,
-                { title: `${charm.name}${stack.copies > 1 ? ` ×${stack.copies}` : ''}`, lines: [charm.description, `Sells for half a copy's price, each: ${sellValue(state, stack.id, stack.copies)}.`] },
-                h.span([h.Class('held-name')], [charm.name, stack.copies > 1 ? ` ×${stack.copies}` : '']),
+                { title: `${charm.name}${stack.copies > 1 ? ` ×${stack.copies}` : ''}`, lines: [charm.description, `${charm.rarity}, base price ${charm.price}.`, `Sells for half a copy's price, each: ${sellValue(state, stack.id, stack.copies)}.`] },
+                h.span([h.Class('held-art')], [charmRoundel(h, charm.id, charm.rarity, 40, charm.name), ...(stack.copies > 1 ? [h.span([h.Class('stack-badge')], [`×${stack.copies}`])] : [])]),
                 '',
                 'above',
               ),
@@ -409,6 +460,7 @@ const heldCharms = (model: Model, h: H): Html => {
   )
 }
 
+// What the player holds besides Charms, in a column beside the lines of the shop.
 const holdings = (model: Model, h: H): Html => {
   const { state } = model
   return h.section(
@@ -421,54 +473,77 @@ const holdings = (model: Model, h: H): Html => {
           : h.keyed('p')(
               `${slot}`,
               [h.Class('holding')],
-              [trickFlag(h, stack.id, 20), `${trickCatalogue[stack.id].name}${stack.copies > 1 ? ` ×${stack.copies}` : ''}, Strain ${stack.strain}`],
+              [iconView(h, stack.id, 18, trickCatalogue[stack.id].name), `${trickCatalogue[stack.id].name}${stack.copies > 1 ? ` ×${stack.copies}` : ''}, Strain ${stack.strain}`],
             ),
       ),
       h.p([h.Class('held-title')], ['Sleeves']),
       ...Array.map(state.sleeves, (item, slot) =>
-        h.keyed('p')(`${slot}`, [h.Class(item === null ? 'muted holding' : 'holding')], [item === null ? 'Empty Sleeve' : item === 'claque' ? 'Claque' : ALTERATION_TEXT[item].name]),
+        item === null
+          ? h.keyed('p')(`${slot}`, [h.Class('muted holding')], ['Empty Sleeve'])
+          : h.keyed('p')(`${slot}`, [h.Class('holding')], [iconView(h, item, 18, item), item === 'claque' ? 'Claque' : ALTERATION_TEXT[item].name]),
       ),
       h.p([h.Class('holding')], [parasolGlyph(h, 20), `${state.parasols} ${state.parasols === 1 ? 'Parasol' : 'Parasols'}`]),
       ...(state.patronages.length === 0
         ? []
-        : [h.p([h.Class('held-title')], ['Patronages']), ...Array.map(state.patronages, id => h.keyed('p')(id, [h.Class('holding')], [starGlyph(h, 14), PATRONAGES[id].name]))]),
+        : [h.p([h.Class('held-title')], ['Patronages']), ...Array.map(state.patronages, id => h.keyed('p')(id, [h.Class('holding')], [iconView(h, 'patronage', 18, 'Patronage'), PATRONAGES[id].name]))]),
+    ],
+  )
+}
+
+const shopRow = (model: Model, shop: Shop, row: (typeof SHOP_ROWS)[number], h: H): Html => {
+  const wares = Array.filterMap(shop.wares, (ware, index) => (ware.kind === row.kind ? Result.succeed(wareView(model, shop, ware, index, h)) : Result.fail(undefined)))
+  return h.keyed('div')(
+    row.kind,
+    [h.Class(`shop-row shop-row-${row.kind}`)],
+    [
+      h.p([h.Class('row-label')], [row.label]),
+      h.div(
+        [h.Class('row-line')],
+        Array.match(wares, {
+          onEmpty: () => [h.p([h.Class('row-empty muted')], [row.kind === 'patronage' ? 'Nothing this cycle: bought, or none left' : 'Nothing this visit'])],
+          onNonEmpty: nonEmpty => nonEmpty,
+        }),
+      ),
     ],
   )
 }
 
 export const shopView = (model: Model, h: H): Html => {
-  const { phase } = model.state
+  const { phase, round } = model.state
   if (phase.kind !== 'shop') return h.empty
   const { shop } = phase
   const cost = refreshCost(model.state, shop)
+  const next = round + 1
+  const perks = [
+    shop.freeCharms > 0 ? `${shop.freeCharms === 1 ? 'one Charm is' : `${shop.freeCharms} Charms are`} free` : '',
+    shop.freeRefresh ? 'refreshes are free' : '',
+  ].filter(text => text !== '')
   return h.div(
     [h.Class('shop')],
     [
       h.div(
         [h.Class('shop-head')],
-        [h.h2([h.Class('screen-title')], ['The shop']), h.p([h.Class('shop-held')], ['You hold ', bouquets(model.state.bouquets, h, 22)])],
-      ),
-      h.div([h.Class('wares')], Array.map(shop.wares, (ware, index) => wareCard(model, shop, ware, index, h))),
-      choiceBand(model, h),
-      h.div(
-        [h.Class('shop-lower')],
         [
-          heldCharms(model, h),
-          holdings(model, h),
-          h.div(
-            [h.Class('shop-actions')],
-            [
-              withTip(
-                h,
-                { title: 'Refresh', lines: [`New wares and a new product of the day for ${cost} bouquets. The Patronage stays.`], keywords: ['Bouquets'] },
-                h.button([h.Class('big-pill'), h.Disabled(!isIdle(model) || model.state.bouquets < cost), h.OnClick(Message.ClickedRefresh())], [cost === 0 ? 'Refresh, free' : `Refresh ${cost}`]),
-                '',
-                'above',
-              ),
-              pill('Leave the shop', Message.ClickedLeaveShop(), h, { className: 'big-pill big-pill-ghost', disabled: !isIdle(model) }),
-            ],
+          h.div([], [h.h2([h.Class('screen-title')], ['The shop']), h.p([h.Class('screen-sub')], [`Between round ${round} and round ${next}${perks.length === 0 ? '' : `. A Favour applies: ${perks.join(' and ')}`}.`])]),
+          h.p([h.Class('shop-held')], [bouquetGlyph(h, 40), h.span([h.Class('shop-held-count')], [`${model.state.bouquets}`]), h.span([h.Class('shop-held-label')], ['bouquets to spend'])]),
+          withTip(
+            h,
+            { title: 'Refresh', lines: [`New wares and a new product of the day for ${cost} bouquets. The Patronage stays.`], keywords: ['Bouquets'] },
+            h.button(
+              [h.Class('disc disc-red'), h.AriaLabel(cost === 0 ? 'Refresh, free' : `Refresh ${cost}`), h.Disabled(!isIdle(model) || model.state.bouquets < cost), h.OnClick(Message.ClickedRefresh())],
+              [h.span([], ['Refresh']), h.small([], [cost === 0 ? 'free' : `${cost} bouquets`])],
+            ),
+            'refresh-tip',
+            'below',
           ),
         ],
+      ),
+      h.div([h.Class('shop-board')], Array.map(SHOP_ROWS, row => shopRow(model, shop, row, h))),
+      h.div([h.Class('shop-aside')], [heldCharms(model, h), holdings(model, h)]),
+      choiceBand(model, h),
+      h.button(
+        [h.Class('disc disc-black disc-leave'), h.AriaLabel('Leave the shop'), h.Disabled(!isIdle(model)), h.OnClick(Message.ClickedLeaveShop())],
+        [h.span([], ['Leave the shop']), h.small([], [next % CYCLE_LENGTH === 0 ? (next === ROUNDS ? 'the Academy' : 'the Jury sits') : `for round ${next}`])],
       ),
     ],
   )

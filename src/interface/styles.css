@@ -320,32 +320,28 @@ button:disabled {
   margin-left: -24px;
 }
 
-.charm-disc {
+.charm-art {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  border: 2px dashed var(--ink);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background: var(--paper);
 }
 
-.charm-empty .charm-disc {
-  width: 30px;
-  height: 30px;
-  margin-left: 8px;
-  opacity: 0.6;
+.charm-art:hover .glyph {
+  transform: translateY(-2px);
 }
 
-.charm-common { border: 3px solid var(--ink); background: var(--paper); }
-.charm-uncommon { border: 3px solid var(--blue); background: #dfe4f2; }
-.charm-rare { border: 3px solid var(--red); background: #f3dcd5; }
-
-.charm-initial {
-  font-size: 20px;
-  font-weight: 700;
+.charm-empty .charm-disc {
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin-left: 9px;
+  border: 1.5px dashed var(--ink);
+  border-radius: 50%;
+  opacity: 0.6;
 }
 
 .charm-copies {
@@ -1318,104 +1314,251 @@ button:disabled {
   margin-top: 40px;
 }
 
-/* The shop. */
+/* The shop: one staff line for each kind of ware, a glyph on the line and the ware written beside it. */
 .shop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 720px;
+}
+
+.shop-head {
   position: absolute;
   left: 40px;
   top: 62px;
   width: 1200px;
-  height: 640px;
-}
-
-.shop-head {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
 }
 
 .shop-held {
+  position: absolute;
+  left: 720px;
+  top: 6px;
+  width: 330px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  font-size: 18px;
+  justify-content: flex-end;
+  gap: 2px 8px;
+  text-align: right;
 }
 
-.wares {
+.shop-held-count {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.shop-held-label {
+  width: 100%;
+  color: var(--grey);
+  font-size: 14px;
+}
+
+.refresh-tip {
+  position: absolute;
+  left: 1096px;
+  top: 0;
+}
+
+.disc {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.disc small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.disc-black { background: var(--ink); color: var(--paper); }
+.disc-black:hover:not(:disabled) { background: var(--red); }
+.disc-red { background: var(--red); color: var(--paper); width: 84px; height: 84px; font-size: 13px; }
+.disc-red:hover:not(:disabled) { background: var(--ink); }
+
+.disc-leave {
+  position: absolute;
+  left: 1100px;
+  top: 548px;
+  width: 108px;
+  height: 108px;
+  font-size: 15px;
+}
+
+.shop-board {
+  position: absolute;
+  left: 30px;
+  top: 150px;
+  width: 1220px;
+}
+
+.shop-row {
+  position: relative;
+  height: 98px;
   display: flex;
-  gap: 12px;
-  margin-top: 10px;
+  align-items: center;
+}
+
+.row-label {
+  width: 150px;
+  padding-right: 16px;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* The line the wares sit on: a heavy one for the Charms and a thin one for the rest. */
+.row-line {
+  position: relative;
+  flex: none;
+  width: 650px;
+  height: 98px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-left: 22px;
+}
+
+.row-line::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1.1px solid var(--ink);
+  z-index: 0;
+}
+
+.shop-row-charm .row-line { width: 1060px; }
+.shop-row-charm .row-line::before { border-top-width: 2.4px; }
+
+.row-empty {
+  position: relative;
+  padding: 0 6px;
+  background: var(--paper);
+  font-size: 12px;
 }
 
 .ware {
   position: relative;
-  width: 189px;
-  height: 250px;
-  padding: 12px 12px 10px;
-  border: 2px solid var(--ink);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 296px;
+  padding: 2px 8px 2px 0;
   background: var(--paper);
+}
+
+.ware-glyph {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.ware-reserved::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: var(--yellow);
+  z-index: -1;
+}
+
+.stack-badge {
+  position: absolute;
+  right: -8px;
+  top: -6px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+}
+
+.ware-body {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-.ware-daily {
-  background: #f6ecc0;
-}
-
-.ware-daily .ware-name {
-  color: #a87c00;
-}
-
-.ware-sold {
-  opacity: 0.4;
-}
-
-.ware-kind {
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--grey);
+  gap: 2px;
 }
 
 .ware-name {
-  font-size: 19px;
-  line-height: 1.1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-.ware-stack {
-  color: var(--red);
-}
-
-.ware-text {
-  flex: 1;
-  font-size: 12px;
-  line-height: 1.35;
-  overflow: hidden;
+/* The product of the day: its name marked in yellow, its price struck through. */
+.ware-daily {
+  padding: 0 3px;
+  margin: 0 -3px;
+  background: linear-gradient(transparent 30%, var(--yellow) 30%, var(--yellow) 88%, transparent 88%);
 }
 
 .ware-price {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 18px;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 400;
 }
 
 .ware-was {
   color: var(--grey);
-  font-weight: 400;
+}
+
+.ware-sold { opacity: 0.35; }
+
+.ware-text {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--grey);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ware-note {
+  font-size: 11px;
+  color: var(--grey);
 }
 
 .ware-buy {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 2px;
 }
 
 .buy,
 .reserve,
 .sell {
-  padding: 4px 14px;
+  padding: 2px 14px;
   border: 2px solid var(--ink);
   border-radius: 999px;
   background: var(--ink);
@@ -1425,7 +1568,7 @@ button:disabled {
 }
 
 .buy-small {
-  padding: 2px 8px;
+  padding: 1px 8px;
   font-size: 11px;
 }
 
@@ -1441,8 +1584,8 @@ button:disabled {
 
 .shop-choice {
   position: absolute;
-  left: 0;
-  top: 308px;
+  left: 40px;
+  top: 300px;
   width: 1200px;
   padding: 14px 20px;
   z-index: 20;
@@ -1457,69 +1600,101 @@ button:disabled {
   font-weight: 700;
 }
 
-.shop-lower {
+/* The column at the right of the lines: the Charms held, then the Tricks, Sleeves and Patronages. */
+.shop-aside {
   position: absolute;
-  left: 0;
-  top: 352px;
-  width: 1200px;
-  height: 270px;
-  display: flex;
-  gap: 40px;
+  left: 860px;
+  top: 150px;
+  width: 390px;
+  pointer-events: none;
 }
 
+.shop-aside > * { pointer-events: auto; }
+
 .held {
-  width: 640px;
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 390px;
+  height: 88px;
 }
 
 .held-title {
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
+
+.held .held-title {
+  position: absolute;
+  left: 0;
+  top: -8px;
+  margin: 0;
+  color: var(--grey);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+.held .held-title .muted { display: none; }
 
 .held-charms {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
-  min-height: 130px;
+  height: 88px;
 }
 
 .held-charm {
   position: relative;
-  width: 100px;
-  height: 62px;
-  padding: 6px;
-  border: 2px solid var(--ink);
-  background: var(--paper);
+  flex: none;
+  width: 56px;
+  height: 88px;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  cursor: grab;
-}
-
-.held-charm.charm-uncommon { border-color: var(--blue); background: #dfe4f2; }
-.held-charm.charm-rare { border-color: var(--red); background: #f3dcd5; }
-
-.held-empty {
-  border-style: dashed;
-  cursor: default;
-  color: var(--grey);
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  cursor: grab;
+  z-index: 1;
 }
 
-.held-name {
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.1;
+.held-charm .sell {
+  position: absolute;
+  top: 66px;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+.held-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.held-empty {
+  cursor: default;
+}
+
+.held-hole {
+  width: 36px;
+  height: 36px;
+  border: 1.5px dashed var(--ink);
+  border-radius: 50%;
+  opacity: 0.5;
 }
 
 .sell {
-  padding: 1px 8px;
-  font-size: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 400;
+  text-decoration: underline;
+  white-space: nowrap;
 }
 
 .ghost {
@@ -1532,7 +1707,10 @@ button:disabled {
 }
 
 .holdings {
-  width: 240px;
+  position: absolute;
+  left: 20px;
+  top: 86px;
+  width: 340px;
 }
 
 .holding {
@@ -1540,15 +1718,19 @@ button:disabled {
   align-items: center;
   gap: 6px;
   margin-bottom: 4px;
-  font-size: 14px;
+  font-size: 13px;
 }
 
-.shop-actions {
-  margin-left: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  align-items: stretch;
+.holdings .held-title { margin-top: 10px; }
+.holdings .held-title:first-child { margin-top: 0; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* The run log. */
@@ -1586,12 +1768,6 @@ button:disabled {
 
 .log-lines li {
   margin-bottom: 3px;
-}
-
-.ware-note {
-  margin-top: -2px;
-  font-size: 11px;
-  color: var(--grey);
 }
 
 .gear {

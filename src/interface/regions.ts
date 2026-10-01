@@ -35,6 +35,7 @@ import {
   starGlyph,
   trickFlag,
 } from './glyphs'
+import { charmRoundel } from './icons'
 import { Message } from './message'
 import type { Model, ScoredActRow } from './model'
 import { isIdle, seenState, shownDice } from './playback'
@@ -300,8 +301,8 @@ export const charmsView = (model: Model, h: H): Html => {
                     lines: [charm.description, `${charm.rarity}, base price ${charm.price}.`, ...(stack.copies > 1 ? [`${stack.copies} copies stack in this slot.`] : [])],
                   },
                   h.span(
-                    [h.Class(`charm-disc charm-${charm.rarity}`)],
-                    [h.span([h.Class('charm-initial')], [charm.name.charAt(0)]), ...(stack.copies > 1 ? [h.span([h.Class('charm-copies')], [`×${stack.copies}`])] : [])],
+                    [h.Class('charm-art')],
+                    [charmRoundel(h, charm.id, charm.rarity, 48, charm.name), ...(stack.copies > 1 ? [h.span([h.Class('charm-copies')], [`×${stack.copies}`])] : [])],
                   ),
                   '',
                   'right',

@@ -136,6 +136,20 @@ describe('the shop', () => {
     )
   })
 
+  test('puts each kind of ware on a line of its own, with a picture for it', () => {
+    scene(
+      { update, view },
+      given(showing(inShop())),
+      expect(text('Charms')).toExist(),
+      expect(text('Alteration')).toExist(),
+      expect(text('Act level')).toExist(),
+      expect(text('Spectacle')).toExist(),
+      expect(text('Patronage')).toExist(),
+      expect(role('img', { name: 'Patronage' })).toExist(),
+      expect(role('img', { name: 'An act level' })).toExist(),
+    )
+  })
+
   test('marks the product of the day in its card, with the full price struck', () => {
     const model = showing(inShop())
     const daily = shopOf(model.state).wares.filter(ware => ware.daily)
