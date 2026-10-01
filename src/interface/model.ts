@@ -132,6 +132,8 @@ export const Model = Schema.Struct({
   scoreCounter: Schema.Number,
   cascade: Cascade,
   floaters: Schema.Array(Floater),
+  // The clock when the Éclat was last multiplied, which shakes the stage for a moment.
+  shakenAt: Schema.Option(Schema.Number),
   charmPops: Schema.Array(CharmPop),
   // The slots the dice sort into once the screen has been idle for a moment, and the clock reading at which it became idle.
   slots: Schema.Array(Slot),
@@ -187,6 +189,7 @@ export const modelForSeed = (seed: number, settings: Settings = defaultSettings(
     scoreCounter: 0,
     cascade: emptyCascade,
     floaters: [],
+    shakenAt: Option.none(),
     charmPops: [],
     slots: [],
     arrangedAt: Option.none(),

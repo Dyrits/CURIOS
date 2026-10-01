@@ -276,4 +276,22 @@ describe("muted faces", () => {
     expect(scoreOf(muted)).toBe(12 * 2);
     expect(previewLineUp(muted).traits).toEqual([]);
   });
+
+  it("are told after the act they sit in, so the cascade can show them", () => {
+    const state = aRollWith([3, 3, 2], {});
+    const muted = { ...state, encounter: { ...state.encounter, mutedValues: [3] } };
+
+    const { events } = applied(apply(muted, commit));
+
+    const told = events.filter((event) => ["actScored", "dieMuted"].includes(event.type));
+    expect(told).toEqual([
+      expect.objectContaining({ type: "actScored", act: "pair" }),
+      { type: "dieMuted", die: 1, act: 0 },
+      { type: "dieMuted", die: 2, act: 0 },
+    ]);
+  });
+
+  it("are not told when nothing is muted", () => {
+    expect(typesOf(applied(apply(aRollWith([3, 3, 2]), commit)).events)).not.toContain("dieMuted");
+  });
 });

@@ -50,6 +50,8 @@ export interface ScoredLineUp {
   readonly charmEvents: readonly CharmEvent[];
   // The trait effects that took part, in the order the cascade replays them.
   readonly traits: readonly TraitEffect[];
+  // The dice a Jury rule muted, by the position in acts of the act they sit in.
+  readonly muted: readonly { readonly act: number; readonly die: DieIdentifier }[];
 }
 
 // An arrangement scored with the state's levels, streaks and Charms, with what ranks it against the others.

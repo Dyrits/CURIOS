@@ -47,6 +47,9 @@ export const soundOf = (event: GameEvent): SoundKind | undefined => {
               : undefined;
     case "dieScoredAgain":
       return "chip";
+    // A muted die is refused with the sound of a failure.
+    case "dieMuted":
+      return "failed";
     case "traitTriggered":
       return "applause" in event.effect
         ? "chip"

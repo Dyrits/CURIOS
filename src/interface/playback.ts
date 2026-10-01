@@ -34,6 +34,7 @@ const TURN_SCORED_MS = 950;
 // How long each count of the cascade holds the replay: a Charm's addition, its multiplication, a retriggered die, a trait.
 const ADDED_MS = 210;
 const MULTIPLIED_MS = 380;
+const MUTED_MS = 260;
 const TRAIT_MS = 190;
 const LEAD_MS = 100;
 export const FLOATER_LIFE_MS = 1100;
@@ -182,6 +183,9 @@ const popCharm = (model: Model, slot: number, text: string, tone: Tone): Model =
     nextFloaterIdentifier: (id) => id + 1,
   });
 
+// The stage shaking, as a multiplied Éclat makes it.
+const shaken = (model: Model): Model => modifyFields(model, { shakenAt: () => Option.some(model.clock) });
+
 // A count over a die, where it sits on the stage; nothing when the die is not there.
 const floatOverDie = (model: Model, id: number, text: string, tone: Tone): Model =>
   pipe(
@@ -275,7 +279,7 @@ const parasolText = (count: number): string => `+${count} ${count === 1 ? "Paras
 const CHARM_COUNT_TEXT: Record<CharmEffect, (count: number) => string> = {
   applause: (count) => `+${counted(count)}`,
   encore: (count) => `+${counted(count)}`,
-  eclatAdded: (count) => `+${counted(count)}`,
+  eclatAdded: (count) => `${count < 0 ? "" : "+"}${counted(count)}`,
   bouquets: (count) => `+${counted(count)}`,
   eclatMultiplied: (count) => `×${counted(count)}`,
   retrigger: () => "Again!",
@@ -457,7 +461,8 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
               : model;
         // A retrigger is told beside the Charm alone: the die's repeated score floats when it comes.
         const over = die === undefined || effect === "retrigger" ? credited : floatOverDie(credited, die, text, tone);
-        return { model: holdFor(popCharm(over, slot, text, tone), effect === "eclatMultiplied" ? MULTIPLIED_MS : ADDED_MS) };
+        const popped = popCharm(over, slot, text, tone);
+        return { model: effect === "eclatMultiplied" ? holdFor(shaken(popped), MULTIPLIED_MS) : holdFor(popped, ADDED_MS) };
       },
       dieScoredAgain: ({ act, die, applause }) => ({
         model: holdFor(
@@ -478,7 +483,11 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       // The die shows its new value as a roll would show it.
       dieTurned: ({ die, to }) => rollDice(model, [{ die, value: to }]),
       // A trait's count floats over its die; the act it built already holds it.
-      traitTriggered: ({ die, effect }) => ({ model: holdFor(floatOverDie(model, die, traitCountText(effect), traitTone(effect)), TRAIT_MS) }),
+      traitTriggered: ({ die, effect }) => {
+        const floated = floatOverDie(model, die, traitCountText(effect), traitTone(effect));
+        return { model: holdFor("eclatTimes" in effect ? shaken(floated) : floated, TRAIT_MS) };
+      },
+      dieMuted: ({ die }) => ({ model: holdFor(floatOverDie(model, die, "Muted", "muted"), MUTED_MS) }),
       glassShattered: ({ die }) => ({ model: holdFor(floatOverDie(model, die, "Shattered!", "info"), ADDED_MS) }),
       alterationUsed: ({ dice }) => ({
         model: note(

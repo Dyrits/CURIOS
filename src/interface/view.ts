@@ -484,13 +484,18 @@ const body = (model: Model, h: HtmlBuilder<Message>): ReadonlyArray<Html> =>
         }),
       );
 
+const SHAKE_MS = 320;
+
+const isShaking = (model: Model): boolean =>
+  !model.settings.reducedMotion && Option.match(model.shakenAt, { onNone: () => false, onSome: (at) => model.clock - at < SHAKE_MS });
+
 export const view = (model: Model, h: HtmlBuilder<Message>): Document => ({
   title: "Curios",
   body: h.main(
     [h.Class("screen")],
     [
       h.div(
-        [h.Class("frame"), h.Style({ transform: `scale(${frameScale(model.viewport)})` })],
+        [h.Class(isShaking(model) ? "frame shaking" : "frame"), h.Style({ transform: `scale(${frameScale(model.viewport)})` })],
         [...(model.started ? [runLineView(model, h)] : []), ...body(model, h), logView(model, h), settingsView(model, h), curtainView(model, h)],
       ),
     ],

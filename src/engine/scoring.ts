@@ -7,7 +7,7 @@ import type { CharmEvent } from "./events";
 import type { ActDie, ScoredAct, ScoredLineUp } from "./line-up";
 import type { Act, Counted } from "./line-up-search";
 import { lineUpName } from "./naming";
-import type { RunState } from "./state";
+import type { DieIdentifier, RunState } from "./state";
 import { activeFaceTraits, carriesDieTrait, isMuted, type TraitEffect } from "./traits";
 
 // What a die adds to its act's Applause each time it scores: the value it counts as times its power, doubled by Improvisation when a Trick targeted the die this turn, or nothing when its face is muted.
@@ -23,6 +23,7 @@ interface Staged {
   readonly dice: readonly { readonly counted: Counted; readonly told: ActDie }[];
   readonly info: ActInfo;
   readonly effects: readonly Omit<TraitEffect, "act">[];
+  readonly muted: readonly DieIdentifier[];
   applause: number;
   encore: number;
 }
@@ -45,6 +46,7 @@ function stage(state: RunState, { act, dice }: Act, doubleTake: boolean): Staged
   const base = tuning.acts[act];
   const level = actLevels[act] ?? 1;
   const effects: Omit<TraitEffect, "act">[] = [];
+  const muted: DieIdentifier[] = [];
   const metronome = (encounter.streaks[act] ?? 0) > 0 ? dice.find(({ die }) => carriesDieTrait(die, "metronome")) : undefined;
   const streak = (encounter.streaks[act] ?? 0) + (metronome === undefined ? 0 : traits.metronome);
   if (metronome !== undefined) effects.push({ trait: "metronome", die: metronome.die.id, effect: { streak: traits.metronome } });
@@ -57,7 +59,10 @@ function stage(state: RunState, { act, dice }: Act, doubleTake: boolean): Staged
   let scorings = 1;
   for (const counted of dice) {
     const { die } = counted;
-    if (isMuted(encounter, showingFace(die))) continue;
+    if (isMuted(encounter, showingFace(die))) {
+      muted.push(die.id);
+      continue;
+    }
     applause += facesOf(state, counted);
     const trigger = (trait: TraitEffect["trait"], effect: TraitEffect["effect"]) => effects.push({ trait, die: die.id, effect });
     if (carriesDieTrait(die, "weathered") && size(die) === SMALLEST_SIZE) {
@@ -105,6 +110,7 @@ function stage(state: RunState, { act, dice }: Act, doubleTake: boolean): Staged
     dice: counted,
     info: { act, dice: told, pairs: pairsOf(act, doubleTake) },
     effects,
+    muted,
     applause,
     encore,
   };
@@ -230,5 +236,6 @@ export function scoreLineUp(state: RunState, acts: readonly Act[]): ScoredLineUp
     score,
     charmEvents: events,
     traits: effects,
+    muted: staged.flatMap((act, index) => act.muted.map((die) => ({ act: index, die }))),
   };
 }

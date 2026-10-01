@@ -24,7 +24,7 @@ export type GameEvent =
   | { readonly type: "diceRolled"; readonly rolls: readonly Roll[] }
   | { readonly type: "rerollSpent"; readonly rerollsLeft: number }
   | { readonly type: "fitChosen"; readonly toRequest: boolean }
-  // The cascade of a committed turn: each act as it stands before the Charms, preceded by the trait effects that built it, the Lead act, what the Charms did, the Ensemble, the Steel effects and the Éclat, then the turn's score.
+  // The cascade of a committed turn: each act as it stands before the Charms, preceded by the trait effects that built it and followed by its muted dice, the Lead act, what the Charms did, the Ensemble, the Steel effects and the Éclat, then the turn's score.
   | {
       readonly type: "actScored";
       readonly act: ActKind;
@@ -36,6 +36,8 @@ export type GameEvent =
     }
   // What a trait did, in its count; act is the position among the turn's acts of the act it built, when it built one.
   | { readonly type: "traitTriggered"; readonly trait: TraitIdentifier; readonly die: DieIdentifier; readonly act?: number; readonly effect: TraitEffectValue }
+  // A die in an act whose face a Jury rule silences: it adds nothing and triggers nothing; act is its position among the turn's acts.
+  | { readonly type: "dieMuted"; readonly die: DieIdentifier; readonly act: number }
   // A Glass face that scored broke and lost the Glass trait.
   | { readonly type: "glassShattered"; readonly die: DieIdentifier }
   // The position among the acts told before it of the Lead act.

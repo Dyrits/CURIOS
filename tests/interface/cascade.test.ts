@@ -9,6 +9,7 @@ import { rampedTotal } from "../../src/interface/playback";
 import { defaultSettings } from "../../src/interface/settings";
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../../src/interface/stage";
 import { anEncounter } from "../engine/fixture";
+import { aRollWith } from "../engine/trait-fixture";
 import { dispatch, FRAME_MS, settled } from "./support";
 
 const showing = (state: RunState): Model => restoredModel(1, state, [], defaultSettings(false));
@@ -90,6 +91,30 @@ describe("the dice and traits in the cascade", () => {
 
     check(frames.flatMap((frame) => frame.charmPops).some((pop) => pop.text === "Again!")).toBe(true);
     check(frames.flatMap((frame) => frame.floaters).filter((floater) => floater.tone === "applause").length).toBeGreaterThan(2);
+  });
+});
+
+describe("the muted dice and the shaken Éclat", () => {
+  test("float a Muted count over each die a Jury rule silenced", () => {
+    const state = anEncounter({ showing: [3, 3, 2], goal: 100_000 });
+    const muted = { ...state, encounter: { ...state.encounter, mutedValues: [3] } };
+    const frames = framesOf(dispatch(settled(showing(muted)), Message.ClickedCommit()));
+
+    const told = new Set(
+      frames
+        .flatMap((frame) => frame.floaters)
+        .filter((floater) => floater.text === "Muted" && floater.tone === "muted")
+        .map((floater) => floater.id),
+    );
+    check(told.size).toBe(2);
+  });
+
+  test("shake the stage when the Éclat is multiplied, and only then", () => {
+    const shaken = (state: RunState) => framesOf(dispatch(settled(showing(state)), Message.ClickedCommit())).some((frame) => Option.isSome(frame.shakenAt));
+
+    // The Steel face left out of the Pair multiplies the Éclat.
+    check(shaken(aRollWith([3, 3, 2], { 2: { face: ["steel"] } }))).toBe(true);
+    check(shaken(aRollWith([3, 3, 2]))).toBe(false);
   });
 });
 

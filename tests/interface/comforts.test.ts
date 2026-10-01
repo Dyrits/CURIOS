@@ -150,6 +150,26 @@ describe("the sounds", () => {
     check(made("turnStarted")).toBeUndefined();
   });
 
+  test("tell the cascade’s counts apart: Applause chips, Encore and added Éclat ring, multipliers chime, bouquets are coins, a muted die is refused", () => {
+    const charm = (effect: string) => soundOf({ type: "charmTriggered", slot: 0, charm: "boxcars", effect, count: 1 } as Parameters<typeof soundOf>[0]);
+    const trait = (effect: object) => soundOf({ type: "traitTriggered", trait: "bright", die: 1, effect } as Parameters<typeof soundOf>[0]);
+
+    check(charm("applause")).toBe("chip");
+    check(charm("encore")).toBe("mult");
+    check(charm("eclatAdded")).toBe("mult");
+    check(charm("eclatMultiplied")).toBe("xmult");
+    check(charm("bouquets")).toBe("coin");
+    check(charm("retrigger")).toBeUndefined();
+    check(trait({ applause: 25 })).toBe("chip");
+    check(trait({ encore: 4 })).toBe("mult");
+    check(trait({ encoreTimes: 2 })).toBe("xmult");
+    check(trait({ eclatTimes: 1.5 })).toBe("xmult");
+    check(trait({ bouquets: 3 })).toBe("coin");
+    check(soundOf({ type: "dieScoredAgain", act: 0, die: 1, applause: 3 })).toBe("chip");
+    check(soundOf({ type: "ensembleCounted", ensemble: 2 })).toBe("ensemble");
+    check(soundOf({ type: "dieMuted", die: 1, act: 0 })).toBe("failed");
+  });
+
   test("each has tones to play", () => {
     for (const kind of Object.keys(TONES) as SoundKind[]) {
       check(TONES[kind].length).toBeGreaterThan(0);

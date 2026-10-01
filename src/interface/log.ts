@@ -35,6 +35,8 @@ export const logLine = (event: GameEvent): Option.Option<string> => {
       return some(`${actName(event.act)} of ${event.dice.map((die) => die.value).join(" ")}: Applause ${event.applause} × Encore ${event.encore}.`);
     case "traitTriggered":
       return none;
+    case "dieMuted":
+      return some(`Die ${event.die} is muted: it adds nothing.`);
     case "glassShattered":
       return some(`A Glass face on die ${event.die} shatters.`);
     case "leadActFound":

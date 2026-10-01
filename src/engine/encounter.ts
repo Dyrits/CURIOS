@@ -87,6 +87,7 @@ export function commit(state: RunState): Applied {
     ...lineUp.acts.flatMap(({ act, dice, beforeCharms, level, streak }, position): GameEvent[] => [
       ...traits.building(position),
       { type: "actScored", act, dice, applause: beforeCharms.applause, encore: beforeCharms.encore, level, streak },
+      ...lineUp.muted.filter((muted) => muted.act === position).map(({ die }): GameEvent => ({ type: "dieMuted", die, act: position })),
     ]),
     ...(lineUp.lead === undefined ? [] : [{ type: "leadActFound", lead: lineUp.lead } as const]),
     ...lineUp.charmEvents,
