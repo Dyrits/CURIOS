@@ -5,7 +5,7 @@ import { click, expect, given, role, scene, text } from 'foldkit/scene'
 
 import { Message } from '../../src/interface/message'
 import { arranged, isAnimating, shownDice } from '../../src/interface/playback'
-import { SORT_DELAY_MS, SORT_MS, arrange, shownAt } from '../../src/interface/stage'
+import { DISC, SORT_DELAY_MS, SORT_MS, arrange, shownAt } from '../../src/interface/stage'
 import { update } from '../../src/interface/update'
 import { view } from '../../src/interface/view'
 import { KEYWORDS, needText } from '../../src/interface/text'
@@ -107,6 +107,17 @@ describe('sorting the dice into act rows', () => {
     check(slots[2]!.y).toBeGreaterThan(slots[0]!.y)
     check(slots.filter(slot => slot.aside).map(slot => slot.id)).toEqual([4, 5])
     check(slots[3]!.x).toBeGreaterThan(slots[1]!.x)
+  })
+
+  test('gathers the dice outside every act inside the disc, centred on it', () => {
+    for (const rest of [[4], [4, 5], [4, 5, 6, 7], [4, 5, 6, 7, 8, 9]]) {
+      const aside = arrange([[1, 2]], rest).filter(slot => slot.aside)
+      const mean = (values: ReadonlyArray<number>): number => values.reduce((sum, value) => sum + value, 0) / values.length
+
+      check(aside).toHaveLength(rest.length)
+      check(Math.abs(mean(aside.map(slot => slot.x)) - DISC.x)).toBeLessThan(1)
+      for (const slot of aside) check(Math.hypot(slot.x - DISC.x, slot.y - DISC.y)).toBeLessThan(DISC.radius)
+    }
   })
 
   test('waits half a second after the dice settle, then slides them into their rows', () => {

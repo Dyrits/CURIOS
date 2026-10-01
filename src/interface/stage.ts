@@ -107,27 +107,43 @@ export const dieAt = (dice: ReadonlyArray<Positioned>, pointer: Point): Option.O
     Option.map(die => die.id),
   )
 
-// Half a second after the dice settle they slide into one row for each act of the line-up, the rest gathered aside.
+// Half a second after the dice settle they slide into one row for each act of the line-up, the rest gathered in the disc.
 export const SORT_DELAY_MS = 500
 export const SORT_MS = 450
-const ROW_TOP = 58
-const ROW_LEFT = 62
-const ROW_STEP = DIE_SIZE + 12
-const ASIDE_STEP = DIE_SIZE * 0.86
-const ASIDE_RIGHT = STAGE_WIDTH - 54
+const ROW_LEFT = 50
+const ROW_WIDTH = 460
+const ROW_STEP_MAX = DIE_SIZE * 0.86
+const ROW_STEP_MIN = 58
+// Up to three rows sit lower and further apart than the four or more a heavy line-up makes.
+const ROWS_CROWDED_FROM = 4
+const DISC_X = STAGE_WIDTH * 0.8
+const DISC_Y = STAGE_HEIGHT * 0.34
+const DISC_RADIUS = 120
+const DISC_COLUMN = 62
+const DISC_ROW = 58
+// The disc the stage draws, so the backdrop and the dice that gather in it agree.
+export const DISC = { x: DISC_X, y: DISC_Y, radius: DISC_RADIUS } as const
 
-// Where each die goes: a row of its own for each act, and the dice outside every act in columns at the right.
-export const arrange = (rows: ReadonlyArray<ReadonlyArray<number>>, rest: ReadonlyArray<number>): ReadonlyArray<Slot> => [
-  ...Array.flatMap(rows, (row, index) =>
-    Array.map(row, (id, place): Slot => ({ id, x: ROW_LEFT + place * (DIE_SIZE + 10), y: ROW_TOP + index * ROW_STEP, aside: false })),
-  ),
-  ...Array.map(rest, (id, place): Slot => ({
-    id,
-    x: ASIDE_RIGHT - Math.floor(place / 4) * (DIE_SIZE + 10),
-    y: ROW_TOP + (place % 4) * ASIDE_STEP + 20,
-    aside: true,
-  })),
-]
+// Where each die goes: a row of its own for each act, left to right in the order given, and the dice outside every act gathered in the disc.
+export const arrange = (rows: ReadonlyArray<ReadonlyArray<number>>, rest: ReadonlyArray<number>): ReadonlyArray<Slot> => {
+  const crowded = rows.length >= ROWS_CROWDED_FROM
+  const top = crowded ? 56 : 90
+  const gap = crowded ? 84 : 92
+  const columns = rest.length > 4 ? 3 : 2
+  const discRows = Math.ceil(rest.length / columns)
+  return [
+    ...Array.flatMap(rows, (row, index) => {
+      const step = Math.max(ROW_STEP_MIN, Math.min(ROW_STEP_MAX, ROW_WIDTH / Math.max(1, row.length)))
+      return Array.map(row, (id, place): Slot => ({ id, x: ROW_LEFT + place * step, y: top + index * gap, aside: false }))
+    }),
+    ...Array.map(rest, (id, place): Slot => {
+      const column = place % columns
+      const discRow = Math.floor(place / columns)
+      const inRow = Math.min(columns, rest.length - discRow * columns)
+      return { id, x: DISC_X + (column - (inRow - 1) / 2) * DISC_COLUMN, y: DISC_Y + 10 + (discRow - (discRows - 1) / 2) * DISC_ROW, aside: true }
+    }),
+  ]
+}
 
 const clampUnit = (value: number): number => Math.min(1, Math.max(0, value))
 const easeOutCubic = (progress: number): number => 1 - Math.pow(1 - progress, 3)

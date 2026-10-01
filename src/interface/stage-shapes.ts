@@ -9,9 +9,9 @@ import type { DieSprite, Floater, Model, Tone } from './model'
 import { COLOURS, FONT } from './glyphs'
 import { SOLID_HALF, solidBody, tableEllipse, type SolidDie } from './solid-dice'
 import { SIN_TILT } from './solids'
-import { DIE_SIZE, STAGE_HEIGHT, STAGE_WIDTH, shownAt } from './stage'
+import { DIE_SIZE, DISC, STAGE_HEIGHT, STAGE_WIDTH, shownAt } from './stage'
 
-const PALETTE = { ...COLOURS, paperDeep: '#E1D3AE', paperDeeper: '#D6C59A' } as const
+const PALETTE = COLOURS
 
 // Act rows of the previewed line-up take these colours in order.
 export const ACT_COLOURS: ReadonlyArray<string> = [PALETTE.red, PALETTE.blue, PALETTE.violet, PALETTE.green]
@@ -94,25 +94,26 @@ const bodyOf = (silhouette: DieSilhouette, fill: string, stroke: string, lineWid
       })
 }
 
-const backdrop: ReadonlyArray<Canvas.Shape> = [
-  Canvas.Rect({ x: 0, y: 0, width: STAGE_WIDTH, height: STAGE_HEIGHT, fill: PALETTE.paperDeep }),
-  Canvas.Circle({ x: 760, y: 130, radius: 120, fill: PALETTE.paperDeeper }),
-  Canvas.Circle({ x: 760, y: 130, radius: 120, stroke: PALETTE.ink, lineWidth: 2 }),
-  Canvas.Path({
-    instructions: [
-      Canvas.MoveTo({ x: 40, y: STAGE_HEIGHT - 24 }),
-      Canvas.LineTo({ x: 130, y: STAGE_HEIGHT - 24 }),
-      Canvas.LineTo({ x: 85, y: STAGE_HEIGHT - 92 }),
-      Canvas.Close(),
-    ],
-    fill: PALETTE.red,
-  }),
-  Canvas.Path({
-    instructions: [Canvas.MoveTo({ x: 0, y: 46 }), Canvas.LineTo({ x: STAGE_WIDTH, y: 14 })],
-    stroke: PALETTE.ink,
-    lineWidth: 3,
-  }),
-]
+// Each kind of encounter tints the disc in its own colour.
+const KIND_COLOURS: Readonly<Record<string, string>> = {
+  matinee: PALETTE.yellow,
+  soiree: PALETTE.red,
+  gala: PALETTE.blue,
+  jury: PALETTE.ink,
+  academy: PALETTE.violet,
+}
+const DISC_OPACITY = 0.07
+const DISC_DOT_OPACITY = 0.85
+const DISC_DOT = { x: 88, y: -50, radius: 8 } as const
+
+// The stage is transparent on the page, with one large faint disc in the encounter's colour and a small dot beside it.
+const backdrop = (kind: string): ReadonlyArray<Canvas.Shape> => {
+  const colour = KIND_COLOURS[kind] ?? PALETTE.yellow
+  return [
+    Canvas.Group({ opacity: DISC_OPACITY, shapes: [Canvas.Circle({ x: DISC.x, y: DISC.y, radius: DISC.radius, fill: colour })] }),
+    Canvas.Group({ opacity: DISC_DOT_OPACITY, shapes: [Canvas.Circle({ x: DISC.x + DISC_DOT.x, y: DISC.y + DISC_DOT.y, radius: DISC_DOT.radius, fill: colour })] }),
+  ]
+}
 
 const isMutedValue = (model: Model, value: number): boolean => model.state.encounter.mutedValues?.includes(value) ?? false
 
@@ -286,7 +287,7 @@ const floaterShape = (clock: number, floater: Floater): Canvas.Shape => {
 }
 
 export const stageShapes = (model: Model, ringOf: (id: number) => Option.Option<string>): ReadonlyArray<Canvas.Shape> => [
-  ...backdrop,
+  ...backdrop(model.state.encounter.kind),
   ...pipe(
     model.dice,
     Array.filter(die => die.placed),

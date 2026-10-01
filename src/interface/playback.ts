@@ -2,7 +2,7 @@
 // The engine returns a whole turn at once; this module is what turns those events into things the player watches.
 // Every number shown here is read from an event, never recomputed from the rules.
 
-import { Array, Match, Option, pipe } from 'effect'
+import { Array, Match, Option, Order, pipe } from 'effect'
 import type { Update } from 'foldkit'
 import { modifyFields } from 'foldkit/struct'
 
@@ -88,7 +88,8 @@ export const arranged = (model: Model): Model => {
   if (model.settings.sortDice && isEncounter(model) && isIdle(model) && Array.isReadonlyArrayNonEmpty(model.dice)) {
     if (Option.isSome(model.arrangedAt)) return model
     const seen = seenState(model)
-    const rows = seen === undefined ? [] : Array.map(previewLineUp(seen).acts, act => Array.map(act.dice, die => die.die))
+    // Each row reads from the lowest value to the highest, a Wild by the value it counts as.
+    const rows = seen === undefined ? [] : Array.map(previewLineUp(seen).acts, act => pipe(act.dice, Array.sort(Order.mapInput(Order.Number, (die: { readonly value: number }) => die.value)), Array.map(die => die.die)))
     const inRows = Array.flatten(rows)
     const rest = pipe(
       model.dice,

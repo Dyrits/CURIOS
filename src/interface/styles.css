@@ -368,7 +368,6 @@ button:disabled {
   width: 940px;
   height: 360px;
   line-height: 0;
-  background: var(--paper-deep);
 }
 
 .stage {
