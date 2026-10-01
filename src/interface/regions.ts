@@ -585,7 +585,7 @@ const armedHint = (model: Model, armed: Armed, h: H): Option.Option<Html> => {
     if (held === null || held === undefined || held === 'claque') return Option.none()
     const { min, max } = alterationDice(held)
     return said(
-      `${ALTERATION_TEXT[held].name}: click ${min === max && max === 2 ? '2 dice (the first receives)' : `up to ${max} ${max > 1 ? 'dice' : 'die'}`}. ${armed.picks.length} chosen.`,
+      `${ALTERATION_TEXT[held].name}: click ${held === 'transfer' ? '2 dice (the first receives)' : `up to ${max} ${max > 1 ? 'dice' : 'die'}`}. ${armed.picks.length} chosen.`,
       armed.picks.length >= min ? [apply] : [],
     )
   }

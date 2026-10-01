@@ -155,15 +155,18 @@ const arm = (model: Model, kind: 'trick' | 'alteration', slot: number): Model =>
   if (stack !== null && stack !== undefined && model.state.bouquets < trickCost(stack)) {
     return modifyFields(model, { rejection: () => Option.some(REJECTION_TEXT.trickNeedsBouquets), armed: () => Option.none() })
   }
-  const wanted = stack === null || stack === undefined ? alterationDice(heldAlteration(model, slot)).max : diceTaken(stack)
+  const alteration = heldAlteration(model, slot)
+  if (kind === 'alteration' && Option.isNone(alteration)) return model
+  const wanted = stack === null || stack === undefined ? Option.match(alteration, { onNone: () => undefined, onSome: held => alterationDice(held).max }) : diceTaken(stack)
   const picks = wanted === undefined ? [] : Array.take(model.selected, wanted)
   const next = modifyFields(model, { armed: () => Option.some({ kind, slot, picks }), selected: () => [], rejection: () => Option.none() })
   return stack !== null && stack !== undefined && diceTaken(stack) === picks.length && stack.id !== 'nudge' ? useArmed(next, 'up', undefined) : next
 }
 
-const heldAlteration = (model: Model, sleeve: number): AlterationId => {
+// The Alteration in a Sleeve; none when it is empty or holds the Claque, which is not an Alteration.
+const heldAlteration = (model: Model, sleeve: number): Option.Option<AlterationId> => {
   const held = model.state.sleeves[sleeve]
-  return held === null || held === undefined || held === 'claque' ? 'gilder' : held
+  return held === null || held === undefined || held === 'claque' ? Option.none() : Option.some(held)
 }
 
 // A die is clicked while a Trick or Alteration is armed: it is picked, or put back.
@@ -171,7 +174,9 @@ const pickDie = (model: Model, armed: Armed, die: number): Model => {
   if (Array.contains(armed.picks, die)) return modifyFields(model, { armed: () => Option.some({ ...armed, picks: Array.filter(armed.picks, other => other !== die) }) })
   const withPicks = (picks: ReadonlyArray<number>): Model => modifyFields(model, { armed: () => Option.some({ ...armed, picks }), rejection: () => Option.none() })
   if (armed.kind === 'alteration') {
-    const most = alterationDice(heldAlteration(model, armed.slot)).max
+    const held = heldAlteration(model, armed.slot)
+    if (Option.isNone(held)) return model
+    const most = alterationDice(held.value).max
     return armed.picks.length >= most ? modifyFields(model, { rejection: () => Option.some(`That Alteration takes at most ${most}.`) }) : withPicks([...armed.picks, die])
   }
   const stack = model.state.tricks[armed.slot]
