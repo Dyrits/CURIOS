@@ -28,7 +28,7 @@ import {
   type Ware,
 } from '../engine'
 import { COLOURS, bouquetGlyph, parasolGlyph, requestGlyph } from './glyphs'
-import { charmRoundel, iconView } from './icons'
+import { charmRoundel, iconView, isIconName } from './icons'
 import { Message } from './message'
 import type { Model } from './model'
 import { isIdle } from './playback'
@@ -303,11 +303,11 @@ const wareGlyph = (ware: Ware, h: H): Html => {
     case 'charm':
       return charmRoundel(h, ware.id, charmById(ware.id).rarity, 54, charmById(ware.id).name)
     case 'alteration':
-      return iconView(h, ware.id, 40, wareText(ware).name)
+      return isIconName(ware.id) ? iconView(h, ware.id, 40, wareText(ware).name) : h.empty
     case 'level':
       return iconView(h, 'level', 40, 'An act level')
     case 'spectacle':
-      return iconView(h, ware.id, 40, wareText(ware).name)
+      return isIconName(ware.id) ? iconView(h, ware.id, 40, wareText(ware).name) : h.empty
     case 'patronage':
       return iconView(h, 'patronage', 42, 'Patronage')
   }

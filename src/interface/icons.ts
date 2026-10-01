@@ -43,20 +43,6 @@ const ICONS: Readonly<Record<IconName, string>> = {
   magician: `<path d="M3 20H21" stroke="${K}" stroke-width="1.8"/><path d="M7 20V9H17V20Z" fill="${K}"/><rect x="4.5" y="7.5" width="15" height="2.4" fill="${K}"/><circle cx="18" cy="4.5" r="2.2" fill="${Y}"/>`,
   level: `<rect x="2" y="9" width="5.5" height="13" fill="${R}"/><rect x="9.25" y="14" width="5.5" height="8" fill="${Y}"/><rect x="16.5" y="11" width="5.5" height="11" fill="${B}"/>`,
   patronage: `<path d="M12 1.5 22 7.5V9H2V7.5Z" fill="${K}"/><path d="M4.5 10.5H7.5V18H4.5ZM10.5 10.5H13.5V18H10.5ZM16.5 10.5H19.5V18H16.5Z" fill="${R}"/><rect x="2" y="19" width="20" height="3" fill="${K}"/>`,
-  // The acts, as dots and bars.
-  high: `<circle cx="12" cy="12" r="5" fill="${K}"/>`,
-  pair: `<circle cx="7.5" cy="12" r="4.2" fill="${K}"/><circle cx="16.5" cy="12" r="4.2" fill="${K}"/>`,
-  three: `<circle cx="12" cy="6.5" r="3.8" fill="${K}"/><circle cx="6.8" cy="16" r="3.8" fill="${K}"/><circle cx="17.2" cy="16" r="3.8" fill="${K}"/>`,
-  four: `<circle cx="7" cy="7" r="3.6" fill="${K}"/><circle cx="17" cy="7" r="3.6" fill="${K}"/><circle cx="7" cy="17" r="3.6" fill="${K}"/><circle cx="17" cy="17" r="3.6" fill="${K}"/>`,
-  five: `<circle cx="6" cy="6" r="3.2" fill="${K}"/><circle cx="18" cy="6" r="3.2" fill="${K}"/><circle cx="12" cy="12" r="3.2" fill="${K}"/><circle cx="6" cy="18" r="3.2" fill="${K}"/><circle cx="18" cy="18" r="3.2" fill="${K}"/>`,
-  six: `<circle cx="6" cy="5" r="2.9" fill="${K}"/><circle cx="18" cy="5" r="2.9" fill="${K}"/><circle cx="6" cy="12" r="2.9" fill="${K}"/><circle cx="18" cy="12" r="2.9" fill="${K}"/><circle cx="6" cy="19" r="2.9" fill="${K}"/><circle cx="18" cy="19" r="2.9" fill="${K}"/>`,
-  seven: `<circle cx="6" cy="4.5" r="2.6" fill="${K}"/><circle cx="18" cy="4.5" r="2.6" fill="${K}"/><circle cx="6" cy="12" r="2.6" fill="${K}"/><circle cx="12" cy="12" r="2.6" fill="${K}"/><circle cx="18" cy="12" r="2.6" fill="${K}"/><circle cx="6" cy="19.5" r="2.6" fill="${K}"/><circle cx="18" cy="19.5" r="2.6" fill="${K}"/>`,
-  eight: `<circle cx="7" cy="3.5" r="2.4" fill="${K}"/><circle cx="17" cy="3.5" r="2.4" fill="${K}"/><circle cx="7" cy="9.2" r="2.4" fill="${K}"/><circle cx="17" cy="9.2" r="2.4" fill="${K}"/><circle cx="7" cy="14.8" r="2.4" fill="${K}"/><circle cx="17" cy="14.8" r="2.4" fill="${K}"/><circle cx="7" cy="20.5" r="2.4" fill="${K}"/><circle cx="17" cy="20.5" r="2.4" fill="${K}"/>`,
-  str4: bars(4),
-  str5: bars(5),
-  str6: bars(6),
-  str7: bars(7),
-  str8: bars(8),
 }
 
 // A star of five points on a ten-point path.
@@ -68,18 +54,11 @@ function starPath(cx: number, cy: number, radius: number): string {
   }).join('')}Z`
 }
 
-// A Straight of n values: bars climbing from left to right across the grid.
-function bars(count: number): string {
-  const gap = count <= 5 ? 0.9 : 0.8
-  const width = (22 - 1 - gap * (count - 1)) / count
-  return Array.from({ length: count }, (_, index) => {
-    const height = 4 + (15 * index) / (count - 1)
-    return `<rect x="${(1 + index * (width + gap)).toFixed(2)}" y="${(22 - height).toFixed(2)}" width="${width.toFixed(2)}" height="${height.toFixed(2)}" fill="${K}"/>`
-  }).join('')
-}
-
 const iconSvg = (h: H, markup: string, size: number, label: string, className: string): Html =>
   h.svg([h.Class(className), h.ViewBox('0 0 24 24'), h.Width(`${size}`), h.Height(`${size}`), h.Role('img'), h.AriaLabel(label), h.InnerHTML(markup)])
+
+// Whether a name from the shop's open-ended ware ids has a picture.
+export const isIconName = (name: string): name is IconName => name in ICONS
 
 // The picture named, on its grid.
 export const iconView = (h: H, name: IconName, size = 24, label: string = name): Html => iconSvg(h, ICONS[name], size, label, 'glyph')
