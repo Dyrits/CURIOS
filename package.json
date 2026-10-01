@@ -8,10 +8,12 @@
     "preview": "vite preview src/interface --outDir ../../dist",
     "test": "vitest run",
     "test:watch": "vitest",
+    "check": "biome check --write",
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/interface",
     "bot": "rolldown tools/balance-bot.ts --format esm --platform node --file dist-bot/balance-bot.mjs && node dist-bot/balance-bot.mjs"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.3.8",
     "@foldkit/vite-plugin": "0.24.0",
     "typescript": "7.0.2",
     "vite": "8.2.2",
