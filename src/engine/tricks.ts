@@ -7,18 +7,18 @@ import type { GameEvent } from './events';
 import { applied, openChoice } from './pool';
 import type { RequestPart } from './request';
 import { currentRequest, type Request } from './request';
-import type { Curio, DieId, RunState, TrickId, TrickStack } from './state';
+import type { Curio, DieIdentifier, RunState, TrickIdentifier, TrickStack } from './state';
 import { rejected, type Applied, type Step } from './step';
 
 export interface Trick {
-  readonly id: TrickId;
+  readonly id: TrickIdentifier;
   readonly name: string;
   readonly description: string;
   // What each further copy in a stack adds to one use.
   readonly perCopy: string;
 }
 
-export const trickCatalogue: Readonly<Record<TrickId, Trick>> = {
+export const trickCatalogue: Readonly<Record<TrickIdentifier, Trick>> = {
   nudge: {
     id: 'nudge',
     name: 'Nudge',
@@ -52,7 +52,7 @@ export const trickCost = ({ strain }: TrickStack): number => (strain === 0 ? 0 :
 interface Effect {
   readonly state: RunState;
   readonly events: readonly GameEvent[];
-  readonly targeted: readonly DieId[];
+  readonly targeted: readonly DieIdentifier[];
 }
 
 const clamp = (value: number, low: number, high: number): number => Math.max(low, Math.min(high, value));
@@ -60,11 +60,11 @@ const clamp = (value: number, low: number, high: number): number => Math.max(low
 // A use's steps or targets are those of its copies, at least one.
 const stepsOf = (asked: number | undefined, copies: number): number => clamp(asked ?? 1, 1, copies);
 
-function withDie(state: RunState, id: DieId, change: (die: Curio) => Curio): RunState {
+function withDie(state: RunState, id: DieIdentifier, change: (die: Curio) => Curio): RunState {
   return { ...state, pool: state.pool.map((die) => (die.id === id ? change(die) : die)) };
 }
 
-function lend(state: RunState, id: DieId, value: number): RunState {
+function lend(state: RunState, id: DieIdentifier, value: number): RunState {
   return withDie(state, id, (die) => ({
     ...die,
     faces: die.faces.map((face, index) => (index === die.showing ? { ...face, borrowed: value } : face)),
@@ -119,7 +119,7 @@ function exchange(state: RunState, targets: Extract<TrickTargets, { trick: 'exch
   }
   let current = state;
   const events: GameEvent[] = [];
-  const targeted: DieId[] = [];
+  const targeted: DieIdentifier[] = [];
   for (const [first, second] of dice) {
     if (first === undefined || second === undefined) continue;
     // Each swap reads the values as the swaps before it left them.
@@ -216,7 +216,7 @@ export function useTrick(state: RunState, slot: number, targets: TrickTargets): 
 }
 
 // A Trick joins the stack that holds it, an empty slot, or, with both slots full, waits for a choice to replace a stack or let it go.
-export function gainTrick(state: RunState, id: TrickId): Applied {
+export function gainTrick(state: RunState, id: TrickIdentifier): Applied {
   const held = state.tricks.findIndex((stack) => stack !== null && stack.id === id);
   const stack = state.tricks[held];
   if (stack !== undefined && stack !== null) {
@@ -229,7 +229,7 @@ export function gainTrick(state: RunState, id: TrickId): Applied {
 }
 
 // Answers the choice of a Trick gained with both slots full.
-export function answerTrickSlot(state: RunState, trick: TrickId, replace: number | undefined): Step {
+export function answerTrickSlot(state: RunState, trick: TrickIdentifier, replace: number | undefined): Step {
   if (replace === undefined) return applied(state, [{ type: 'rewardDeclined' }]);
   const discarded = Number.isInteger(replace) ? state.tricks[replace] : undefined;
   if (discarded === undefined || discarded === null) return rejected('noSuchTrick');

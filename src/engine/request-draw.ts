@@ -10,13 +10,13 @@ import {
   type RequestBonus,
   type RequestPart,
   type RequestType,
-  type ScandalId,
+  type ScandalIdentifier,
 } from './request';
 import type { Curio, RunState } from './state';
 import type { EncounterKind, Tuning } from './tuning';
 
 const REQUEST_TYPES: readonly RequestType[] = ['wish', 'heckle', 'snub', 'scandal'];
-const SCANDALS: readonly ScandalId[] = ['grumble', 'whispers', 'withdrawn', 'fright', 'critics'];
+const SCANDALS: readonly ScandalIdentifier[] = ['grumble', 'whispers', 'withdrawn', 'fright', 'critics'];
 // How many attempts a need gets, and how many at each depth, before the draw settles for an easier one.
 const ATTEMPTS = 40;
 const ATTEMPTS_PER_DEPTH = 20;

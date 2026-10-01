@@ -6,7 +6,7 @@ import { Array, Match, Option, Order, pipe } from 'effect'
 import type { Update } from 'foldkit'
 import { modifyFields } from 'foldkit/struct'
 
-import { RULES, charmById, favourCatalogue, previewLineUp, trickCatalogue, type CharmEffect, type GameEvent, type RunState, type TraitEffectValue } from '../engine'
+import { RULES, charmByIdentifier, favourCatalogue, previewLineUp, trickCatalogue, type CharmEffect, type GameEvent, type RunState, type TraitEffectValue } from '../engine'
 import { PlaceDice } from './command'
 import { logLine } from './log'
 import { REDUCED_MOTION_SPEED } from './settings'
@@ -136,16 +136,16 @@ const float = (model: Model, x: number, y: number, text: string, tone: Tone): Mo
   // Counts that land together over one spot stack upwards, so each can be read.
   const crowd = Array.length(Array.filter(model.floaters, other => Math.abs(other.x - x) < 40 && model.clock - other.bornAt < FLOAT_STACK_WITHIN_MS))
   return modifyFields(model, {
-    floaters: Array.append({ id: model.nextFloaterId, x: insideStage(x, STAGE_WIDTH), y: insideStage(y - crowd * FLOAT_STACK, STAGE_HEIGHT), text, tone, bornAt: model.clock }),
-    nextFloaterId: id => id + 1,
+    floaters: Array.append({ id: model.nextFloaterIdentifier, x: insideStage(x, STAGE_WIDTH), y: insideStage(y - crowd * FLOAT_STACK, STAGE_HEIGHT), text, tone, bornAt: model.clock }),
+    nextFloaterIdentifier: id => id + 1,
   })
 }
 
 // A count beside the Charm that made it, in the Charms column.
 const popCharm = (model: Model, slot: number, text: string, tone: Tone): Model =>
   modifyFields(model, {
-    charmPops: Array.append({ id: model.nextFloaterId, slot, text, tone, bornAt: model.clock }),
-    nextFloaterId: id => id + 1,
+    charmPops: Array.append({ id: model.nextFloaterIdentifier, slot, text, tone, bornAt: model.clock }),
+    nextFloaterIdentifier: id => id + 1,
   })
 
 // A count over a die, where it sits on the stage; nothing when the die is not there.
@@ -309,7 +309,7 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       trickReplaced: ({ trick }) => ({ model: note(model, `${trickCatalogue[trick].name} takes the slot`) }),
       shopOpened: () => ({ model: note(model, 'The shop opens') }),
       wareBought: ({ id, price }) => ({ model: note(model, `Bought ${id} for ${price}`) }),
-      charmSold: ({ charm, bouquets }) => ({ model: note(model, `${charmById(charm).name} sold for ${bouquets}`) }),
+      charmSold: ({ charm, bouquets }) => ({ model: note(model, `${charmByIdentifier(charm).name} sold for ${bouquets}`) }),
       shopRefreshed: ({ cost }) => ({ model: note(model, `Shop refreshed for ${cost}`) }),
       wareReserved: () => ({ model: note(model, 'Ware reserved') }),
       shopLeft: () => ({ model: note(model, 'The shop closes') }),
@@ -411,11 +411,11 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       dieScoredAgain: ({ act, die, applause }) => ({
         model: holdFor(floatOverDie(creditRow(model, act, row => ({ ...row, applause: row.applause + applause })), die, `+${applause}`, 'applause'), ADDED_MS),
       }),
-      charmGained: ({ charm }) => ({ model: note(model, `${charmById(charm).name} gained`) }),
-      charmReplaced: ({ charm }) => ({ model: note(model, `${charmById(charm).name} gained`) }),
+      charmGained: ({ charm }) => ({ model: note(model, `${charmByIdentifier(charm).name} gained`) }),
+      charmReplaced: ({ charm }) => ({ model: note(model, `${charmByIdentifier(charm).name} gained`) }),
       charmLetGo: () => ({ model }),
       charmMoved: () => ({ model }),
-      charmBroke: ({ charm }) => ({ model: note(model, `${charmById(charm).name} broke`) }),
+      charmBroke: ({ charm }) => ({ model: note(model, `${charmByIdentifier(charm).name} broke`) }),
       // The die shows its new value as a roll would show it.
       dieTurned: ({ die, to }) => rollDice(model, [{ die, value: to }]),
       // A trait's count floats over its die; the act it built already holds it.

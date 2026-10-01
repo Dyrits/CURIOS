@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   apply,
-  charmById,
+  charmByIdentifier,
   previewLineUp,
   ransomOffer,
   startRun,
@@ -124,7 +124,7 @@ describe('the Charm catalogue', () => {
   ];
 
   it.each(v11)('holds %s with V11’s rarity and price', (id, rarity, price) => {
-    expect(charmById(id)).toMatchObject({ id, rarity, price });
+    expect(charmByIdentifier(id)).toMatchObject({ id, rarity, price });
   });
 
   it('holds no Charm V11 does not have', () => {

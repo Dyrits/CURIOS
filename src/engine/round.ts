@@ -4,9 +4,9 @@ import { bowRewards } from './bow';
 import { afterEncounter, afterRoll, encounterEndIncome, encounterShapeOf } from './charms';
 import { rollDice, unborrowed } from './dice';
 import type { GameEvent } from './events';
-import { drawFavour, type FavourId } from './favours';
+import { drawFavour, type FavourIdentifier } from './favours';
 import { beginTurn } from './mastery';
-import { withJuryRule, type RuleId } from './jury';
+import { withJuryRule, type RuleIdentifier } from './jury';
 import { CYCLE_LENGTH, ROUNDS, cycleNumberOf, juryRoundOf } from './layout';
 import { hasPatronage, skipCap } from './patronage';
 import { drawFraction, type Generator } from './random';
@@ -20,7 +20,7 @@ import type { EncounterKind, Tuning } from './tuning';
 // What the encounter of a run that has not begun one holds.
 export const noEncounterYet: Encounter = { kind: 'matinee', goal: 0, bounty: 0, score: 0, turn: 0, turns: 0, rerollsLeft: 0, streaks: {}, requests: [], eclatPenalty: 0, frightNext: false, hidden: [], carrying: [], rerolled: [], lineUps: [] };
 
-export function cycleOf(round: number, rule: RuleId): Cycle {
+export function cycleOf(round: number, rule: RuleIdentifier): Cycle {
   const number = cycleNumberOf(round);
   const juryRound = juryRoundOf(round);
   return { number, juryRound, jury: juryRound === ROUNDS ? 'academy' : 'jury', rule };
@@ -37,7 +37,7 @@ function baseGoal(round: number, ante: readonly number[]): number {
 }
 
 // Goals round to the nearest ten, never below ten.
-export function goalOf(round: number, kind: EncounterKind, tuning: Tuning, rule?: RuleId): number {
+export function goalOf(round: number, kind: EncounterKind, tuning: Tuning, rule?: RuleIdentifier): number {
   const { ante, scale, kindMultiplier } = tuning.goal;
   const walled = rule === 'wall' ? tuning.jury.wallGoal : 1;
   return Math.max(10, Math.round((baseGoal(round, ante) * kindMultiplier[kind] * scale * walled) / 10) * 10);
@@ -67,7 +67,7 @@ export function openRound(state: RunState, round: number): Applied {
 function openRoundOf(state: RunState, round: number, cycle: Cycle, drawnEvents: readonly GameEvent[]): Applied {
   let generator = state.generator;
   let kinds: readonly EncounterKind[];
-  let favour: FavourId | undefined;
+  let favour: FavourIdentifier | undefined;
   const favoursSeen = (round - 1) % CYCLE_LENGTH === 0 ? [] : state.favoursSeen;
   if (round === cycle.juryRound) {
     kinds = [cycle.jury];

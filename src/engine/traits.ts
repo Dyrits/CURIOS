@@ -1,21 +1,21 @@
 // Traits: what a face or a die can carry, how many, and the effects they name.
 
 import { showingFace } from './dice';
-import type { Curio, DieId, Encounter, Face } from './state';
+import type { Curio, DieIdentifier, Encounter, Face } from './state';
 
 // A property attached to one physical face of a die.
-export type FaceTraitId = 'gilded' | 'glass' | 'bright' | 'fervent' | 'wild' | 'steel' | 'etched' | 'sheltering';
+export type FaceTraitIdentifier = 'gilded' | 'glass' | 'bright' | 'fervent' | 'wild' | 'steel' | 'etched' | 'sheltering';
 
 // A property attached to an entire die.
-export type DieTraitId = 'eager' | 'frugal' | 'tempered' | 'weathered' | 'metronome';
+export type DieTraitIdentifier = 'eager' | 'frugal' | 'tempered' | 'weathered' | 'metronome';
 
-export type TraitId = FaceTraitId | DieTraitId;
+export type TraitIdentifier = FaceTraitIdentifier | DieTraitIdentifier;
 
 // A face and a die each carry at most two traits.
 const MAX_TRAITS = 2;
 
 // The traits after gaining one: a trait already carried stays as it is, and a third pushes out the oldest.
-export function withTrait<T extends TraitId>(traits: readonly T[], trait: T): readonly T[] {
+export function withTrait<T extends TraitIdentifier>(traits: readonly T[], trait: T): readonly T[] {
   if (traits.includes(trait)) return traits;
   return [...traits, trait].slice(-MAX_TRAITS);
 }
@@ -31,8 +31,8 @@ export type TraitEffectValue =
   | { readonly parasols: number };
 
 export interface TraitEffect {
-  readonly trait: TraitId;
-  readonly die: DieId;
+  readonly trait: TraitIdentifier;
+  readonly die: DieIdentifier;
   // The position among the line-up's acts of the act the effect builds, when it builds one.
   readonly act?: number;
   readonly effect: TraitEffectValue;
@@ -41,11 +41,11 @@ export interface TraitEffect {
 // A rule silences some face values for the encounter, and a muted face adds nothing and is never Wild.
 export const isMuted = (encounter: Encounter, face: Face): boolean => encounter.mutedValues?.includes(face.value) ?? false;
 
-export const carriesDieTrait = (die: Curio, trait: DieTraitId): boolean => die.traits.includes(trait);
+export const carriesDieTrait = (die: Curio, trait: DieTraitIdentifier): boolean => die.traits.includes(trait);
 
 // The face traits of the face a die shows, which are the only ones in play; a muted face has none.
 // The Blank disables face traits for the whole encounter.
-export function activeFaceTraits(encounter: Encounter, die: Curio): readonly FaceTraitId[] {
+export function activeFaceTraits(encounter: Encounter, die: Curio): readonly FaceTraitIdentifier[] {
   const face = showingFace(die);
   return encounter.rule === 'blank' || isMuted(encounter, face) ? [] : face.traits;
 }

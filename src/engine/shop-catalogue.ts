@@ -1,9 +1,9 @@
 // The shop's Spectacles and Patronages, as data with small effects.
 
-export type SpectacleId = 'hermit' | 'oracle' | 'wheel' | 'star' | 'lovers' | 'magician' | 'twins';
+export type SpectacleIdentifier = 'hermit' | 'oracle' | 'wheel' | 'star' | 'lovers' | 'magician' | 'twins';
 
 export interface Spectacle {
-  readonly id: SpectacleId;
+  readonly id: SpectacleIdentifier;
   readonly name: string;
   // The base price in bouquets, before the shop's price scale.
   readonly price: number;
@@ -11,7 +11,7 @@ export interface Spectacle {
 }
 
 // A ware applied on purchase. Four are placeholders, and so is The Twins' name.
-export const SPECTACLES: Readonly<Record<SpectacleId, Spectacle>> = {
+export const SPECTACLES: Readonly<Record<SpectacleIdentifier, Spectacle>> = {
   hermit: { id: 'hermit', name: 'The Hermit', price: 4, description: 'Double your bouquets, at most +24.' },
   oracle: { id: 'oracle', name: 'The Oracle', price: 5, description: 'Level 2 random acts.' },
   wheel: { id: 'wheel', name: 'The Wheel', price: 4, description: '+3 rerolls in the next encounter.' },
@@ -21,18 +21,18 @@ export const SPECTACLES: Readonly<Record<SpectacleId, Spectacle>> = {
   twins: { id: 'twins', name: 'The Twins', price: 12, description: 'Gain an exact copy of a die you choose.' },
 };
 
-export const SPECTACLE_IDS = Object.keys(SPECTACLES) as readonly SpectacleId[];
+export const SPECTACLE_IDS = Object.keys(SPECTACLES) as readonly SpectacleIdentifier[];
 
-export type PatronageId = 'rerolls' | 'sleeve' | 'charmSlot' | 'refresh' | 'skipCap' | 'levelChoice';
+export type PatronageIdentifier = 'rerolls' | 'sleeve' | 'charmSlot' | 'refresh' | 'skipCap' | 'levelChoice';
 
 export interface Patronage {
-  readonly id: PatronageId;
+  readonly id: PatronageIdentifier;
   readonly name: string;
   readonly description: string;
 }
 
 // A permanent upgrade of the run, one on offer per cycle. All six are placeholders.
-export const PATRONAGES: Readonly<Record<PatronageId, Patronage>> = {
+export const PATRONAGES: Readonly<Record<PatronageIdentifier, Patronage>> = {
   rerolls: { id: 'rerolls', name: 'A season ticket', description: '+1 reroll per encounter.' },
   sleeve: { id: 'sleeve', name: 'A tailor', description: 'A third Sleeve.' },
   charmSlot: { id: 'charmSlot', name: 'A velvet box', description: 'A seventh Charm slot.' },
@@ -41,4 +41,4 @@ export const PATRONAGES: Readonly<Record<PatronageId, Patronage>> = {
   levelChoice: { id: 'levelChoice', name: 'A critic’s circle', description: 'Every act level offers one more act to choose from.' },
 };
 
-export const PATRONAGE_IDS = Object.keys(PATRONAGES) as readonly PatronageId[];
+export const PATRONAGE_IDS = Object.keys(PATRONAGES) as readonly PatronageIdentifier[];

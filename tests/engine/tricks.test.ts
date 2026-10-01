@@ -1,6 +1,6 @@
 // Tricks and Strain: the four Tricks, what a use costs, and gaining a Trick.
 import { describe, expect, it } from 'vitest';
-import { apply, startRun, trickCost, type Action, type Request, type RunState, type TrickId, type TrickStack } from '../../src/engine';
+import { apply, startRun, trickCost, type Action, type Request, type RunState, type TrickIdentifier, type TrickStack } from '../../src/engine';
 import { size } from '../../src/engine/dice';
 import { gainTrick } from '../../src/engine/tricks';
 import { anEncounter, applied, enteringAnEncounter, showingValues } from './fixture';
@@ -10,7 +10,7 @@ import { aRequest, pair } from './request-fixture';
 const commit: Action = { type: 'commit' };
 const typesOf = (events: readonly { readonly type: string }[]) => events.map((event) => event.type);
 
-const stack = (id: TrickId, copies = 1, strain = 0): TrickStack => ({ id, copies, strain });
+const stack = (id: TrickIdentifier, copies = 1, strain = 0): TrickStack => ({ id, copies, strain });
 const holding = (state: RunState, first: TrickStack | null, second: TrickStack | null = null): RunState => ({ ...state, tricks: [first, second] });
 const nudgeUp = (die: number, steps?: number): Action => ({
   type: 'useTrick',

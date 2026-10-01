@@ -1,13 +1,13 @@
 // Test-only helpers for trait scenarios: traits set on the pool's dice and on the faces they show.
 // None of this is part of the engine's public interface.
 
-import type { Curio, DieTraitId, FaceTraitId, RunState } from '../../src/engine';
+import type { Curio, DieTraitIdentifier, FaceTraitIdentifier, RunState } from '../../src/engine';
 import { aRoll, type DieSpec } from './line-up-fixture';
 
 export interface Traits {
   // Face traits on the face the die shows.
-  readonly face?: readonly FaceTraitId[];
-  readonly die?: readonly DieTraitId[];
+  readonly face?: readonly FaceTraitIdentifier[];
+  readonly die?: readonly DieTraitIdentifier[];
 }
 
 // The state with these traits on the die at this position of the pool, counted from 0.

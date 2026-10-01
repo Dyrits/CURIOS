@@ -1,14 +1,14 @@
 // What happened, in the domain's words and in order, so an interface can replay it and a log can tell it.
 
 import type { Roll } from './dice';
-import type { FavourId } from './favours';
+import type { FavourIdentifier } from './favours';
 import type { ActDie } from './line-up';
-import type { FulfilledBy, RequestType, ScandalId } from './request';
-import type { AlterationId, SleeveItem } from './sleeves';
-import type { RuleId } from './jury';
-import type { PatronageId } from './shop-catalogue';
-import type { DefeatReason, DieId, IncomeSource, Offer, TrickId, Ware, WareKind } from './state';
-import type { TraitEffectValue, TraitId } from './traits';
+import type { FulfilledBy, RequestType, ScandalIdentifier } from './request';
+import type { AlterationIdentifier, SleeveItem } from './sleeves';
+import type { RuleIdentifier } from './jury';
+import type { PatronageIdentifier } from './shop-catalogue';
+import type { DefeatReason, DieIdentifier, IncomeSource, Offer, TrickIdentifier, Ware, WareKind } from './state';
+import type { TraitEffectValue, TraitIdentifier } from './traits';
 import type { ActKind } from './tuning';
 
 // What a Charm's effect changed: an act's Applause or Encore, the Éclat by addition or by multiplication, a die's number of retriggers, or the bouquets it paid.
@@ -35,9 +35,9 @@ export type GameEvent =
       readonly streak: number;
     }
   // What a trait did, in its count; act is the position among the turn's acts of the act it built, when it built one.
-  | { readonly type: 'traitTriggered'; readonly trait: TraitId; readonly die: DieId; readonly act?: number; readonly effect: TraitEffectValue }
+  | { readonly type: 'traitTriggered'; readonly trait: TraitIdentifier; readonly die: DieIdentifier; readonly act?: number; readonly effect: TraitEffectValue }
   // A Glass face that scored broke and lost the Glass trait.
-  | { readonly type: 'glassShattered'; readonly die: DieId }
+  | { readonly type: 'glassShattered'; readonly die: DieIdentifier }
   // The position among the acts told before it of the Lead act.
   | { readonly type: 'leadActFound'; readonly lead: number }
   | { readonly type: 'ensembleCounted'; readonly ensemble: number }
@@ -53,10 +53,10 @@ export type GameEvent =
       // The position, among the acts told, of the act it acted on; a hand-wide Éclat or bouquets effect has none.
       readonly act?: number;
       // The die a die-triggered effect or a retrigger belongs to.
-      readonly die?: DieId;
+      readonly die?: DieIdentifier;
     }
   // A retriggered die scoring its face × power again, after the retrigger that caused it.
-  | { readonly type: 'dieScoredAgain'; readonly act: number; readonly die: DieId; readonly applause: number }
+  | { readonly type: 'dieScoredAgain'; readonly act: number; readonly die: DieIdentifier; readonly applause: number }
   | { readonly type: 'eclatCounted'; readonly eclat: number }
   | { readonly type: 'turnScored'; readonly score: number; readonly encounterScore: number }
   // How the turn's request went, told after the cascade and before the turn's score.
@@ -77,7 +77,7 @@ export type GameEvent =
   // The ware Nest Egg now keeps, or none.
   | { readonly type: 'wareReserved'; readonly ware: number | null }
   | { readonly type: 'shopLeft' }
-  | { readonly type: 'patronageGained'; readonly patronage: PatronageId }
+  | { readonly type: 'patronageGained'; readonly patronage: PatronageIdentifier }
   // The Wheel promised rerolls to the next encounter.
   | { readonly type: 'rerollsPromised'; readonly rerolls: number }
   // The Star added scorings toward an act's Mastery.
@@ -85,13 +85,13 @@ export type GameEvent =
   // The Magician cleared every Trick's Strain.
   | { readonly type: 'strainCleared' }
   // A Trick was used: what it cost in bouquets and the Strain it now stands at.
-  | { readonly type: 'trickUsed'; readonly slot: number; readonly trick: TrickId; readonly cost: number; readonly strain: number }
+  | { readonly type: 'trickUsed'; readonly slot: number; readonly trick: TrickIdentifier; readonly cost: number; readonly strain: number }
   // A die's showing value changed by a Trick, which counts as that value from now on.
-  | { readonly type: 'dieShowsValue'; readonly die: DieId; readonly from: number; readonly to: number; readonly cause: 'nudge' | 'echo' | 'exchange' }
+  | { readonly type: 'dieShowsValue'; readonly die: DieIdentifier; readonly from: number; readonly to: number; readonly cause: 'nudge' | 'echo' | 'exchange' }
   // A Whistle shifted the values the turn's request names.
   | { readonly type: 'requestWhistled'; readonly turn: number; readonly by: number }
-  | { readonly type: 'trickGained'; readonly trick: TrickId; readonly slot: number; readonly copies: number }
-  | { readonly type: 'trickReplaced'; readonly slot: number; readonly trick: TrickId; readonly discarded: TrickId; readonly discardedCopies: number }
+  | { readonly type: 'trickGained'; readonly trick: TrickIdentifier; readonly slot: number; readonly copies: number }
+  | { readonly type: 'trickReplaced'; readonly slot: number; readonly trick: TrickIdentifier; readonly discarded: TrickIdentifier; readonly discardedCopies: number }
   // A Charm let the player pay bouquets instead of a Heckle's decay.
   | { readonly type: 'ransomPaid'; readonly charm: string; readonly bouquets: number }
   | { readonly type: 'parasolSpent'; readonly parasols: number }
@@ -99,35 +99,35 @@ export type GameEvent =
   // What a fulfilled request paid; the counts are those the player holds afterwards.
   | { readonly type: 'rerollsGained'; readonly count: number; readonly rerollsLeft: number }
   | { readonly type: 'strainEased'; readonly trick: string; readonly strain: number }
-  | { readonly type: 'alterationGained'; readonly sleeve: number; readonly alteration: AlterationId }
+  | { readonly type: 'alterationGained'; readonly sleeve: number; readonly alteration: AlterationIdentifier }
   // A failed Snub: the turn's line-up scores nothing.
   | { readonly type: 'lineUpVoided' }
-  | { readonly type: 'scandalStruck'; readonly scandal: ScandalId }
+  | { readonly type: 'scandalStruck'; readonly scandal: ScandalIdentifier }
   | { readonly type: 'rerollsLost'; readonly count: number; readonly rerollsLeft: number }
   | { readonly type: 'eclatDimmed'; readonly amount: number; readonly penalty: number }
   | { readonly type: 'bouquetsLost'; readonly bouquets: number }
   | { readonly type: 'goalRaised'; readonly goal: number }
-  | { readonly type: 'dieHidden'; readonly die: DieId }
+  | { readonly type: 'dieHidden'; readonly die: DieIdentifier }
   // A Scandal that only touches later turns struck on the turn the encounter ended, so it lands on the next encounter played.
-  | { readonly type: 'scandalCarried'; readonly scandal: ScandalId }
+  | { readonly type: 'scandalCarried'; readonly scandal: ScandalIdentifier }
   // Every die scored in the line-up.
   | { readonly type: 'momentumTriggered' }
   // Sizes are the die's number of active faces, before and after.
-  | { readonly type: 'dieUpgraded'; readonly die: DieId; readonly from: number; readonly to: number }
-  | { readonly type: 'dieDecayed'; readonly die: DieId; readonly from: number; readonly to: number }
-  | { readonly type: 'dieRemoved'; readonly die: DieId }
-  | { readonly type: 'dieRevived'; readonly die: DieId }
-  | { readonly type: 'dieGained'; readonly die: DieId; readonly size: number }
-  | { readonly type: 'dieDiscarded'; readonly die: DieId }
+  | { readonly type: 'dieUpgraded'; readonly die: DieIdentifier; readonly from: number; readonly to: number }
+  | { readonly type: 'dieDecayed'; readonly die: DieIdentifier; readonly from: number; readonly to: number }
+  | { readonly type: 'dieRemoved'; readonly die: DieIdentifier }
+  | { readonly type: 'dieRevived'; readonly die: DieIdentifier }
+  | { readonly type: 'dieGained'; readonly die: DieIdentifier; readonly size: number }
+  | { readonly type: 'dieDiscarded'; readonly die: DieIdentifier }
   | { readonly type: 'rewardDeclined' }
   // A round was skipped for the Favour it showed, before that Favour's effects.
-  | { readonly type: 'roundSkipped'; readonly round: number; readonly favour: FavourId }
+  | { readonly type: 'roundSkipped'; readonly round: number; readonly favour: FavourIdentifier }
   // A Favour took effect; a doubled Favour takes effect twice.
-  | { readonly type: 'favourGranted'; readonly favour: FavourId }
+  | { readonly type: 'favourGranted'; readonly favour: FavourIdentifier }
   // A Favour's redraw of the Jury of this round, for the Jury rules to answer.
   // The rule of the Jury closing this round, drawn when its cycle opened.
-  | { readonly type: 'juryDrawn'; readonly round: number; readonly rule: RuleId }
-  | { readonly type: 'juryRedrawn'; readonly round: number; readonly from: RuleId; readonly to: RuleId }
+  | { readonly type: 'juryDrawn'; readonly round: number; readonly rule: RuleIdentifier }
+  | { readonly type: 'juryRedrawn'; readonly round: number; readonly from: RuleIdentifier; readonly to: RuleIdentifier }
   // The Eye: a line-up already scored this encounter scores nothing.
   | { readonly type: 'lineUpAlreadySeen'; readonly name: string }
   // The Tide: an act scored lost a level.
@@ -152,12 +152,12 @@ export type GameEvent =
       readonly type: 'dieTurned';
       readonly slot: number;
       readonly charm: string;
-      readonly die: DieId;
+      readonly die: DieIdentifier;
       readonly from: number;
       readonly to: number;
     }
   // An Alteration was used before commitment on the showing faces of these dice, and its Sleeve is empty.
-  | { readonly type: 'alterationUsed'; readonly sleeve: number; readonly alteration: AlterationId; readonly dice: readonly DieId[] }
+  | { readonly type: 'alterationUsed'; readonly sleeve: number; readonly alteration: AlterationIdentifier; readonly dice: readonly DieIdentifier[] }
   // A Claque fulfils the turn's request, whatever the line-up, and its Sleeve is empty.
   | { readonly type: 'claqueUsed'; readonly sleeve: number }
   | { readonly type: 'sleeveFilled'; readonly sleeve: number; readonly item: SleeveItem }

@@ -1,26 +1,26 @@
 // One action per player decision.
 
-import type { DieId, TrickId } from './state';
+import type { DieIdentifier, TrickIdentifier } from './state';
 import type { ActKind } from './tuning';
 
 // The answer to a pending choice, of the same kind as the choice.
 export type PendingAnswer =
-  | { readonly kind: 'momentum'; readonly upgrade: DieId }
+  | { readonly kind: 'momentum'; readonly upgrade: DieIdentifier }
   | { readonly kind: 'momentum'; readonly revive: true }
-  | { readonly kind: 'fullPool'; readonly discard: DieId }
+  | { readonly kind: 'fullPool'; readonly discard: DieIdentifier }
   | { readonly kind: 'fullPool'; readonly decline: true }
   // Takes an offered Alteration into an empty Sleeve, or into the Sleeve to replace when both are full.
   | { readonly kind: 'alteration'; readonly take: string; readonly replace?: number }
   | { readonly kind: 'alteration'; readonly decline: true }
   | { readonly kind: 'actLevel'; readonly act: ActKind }
-  | { readonly kind: 'dieUpgrade'; readonly die: DieId }
+  | { readonly kind: 'dieUpgrade'; readonly die: DieIdentifier }
   | { readonly kind: 'dieUpgrade'; readonly decline: true }
   | { readonly kind: 'charmSlot'; readonly replace: number }
   | { readonly kind: 'charmSlot'; readonly decline: true }
   // The die a failed Heckle decays.
-  | { readonly kind: 'heckle'; readonly die: DieId }
+  | { readonly kind: 'heckle'; readonly die: DieIdentifier }
   // The Trick a Jury gives, of the three on offer.
-  | { readonly kind: 'trick'; readonly take: TrickId }
+  | { readonly kind: 'trick'; readonly take: TrickIdentifier }
   // Replaces the Trick of one slot with the Trick that arrived, or lets that Trick go.
   | { readonly kind: 'trickSlot'; readonly replace: 0 | 1 }
   | { readonly kind: 'trickSlot'; readonly decline: true }
@@ -35,11 +35,11 @@ export type PendingAnswer =
 // Which dice a Trick works on, and how; each copy in the stack adds a step or a target per use.
 export type TrickTargets =
   // Moves a die's showing value to its next lower or higher active face, one more step for each copy.
-  | { readonly trick: 'nudge'; readonly die: DieId; readonly direction: 'up' | 'down'; readonly steps?: number }
+  | { readonly trick: 'nudge'; readonly die: DieIdentifier; readonly direction: 'up' | 'down'; readonly steps?: number }
   // Copies a source die's showing value onto other dice until the encounter ends, one more target for each copy.
-  | { readonly trick: 'echo'; readonly source: DieId; readonly targets: readonly DieId[] }
+  | { readonly trick: 'echo'; readonly source: DieIdentifier; readonly targets: readonly DieIdentifier[] }
   // Swaps the showing values of pairs of dice until the encounter ends, one more swap for each copy.
-  | { readonly trick: 'exchange'; readonly swaps: readonly (readonly [DieId, DieId])[] }
+  | { readonly trick: 'exchange'; readonly swaps: readonly (readonly [DieIdentifier, DieIdentifier])[] }
   // Shifts the values this turn's request names, one more step for each copy.
   | { readonly trick: 'whistle'; readonly direction: 'up' | 'down'; readonly steps?: number };
 
@@ -47,7 +47,7 @@ export type Action =
   // Picks one of the round's offered encounters, by its position in the offers, and starts it.
   | { readonly type: 'chooseEncounter'; readonly index: number }
   // Rolls the chosen dice again, keeping the others, for one of the encounter's rerolls.
-  | { readonly type: 'reroll'; readonly dice: readonly DieId[] }
+  | { readonly type: 'reroll'; readonly dice: readonly DieIdentifier[] }
   // Skips the round for the Favour it shows, forgoing its encounters, bounty and shop.
   | { readonly type: 'skipRound' }
   // Ends the turn's rerolls and scores its line-up.
@@ -59,7 +59,7 @@ export type Action =
   // Uses the Trick in a slot, before committing: free at Strain 0, else 2^Strain bouquets, then the Trick's Strain rises.
   | { readonly type: 'useTrick'; readonly slot: number; readonly targets: TrickTargets }
   // Uses the Alteration in a Sleeve, before committing, on the showing faces of the chosen dice.
-  | { readonly type: 'useAlteration'; readonly sleeve: number; readonly dice: readonly DieId[] }
+  | { readonly type: 'useAlteration'; readonly sleeve: number; readonly dice: readonly DieIdentifier[] }
   // Uses the Claque in a Sleeve, before committing: the turn's request counts as fulfilled whatever the line-up.
   | { readonly type: 'useClaque'; readonly sleeve: number }
   // Ends the encounter at the goal, before the last turn, for the bounty, 2 bouquets per turn left and Word of mouth.
@@ -74,8 +74,8 @@ export type Action =
       readonly ware: number;
       readonly act?: ActKind;
       readonly replaceCharm?: number;
-      readonly copy?: DieId;
-      readonly discard?: DieId;
+      readonly copy?: DieIdentifier;
+      readonly discard?: DieIdentifier;
     }
   // Sells the Charm stack in a slot for half the price of a copy each.
   | { readonly type: 'sell'; readonly slot: number }

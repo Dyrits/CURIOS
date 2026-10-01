@@ -13,13 +13,13 @@ import { currentRequest } from './request';
 import { resolveRequest } from './request-resolution';
 import { clearEncounter } from './round';
 import { hideIfFrightened } from './scandal';
-import type { BowChoice, DieId, RunState, TrickId } from './state';
+import type { BowChoice, DieIdentifier, RunState, TrickIdentifier } from './state';
 import type { ActKind } from './tuning';
 import { rejected, type Applied, type Step } from './step';
 import { settleTraits, traitEvents } from './trait-effects';
 import { trickCatalogue } from './tricks';
 
-export function reroll(state: RunState, dice: readonly DieId[]): Step {
+export function reroll(state: RunState, dice: readonly DieIdentifier[]): Step {
   const { encounter } = state;
   if (encounter.rerollsLeft <= 0) return rejected('noRerollsLeft');
   if (dice.length === 0) return rejected('noDiceChosen');
@@ -213,13 +213,13 @@ function win(state: RunState, events: readonly GameEvent[]): Applied {
 function withTrickChoice(state: RunState): RunState {
   if (state.encounter.kind !== 'jury') return state;
   let generator = state.generator;
-  const ids = Object.keys(trickCatalogue) as TrickId[];
+  const ids = Object.keys(trickCatalogue) as TrickIdentifier[];
   const shuffled = [...ids];
   for (let index = shuffled.length - 1; index > 0; index--) {
     const drawn = drawFraction(generator);
     generator = drawn.generator;
     const other = Math.floor(drawn.fraction * (index + 1));
-    [shuffled[index], shuffled[other]] = [shuffled[other] as TrickId, shuffled[index] as TrickId];
+    [shuffled[index], shuffled[other]] = [shuffled[other] as TrickIdentifier, shuffled[index] as TrickIdentifier];
   }
   return openChoice({ ...state, generator }, { type: 'trick', options: shuffled.slice(0, 3) });
 }

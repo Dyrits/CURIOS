@@ -4,7 +4,7 @@
 import { Array, Option } from 'effect'
 import { Canvas } from 'foldkit'
 
-import type { Curio, FaceTraitId } from '../engine'
+import type { Curio, FaceTraitIdentifier } from '../engine'
 import { COLOURS, FONT } from './glyphs'
 import type { DieSprite } from './model'
 import { LIGHT, VIEW, apply, decomposed, dot, facetsOfSize, multiply, normalise, projectedAxes, restingTurn, turnAbout, type Facet, type Mat3, type Vec2 } from './solids'
@@ -32,7 +32,7 @@ const MATERIALS: Readonly<Record<number, Material>> = {
 }
 
 // The materials a face trait turns a face into.
-const TRAIT_MATERIALS: Readonly<Partial<Record<FaceTraitId, { readonly light: string; readonly dark: string }>>> = {
+const TRAIT_MATERIALS: Readonly<Partial<Record<FaceTraitIdentifier, { readonly light: string; readonly dark: string }>>> = {
   gilded: { light: '#ffe083', dark: '#d99a1e' },
   glass: { light: '#d7f0ff', dark: '#82b9e6' },
   bright: { light: '#dcecff', dark: '#88b5f0' },
@@ -40,7 +40,7 @@ const TRAIT_MATERIALS: Readonly<Partial<Record<FaceTraitId, { readonly light: st
   steel: { light: '#d5dbe2', dark: '#7e8895' },
 }
 
-const TRAIT_DOTS: Readonly<Record<FaceTraitId, string>> = {
+const TRAIT_DOTS: Readonly<Record<FaceTraitIdentifier, string>> = {
   gilded: COLOURS.yellow,
   glass: '#8cc7ef',
   bright: COLOURS.blue,
@@ -84,7 +84,7 @@ export const orientationAt = (die: DieSprite, progress: number, sorted: number):
 
 interface FaceLook {
   readonly value: number
-  readonly traits: ReadonlyArray<FaceTraitId>
+  readonly traits: ReadonlyArray<FaceTraitIdentifier>
   readonly borrowed: boolean
 }
 

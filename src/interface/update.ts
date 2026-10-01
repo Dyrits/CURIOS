@@ -6,7 +6,7 @@ import { DragAndDrop } from '@foldkit/ui'
 import { Subscription, Update } from 'foldkit'
 import { modifyFields } from 'foldkit/struct'
 
-import { alterationDice, apply, trickCost, type Action, type ActKind, type AlterationId, type Rejection, type TrickStack, type TrickTargets } from '../engine'
+import { alterationDice, apply, trickCost, type Action, type ActKind, type AlterationIdentifier, type Rejection, type TrickStack, type TrickTargets } from '../engine'
 import { DrawSeed, ForgetKey, SaveText } from './command'
 import { Message } from './message'
 import { modelForSeed, restoredModel, type DieSprite, type Model } from './model'
@@ -164,7 +164,7 @@ const arm = (model: Model, kind: 'trick' | 'alteration', slot: number): Model =>
 }
 
 // The Alteration in a Sleeve; none when it is empty or holds the Claque, which is not an Alteration.
-const heldAlteration = (model: Model, sleeve: number): Option.Option<AlterationId> => {
+const heldAlteration = (model: Model, sleeve: number): Option.Option<AlterationIdentifier> => {
   const held = model.state.sleeves[sleeve]
   return held === null || held === undefined || held === 'claque' ? Option.none() : Option.some(held)
 }

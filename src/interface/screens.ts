@@ -11,7 +11,7 @@ import {
   ROUNDS,
   RULES,
   SPECTACLES,
-  charmById,
+  charmByIdentifier,
   charmSlotsOf,
   favourCatalogue,
   refreshCost,
@@ -21,10 +21,10 @@ import {
   warePrice,
   type BillLine,
   type Offer,
-  type PatronageId,
+  type PatronageIdentifier,
   type RunState,
   type Shop,
-  type SpectacleId,
+  type SpectacleIdentifier,
   type Ware,
 } from '../engine'
 import { COLOURS, bouquetGlyph, parasolGlyph, requestGlyph } from './glyphs'
@@ -180,7 +180,7 @@ const billLabel = (line: BillLine, state: RunState): string => {
     case 'momentum':
       return 'Momentum'
     case 'charm':
-      return line.charm === undefined ? 'A Charm' : charmById(line.charm).name
+      return line.charm === undefined ? 'A Charm' : charmByIdentifier(line.charm).name
     case 'skipShop':
       return 'Skipping the shop'
     case 'spectacle':
@@ -250,7 +250,7 @@ interface WareText {
 const wareText = (ware: Ware): WareText => {
   switch (ware.kind) {
     case 'charm': {
-      const charm = charmById(ware.id)
+      const charm = charmByIdentifier(ware.id)
       return { kind: `Charm, ${charm.rarity}`, name: charm.name, description: charm.description }
     }
     case 'alteration':
@@ -258,9 +258,9 @@ const wareText = (ware: Ware): WareText => {
     case 'level':
       return { kind: 'Act level', name: 'An act level', description: `Reveals ${ware.options?.length ?? 3} acts and raises one by a level.` }
     case 'spectacle':
-      return { kind: 'Spectacle', name: SPECTACLES[ware.id as SpectacleId].name, description: SPECTACLES[ware.id as SpectacleId].description }
+      return { kind: 'Spectacle', name: SPECTACLES[ware.id as SpectacleIdentifier].name, description: SPECTACLES[ware.id as SpectacleIdentifier].description }
     case 'patronage':
-      return { kind: 'Patronage', name: PATRONAGES[ware.id as PatronageId].name, description: PATRONAGES[ware.id as PatronageId].description }
+      return { kind: 'Patronage', name: PATRONAGES[ware.id as PatronageIdentifier].name, description: PATRONAGES[ware.id as PatronageIdentifier].description }
   }
 }
 
@@ -301,7 +301,7 @@ const buyButtons = (model: Model, shop: Shop, ware: Ware, index: number, price: 
 const wareGlyph = (ware: Ware, h: H): Html => {
   switch (ware.kind) {
     case 'charm':
-      return charmRoundel(h, ware.id, charmById(ware.id).rarity, 54, charmById(ware.id).name)
+      return charmRoundel(h, ware.id, charmByIdentifier(ware.id).rarity, 54, charmByIdentifier(ware.id).name)
     case 'alteration':
       return isIconName(ware.id) ? iconView(h, ware.id, 40, wareText(ware).name) : h.empty
     case 'level':
@@ -392,7 +392,7 @@ const choiceBand = (model: Model, h: H): Html =>
         const options =
           choice.need === 'replaceCharm'
             ? Array.map(model.state.charms, (stack, slot) =>
-                h.keyed('button')(`${slot}`, [h.Class('pill'), h.OnClick(Message.ClickedBuy({ ware: choice.ware, replaceCharm: slot }))], [`${charmById(stack.id).name}${stack.copies > 1 ? ` ×${stack.copies}` : ''}`]),
+                h.keyed('button')(`${slot}`, [h.Class('pill'), h.OnClick(Message.ClickedBuy({ ware: choice.ware, replaceCharm: slot }))], [`${charmByIdentifier(stack.id).name}${stack.copies > 1 ? ` ×${stack.copies}` : ''}`]),
               )
             : Array.map(model.state.pool, die => {
                 const size = Array.filter(die.faces, face => face.active).length
@@ -428,7 +428,7 @@ const heldCharms = (model: Model, h: H): Html => {
         Array.makeBy(slots, slot => {
           const stack = state.charms[slot]
           if (stack === undefined) return h.keyed('div')(`empty-${slot}`, [h.Class('held-charm held-empty')], [h.span([h.Class('held-hole')], []), h.span([h.Class('sr-only')], ['empty'])])
-          const charm = charmById(stack.id)
+          const charm = charmByIdentifier(stack.id)
           return h.keyed('div')(
             stack.id,
             [

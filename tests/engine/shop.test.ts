@@ -453,7 +453,7 @@ describe('a Spectacle', () => {
 
   it('The Twins with a full pool needs a die to discard', () => {
     const state = spectacle('twins');
-    const full = { ...state, pool: Array.from({ length: 8 }, (_, index) => newDie(index + 1, 6)), nextDieId: 9 };
+    const full = { ...state, pool: Array.from({ length: 8 }, (_, index) => newDie(index + 1, 6)), nextDieIdentifier: 9 };
 
     expect(apply(full, buy(0, { copy: 1 }))).toEqual({ kind: 'rejected', reason: 'choiceNeeded' });
     const { state: next, events } = applied(apply(full, buy(0, { copy: 1, discard: 8 })));

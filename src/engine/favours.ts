@@ -3,7 +3,7 @@
 import { drawFraction, type Generator } from './random';
 import type { Cycle } from './state';
 
-export type FavourId =
+export type FavourIdentifier =
   | 'alteration'
   | 'actLevel'
   | 'rerolls'
@@ -39,7 +39,7 @@ export type FavourEffect =
   | { readonly kind: 'encore' };
 
 export interface Favour {
-  readonly id: FavourId;
+  readonly id: FavourIdentifier;
   readonly name: string;
   readonly description: string;
   readonly effect: FavourEffect;
@@ -48,7 +48,7 @@ export interface Favour {
 }
 
 const favour = (
-  id: FavourId,
+  id: FavourIdentifier,
   name: string,
   description: string,
   effect: FavourEffect,
@@ -56,7 +56,7 @@ const favour = (
 ): Favour => ({ id, name, description, effect, ...extra });
 
 // V11's ten Favours, in its order. No Favour pays bouquets.
-export const favourCatalogue: Readonly<Record<FavourId, Favour>> = {
+export const favourCatalogue: Readonly<Record<FavourIdentifier, Favour>> = {
   alteration: favour('alteration', 'A gift from the wings', 'A free Alteration, chosen from 2.', { kind: 'alteration', options: 2 }),
   actLevel: favour('actLevel', 'A word from a critic', 'An act level, chosen from 3.', { kind: 'actLevel', options: 3 }),
   rerolls: favour('rerolls', 'A patient crowd', '+2 rerolls in the next encounter.', { kind: 'rerolls', rerolls: 2 }),
@@ -71,10 +71,10 @@ export const favourCatalogue: Readonly<Record<FavourId, Favour>> = {
 
 // Draws the Favour a regular round shows, at random and not among those the cycle showed already.
 export function drawFavour(
-  seen: readonly FavourId[],
+  seen: readonly FavourIdentifier[],
   cycle: Cycle,
   generator: Generator,
-): { favour: FavourId; generator: Generator } {
+): { favour: FavourIdentifier; generator: Generator } {
   const possible = Object.values(favourCatalogue).filter((candidate) => candidate.needsJury === undefined || cycle.jury === 'jury');
   const unseen = possible.filter((candidate) => !seen.includes(candidate.id));
   // A cycle has five regular rounds, fewer than the Favours there are, so this only guards a catalogue that shrinks.

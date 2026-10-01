@@ -1,6 +1,6 @@
 // The Jury rules and the Academy: how each cycle's Jury is drawn, what each rule changes, and the Tricks a Jury gives.
 import { describe, expect, it } from 'vitest';
-import { RULES, apply, defaultTuning, startRun, type Action, type RuleId, type RunState } from '../../src/engine';
+import { RULES, apply, defaultTuning, startRun, type Action, type RuleIdentifier, type RunState } from '../../src/engine';
 import { aClearedEncounter, applied, aRunAtRound, enteringAnEncounter, rerollDiceAt } from './fixture';
 import { aRoll } from './line-up-fixture';
 import { withTraitsOn } from './trait-fixture';
@@ -13,7 +13,7 @@ const roundChoiceOf = (state: RunState) => {
 };
 
 // The Jury encounter of round 6 under this rule, its dice showing these values, with no goal in reach and the crowd asking nothing.
-function juryEncounter(rule: RuleId, showing: readonly number[] = [3, 3, 4, 1], overrides: Partial<RunState> = {}): RunState {
+function juryEncounter(rule: RuleIdentifier, showing: readonly number[] = [3, 3, 4, 1], overrides: Partial<RunState> = {}): RunState {
   const round = { ...aRunAtRound(6), ...overrides };
   const phase = roundChoiceOf(round);
   const offer = { ...phase.offers[0]!, rule, requests: [] };
@@ -151,7 +151,7 @@ describe('The Miser', () => {
 
 describe('The Wall', () => {
   // The first cycle's Jury sits under this rule, the fifth round is cleared, and the Jury of round 6 is on offer.
-  const juryOffer = (rule: RuleId): number => {
+  const juryOffer = (rule: RuleIdentifier): number => {
     const round5 = aRunAtRound(5);
     const ruled = { ...round5, juryRules: { ...round5.juryRules, 6: rule }, cycle: { ...round5.cycle, rule } };
     const cleared = aClearedEncounter(enteringAnEncounter(ruled).state);
@@ -291,7 +291,7 @@ describe('The Flint', () => {
 });
 
 describe('The Blank', () => {
-  const bright = (rule: RuleId) => withTraitsOn(juryEncounter(rule, [3, 3, 4]), 0, { face: ['bright'] });
+  const bright = (rule: RuleIdentifier) => withTraitsOn(juryEncounter(rule, [3, 3, 4]), 0, { face: ['bright'] });
 
   it('disables face traits', () => {
     const [blanked] = preview(bright('blank'));

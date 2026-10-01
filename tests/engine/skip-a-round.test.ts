@@ -4,7 +4,7 @@ import {
   favourCatalogue,
   startRun,
   type Action,
-  type FavourId,
+  type FavourIdentifier,
   type GameEvent,
   type PendingChoice,
   type RunState,
@@ -16,12 +16,12 @@ const skipRound = { type: 'skipRound' } as const;
 const commit = { type: 'commit' } as const;
 
 // The round choice of this run with the Favour its skip shows forced to `favour`.
-function showing(state: RunState, favour: FavourId): RunState {
+function showing(state: RunState, favour: FavourIdentifier): RunState {
   if (state.phase.kind !== 'roundChoice') throw new Error(`Expected a round choice, found ${state.phase.kind}.`);
   return { ...state, phase: { ...state.phase, favour } };
 }
 
-function favourShown(state: RunState): FavourId | undefined {
+function favourShown(state: RunState): FavourIdentifier | undefined {
   return state.phase.kind === 'roundChoice' ? state.phase.favour : undefined;
 }
 
@@ -34,7 +34,7 @@ function choicesOf(state: RunState): readonly PendingChoice[] {
 const skip = (state: RunState) => applied(apply(state, skipRound));
 
 // Skips the round showing this Favour, then answers whatever the Favour asks in the simple way.
-function skipFor(state: RunState, favour: FavourId): RunState {
+function skipFor(state: RunState, favour: FavourIdentifier): RunState {
   return settle(skip(showing(state, favour)).state);
 }
 
@@ -65,8 +65,8 @@ function throughTheJury(state: RunState): RunState {
 }
 
 // The Favours shown by a cycle's five regular rounds, from its first round, skipping each and settling its choices.
-function favoursOfTheCycle(start: RunState): { favours: FavourId[]; end: RunState } {
-  const favours: FavourId[] = [];
+function favoursOfTheCycle(start: RunState): { favours: FavourIdentifier[]; end: RunState } {
+  const favours: FavourIdentifier[] = [];
   let state = start;
   for (let round = 0; round < 5; round++) {
     const favour = favourShown(state);
@@ -116,7 +116,7 @@ describe('skipping a regular round', () => {
   });
 
   it('pays no bouquets whichever Favour is taken', () => {
-    for (const favour of Object.keys(favourCatalogue) as FavourId[]) {
+    for (const favour of Object.keys(favourCatalogue) as FavourIdentifier[]) {
       const before = aRunAtRound(2);
 
       const after = skipFor(before, favour);
@@ -394,7 +394,7 @@ describe('the Favours that add dice', () => {
   });
 
   it('asks which die to discard for it when the pool is full, and lets the player decline', () => {
-    const full = { ...startRun(1).state, pool: [1, 2, 3, 4, 5, 6, 7, 8].map((id) => newDie(id, 6)), nextDieId: 9 };
+    const full = { ...startRun(1).state, pool: [1, 2, 3, 4, 5, 6, 7, 8].map((id) => newDie(id, 6)), nextDieIdentifier: 9 };
 
     const { state } = skip(showing(full, 'newDie'));
 
@@ -406,7 +406,7 @@ describe('the Favours that add dice', () => {
   });
 
   it('asks for the second die of a doubled stagehand when only one place is left', () => {
-    const seven = { ...startRun(1).state, pool: [1, 2, 3, 4, 5, 6, 7].map((id) => newDie(id, 6)), nextDieId: 8 };
+    const seven = { ...startRun(1).state, pool: [1, 2, 3, 4, 5, 6, 7].map((id) => newDie(id, 6)), nextDieIdentifier: 8 };
     const doubled = skipFor(showing(seven, 'encore'), 'encore');
 
     const { state } = skip(showing(doubled, 'newDie'));

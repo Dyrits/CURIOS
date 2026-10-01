@@ -4,8 +4,8 @@ import type { PendingAnswer } from './actions';
 import { ALTERATION_IDS } from './alterations';
 import { LARGEST_SIZE, size } from './dice';
 import type { GameEvent } from './events';
-import { favourCatalogue, type FavourId } from './favours';
-import { drawJuryRule, type RuleId } from './jury';
+import { favourCatalogue, type FavourIdentifier } from './favours';
+import { drawJuryRule, type RuleIdentifier } from './jury';
 import { applied, grantDie, openChoice, upgradeDie } from './pool';
 import { drawFraction, type Generator } from './random';
 import { goalOf, openRound } from './round';
@@ -39,7 +39,7 @@ export function skipRound(state: RunState, phase: RoundChoice): Step {
 }
 
 // When the round on offer is the Jury's own, its offer takes the rule just drawn, and the goal the rule sets (The Wall doubles it).
-function withRuleOnOffer(state: RunState, rule: RuleId): RunState {
+function withRuleOnOffer(state: RunState, rule: RuleIdentifier): RunState {
   const { phase, round, tuning } = state;
   if (phase.kind !== 'roundChoice' || round !== state.cycle.juryRound) return state;
   const offers = phase.offers.map((offer) => (offer.kind === 'jury' ? { ...offer, rule, goal: goalOf(round, offer.kind, tuning, rule) } : offer));
@@ -61,7 +61,7 @@ function drawDistinct<T>(items: readonly T[], count: number, generator: Generato
 }
 
 // Takes the Favour's effect once.
-function grant(state: RunState, favour: FavourId): Applied {
+function grant(state: RunState, favour: FavourIdentifier): Applied {
   const { effect } = favourCatalogue[favour];
   const granted: readonly GameEvent[] = [{ type: 'favourGranted', favour }];
   const opened = (choice: PendingChoice, generator: Generator = state.generator): Applied =>

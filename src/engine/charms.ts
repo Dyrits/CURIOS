@@ -121,7 +121,7 @@ export interface Charm {
 const MIRROR = 'mirror';
 const DOUBLE_TAKE = 'doubleTake';
 
-export function charmById(id: string): Charm {
+export function charmByIdentifier(id: string): Charm {
   const charm = charmCatalogue.get(id);
   if (charm === undefined) throw new Error(`There is no Charm called ${id}.`);
   return charm;
@@ -144,7 +144,7 @@ export function triggersOf({ charms }: RunState): readonly Trigger[] {
   return charms.flatMap((stack, slot): Trigger[] => {
     const own = stack.id === MIRROR ? charms.slice(slot + 1).find((other) => other.id !== MIRROR) : stack;
     if (own === undefined) return [];
-    const charm = charmById(own.id);
+    const charm = charmByIdentifier(own.id);
     return [{ slot, charm, copies: stack.copies, memory: memoryOf(own, charm) }];
   });
 }
@@ -157,7 +157,7 @@ export const charmSlotsOf = (state: RunState): number => state.tuning.charmSlots
 
 // Adds a Charm: a copy joins the stack already held, a new stack takes the first free slot, and with every slot full the player must choose.
 export function gainCharm(state: RunState, id: string): Applied {
-  charmById(id);
+  charmByIdentifier(id);
   const slotHeld = state.charms.findIndex((stack) => stack.id === id);
   const stackHeld = state.charms[slotHeld];
   if (stackHeld !== undefined) {
@@ -228,7 +228,7 @@ export function encounterShapeOf(state: RunState): Required<EncounterShape> {
 // The stacks with each Charm that remembers given a new number; a Mirror remembers nothing, whatever it copies.
 function remembering(state: RunState, next: (memory: CharmMemory, number: number) => number | undefined): RunState {
   const charms = state.charms.map((stack): CharmStack => {
-    const memory = stack.id === MIRROR ? undefined : charmById(stack.id).memory;
+    const memory = stack.id === MIRROR ? undefined : charmByIdentifier(stack.id).memory;
     if (memory === undefined) return stack;
     const changed = next(memory, stack.memory ?? memory.initial);
     return changed === undefined ? stack : { ...stack, memory: changed };
@@ -251,7 +251,7 @@ export function afterEncounter(state: RunState): { readonly state: RunState; rea
   const events: GameEvent[] = [];
   const charms: CharmStack[] = [];
   for (const stack of counted.charms) {
-    const chance = stack.id === MIRROR ? undefined : charmById(stack.id).breakChance;
+    const chance = stack.id === MIRROR ? undefined : charmByIdentifier(stack.id).breakChance;
     if (chance === undefined) {
       charms.push(stack);
       continue;

@@ -2,7 +2,7 @@
 
 import { MIN_STRAIGHT, sameValueAct, shapeOf, straightAct } from './acts';
 import type { ActDie } from './line-up';
-import type { TrickId } from './state';
+import type { TrickIdentifier } from './state';
 import type { ActKind } from './tuning';
 
 export type RequestType = 'wish' | 'heckle' | 'snub' | 'scandal';
@@ -37,13 +37,13 @@ export interface MasteryNeed {
 export type RequestBonus =
   | { readonly kind: 'rerolls'; readonly count: number }
   // One less Strain on the named Trick, if the player holds it.
-  | { readonly kind: 'strain'; readonly trick: TrickId }
+  | { readonly kind: 'strain'; readonly trick: TrickIdentifier }
   | { readonly kind: 'parasol' }
   // An Alteration in a Sleeve, if one is empty.
   | { readonly kind: 'alteration' };
 
 // What a failed Scandal does; the effects are placeholders the tuning table sizes.
-export type ScandalId = 'grumble' | 'whispers' | 'withdrawn' | 'fright' | 'critics';
+export type ScandalIdentifier = 'grumble' | 'whispers' | 'withdrawn' | 'fright' | 'critics';
 
 // How a played request went: its line-up fulfilled it, a Parasol absorbed the failure, or it failed with its penalty.
 export type RequestResult = 'fulfilled' | 'warded' | 'failed';
@@ -58,7 +58,7 @@ export interface Request {
   readonly mastery: readonly MasteryNeed[];
   readonly bonus: RequestBonus;
   // Only a Scandal has an effect.
-  readonly scandal?: ScandalId;
+  readonly scandal?: ScandalIdentifier;
   // Set once the request's turn is scored.
   readonly result?: RequestResult;
   // Set with a fulfilled result.

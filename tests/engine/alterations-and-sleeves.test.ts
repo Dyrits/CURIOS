@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, previewLineUp, type Action, type AlterationId, type FaceTraitId, type Request, type RunState } from '../../src/engine';
+import { apply, previewLineUp, type Action, type AlterationIdentifier, type FaceTraitIdentifier, type Request, type RunState } from '../../src/engine';
 import { receiveSleeveItem } from '../../src/engine/sleeves';
 import { applied } from './fixture';
 import { aRequest } from './request-fixture';
@@ -17,7 +17,7 @@ const faceValueOf = (state: RunState, position: number) => {
 };
 
 describe('an Alteration', () => {
-  it.each<[AlterationId, FaceTraitId, number]>([
+  it.each<[AlterationIdentifier, FaceTraitIdentifier, number]>([
     ['gilder', 'gilded', 2],
     ['glazier', 'glass', 1],
     ['azure', 'bright', 2],

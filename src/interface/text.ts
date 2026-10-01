@@ -1,7 +1,7 @@
 // What the interface says about the engine's content, in words: the names and descriptions the player reads.
 // The rules themselves stay in the engine; this only labels them.
 
-import { ACT_NAMES, type ActKind, type AlterationId, type Request, type RequestBonus, type RequestType, type ScandalId } from '../engine'
+import { ACT_NAMES, type ActKind, type AlterationIdentifier, type Request, type RequestBonus, type RequestType, type ScandalIdentifier } from '../engine'
 
 export const actName = (act: string): string => ACT_NAMES[act as ActKind] ?? act
 
@@ -20,7 +20,7 @@ export const REQUEST_NAMES: Readonly<Record<RequestType, string>> = {
   scandal: 'Scandal',
 }
 
-export const ALTERATION_TEXT: Readonly<Record<AlterationId, { readonly name: string; readonly description: string }>> = {
+export const ALTERATION_TEXT: Readonly<Record<AlterationIdentifier, { readonly name: string; readonly description: string }>> = {
   gilder: { name: 'Gilder', description: 'Gilds the showing face of up to 2 dice: a Gilded face earns 1 bouquet when it scores.' },
   glazier: { name: 'Glazier', description: 'Makes the showing face of 1 die Glass: it doubles its act’s Encore, and may shatter.' },
   azure: { name: 'Azure', description: 'Makes the showing face of up to 2 dice Bright: +25 Applause.' },
@@ -34,7 +34,7 @@ export const ALTERATION_TEXT: Readonly<Record<AlterationId, { readonly name: str
   awning: { name: 'Awning', description: 'Makes the showing face of 1 die Sheltering: its act grants 1 Parasol, once per encounter.' },
 }
 
-export const SCANDAL_TEXT: Readonly<Record<ScandalId, { readonly name: string; readonly description: string }>> = {
+export const SCANDAL_TEXT: Readonly<Record<ScandalIdentifier, { readonly name: string; readonly description: string }>> = {
   grumble: { name: 'The crowd grumbles', description: 'lose 2 rerolls' },
   whispers: { name: 'Whispers in the stalls', description: '−0.5 Éclat for the rest of the encounter' },
   withdrawn: { name: 'Bouquets withdrawn', description: 'lose 3 bouquets' },

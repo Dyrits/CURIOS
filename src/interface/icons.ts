@@ -3,7 +3,7 @@
 
 import type { Html, HtmlBuilder } from 'foldkit/html'
 
-import type { AlterationId, CharmRarity, SpectacleId, TrickId } from '../engine'
+import type { AlterationIdentifier, CharmRarity, SpectacleIdentifier, TrickIdentifier } from '../engine'
 import { COLOURS } from './glyphs'
 import type { Message } from './message'
 
@@ -13,7 +13,7 @@ const { yellow: Y, red: R, blue: B, violet: V, green: G, ink: K, paper: P, grey:
 const DIAMOND = 'M12 1.5 21.5 12 12 22.5 2.5 12Z'
 
 // A Trick's own colour: Nudge blue, Echo red, Exchange yellow, Whistle black.
-export type IconName = TrickId | AlterationId | SpectacleId | 'claque' | 'level' | 'patronage'
+export type IconName = TrickIdentifier | AlterationIdentifier | SpectacleIdentifier | 'claque' | 'level' | 'patronage'
 
 const ICONS: Readonly<Record<IconName, string>> = {
   nudge: `<path d="M12 1.5 19 9.4H5Z M5 14.6H19L12 22.5Z" fill="${B}"/><rect x="3" y="11" width="18" height="2" fill="${K}"/>`,

@@ -1,9 +1,9 @@
 // What the Patronages bought change in the rules the run reads.
 
-import type { PatronageId } from './shop-catalogue';
+import type { PatronageIdentifier } from './shop-catalogue';
 import type { RunState } from './state';
 
-export const hasPatronage = (state: RunState, id: PatronageId): boolean => state.patronages.includes(id);
+export const hasPatronage = (state: RunState, id: PatronageIdentifier): boolean => state.patronages.includes(id);
 
 // The most Skipping the shop pays.
 export function skipCap(state: RunState): number {

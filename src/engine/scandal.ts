@@ -2,11 +2,11 @@
 
 import type { GameEvent } from './events';
 import { drawFraction } from './random';
-import type { ScandalId } from './request';
-import type { DieId, RunState } from './state';
+import type { ScandalIdentifier } from './request';
+import type { DieIdentifier, RunState } from './state';
 
 // The Scandals whose effect only touches later turns: struck on the turn that ends the encounter, they land on the next one played.
-const TOUCHES_LATER_TURNS: ReadonlySet<ScandalId> = new Set(['grumble', 'whispers', 'fright']);
+const TOUCHES_LATER_TURNS: ReadonlySet<ScandalIdentifier> = new Set(['grumble', 'whispers', 'fright']);
 
 interface Effect {
   readonly state: RunState;
@@ -16,7 +16,7 @@ interface Effect {
 const nearestTen = (value: number): number => Math.max(10, Math.round(value / 10) * 10);
 
 // Puts a Scandal's effect on the encounter being played, or on the run.
-function inflict(state: RunState, scandal: ScandalId): Effect {
+function inflict(state: RunState, scandal: ScandalIdentifier): Effect {
   const { encounter, tuning } = state;
   const { scandals } = tuning.requests;
   switch (scandal) {
@@ -46,7 +46,7 @@ function inflict(state: RunState, scandal: ScandalId): Effect {
 }
 
 // A Scandal struck by a failed request: its effect lands now, and it is noted as carrying if it only touches later turns.
-export function strike(state: RunState, scandal: ScandalId): Effect {
+export function strike(state: RunState, scandal: ScandalIdentifier): Effect {
   const effect = inflict(state, scandal);
   const carrying = TOUCHES_LATER_TURNS.has(scandal)
     ? { ...effect.state.encounter, carrying: [...effect.state.encounter.carrying, scandal] }
@@ -78,7 +78,7 @@ export function landCarried(state: RunState): Effect {
 
 // Stage fright, or the Fog: one of the dice just rolled lands hidden, the others showing again.
 // The dice rolled are the whole pool unless the roll was a reroll of some.
-export function hideIfFrightened(state: RunState, rolled?: readonly DieId[]): Effect {
+export function hideIfFrightened(state: RunState, rolled?: readonly DieIdentifier[]): Effect {
   if (!state.encounter.frightNext && state.encounter.rule !== 'fog') return { state, events: [] };
   const candidates = rolled === undefined ? state.pool : state.pool.filter((die) => rolled.includes(die.id));
   if (candidates.length === 0) return { state, events: [] };

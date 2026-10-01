@@ -2,9 +2,9 @@
 
 import { HIGHEST_VALUE, LOWEST_VALUE, changeShowingFace, showingValue } from './dice';
 import type { Curio } from './state';
-import { withTrait, type FaceTraitId } from './traits';
+import { withTrait, type FaceTraitIdentifier } from './traits';
 
-export type AlterationId =
+export type AlterationIdentifier =
   | 'gilder'
   | 'glazier'
   | 'azure'
@@ -25,7 +25,7 @@ interface AlterationRule {
 }
 
 // Gives a trait to the showing face of up to `most` dice.
-const grants = (trait: FaceTraitId, most: number): AlterationRule => ({
+const grants = (trait: FaceTraitIdentifier, most: number): AlterationRule => ({
   dice: { min: 1, max: most },
   change: (dice) => dice.map((die) => changeShowingFace(die, (face) => ({ ...face, traits: withTrait(face.traits, trait) }))),
 });
@@ -39,7 +39,7 @@ const shifts = (step: 1 | -1): AlterationRule => ({
     ),
 });
 
-export const ALTERATIONS: Readonly<Record<AlterationId, AlterationRule>> = {
+export const ALTERATIONS: Readonly<Record<AlterationIdentifier, AlterationRule>> = {
   gilder: grants('gilded', 2),
   glazier: grants('glass', 1),
   azure: grants('bright', 2),
@@ -61,7 +61,7 @@ export const ALTERATIONS: Readonly<Record<AlterationId, AlterationRule>> = {
 };
 
 // Every Alteration, in catalogue order: the pool Favours and Wishes draw from, in which the Claque never is.
-export const ALTERATION_IDS = Object.keys(ALTERATIONS) as readonly AlterationId[];
+export const ALTERATION_IDS = Object.keys(ALTERATIONS) as readonly AlterationIdentifier[];
 
 // How many dice an Alteration is used on, at least and at most.
-export const alterationDice = (id: AlterationId): { readonly min: number; readonly max: number } => ALTERATIONS[id].dice;
+export const alterationDice = (id: AlterationIdentifier): { readonly min: number; readonly max: number } => ALTERATIONS[id].dice;

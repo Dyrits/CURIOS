@@ -11,7 +11,7 @@ import {
   ROUNDS,
   answersRequest,
   charmSlotsOf,
-  charmById,
+  charmByIdentifier,
   currentRequest,
   diceBoxes,
   masteryStars,
@@ -295,7 +295,7 @@ export const charmsView = (model: Model, h: H): Html => {
       return stack === undefined
         ? h.keyed('div')(`${slot}`, [h.Class('charm-slot charm-empty')], [h.span([h.Class('charm-disc')], []) ])
         : (() => {
-            const charm = charmById(stack.id)
+            const charm = charmByIdentifier(stack.id)
             const pops = Array.filter(model.charmPops, pop => pop.slot === slot)
             const triggered = Array.some(pops, pop => model.clock - pop.bornAt < CHARM_WIGGLE_MS)
             return h.keyed('div')(

@@ -58,7 +58,7 @@ describe('the engine', () => {
       'alterationDice',
       'answersRequest',
       'apply',
-      'charmById',
+      'charmByIdentifier',
       'charmCatalogue',
       'charmSlotsOf',
       'currentRequest',

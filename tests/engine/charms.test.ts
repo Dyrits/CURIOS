@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   apply,
-  charmById,
+  charmByIdentifier,
   previewLineUp,
   type CharmStack,
   type GameEvent,
@@ -32,18 +32,18 @@ const charmEvents = (events: readonly GameEvent[]) =>
 
 describe('a Charm', () => {
   it('is a record of id, name, rarity, price and description', () => {
-    expect(charmById('loadedDie')).toMatchObject({
+    expect(charmByIdentifier('loadedDie')).toMatchObject({
       id: 'loadedDie',
       name: 'Loaded Die',
       rarity: 'common',
       price: 3,
       description: '+0.5 Éclat.',
     });
-    expect(charmById('mirror')).toMatchObject({ rarity: 'rare', price: 10 });
+    expect(charmByIdentifier('mirror')).toMatchObject({ rarity: 'rare', price: 10 });
   });
 
   it('is refused by id when the catalogue does not hold it', () => {
-    expect(() => charmById('nothing')).toThrow();
+    expect(() => charmByIdentifier('nothing')).toThrow();
   });
 });
 

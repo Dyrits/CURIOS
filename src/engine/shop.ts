@@ -10,13 +10,13 @@ import { drawFraction, type Generator } from './random';
 import { CYCLE_LENGTH, ROUNDS } from './layout';
 import { hasPatronage } from './patronage';
 import { openRound } from './round';
-import { PATRONAGE_IDS, SPECTACLE_IDS, SPECTACLES, type PatronageId, type SpectacleId } from './shop-catalogue';
+import { PATRONAGE_IDS, SPECTACLE_IDS, SPECTACLES, type PatronageIdentifier, type SpectacleIdentifier } from './shop-catalogue';
 import { receiveSleeveItem } from './sleeves';
 import { mapTricks } from './tricks';
-import type { Curio, DieId, RunState, Shop, ShopPhase, Ware } from './state';
+import type { Curio, DieIdentifier, RunState, Shop, ShopPhase, Ware } from './state';
 import { rejected, type Applied, type Step } from './step';
 import type { ActKind, Tuning } from './tuning';
-import type { AlterationId } from './alterations';
+import type { AlterationIdentifier } from './alterations';
 
 // The wares in a shop: two Charms, an Alteration, an act level and a Spectacle, then the cycle's Patronage.
 const SLOTS = ['charm', 'charm', 'alteration', 'level', 'spectacle'] as const;
@@ -168,12 +168,12 @@ interface Purchase {
   // For a Charm that needs a slot when every slot is full: the stack to replace.
   readonly replaceCharm?: number;
   // For The Twins: the die to copy, and the die to discard when the pool is full.
-  readonly copy?: DieId;
-  readonly discard?: DieId;
+  readonly copy?: DieIdentifier;
+  readonly discard?: DieIdentifier;
 }
 
 // Applies a Spectacle bought.
-function applySpectacle(state: RunState, id: SpectacleId, purchase: Purchase): Step {
+function applySpectacle(state: RunState, id: SpectacleIdentifier, purchase: Purchase): Step {
   switch (id) {
     case 'hermit': {
       const gained = Math.min(24, state.bouquets);
@@ -221,15 +221,15 @@ function applySpectacle(state: RunState, id: SpectacleId, purchase: Purchase): S
         pool = pool.filter((die) => die.id !== purchase.discard);
         events.push({ type: 'dieDiscarded', die: purchase.discard });
       }
-      const copy: Curio = { ...source, id: state.nextDieId, faces: unborrowed(source).faces };
+      const copy: Curio = { ...source, id: state.nextDieIdentifier, faces: unborrowed(source).faces };
       events.push({ type: 'dieGained', die: copy.id, size: copy.faces.filter((face) => face.active).length });
-      return applied({ ...state, pool: [...pool, copy], nextDieId: state.nextDieId + 1 }, events);
+      return applied({ ...state, pool: [...pool, copy], nextDieIdentifier: state.nextDieIdentifier + 1 }, events);
     }
   }
 }
 
 // Applies a Patronage bought.
-function applyPatronage(state: RunState, id: PatronageId): RunState {
+function applyPatronage(state: RunState, id: PatronageIdentifier): RunState {
   const next = { ...state, patronages: [...state.patronages, id] };
   return id === 'sleeve' ? { ...next, sleeves: [...next.sleeves, null] } : next;
 }
@@ -258,7 +258,7 @@ export function buy(state: RunState, phase: ShopPhase, purchase: Purchase): Step
     }
     case 'alteration':
       if (!paid.sleeves.includes(null)) return rejected('sleevesFull');
-      result = receiveSleeveItem(paid, ware.id as AlterationId);
+      result = receiveSleeveItem(paid, ware.id as AlterationIdentifier);
       break;
     case 'level': {
       if (purchase.act === undefined) return rejected('choiceNeeded');
@@ -271,13 +271,13 @@ export function buy(state: RunState, phase: ShopPhase, purchase: Purchase): Step
       break;
     }
     case 'spectacle':
-      result = applySpectacle(paid, ware.id as SpectacleId, purchase);
+      result = applySpectacle(paid, ware.id as SpectacleIdentifier, purchase);
       break;
     case 'patronage': {
       const cycle = ware.cycle ?? 0;
       const offer = paid.patronageOffers[cycle];
       const offers = offer === null || offer === undefined ? paid.patronageOffers : { ...paid.patronageOffers, [cycle]: { ...offer, bought: true } };
-      result = applied({ ...applyPatronage(paid, ware.id as PatronageId), patronageOffers: offers }, [{ type: 'patronageGained', patronage: ware.id as PatronageId }]);
+      result = applied({ ...applyPatronage(paid, ware.id as PatronageIdentifier), patronageOffers: offers }, [{ type: 'patronageGained', patronage: ware.id as PatronageIdentifier }]);
       break;
     }
   }

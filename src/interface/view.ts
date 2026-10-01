@@ -4,7 +4,7 @@ import { Array, Match, Option, Order, pipe } from 'effect'
 import { Canvas } from 'foldkit'
 import type { Document, Html, HtmlBuilder } from 'foldkit/html'
 
-import { charmById, previewLineUp, ransomOffer, trickCatalogue, type PendingChoice, type SleeveItem } from '../engine'
+import { charmByIdentifier, previewLineUp, ransomOffer, trickCatalogue, type PendingChoice, type SleeveItem } from '../engine'
 import { Message } from './message'
 import type { Model } from './model'
 import { hasLanded, isIdle, seenState } from './playback'
@@ -160,14 +160,14 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
           [h.Class('banner'), h.Role('group'), h.AriaLabel('Every Charm slot is full')],
           [
             h.p([h.Class('banner-title')], ['Every Charm slot is full']),
-            h.p([], [`${charmById(charm).name} is on offer. Choose the stack to replace.`]),
+            h.p([], [`${charmByIdentifier(charm).name} is on offer. Choose the stack to replace.`]),
             buttonRow(
               [
                 ...Array.map(model.state.charms, (stack, slot) =>
                   withTip(
                     h,
-                    { title: `${charmById(stack.id).name} ×${stack.copies}`, lines: [charmById(stack.id).description, `Replacing it loses ${stack.copies} ${stack.copies === 1 ? 'copy' : 'copies'}.`] },
-                    h.button([h.Class('pill'), h.OnClick(Message.ChoseCharmReplaced({ slot }))], [`Replace ${charmById(stack.id).name} ×${stack.copies}`]),
+                    { title: `${charmByIdentifier(stack.id).name} ×${stack.copies}`, lines: [charmByIdentifier(stack.id).description, `Replacing it loses ${stack.copies} ${stack.copies === 1 ? 'copy' : 'copies'}.`] },
+                    h.button([h.Class('pill'), h.OnClick(Message.ChoseCharmReplaced({ slot }))], [`Replace ${charmByIdentifier(stack.id).name} ×${stack.copies}`]),
                     '',
                     'above',
                   ),
@@ -192,8 +192,8 @@ const choiceBand = (model: Model, choice: PendingChoice, h: HtmlBuilder<Message>
                   onSome: ({ charm, bouquets }) => [
                     withTip(
                       h,
-                      { title: charmById(charm).name, lines: [charmById(charm).description], keywords: ['Bouquets'] },
-                      h.button([h.Class('pill'), h.OnClick(Message.PaidRansom())], [`${charmById(charm).name}: pay ${bouquets} bouquets instead`]),
+                      { title: charmByIdentifier(charm).name, lines: [charmByIdentifier(charm).description], keywords: ['Bouquets'] },
+                      h.button([h.Class('pill'), h.OnClick(Message.PaidRansom())], [`${charmByIdentifier(charm).name}: pay ${bouquets} bouquets instead`]),
                       '',
                       'above',
                     ),

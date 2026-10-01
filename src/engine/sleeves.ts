@@ -1,16 +1,16 @@
 // The Sleeves: each holds one Alteration or a Claque until it is used, before commitment, during a turn of an encounter.
 
-import { ALTERATIONS, type AlterationId } from './alterations';
+import { ALTERATIONS, type AlterationIdentifier } from './alterations';
 import type { GameEvent } from './events';
 import { applied, openChoice } from './pool';
 import { currentRequest } from './request';
 import type { Curio, RunState } from './state';
 import { rejected, type Applied, type Step } from './step';
 
-export type { AlterationId } from './alterations';
+export type { AlterationIdentifier } from './alterations';
 
 // What a Sleeve holds: an Alteration used on chosen dice, or a Claque that fulfils the turn's request.
-export type SleeveItem = AlterationId | 'claque';
+export type SleeveItem = AlterationIdentifier | 'claque';
 
 const emptied = (state: RunState, sleeve: number): readonly (SleeveItem | null)[] =>
   state.sleeves.map((held, index) => (index === sleeve ? null : held));

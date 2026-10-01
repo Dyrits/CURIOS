@@ -137,7 +137,7 @@ export const Model = Schema.Struct({
   // The slots the dice sort into once the screen has been idle for a moment, and the clock reading at which it became idle.
   slots: Schema.Array(Slot),
   arrangedAt: Schema.Option(Schema.Number),
-  nextFloaterId: Schema.Number,
+  nextFloaterIdentifier: Schema.Number,
   rejection: Schema.Option(Schema.String),
   // Whether the curtain has been raised on this run: the title shows until it is.
   started: Schema.Boolean,
@@ -184,7 +184,7 @@ export const modelForSeed = (seed: number, settings: Settings = defaultSettings(
     charmPops: [],
     slots: [],
     arrangedAt: Option.none(),
-    nextFloaterId: 0,
+    nextFloaterIdentifier: 0,
     rejection: Option.none(),
     started: true,
     log: [],

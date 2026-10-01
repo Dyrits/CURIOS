@@ -2,7 +2,7 @@
 
 import { LARGEST_SIZE, SMALLEST_SIZE, downgraded, newDie, revived, size, upgraded } from './dice';
 import type { GameEvent } from './events';
-import type { Curio, DieId, DieReward, PendingChoice, RunState } from './state';
+import type { Curio, DieIdentifier, DieReward, PendingChoice, RunState } from './state';
 import { rejected, type Applied, type Step } from './step';
 
 export const applied = (state: RunState, events: readonly GameEvent[]): Applied => ({
@@ -11,12 +11,12 @@ export const applied = (state: RunState, events: readonly GameEvent[]): Applied 
   events,
 });
 
-const swap = (pool: readonly Curio[], id: DieId, die: Curio): readonly Curio[] =>
+const swap = (pool: readonly Curio[], id: DieIdentifier, die: Curio): readonly Curio[] =>
   pool.map((candidate) => (candidate.id === id ? die : candidate));
 
 // A Heckle's decay: one size step down, or removal for a D4.
 // Losing the last die loses the run.
-export function decayDie(state: RunState, id: DieId): Step {
+export function decayDie(state: RunState, id: DieIdentifier): Step {
   const die = state.pool.find((candidate) => candidate.id === id);
   if (die === undefined) return rejected('dieNotInPool');
   const from = size(die);
@@ -36,7 +36,7 @@ export function decayDie(state: RunState, id: DieId): Step {
 }
 
 // A die upgrade: one size step up, reactivating the faces the die held at that size.
-export function upgradeDie(state: RunState, id: DieId): Step {
+export function upgradeDie(state: RunState, id: DieIdentifier): Step {
   const die = state.pool.find((candidate) => candidate.id === id);
   if (die === undefined) return rejected('dieNotInPool');
   const from = size(die);
@@ -73,8 +73,8 @@ export function reviveDie(state: RunState): Step {
 // Adds the rewarded die to the pool, which has room for it.
 export function placeDie(state: RunState, reward: DieReward): Applied {
   if (reward.kind === 'newDie') {
-    const die = newDie(state.nextDieId, reward.size);
-    return applied({ ...state, pool: [...state.pool, die], nextDieId: state.nextDieId + 1 }, [
+    const die = newDie(state.nextDieIdentifier, reward.size);
+    return applied({ ...state, pool: [...state.pool, die], nextDieIdentifier: state.nextDieIdentifier + 1 }, [
       { type: 'dieGained', die: die.id, size: reward.size },
     ]);
   }

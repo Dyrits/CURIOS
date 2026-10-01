@@ -6,7 +6,7 @@ import { doubleTakeHeld } from './charms';
 import { covers } from './mastery';
 import { currentRequest, fulfils } from './request';
 import { scoreLineUp } from './scoring';
-import type { DieId, RunState } from './state';
+import type { DieIdentifier, RunState } from './state';
 import type { TraitEffect } from './traits';
 import type { ActKind } from './tuning';
 import { countings } from './wild';
@@ -15,7 +15,7 @@ export type { Act, Arrangement } from './line-up-search';
 
 // A die taking part in an act, with the value it counts as.
 export interface ActDie {
-  readonly die: DieId;
+  readonly die: DieIdentifier;
   readonly value: number;
 }
 

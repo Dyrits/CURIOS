@@ -3,7 +3,7 @@
 
 import { Option } from 'effect'
 
-import { RULES, charmById, favourCatalogue, trickCatalogue, type GameEvent } from '../engine'
+import { RULES, charmByIdentifier, favourCatalogue, trickCatalogue, type GameEvent } from '../engine'
 import { ALTERATION_TEXT, KIND_NAMES, REQUEST_NAMES, SCANDAL_TEXT, actName } from './text'
 
 const some = Option.some<string>
@@ -42,7 +42,7 @@ export const logLine = (event: GameEvent): Option.Option<string> => {
     case 'ensembleCounted':
       return some(`Ensemble × ${event.ensemble}.`)
     case 'charmTriggered':
-      return some(`${charmById(event.charm).name} triggers: ${event.effect} ${event.count}.`)
+      return some(`${charmByIdentifier(event.charm).name} triggers: ${event.effect} ${event.count}.`)
     case 'dieScoredAgain':
       return some(`Die ${event.die} scores again for ${event.applause}.`)
     case 'eclatCounted':
@@ -64,7 +64,7 @@ export const logLine = (event: GameEvent): Option.Option<string> => {
     case 'parasolSpent':
       return some(`A Parasol is spent; ${plural(event.parasols, 'Parasol')} left.`)
     case 'ransomPaid':
-      return some(`${charmById(event.charm).name}: ${event.bouquets} bouquets paid instead of a decay.`)
+      return some(`${charmByIdentifier(event.charm).name}: ${event.bouquets} bouquets paid instead of a decay.`)
     case 'trickUsed':
       return some(`${trickCatalogue[event.trick].name} used for ${event.cost} bouquets; Strain ${event.strain}.`)
     case 'dieShowsValue':
@@ -80,7 +80,7 @@ export const logLine = (event: GameEvent): Option.Option<string> => {
     case 'wareBought':
       return some(`Bought ${event.id} for ${event.price} bouquets.`)
     case 'charmSold':
-      return some(`${charmById(event.charm).name} sold for ${event.bouquets} bouquets.`)
+      return some(`${charmByIdentifier(event.charm).name} sold for ${event.bouquets} bouquets.`)
     case 'shopRefreshed':
       return some(`The shop is refreshed for ${event.cost} bouquets.`)
     case 'wareReserved':
@@ -148,17 +148,17 @@ export const logLine = (event: GameEvent): Option.Option<string> => {
     case 'actLeveled':
       return some(`${actName(event.act)} rises to level ${event.level}.`)
     case 'charmGained':
-      return some(`${charmById(event.charm).name} ${event.copies > 1 ? `stacks to ×${event.copies}` : 'is gained'}.`)
+      return some(`${charmByIdentifier(event.charm).name} ${event.copies > 1 ? `stacks to ×${event.copies}` : 'is gained'}.`)
     case 'charmReplaced':
-      return some(`${charmById(event.charm).name} replaces ${charmById(event.discarded).name}.`)
+      return some(`${charmByIdentifier(event.charm).name} replaces ${charmByIdentifier(event.discarded).name}.`)
     case 'charmLetGo':
-      return some(`${charmById(event.charm).name} is let go.`)
+      return some(`${charmByIdentifier(event.charm).name} is let go.`)
     case 'charmMoved':
       return some('A Charm moves to another slot.')
     case 'charmBroke':
-      return some(`${charmById(event.charm).name} breaks.`)
+      return some(`${charmByIdentifier(event.charm).name} breaks.`)
     case 'dieTurned':
-      return some(`${charmById(event.charm).name} turns die ${event.die} from ${event.from} to ${event.to}.`)
+      return some(`${charmByIdentifier(event.charm).name} turns die ${event.die} from ${event.from} to ${event.to}.`)
     case 'alterationUsed':
       return some(`${ALTERATION_TEXT[event.alteration].name} is used.`)
     case 'claqueUsed':

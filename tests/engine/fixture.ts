@@ -58,7 +58,7 @@ export function anEncounter(fixture: EncounterFixture = {}): RunState {
     ...state,
     pool,
     removed: fixture.removed ?? [],
-    nextDieId: Math.max(0, ...pool.map((die) => die.id), ...(fixture.removed ?? []).map((die) => die.id)) + 1,
+    nextDieIdentifier: Math.max(0, ...pool.map((die) => die.id), ...(fixture.removed ?? []).map((die) => die.id)) + 1,
     ...(fixture.bouquets === undefined ? {} : { bouquets: fixture.bouquets }),
     ...(fixture.parasols === undefined ? {} : { parasols: fixture.parasols }),
     ...(fixture.pending === undefined ? {} : { phase: { kind: 'pending', choices: fixture.pending } as const }),

@@ -32,7 +32,7 @@ export function startRun(seed: number, tuning: Tuning = defaultTuning()): Applie
     wordOfMouth: 0,
     nextEncounter: { rerolls: 0 },
     shopPerks: { freeCharms: 0, freeRefresh: false },
-    nextDieId: dice.length + 1,
+    nextDieIdentifier: dice.length + 1,
     actLevels: {},
     scorings: {},
     bouquets: tuning.startingBouquets,

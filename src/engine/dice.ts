@@ -1,10 +1,10 @@
 // Dice: face sets, their power, and rolling them with the state's generator.
 
 import { rollFace, type Generator } from './random';
-import type { Curio, DieId, Face } from './state';
+import type { Curio, DieIdentifier, Face } from './state';
 
 export interface Roll {
-  readonly die: DieId;
+  readonly die: DieIdentifier;
   readonly value: number;
 }
 
@@ -20,7 +20,7 @@ const newFace = (value: number, appearedAt: number): Face => ({ value, traits: [
 
 // A bare die of faces 1 to its size, without traits.
 // Each face appeared at the size where a die growing from a D4 would have taken it: faces 1 to 4 at D4, 5 and 6 at D6, and so on.
-export function newDie(id: DieId, sides: number): Curio {
+export function newDie(id: DieIdentifier, sides: number): Curio {
   const faces = Array.from({ length: sides }, (_, index) => {
     const value = index + 1;
     return newFace(value, Math.max(SMALLEST_SIZE, value + (value % 2)));
@@ -28,7 +28,7 @@ export function newDie(id: DieId, sides: number): Curio {
   return { id, faces, traits: [], showing: 0 };
 }
 
-export const newD6 = (id: DieId): Curio => newDie(id, 6);
+export const newD6 = (id: DieIdentifier): Curio => newDie(id, 6);
 
 // A die's size is its number of active faces: D4, D6, D8, D10 or D12.
 export function size(die: Curio): number {
@@ -61,7 +61,7 @@ export const changeShowingFace = (die: Curio, change: (face: Face) => Face): Cur
 // Rolls the chosen dice in pool order, keeping the others unchanged.
 export function rollDice(
   pool: readonly Curio[],
-  chosen: ReadonlySet<DieId>,
+  chosen: ReadonlySet<DieIdentifier>,
   generator: Generator,
 ): { pool: readonly Curio[]; generator: Generator; rolls: readonly Roll[] } {
   let current = generator;
