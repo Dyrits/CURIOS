@@ -2,7 +2,7 @@
 
 import type { Html, HtmlBuilder } from 'foldkit/html'
 
-import type { RequestType, TrickId } from '../engine'
+import type { RequestType } from '../engine'
 import type { Message } from './message'
 
 export const COLOURS = {
@@ -101,17 +101,6 @@ export const crossMark = (h: H, size = 16): Html =>
   svg(h, size, '0 0 16 16', 'Failed', [
     h.path([h.D('M3 3L13 13M13 3L3 13'), h.Stroke(COLOURS.red), h.StrokeWidth('2.6'), h.Fill('none'), h.StrokeLinecap('round')]),
   ])
-
-// A Trick's flag, in the Trick's colour.
-const TRICK_COLOURS: Readonly<Record<TrickId, string>> = {
-  nudge: COLOURS.blue,
-  echo: COLOURS.red,
-  exchange: COLOURS.yellow,
-  whistle: COLOURS.ink,
-}
-
-export const trickFlag = (h: H, trick: TrickId, size = 30): Html =>
-  svg(h, size, '0 0 24 24', 'Trick', [h.polygon([h.Points('4,3 22,12 4,21'), h.Fill(TRICK_COLOURS[trick])])])
 
 export const gearGlyph = (h: H, size = 26): Html =>
   svg(h, size, '0 0 24 24', 'Settings', [
