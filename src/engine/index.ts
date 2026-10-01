@@ -26,6 +26,7 @@ export type {
 } from './request';
 export type { Action, PendingAnswer, Rejection, TrickTargets } from './actions';
 export { trickCatalogue, trickCost } from './tricks';
+export { alterationDice } from './alterations';
 export { charmById, charmSlotsOf, ransomOffer } from './charms';
 export { size, showingValue } from './dice';
 export { CYCLE_LENGTH, ROUNDS } from './layout';

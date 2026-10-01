@@ -55,6 +55,14 @@ const ShopChoice = Schema.Struct({
 })
 type ShopChoice = typeof ShopChoice.Type
 
+// A Trick or an Alteration the player has picked up and is choosing the dice for: the Trick's slot or the Sleeve, and the dice chosen so far in the order chosen.
+const Armed = Schema.Struct({
+  kind: Schema.Literals(['trick', 'alteration']),
+  slot: Schema.Number,
+  picks: Schema.Array(Schema.Number),
+})
+export type Armed = typeof Armed.Type
+
 export const Tone = Schema.Literals(['applause', 'encore', 'ensemble', 'eclat', 'score', 'note'])
 export type Tone = typeof Tone.Type
 
@@ -100,6 +108,7 @@ export const Model = Schema.Struct({
   state: EngineState,
   dice: Schema.Array(DieSprite),
   selected: Schema.Array(Schema.Number),
+  armed: Schema.Option(Armed),
   hovered: Schema.Option(Schema.Number),
   queue: Schema.Array(EngineEvent),
   clock: Schema.Number,
@@ -147,6 +156,7 @@ export const modelForSeed = (seed: number, settings: Settings = defaultSettings(
     state: started.state,
     dice: [],
     selected: [],
+    armed: Option.none(),
     hovered: Option.none(),
     queue: started.events,
     clock: 0,

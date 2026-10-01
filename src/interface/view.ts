@@ -8,7 +8,7 @@ import { charmById, previewLineUp, ransomOffer, trickCatalogue, type PendingChoi
 import { Message } from './message'
 import type { Model } from './model'
 import { hasLanded, isIdle, seenState } from './playback'
-import { charmsView, commitView, dieTipView, hasEncounter, hintView, isPerforming, performanceLineView, programmeView, runLineView, scoreView, showsPreview, sideView } from './regions'
+import { armedView, charmsView, commitView, dieTipView, hasEncounter, hintView, isPerforming, performanceLineView, programmeView, runLineView, scoreView, showsPreview, sideView } from './regions'
 import { ACT_COLOURS, stageShapes } from './stage-shapes'
 import { clearedView, curtainView, endView, logView, roundChoiceView, settingsView, shopView, titleView } from './screens'
 import { STAGE_HEIGHT, STAGE_WIDTH } from './stage'
@@ -367,7 +367,7 @@ const stageView = (model: Model, h: HtmlBuilder<Message>): Html => {
   const toStageX = (x: number): number => (x * STAGE_WIDTH) / size.width
   const toStageY = (y: number): number => (y * STAGE_HEIGHT) / size.height
   return h.div(
-    [h.Class('stage-wrap')],
+    [h.Class('stage-wrap'), h.OnMouseLeave(Message.LeftStage())],
     [
       Canvas.view(
         {
@@ -381,6 +381,7 @@ const stageView = (model: Model, h: HtmlBuilder<Message>): Html => {
         h,
       ),
       dieTipView(model, h),
+      armedView(model, h),
       bannerView(model, h),
     ],
   )

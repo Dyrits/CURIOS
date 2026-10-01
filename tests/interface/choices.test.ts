@@ -7,7 +7,8 @@ import { apply, type RunState } from '../../src/engine'
 import { anEncounter, applied } from '../engine/fixture'
 import { aRequest, straight } from '../engine/request-fixture'
 import { Message } from '../../src/interface/message'
-import { modelForSeed, type Model } from '../../src/interface/model'
+import { modelForSeed, restoredModel, type Model } from '../../src/interface/model'
+import { defaultSettings } from '../../src/interface/settings'
 import { seenState } from '../../src/interface/playback'
 import { update } from '../../src/interface/update'
 import { view } from '../../src/interface/view'
@@ -70,21 +71,22 @@ describe('a failed Heckle with Rainy Day held', () => {
 describe('a stacked Trick', () => {
   const stacked = (copies: number): Model => {
     const state = anEncounter({ showing: [1, 6, 3], goal: 100_000, bouquets: 20 })
-    return settled(showing({ ...state, tricks: [{ id: 'nudge', copies, strain: 0 }, null] }))
+    return settled(restoredModel(1, { ...state, tricks: [{ id: 'nudge', copies, strain: 0 }, null] }, [], defaultSettings(false)))
   }
 
   test('offers a step for each copy and moves the die that far for one step of Strain', () => {
-    const model = stacked(3)
-    const chosen = dispatch(model, Message.ToggledDie({ die: 1 }))
-    const used = dispatch(chosen, Message.ClickedUseTrick({ slot: 0, direction: 'up', steps: 3 }))
+    const picked = dispatch(dispatch(stacked(3), Message.ArmedTrick({ slot: 0 })), Message.ToggledDie({ die: 1 }))
+    const used = dispatch(picked, Message.ChoseArmedDirection({ direction: 'up', steps: 3 }))
 
-    scene({ update, view }, given(model), expect(role('button', { name: 'Nudge up 3' })).toExist(), expect(role('button', { name: 'Nudge up 4' })).not.toExist())
+    scene({ update, view }, given(picked), expect(role('button', { name: 'Higher by 3' })).toExist(), expect(role('button', { name: 'Higher by 4' })).not.toExist())
     check(used.state.pool[0]?.faces[used.state.pool[0].showing]?.value).toBe(4)
     check(used.state.tricks[0]?.strain).toBe(1)
   })
 
   test('offers a single pair of arrows for a single copy', () => {
-    scene({ update, view }, given(stacked(1)), expect(role('button', { name: 'Nudge up 1' })).toExist(), expect(role('button', { name: 'Nudge up 2' })).not.toExist())
+    const picked = dispatch(dispatch(stacked(1), Message.ArmedTrick({ slot: 0 })), Message.ToggledDie({ die: 1 }))
+
+    scene({ update, view }, given(picked), expect(role('button', { name: 'Higher by 1' })).toExist(), expect(role('button', { name: 'Higher by 2' })).not.toExist())
   })
 })
 

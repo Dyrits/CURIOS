@@ -55,6 +55,7 @@ describe('the engine', () => {
       'ROUNDS',
       'RULES',
       'SPECTACLES',
+      'alterationDice',
       'answersRequest',
       'apply',
       'charmById',

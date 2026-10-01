@@ -115,12 +115,21 @@ const backdrop = (kind: string): ReadonlyArray<Canvas.Shape> => {
   ]
 }
 
+// The place of a die among those picked for the armed Trick or Alteration, counting from 1, or 0 when it is not picked.
+const pickOf = (model: Model, id: number): number =>
+  Option.match(model.armed, { onNone: () => 0, onSome: armed => armed.picks.indexOf(id) + 1 })
+
+// A Nudge takes one die, so its pick needs no number; the others number the dice in the order picked.
+const numbersPicks = (model: Model): boolean =>
+  Option.exists(model.armed, armed => armed.kind === 'alteration' || model.state.tricks[armed.slot]?.id !== 'nudge')
+
 const isMutedValue = (model: Model, value: number): boolean => model.state.encounter.mutedValues?.includes(value) ?? false
 
 // A flat die: one colour and one shape for each size, turned a little on the table.
 const flatDieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, die: DieSprite): ReadonlyArray<Canvas.Shape> => {
   const at = shownAt(die, model.clock, Array.findFirst(model.slots, slot => slot.id === die.id), model.arrangedAt)
-  const isSelected = Array.contains(model.selected, die.id)
+  const pick = pickOf(model, die.id)
+  const isSelected = Array.contains(model.selected, die.id) || pick > 0
   const isHovered = Option.contains(model.hovered, die.id)
   const lift = isSelected ? SELECTED_LIFT : 0
   // A die that landed hidden (Stage fright, The Fog) shows a question mark until the turn is committed.
@@ -210,7 +219,8 @@ const solidDieShapes = (model: Model, ringOf: (id: number) => Option.Option<stri
   const at = shownAt(die, model.clock, Array.findFirst(model.slots, slot => slot.id === die.id), model.arrangedAt)
   const isSelected = Array.contains(model.selected, die.id)
   const isHovered = Option.contains(model.hovered, die.id)
-  const lift = isSelected ? SELECTED_LIFT : 0
+  const pick = pickOf(model, die.id)
+  const lift = isSelected || pick > 0 ? SELECTED_LIFT : 0
   const solid: SolidDie = {
     die,
     curio: Array.findFirst(model.state.pool, curio => curio.id === die.id),
@@ -240,11 +250,18 @@ const solidDieShapes = (model: Model, ringOf: (id: number) => Option.Option<stri
   )
   const mark: ReadonlyArray<Canvas.Shape> = die.lit
     ? [tableEllipse(at.x, floor + 2, SOLID_HALF * 1.7, SOLID_HALF * 0.7, { stroke: PALETTE.yellow, lineWidth: 5 })]
-    : isSelected
-      ? [tableEllipse(at.x, floor + 2, SOLID_HALF * 1.45, SOLID_HALF * 0.6, { stroke: PALETTE.red, lineWidth: 3 })]
-      : isHovered
-        ? [tableEllipse(at.x, floor + 2, SOLID_HALF * 1.45, SOLID_HALF * 0.6, { stroke: PALETTE.blue, lineWidth: 3 })]
-        : []
+    : pick > 0
+      ? [
+          tableEllipse(at.x, floor + 2, SOLID_HALF * 1.45, SOLID_HALF * 0.6, { stroke: PALETTE.blue, lineWidth: 3 }),
+          ...(numbersPicks(model)
+            ? [Canvas.Text({ x: at.x + SOLID_HALF * 1.5, y: solid.y - SOLID_HALF * 1.3, content: `${pick}`, font: `700 12px ${FONT}`, fill: PALETTE.blue, align: 'Center', baseline: 'Middle' })]
+            : []),
+        ]
+      : isSelected
+        ? [tableEllipse(at.x, floor + 2, SOLID_HALF * 1.45, SOLID_HALF * 0.6, { stroke: PALETTE.red, lineWidth: 3 })]
+        : isHovered
+          ? [tableEllipse(at.x, floor + 2, SOLID_HALF * 1.45, SOLID_HALF * 0.6, { stroke: PALETTE.blue, lineWidth: 3 })]
+          : []
   return [
     Canvas.Group({
       opacity: at.aside ? 1 - 0.45 * at.sorted : 1,

@@ -6,7 +6,7 @@ import { DragAndDrop } from '@foldkit/ui'
 import { Subscription, Update } from 'foldkit'
 import { modifyFields } from 'foldkit/struct'
 
-import { apply, type Action, type ActKind, type Rejection } from '../engine'
+import { alterationDice, apply, trickCost, type Action, type ActKind, type AlterationId, type Rejection, type TrickStack, type TrickTargets } from '../engine'
 import { DrawSeed, ForgetKey, SaveText } from './command'
 import { Message } from './message'
 import { modelForSeed, restoredModel, type DieSprite, type Model } from './model'
@@ -85,6 +85,7 @@ const perform = (model: Model, action: Action): Model => {
           state: () => applied.state,
           queue: queue => [...queue, ...applied.events],
           selected: () => [],
+          armed: () => Option.none(),
           rejection: () => Option.none(),
           actions: actions => [...actions, action],
           dirty: () => true,
@@ -109,13 +110,86 @@ const landedDice = (model: Model): ReadonlyArray<{ readonly id: number; readonly
   return Array.filter(shownDice(model), die => Array.contains(landed, die.id))
 }
 
-const toggleDie = (model: Model, die: number): Model =>
-  isIdle(model)
-    ? modifyFields(model, {
-        selected: selected => (Array.contains(selected, die) ? Array.filter(selected, other => other !== die) : [...selected, die]),
-        rejection: () => Option.none(),
-      })
-    : model
+// How many dice a Trick takes before it can be used: one for a Nudge, a source and a target for each copy of an Echo, a pair for each copy of an Exchange, and none for a Whistle.
+const picksOf = (stack: TrickStack): number | undefined =>
+  stack.id === 'nudge' ? 1 : stack.id === 'echo' ? 1 + stack.copies : stack.id === 'exchange' ? 2 * stack.copies : undefined
+
+// What a Trick is used on, from the dice chosen for it and the direction asked.
+const trickTargets = (stack: TrickStack, dice: ReadonlyArray<number>, direction: 'up' | 'down', steps: number | undefined): TrickTargets => {
+  const [first = 0, ...rest] = dice
+  const pairs = Array.makeBy(Math.floor(dice.length / 2), index => [dice[2 * index] ?? 0, dice[2 * index + 1] ?? 0] as const)
+  return stack.id === 'nudge'
+    ? { trick: 'nudge', die: first, direction, ...(steps === undefined ? {} : { steps }) }
+    : stack.id === 'echo'
+      ? { trick: 'echo', source: first, targets: rest }
+      : stack.id === 'exchange'
+        ? { trick: 'exchange', swaps: pairs }
+        : { trick: 'whistle', direction, ...(steps === undefined ? {} : { steps }) }
+}
+
+const armedOf = (model: Model) => Option.getOrUndefined(model.armed)
+
+// Uses the armed Trick or Alteration on the dice picked; a refusal keeps it armed, with the picks of a Trick that took several dice cleared.
+const useArmed = (model: Model, direction: 'up' | 'down', steps: number | undefined): Model => {
+  const armed = armedOf(model)
+  if (armed === undefined) return model
+  const done = (action: Action): Model => {
+    const next = perform(model, action)
+    return next.actions.length === model.actions.length ? modifyFields(next, { armed: () => Option.some({ ...armed, picks: armed.kind === 'trick' && model.state.tricks[armed.slot]?.id === 'nudge' ? armed.picks : [] }) }) : next
+  }
+  if (armed.kind === 'alteration') return done({ type: 'useAlteration', sleeve: armed.slot, dice: armed.picks })
+  const stack = model.state.tricks[armed.slot]
+  if (stack === null || stack === undefined) return model
+  return done({ type: 'useTrick', slot: armed.slot, targets: trickTargets(stack, armed.picks, direction, steps) })
+}
+
+// A Trick or an Alteration is picked up: the dice already chosen become its first picks, and a Trick that has all the dice it takes is used at once.
+const arm = (model: Model, kind: 'trick' | 'alteration', slot: number): Model => {
+  if (!isIdle(model) || model.state.phase.kind !== 'encounter') return model
+  const armed = armedOf(model)
+  if (armed !== undefined && armed.kind === kind && armed.slot === slot) return modifyFields(model, { armed: () => Option.none() })
+  const stack = kind === 'trick' ? model.state.tricks[slot] : undefined
+  if (kind === 'trick' && (stack === null || stack === undefined)) return model
+  if (stack !== null && stack !== undefined && model.state.bouquets < trickCost(stack)) {
+    return modifyFields(model, { rejection: () => Option.some(REJECTION_TEXT.trickNeedsBouquets), armed: () => Option.none() })
+  }
+  const wanted = stack === null || stack === undefined ? alterationDice(heldAlteration(model, slot)).max : picksOf(stack)
+  const picks = wanted === undefined ? [] : Array.take(model.selected, wanted)
+  const next = modifyFields(model, { armed: () => Option.some({ kind, slot, picks }), selected: () => [], rejection: () => Option.none() })
+  return stack !== null && stack !== undefined && picksOf(stack) === picks.length && stack.id !== 'nudge' ? useArmed(next, 'up', undefined) : next
+}
+
+const heldAlteration = (model: Model, sleeve: number): AlterationId => {
+  const held = model.state.sleeves[sleeve]
+  return held === null || held === undefined || held === 'claque' ? 'gilder' : held
+}
+
+// A die is clicked while a Trick or Alteration is armed: it is picked, or put back.
+const pickDie = (model: Model, armed: NonNullable<ReturnType<typeof armedOf>>, die: number): Model => {
+  if (Array.contains(armed.picks, die)) return modifyFields(model, { armed: () => Option.some({ ...armed, picks: Array.filter(armed.picks, other => other !== die) }) })
+  const withPicks = (picks: ReadonlyArray<number>): Model => modifyFields(model, { armed: () => Option.some({ ...armed, picks }), rejection: () => Option.none() })
+  if (armed.kind === 'alteration') {
+    const most = alterationDice(heldAlteration(model, armed.slot)).max
+    return armed.picks.length >= most ? modifyFields(model, { rejection: () => Option.some(`That Alteration takes at most ${most}.`) }) : withPicks([...armed.picks, die])
+  }
+  const stack = model.state.tricks[armed.slot]
+  if (stack === null || stack === undefined) return model
+  const wanted = picksOf(stack)
+  if (wanted === undefined) return model
+  if (stack.id === 'nudge') return withPicks([die])
+  const picked = withPicks([...armed.picks, die])
+  return armed.picks.length + 1 === wanted ? useArmed(picked, 'up', undefined) : picked
+}
+
+const toggleDie = (model: Model, die: number): Model => {
+  if (!isIdle(model)) return model
+  const armed = armedOf(model)
+  if (armed !== undefined) return pickDie(model, armed, die)
+  return modifyFields(model, {
+    selected: selected => (Array.contains(selected, die) ? Array.filter(selected, other => other !== die) : [...selected, die]),
+    rejection: () => Option.none(),
+  })
+}
 
 // Dragging a Charm to another place in the shop asks the engine to move it.
 const foldDragAndDropOutMessage = DragAndDrop.OutMessage.match({
@@ -179,6 +253,8 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
     MovedPointerOverStage: ({ x, y }) => ({
       model: modifyFields(model, { hovered: () => dieAt(landedDice(model), { x, y }) }),
     }),
+
+    LeftStage: () => ({ model: modifyFields(model, { hovered: () => Option.none() }) }),
 
     ToggledDie: ({ die }) => ({ model: toggleDie(model, die) }),
 
@@ -312,24 +388,22 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
       model: whenIdle(model, () => perform(model, { type: 'useAlteration', sleeve, dice: model.selected })),
     }),
 
+    ArmedTrick: ({ slot }) => ({ model: arm(model, 'trick', slot) }),
+
+    ArmedAlteration: ({ sleeve }) => ({ model: arm(model, 'alteration', sleeve) }),
+
+    Disarmed: () => ({ model: modifyFields(model, { armed: () => Option.none() }) }),
+
+    ChoseArmedDirection: ({ direction, steps }) => ({ model: whenIdle(model, () => useArmed(model, direction, steps)) }),
+
+    // An Alteration, or a Trick that took fewer dice than its copies allow, is used on the dice picked so far.
+    AppliedArmed: () => ({ model: whenIdle(model, () => useArmed(model, 'up', undefined)) }),
+
     ClickedUseTrick: ({ slot, direction, steps }) => ({
       model: whenIdle(model, () => {
         const stack = model.state.tricks[slot]
         if (stack === null || stack === undefined) return perform(model, { type: 'useTrick', slot, targets: { trick: 'nudge', die: 0, direction } })
-        const [first = 0, ...rest] = model.selected
-        const pairs = Array.makeBy(Math.floor(model.selected.length / 2), index => [model.selected[2 * index] ?? 0, model.selected[2 * index + 1] ?? 0] as const)
-        return perform(model, {
-          type: 'useTrick',
-          slot,
-          targets:
-            stack.id === 'nudge'
-              ? { trick: 'nudge', die: first, direction, ...(steps === undefined ? {} : { steps }) }
-              : stack.id === 'echo'
-                ? { trick: 'echo', source: first, targets: rest }
-                : stack.id === 'exchange'
-                  ? { trick: 'exchange', swaps: pairs }
-                  : { trick: 'whistle', direction, ...(steps === undefined ? {} : { steps }) },
-        })
+        return perform(model, { type: 'useTrick', slot, targets: trickTargets(stack, model.selected, direction, steps) })
       }),
     }),
 

@@ -62,3 +62,6 @@ export const ALTERATIONS: Readonly<Record<AlterationId, AlterationRule>> = {
 
 // Every Alteration, in catalogue order: the pool Favours and Wishes draw from, in which the Claque never is.
 export const ALTERATION_IDS = Object.keys(ALTERATIONS) as readonly AlterationId[];
+
+// How many dice an Alteration is used on, at least and at most.
+export const alterationDice = (id: AlterationId): { readonly min: number; readonly max: number } => ALTERATIONS[id].dice;

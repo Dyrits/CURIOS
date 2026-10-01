@@ -169,6 +169,18 @@ const rollDice = (model: Model, rolls: ReadonlyArray<{ readonly die: number; rea
 const note = (model: Model, text: string, tone: Tone = 'note'): Model =>
   holdFor(float(model, STAGE_CENTRE.x, STAGE_CENTRE.y - 150, text, tone), NOTE_MS)
 
+const TAU = Math.PI * 2
+
+// A die whose showing value changed where it lies tumbles once on the spot, and the dice sort again once it has landed.
+const turnedOver = (model: Model, id: number, value: number): Model =>
+  withDie(model, id, die => modifyFields(die, { value: () => value, thrownAt: () => model.clock, fromX: () => die.x, fromY: () => die.y, fromAngle: () => die.angle - TAU }))
+
+const showingValueOf = (model: Model, id: number): number =>
+  pipe(
+    Array.findFirst(model.state.pool, die => die.id === id),
+    Option.match({ onNone: () => 0, onSome: die => die.faces[die.showing]?.borrowed ?? die.faces[die.showing]?.value ?? 0 }),
+  )
+
 const withDie = (model: Model, id: number, change: (die: DieSprite) => DieSprite): Model =>
   modifyFields(model, { dice: Array.map(die => (die.id === id ? change(die) : die)) })
 
@@ -203,7 +215,7 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       // The requests' outcomes are only noted for now; the counts they change are read from the events.
       requestFulfilled: ({ via }) => ({ model: note(model, via === 'mastery' ? 'Request fulfilled by Mastery' : 'Request fulfilled') }),
       trickUsed: ({ trick, cost }) => ({ model: note(model, `${trickCatalogue[trick].name} used${cost > 0 ? ` for ${cost} bouquets` : ''}`) }),
-      dieShowsValue: ({ to }) => ({ model: note(model, `A die now shows ${to}`) }),
+      dieShowsValue: ({ die, to }) => ({ model: note(turnedOver(model, die, to), `A die now shows ${to}`) }),
       requestWhistled: () => ({ model: note(model, 'Whistle shifts the request') }),
       trickGained: ({ trick }) => ({ model: note(model, `${trickCatalogue[trick].name} learned`) }),
       trickReplaced: ({ trick }) => ({ model: note(model, `${trickCatalogue[trick].name} takes the slot`) }),
@@ -322,7 +334,7 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       // The traits' effects are not shown yet.
       traitTriggered: () => ({ model }),
       glassShattered: () => ({ model: note(model, 'Glass shattered') }),
-      alterationUsed: () => ({ model: note(model, 'Alteration used') }),
+      alterationUsed: ({ dice }) => ({ model: note(Array.reduce(dice, model, (turned, id) => turnedOver(turned, id, showingValueOf(model, id))), 'Alteration used') }),
       claqueUsed: () => ({ model: note(model, 'Claque') }),
       sleeveFilled: () => ({ model: note(model, 'Sleeve filled') }),
       sleeveItemDiscarded: () => ({ model }),
