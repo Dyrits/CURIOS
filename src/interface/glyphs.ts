@@ -16,6 +16,8 @@ export const COLOURS = {
   grey: '#72695a',
 } as const
 
+export const FONT = '"Futura", "Futura PT", "Century Gothic", "Avenir Next", "Trebuchet MS", sans-serif'
+
 type H = HtmlBuilder<Message>
 
 const svg = (h: H, size: number, viewBox: string, label: string, shapes: ReadonlyArray<Html>, className = 'glyph'): Html =>

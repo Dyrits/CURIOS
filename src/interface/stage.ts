@@ -141,6 +141,8 @@ interface Placed {
   readonly progress: number
   // How far it has slid into its place in the arrangement, from 0 to 1.
   readonly sorted: number
+  // How high it is above the table, in the hop of its throw.
+  readonly height: number
   readonly aside: boolean
 }
 
@@ -148,9 +150,10 @@ interface Placed {
 export const shownAt = (die: DieSprite, clock: number, slot: Option.Option<Slot>, arrangedAt: Option.Option<number>): Placed => {
   const progress = clampUnit((clock - die.thrownAt) / FLIGHT_MS)
   const eased = easeOutCubic(progress)
+  const hop = 4 * HOP_HEIGHT * progress * (1 - progress)
   const base = {
     x: die.fromX + (die.x - die.fromX) * eased,
-    y: die.fromY + (die.y - die.fromY) * eased - 4 * HOP_HEIGHT * progress * (1 - progress),
+    y: die.fromY + (die.y - die.fromY) * eased - hop,
     angle: die.fromAngle + (die.angle - die.fromAngle) * eased,
   }
   const sorted = pipe(
@@ -160,13 +163,14 @@ export const shownAt = (die: DieSprite, clock: number, slot: Option.Option<Slot>
   return pipe(
     slot,
     Option.match({
-      onNone: (): Placed => ({ ...base, progress, sorted: 0, aside: false }),
+      onNone: (): Placed => ({ ...base, progress, sorted: 0, height: hop, aside: false }),
       onSome: (place): Placed => ({
         x: base.x + (place.x - base.x) * sorted,
         y: base.y + (place.y - base.y) * sorted,
         angle: base.angle * (1 - sorted),
         progress,
         sorted,
+        height: hop * (1 - sorted),
         aside: place.aside,
       }),
     }),

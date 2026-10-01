@@ -1,12 +1,14 @@
 // The stage as a picture: a pure function from the Model to canvas shapes.
 // Foldkit's canvas is declarative, so an animation is nothing more than the same function at a later clock.
 
-import { Array, Option, pipe } from 'effect'
+import { Array, Option, Order, pipe } from 'effect'
 import { Canvas } from 'foldkit'
 
 import { FLOATER_LIFE_MS } from './playback'
 import type { DieSprite, Floater, Model, Tone } from './model'
-import { COLOURS } from './glyphs'
+import { COLOURS, FONT } from './glyphs'
+import { SOLID_HALF, solidBody, tableEllipse, type SolidDie } from './solid-dice'
+import { SIN_TILT } from './solids'
 import { DIE_SIZE, STAGE_HEIGHT, STAGE_WIDTH, shownAt } from './stage'
 
 const PALETTE = { ...COLOURS, paperDeep: '#E1D3AE', paperDeeper: '#D6C59A' } as const
@@ -14,7 +16,6 @@ const PALETTE = { ...COLOURS, paperDeep: '#E1D3AE', paperDeeper: '#D6C59A' } as 
 // Act rows of the previewed line-up take these colours in order.
 export const ACT_COLOURS: ReadonlyArray<string> = [PALETTE.red, PALETTE.blue, PALETTE.violet, PALETTE.green]
 
-const FONT = '"Futura", "Futura PT", "Century Gothic", "Avenir Next", "Trebuchet MS", sans-serif'
 const HALF = DIE_SIZE / 2
 const CORNER = 14
 const SELECTED_LIFT = 12
@@ -76,15 +77,6 @@ const FLAT_COLOURS: Readonly<Record<DieSilhouette, string>> = {
   pentagon: PALETTE.ink,
 }
 
-// Solid dice are tinted: bone, ivory, jade, lapis and gilt.
-const SOLID_TINTS: Readonly<Record<DieSilhouette, string>> = {
-  triangle: '#E6DBBE',
-  square: PALETTE.paper,
-  diamond: '#BFD9C6',
-  kite: '#BDC8E8',
-  pentagon: '#E5CE7E',
-}
-
 const bodyOf = (silhouette: DieSilhouette, fill: string, stroke: string, lineWidth: number): Canvas.Shape => {
   const corners = cornersOf(silhouette)
   const [first, ...rest] = corners
@@ -100,14 +92,6 @@ const bodyOf = (silhouette: DieSilhouette, fill: string, stroke: string, lineWid
         stroke,
         lineWidth,
       })
-}
-
-// Lines across a solid's face that suggest its facets.
-const facetsOf = (silhouette: DieSilhouette): ReadonlyArray<Canvas.Shape> => {
-  const corners = cornersOf(silhouette)
-  return Array.map(corners, ([x, y]) =>
-    Canvas.Path({ instructions: [Canvas.MoveTo({ x: x * 0.42, y: y * 0.42 }), Canvas.LineTo({ x, y })], stroke: 'rgba(0,0,0,0.22)', lineWidth: 2 }),
-  )
 }
 
 const backdrop: ReadonlyArray<Canvas.Shape> = [
@@ -132,7 +116,8 @@ const backdrop: ReadonlyArray<Canvas.Shape> = [
 
 const isMutedValue = (model: Model, value: number): boolean => model.state.encounter.mutedValues?.includes(value) ?? false
 
-const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, die: DieSprite): ReadonlyArray<Canvas.Shape> => {
+// A flat die: one colour and one shape for each size, turned a little on the table.
+const flatDieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, die: DieSprite): ReadonlyArray<Canvas.Shape> => {
   const at = shownAt(die, model.clock, Array.findFirst(model.slots, slot => slot.id === die.id), model.arrangedAt)
   const isSelected = Array.contains(model.selected, die.id)
   const isHovered = Option.contains(model.hovered, die.id)
@@ -140,10 +125,9 @@ const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, 
   // A die that landed hidden (Stage fright, The Fog) shows a question mark until the turn is committed.
   const hidden = Array.contains(model.state.encounter.hidden, die.id)
   const silhouette = silhouetteOf(die.size)
-  const flat = model.settings.flatDice
-  // A lit die turns yellow and a chosen one pale yellow; otherwise a flat die has its colour and a solid its tint.
-  const body = die.lit ? PALETTE.yellow : isSelected ? '#F6E7A6' : flat ? FLAT_COLOURS[silhouette] : SOLID_TINTS[silhouette]
-  const faceInk = flat && !die.lit && !isSelected && (silhouette === 'pentagon' || silhouette === 'diamond' || silhouette === 'square') ? PALETTE.paper : PALETTE.ink
+  // A lit die turns yellow and a chosen one pale yellow; otherwise a flat die has its colour.
+  const body = die.lit ? PALETTE.yellow : isSelected ? '#F6E7A6' : FLAT_COLOURS[silhouette]
+  const faceInk = !die.lit && !isSelected && (silhouette === 'pentagon' || silhouette === 'diamond' || silhouette === 'square') ? PALETTE.paper : PALETTE.ink
   const outline = isSelected ? PALETTE.blue : isHovered ? PALETTE.blue : PALETTE.ink
   const numeral: ReadonlyArray<Canvas.Shape> =
     at.progress >= NUMERAL_VISIBLE_FROM
@@ -213,12 +197,68 @@ const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, 
         Canvas.Group({
           translate: { x: at.x, y: at.y - lift },
           rotate: at.angle,
-          shapes: [bodyOf(silhouette, body, outline, isSelected || isHovered ? 7 : 5), ...(flat ? [] : facetsOf(silhouette)), ...numeral],
+          shapes: [bodyOf(silhouette, body, outline, isSelected || isHovered ? 7 : 5), ...numeral],
         }),
       ],
     }),
   ]
 }
+
+// A solid die: its shadow and rings on the table, then its body, seen from above at a slant and tumbling as it lands.
+const solidDieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, die: DieSprite): ReadonlyArray<Canvas.Shape> => {
+  const at = shownAt(die, model.clock, Array.findFirst(model.slots, slot => slot.id === die.id), model.arrangedAt)
+  const isSelected = Array.contains(model.selected, die.id)
+  const isHovered = Option.contains(model.hovered, die.id)
+  const lift = isSelected ? SELECTED_LIFT : 0
+  const solid: SolidDie = {
+    die,
+    curio: Array.findFirst(model.state.pool, curio => curio.id === die.id),
+    x: at.x,
+    y: at.y - lift,
+    progress: at.progress,
+    sorted: at.sorted,
+    // A die that landed hidden (Stage fright, The Fog) shows a question mark until the turn is committed.
+    hidden: Array.contains(model.state.encounter.hidden, die.id),
+    muted: isMutedValue(model, die.value),
+    lit: die.lit,
+  }
+  const floor = at.y + at.height + SOLID_HALF * SIN_TILT
+  const spread = 1 + at.height / 300
+  const ring = pipe(
+    ringOf(die.id),
+    Option.match({
+      onNone: (): ReadonlyArray<Canvas.Shape> => [],
+      // The ring names the act before the dice sort into rows, then fades as the row takes over.
+      onSome: (colour): ReadonlyArray<Canvas.Shape> => [
+        Canvas.Group({
+          opacity: 1 - at.sorted,
+          shapes: [Canvas.Circle({ x: solid.x, y: solid.y, radius: SOLID_HALF * 1.75, stroke: colour, lineWidth: 6 })],
+        }),
+      ],
+    }),
+  )
+  const mark: ReadonlyArray<Canvas.Shape> = die.lit
+    ? [tableEllipse(at.x, floor + 2, SOLID_HALF * 1.7, SOLID_HALF * 0.7, { stroke: PALETTE.yellow, lineWidth: 5 })]
+    : isSelected
+      ? [tableEllipse(at.x, floor + 2, SOLID_HALF * 1.45, SOLID_HALF * 0.6, { stroke: PALETTE.red, lineWidth: 3 })]
+      : isHovered
+        ? [tableEllipse(at.x, floor + 2, SOLID_HALF * 1.45, SOLID_HALF * 0.6, { stroke: PALETTE.blue, lineWidth: 3 })]
+        : []
+  return [
+    Canvas.Group({
+      opacity: at.aside ? 1 - 0.45 * at.sorted : 1,
+      shapes: [
+        Canvas.Group({ opacity: 0.22 / (1 + at.height / 160), shapes: [tableEllipse(at.x + 5, floor + 4, SOLID_HALF * 1.5 * spread, SOLID_HALF * 0.62 * spread, { fill: 'rgb(70,50,15)' })] }),
+        ...mark,
+        ...ring,
+        ...solidBody(solid),
+      ],
+    }),
+  ]
+}
+
+const dieShapes = (model: Model, ringOf: (id: number) => Option.Option<string>, die: DieSprite): ReadonlyArray<Canvas.Shape> =>
+  model.settings.flatDice ? flatDieShapes(model, ringOf, die) : solidDieShapes(model, ringOf, die)
 
 const toneFill = (tone: Tone): string =>
   tone === 'applause' ? PALETTE.yellow : tone === 'encore' ? PALETTE.red : tone === 'ensemble' || tone === 'eclat' ? PALETTE.blue : PALETTE.paper
@@ -250,6 +290,8 @@ export const stageShapes = (model: Model, ringOf: (id: number) => Option.Option<
   ...pipe(
     model.dice,
     Array.filter(die => die.placed),
+    // The ones further down the stage are nearer the viewer, so they are drawn last.
+    Array.sort(Order.mapInput(Order.Number, (die: DieSprite) => die.y)),
     Array.flatMap(die => dieShapes(model, ringOf, die)),
   ),
   ...Array.map(model.floaters, floater => floaterShape(model.clock, floater)),
