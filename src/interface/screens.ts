@@ -547,9 +547,9 @@ const holdings = (model: Model, h: H): Node => {
       h.p.class("held-title").children("Tricks"),
       ...Array.map(state.tricks, (stack, slot) =>
         stack === null
-          ? h.p.key(`${slot}`).class("muted holding").children("Empty Trick slot")
+          ? h.p.key(`trick-${slot}`).class("muted holding").children("Empty Trick slot")
           : h.p
-              .key(`${slot}`)
+              .key(`trick-${slot}`)
               .class("holding")
               .children(
                 iconView(h, stack.id, 18, trickCatalogue[stack.id].name),
@@ -559,9 +559,9 @@ const holdings = (model: Model, h: H): Node => {
       h.p.class("held-title").children("Sleeves"),
       ...Array.map(state.sleeves, (item, slot) =>
         item === null
-          ? h.p.key(`${slot}`).class("muted holding").children("Empty Sleeve")
+          ? h.p.key(`sleeve-${slot}`).class("muted holding").children("Empty Sleeve")
           : h.p
-              .key(`${slot}`)
+              .key(`sleeve-${slot}`)
               .class("holding")
               .children(iconView(h, item, 18, item), item === "claque" ? "Claque" : ALTERATION_TEXT[item].name),
       ),

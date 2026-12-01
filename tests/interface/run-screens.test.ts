@@ -1,5 +1,6 @@
 // The screens around the encounter, read from the rendered tree with no DOM: title, round choice, cleared bill, shop, ending, run log.
 import { HtmlLocator } from "@effect/ui/html/testing";
+import type { View } from "@effect/ui";
 import { Locator } from "@effect/ui/testing";
 import { SortableList, SortableListEvents } from "@effect/ui-kit";
 import { Option } from "effect";
@@ -147,7 +148,27 @@ describe("the cleared bill", () => {
   });
 });
 
+// Effect UI's development build throws when two sibling elements share a tag and a key, which the scene does not check.
+const siblingKeyCollisions = (node: View.Node<Message, unknown>): string[] => {
+  if (node._tag !== "Element") return [];
+  const seen = new Set<string>();
+  const own = node.children.flatMap((child) => {
+    if (child._tag !== "Element" || child.elementKey === undefined) return [];
+    const key = `${child.tag}[${child.elementKey}]`;
+    if (seen.has(key)) return [key];
+    seen.add(key);
+    return [];
+  });
+  return [...own, ...node.children.flatMap(siblingKeyCollisions)];
+};
+
 describe("the shop", () => {
+  test("gives every sibling element its own key, as the development build requires", () => {
+    runScene(showing(inShop()), (s) => {
+      check(siblingKeyCollisions(s.view)).toEqual([]);
+    });
+  });
+
   test("shows its wares, the refresh cost, and what the player holds", () => {
     runScene(showing(inShop()), (s) => {
       s.expect(Locator.text("The shop"))
@@ -241,7 +262,7 @@ describe("the shop", () => {
     check(left.state.round).toBe(2);
   });
 
-  test("reorders held Charms via SortableList and announces the move", () => {
+  test("reorders held Charms via SortableList and shows the new order", () => {
     const state: RunState = {
       ...inShop(),
       charms: [
@@ -260,6 +281,12 @@ describe("the shop", () => {
         .expect(HtmlLocator.role("status"))
         .toExist()
         .childEmit(SortableList, SortableListEvents.Reordered({ from: 0, to: 1 }));
+      // The reorder reached `update` through the handler the view wired: the rendered row order follows it.
+      const reorders = s
+        .all(HtmlLocator.role("button"))
+        .map((node) => node.attrs?.["aria-label"] ?? Locator.textOf(node))
+        .filter((label) => label.startsWith("Reorder "));
+      check(reorders).toEqual(["Reorder Boxcars", "Reorder Loaded Die"]);
     });
   });
 });
