@@ -1,20 +1,33 @@
 // Helpers for driving the screen headlessly: messages dispatched with their Commands resolved, frames passing, and a run's first turns played.
-import { Array, Effect } from "effect";
+import { Component, type Mount, type View } from "@effect/ui";
+import { Canvas } from "@effect/ui/html";
+import { HtmlScene } from "@effect/ui/html/testing";
+import { Array, Effect, Option } from "effect";
 
 import { Message } from "../../src/interface/message";
 import { type Model, modelForSeed } from "../../src/interface/model";
 import { update } from "../../src/interface/update";
+import { App } from "../../src/interface/view";
+import { designViewport } from "../../src/interface/viewport";
 
 export const SEED = 7;
 export const FRAME_MS = 32;
 
+export const defaultFlags = {
+  seed: SEED,
+  saved: Option.none<string>(),
+  settings: Option.none<string>(),
+  prefersReducedMotion: false,
+  viewport: designViewport,
+};
+
 // Sends a Message, then feeds back the result of every Command it asks for, as the runtime does.
 export const dispatch = (screen: Model, sent: Message): Model => {
   const result = update(screen, sent);
-  return Array.reduce(result.commands ?? [], result.model, (current, command) =>
-    // The Command's Effect resolves to one of this screen's Messages.
-    dispatch(current, Effect.runSync(command.effect) as Message),
-  );
+  return Array.reduce(result.commands ?? [], result.model, (current, command) => {
+    const produced = Effect.runSync(command.effect);
+    return Component.isNoop(produced) ? current : dispatch(current, produced);
+  });
 };
 
 export const afterFrames = (screen: Model, count: number): Model =>
@@ -25,6 +38,28 @@ export const afterFrames = (screen: Model, count: number): Model =>
   );
 
 export const settled = (screen: Model): Model => afterFrames(screen, 400);
+
+// Finds a mount by name in a rendered View.Node tree so Scene tests can acknowledge the stage canvas paint mount.
+const findMount = (node: View.Node<Message, unknown>, name: string): Mount.Any | undefined => {
+  if (node._tag !== "Element") return undefined;
+  if (node.mount !== undefined && node.mount.name === name) return node.mount;
+  for (const child of node.children) {
+    const found = findMount(child, name);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+};
+
+// Runs an HtmlScene assertion block starting from a given Model, acknowledging the stage canvas paint mount when shown.
+export const runScene = (initial: Model, run: (scene: HtmlScene.Steps<typeof App>) => void): void => {
+  Effect.gen(function* () {
+    const s = yield* HtmlScene.make(App, defaultFlags);
+    s.given(initial);
+    const paint = findMount(s.view, Canvas.Paint.name);
+    if (paint !== undefined) s.expectMount(paint);
+    run(s);
+  }).pipe(Effect.scoped, Effect.runSync);
+};
 
 // The run's first round, its encounters on offer.
 export const offeredWith = (seed: number): Model => settled(modelForSeed(seed));

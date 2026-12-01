@@ -32,7 +32,7 @@ Vocabulary comes from [`CONTEXT.md`](CONTEXT.md); decisions from [`documentation
 
 ## Structure
 
-- **Point dependencies inward, at the engine.** `src/engine` is the core, plain data and pure functions that return a new state and its events. It knows nothing of Foldkit, the Effect runtime, the DOM or the bot. `src/interface` and `tools` depend on it; it never depends on them. This is the functional-core, imperative-shell shape that Effect and Foldkit both ask for: the shell turns a Message into a call to the core and its result into a Command, and the core stays testable with no setup.
+- **Point dependencies inward, at the engine.** `src/engine` is the core, plain data and pure functions that return a new state and its events. It knows nothing of Effect UI, the Effect runtime, the DOM or the bot. `src/interface` and `tools` depend on it; it never depends on them. This is the functional-core, imperative-shell shape that Effect and Effect UI both ask for: the shell turns a Message into a call to the core and its result into a Command, and the core stays testable with no setup.
 - **Hand the engine what it needs from outside as an argument.** The seeded `Generator`, the `Tuning` table and the current state arrive as parameters, never reached for through a global, so a test passes its own. A capability that needs a runtime (storage, sound, time) belongs to the interface as a Command; if the engine ever needs one, declare it as a service (`Context.Service`) the shell provides through a `Layer`, never an import.
 - **Expose the engine through one module, `src/engine/index.ts`.** Callers import from it and nothing deeper; a new export joins the engine contract test. This keeps the engine's interface small and its internals free to change.
 - **The interface asks the engine for rules.** Prices, slots and round layout are read from the engine, never recomputed on screen.
@@ -46,7 +46,7 @@ Vocabulary comes from [`CONTEXT.md`](CONTEXT.md); decisions from [`documentation
 - **Keep `update`, the engine and `view` deterministic.** Randomness comes through the seeded `Generator`; storage, sound, timers and measuring the DOM happen in Commands and subscriptions.
 - **Route every interaction through a named Message** handled in `update`; a view handler never touches the Model.
 - **Build a view from small named functions of the Model** (`trickView`, `sleeveView`), never a long inline template.
-- **Use `Option` for absence and Schema for Model and Message shapes.** Follow the official Effect and Foldkit recommendations; the vendored [`foldkit` skill](.agents/skills/foldkit/SKILL.md) is the reference. Move to the newest Effect 4 release only when the installed Foldkit accepts it.
+- **Use `Option` for absence and Schema for Model and Message shapes.** Follow the official Effect and Effect UI recommendations; `node_modules/@effect/ui/AGENTS.md` is the reference. Move to the newest Effect 4 release only when the installed `@effect/ui` accepts it.
 
 ## Errors
 

@@ -2,8 +2,9 @@
 // The run line and the performance line above the stage, the Charms column beside it, Tricks, Sleeves and wards on its right, the score, programme and Commit below.
 // Everything shown is read from the engine's state or from the events the screen has replayed; no rule is recomputed here.
 
+import type { View } from "@effect/ui";
+import type { Html } from "@effect/ui/html";
 import { Array, Option, pipe, Result } from "effect";
-import type { Html, HtmlBuilder } from "foldkit/html";
 
 import {
   alterationDice,
@@ -33,7 +34,8 @@ import { ACT_COLOURS } from "./stage-shapes";
 import { ALTERATION_TEXT, actName, bonusText, KIND_NAMES, masteryText, needText, penaltyText, REQUEST_NAMES, TRAIT_TEXT } from "./text";
 import { tipBody, withTip } from "./tooltip";
 
-type H = HtmlBuilder<Message>;
+type H = Html.H<Message>;
+type Node = View.Input<Message>;
 
 // A Charm wiggles for this long when it acts.
 const CHARM_WIGGLE_MS = 340;
@@ -62,24 +64,35 @@ const previewRows = (model: Model): ReadonlyArray<ScoredActRow> =>
     }),
   );
 
-const dice = (boxes: ReadonlyArray<string>, h: H): ReadonlyArray<Html> =>
-  Array.map(boxes, (token) =>
-    token === "|"
-      ? h.span([h.Class("box-gap")])
-      : h.span([h.Class(`box${token.includes("+") ? " box-more" : ""}${token.includes("↑") ? " box-high" : ""}`)], [token.slice(1, -1)]),
-  ).map((box, index) => h.keyed("span")(`${index}`, [], [box]));
+const dice = (boxes: ReadonlyArray<string>, h: H): ReadonlyArray<Node> =>
+  Array.map(boxes, (token, index) =>
+    h.span
+      .key(`${index}`)
+      .children(
+        token === "|"
+          ? h.span.class("box-gap")
+          : h.span.class(`box${token.includes("+") ? " box-more" : ""}${token.includes("↑") ? " box-high" : ""}`).children(token.slice(1, -1)),
+      ),
+  );
 
 // A request as dice boxes: a box per die, [+] dashed for "or more", [↑] black for a High die.
-export const boxesView = (request: Pick<Request, "need">, h: H): Html =>
-  h.span([h.Class("boxes"), h.AriaLabel(`Dice boxes ${diceBoxes(request)}`)], dice(diceBoxes(request).match(/\[[^\]]*\]|\|/g) ?? [], h));
+export const boxesView = (request: Pick<Request, "need">, h: H): Node =>
+  h.span
+    .class("boxes")
+    .attr("aria-label", `Dice boxes ${diceBoxes(request)}`)
+    .children(...dice(diceBoxes(request).match(/\[[^\]]*\]|\|/g) ?? [], h));
 
 // ------------------------------------------------------------------ the run line
 
-const logButton = (model: Model, h: H): Html =>
+const logButton = (model: Model, h: H): Node =>
   withTip(
     h,
     { title: "The run log", lines: ["Every event of the run in words, written from what the engine told."] },
-    h.button([h.Class("log-button"), h.AriaPressed(model.logOpen ? "true" : "false"), h.OnClick(Message.ToggledLog())], ["Log"]),
+    h.button
+      .class("log-button")
+      .attr("aria-pressed", model.logOpen ? "true" : "false")
+      .on("click", Message.ToggledLog())
+      .children("Log"),
     "",
     "below",
   );
@@ -87,65 +100,62 @@ const logButton = (model: Model, h: H): Html =>
 const roundKind = (round: number, current: number): "past" | "current" | "regular" | "jury" | "academy" =>
   round < current ? "past" : round === current ? "current" : round === ROUNDS ? "academy" : Array.contains(JURY_ROUNDS, round) ? "jury" : "regular";
 
-export const runLineView = (model: Model, h: H): Html => {
+export const runLineView = (model: Model, h: H): Node => {
   const { round, cycle, encounter } = model.state;
   const inEncounter = hasEncounter(model);
   const rule = RULES[cycle.rule];
   const name = inEncounter ? (KIND_NAMES[encounter.kind] ?? encounter.kind) : "choose a performance";
-  return h.header(
-    [h.Class("run-strip")],
-    [
+  return h.header.class("run-strip").children(
+    withTip(
+      h,
+      {
+        title: `Round ${round} of ${ROUNDS}`,
+        lines: [
+          "Five regular rounds then a Jury, three times; the last Jury is the Academy.",
+          `The Jury of round ${cycle.juryRound} sits under ${rule.name}: ${rule.description}`,
+        ],
+      },
+      h.div.class("run-line").children(
+        ...Array.makeBy(ROUNDS, (index) =>
+          h.span
+            .key(`${index}`)
+            .class("run-marker")
+            .children(roundMarker(h, roundKind(index + 1, round))),
+        ),
+      ),
+      "run-line-tip",
+    ),
+    h.div
+      .class("run-text")
+      .children(
+        h.p("Round ", h.strong(`${round}`), ` of ${ROUNDS}, ${name}`),
+        h.p
+          .class("run-sub")
+          .children(
+            `${cycle.jury === "academy" ? "The Academy" : `Jury of round ${cycle.juryRound}`}: ${rule.name}, ${rule.description.charAt(0).toLowerCase()}${rule.description.slice(1)}`,
+          ),
+      ),
+    h.div.class("run-tools").children(
       withTip(
         h,
-        {
-          title: `Round ${round} of ${ROUNDS}`,
-          lines: [
-            "Five regular rounds then a Jury, three times; the last Jury is the Academy.",
-            `The Jury of round ${cycle.juryRound} sits under ${rule.name}: ${rule.description}`,
-          ],
-        },
-        h.div(
-          [h.Class("run-line")],
-          Array.makeBy(ROUNDS, (index) => h.keyed("span")(`${index}`, [h.Class("run-marker")], [roundMarker(h, roundKind(index + 1, round))])),
-        ),
-        "run-line-tip",
+        { title: "Bouquets", lines: [`You hold ${model.state.bouquets} bouquets.`] },
+        h.p.class("bouquets").children(bouquetGlyph(h, 26), h.span.class("bouquets-count").children(`${model.state.bouquets}`)),
+        "",
+        "below",
       ),
-      h.div(
-        [h.Class("run-text")],
-        [
-          h.p([], [`Round `, h.strong([], [`${round}`]), ` of ${ROUNDS}, ${name}`]),
-          h.p(
-            [h.Class("run-sub")],
-            [
-              `${cycle.jury === "academy" ? "The Academy" : `Jury of round ${cycle.juryRound}`}: ${rule.name}, ${rule.description.charAt(0).toLowerCase()}${rule.description.slice(1)}`,
-            ],
-          ),
-        ],
+      logButton(model, h),
+      withTip(
+        h,
+        { title: "Settings", lines: ["Sorting, dice shapes, sound and reduced motion."] },
+        h.button
+          .class("gear")
+          .attrs({ "aria-label": "Settings", "aria-pressed": model.settingsOpen ? "true" : "false" })
+          .on("click", Message.ClickedSettings())
+          .children(gearGlyph(h)),
+        "",
+        "below",
       ),
-      h.div(
-        [h.Class("run-tools")],
-        [
-          withTip(
-            h,
-            { title: "Bouquets", lines: [`You hold ${model.state.bouquets} bouquets.`] },
-            h.p([h.Class("bouquets")], [bouquetGlyph(h, 26), h.span([h.Class("bouquets-count")], [`${model.state.bouquets}`])]),
-            "",
-            "below",
-          ),
-          logButton(model, h),
-          withTip(
-            h,
-            { title: "Settings", lines: ["Sorting, dice shapes, sound and reduced motion."] },
-            h.button(
-              [h.Class("gear"), h.AriaLabel("Settings"), h.AriaPressed(model.settingsOpen ? "true" : "false"), h.OnClick(Message.ClickedSettings())],
-              [gearGlyph(h)],
-            ),
-            "",
-            "below",
-          ),
-        ],
-      ),
-    ],
+    ),
   );
 };
 
@@ -153,7 +163,7 @@ export const runLineView = (model: Model, h: H): Html => {
 
 // How each played request is marked.
 // A ring around the dot when a request was fulfilled, and a badge at its top right: a star for Mastery, a Parasol for a ward, a cross for a failure.
-const marksOf = (request: Request, h: H): { readonly ring: ReadonlyArray<Html>; readonly badge: ReadonlyArray<Html> } => {
+const marksOf = (request: Request, h: H): { readonly ring: ReadonlyArray<Node>; readonly badge: ReadonlyArray<Node> } => {
   if (request.result === "fulfilled") return { ring: [ringMark(h, 58, COLOURS.green)], badge: request.via === "mastery" ? [starGlyph(h, 16)] : [] };
   if (request.result === "warded") return { ring: [], badge: [parasolGlyph(h, 18)] };
   if (request.result === "failed") return { ring: [], badge: [crossMark(h, 18)] };
@@ -174,88 +184,74 @@ export const requestTip = (request: Request, turn: number) => ({
   ],
 });
 
-export const stars = (request: Request, h: H): Html =>
-  h.span(
-    [h.Class("request-stars")],
-    Array.map(request.mastery, (need, index) =>
-      h.keyed("span")(
-        `${index}`,
-        [h.Class("request-mastery")],
-        [
-          h.span([h.Class("request-mastery-act")], [actName(need.act).replace(" of a kind", "s").replace("Straight of ", "S")]),
-          ...Array.makeBy(need.stars, (star) => h.keyed("span")(`${star}`, [], [starGlyph(h, 10)])),
-        ],
-      ),
+export const stars = (request: Request, h: H): Node =>
+  h.span.class("request-stars").children(
+    ...Array.map(request.mastery, (need, index) =>
+      h.span
+        .key(`${index}`)
+        .class("request-mastery")
+        .children(
+          h.span.class("request-mastery-act").children(actName(need.act).replace(" of a kind", "s").replace("Straight of ", "S")),
+          ...Array.makeBy(need.stars, (star) => h.span.key(`${star}`).children(starGlyph(h, 10))),
+        ),
     ),
   );
 
 // The six requests along a line, the current one open with its boxes, bonus, penalty and printed Mastery.
-export const performanceLineView = (model: Model, h: H): Html => {
+export const performanceLineView = (model: Model, h: H): Node => {
   const { encounter } = model.state;
   const shownTurn = model.shown.turn;
   const idle = isIdle(model);
   const seen = seenState(model);
   const met = idle && isPerforming(model) && seen !== undefined ? answersRequest(seen) : undefined;
-  return h.section(
-    [h.Class("performance"), h.AriaLabel("The crowd’s six requests")],
-    [
-      h.div([h.Class("performance-line")]),
+  return h.section
+    .class("performance")
+    .attr("aria-label", "The crowd’s six requests")
+    .children(
+      h.div.class("performance-line"),
       ...Array.map(Array.take(encounter.requests, 6), (request, index) => {
         const turn = index + 1;
         const current = turn === shownTurn && isPerforming(model);
         const played = turn < shownTurn || (turn === shownTurn && !isPerforming(model) && encounter.requests[index]?.result !== undefined && idle);
         const marks = played ? marksOf(request, h) : { ring: [], badge: [] };
-        return h.keyed("div")(
-          `${index}`,
-          [h.Class(`request${current ? " request-current" : ""}`)],
-          [
+        return h.div
+          .key(`${index}`)
+          .class(`request${current ? " request-current" : ""}`)
+          .children(
             withTip(
               h,
               requestTip(request, turn),
-              h.div(
-                [h.Class("request-body")],
-                [
-                  h.div(
-                    [h.Class("request-dot")],
-                    [
+              h.div
+                .class("request-body")
+                .children(
+                  h.div
+                    .class("request-dot")
+                    .children(
                       requestGlyph(h, request.type, current ? 30 : 24),
-                      ...(current
-                        ? [
-                            h.span(
-                              [h.Class("request-ring")],
-                              [ringMark(h, 58, met === undefined ? COLOURS.grey : met ? COLOURS.green : COLOURS.red, met === undefined)],
-                            ),
-                          ]
-                        : marks.ring.length > 0
-                          ? [h.span([h.Class("request-ring")], marks.ring)]
-                          : []),
-                      ...(marks.badge.length > 0 ? [h.span([h.Class("request-mark")], marks.badge)] : []),
-                    ],
-                  ),
+                      current
+                        ? h.span
+                            .class("request-ring")
+                            .children(ringMark(h, 58, met === undefined ? COLOURS.grey : met ? COLOURS.green : COLOURS.red, met === undefined))
+                        : marks.ring.length > 0 && h.span.class("request-ring").children(...marks.ring),
+                      marks.badge.length > 0 && h.span.class("request-mark").children(...marks.badge),
+                    ),
                   boxesView(request, h),
-                  ...(current
-                    ? [
-                        h.p([h.Class("request-bonus")], [h.span([h.Class("plus")], ["+"]), bonusText(request.bonus)]),
-                        h.p([h.Class("request-penalty")], [penaltyText(request)]),
-                      ]
-                    : []),
+                  current && h.p.class("request-bonus").children(h.span.class("plus").children("+"), bonusText(request.bonus)),
+                  current && h.p.class("request-penalty").children(penaltyText(request)),
                   stars(request, h),
-                ],
-              ),
+                ),
               "request-tip",
               "below",
             ),
-          ],
-        );
+          );
       }),
-    ],
-  );
+    );
 };
 
 // ------------------------------------------------------------------ the tooltip of a hovered die
 
 // The die under the pointer explains itself: its size and power, the face it shows, its traits and its faces.
-export const dieTipView = (model: Model, h: H): Html =>
+export const dieTipView = (model: Model, h: H): Node =>
   pipe(
     model.hovered,
     Option.filter(() => isIdle(model)),
@@ -271,16 +267,17 @@ export const dieTipView = (model: Model, h: H): Html =>
       ),
     ),
     Option.match({
-      onNone: () => h.empty,
+      onNone: () => null,
       onSome: ({ die, spot }) => {
         const size = Array.filter(die.faces, (face) => face.active).length;
         const face = die.faces[die.showing];
         const traits = [...(face?.traits ?? []), ...die.traits];
         const muted = face !== undefined && (model.state.encounter.mutedValues?.includes(face.value) ?? false);
         const hidden = Array.contains(model.state.encounter.hidden, die.id);
-        return h.div(
-          [h.Class("die-tip"), h.Style({ left: `${spot.x + 46}px`, top: `${spot.y - 30}px` })],
-          [
+        return h.div
+          .class("die-tip")
+          .style({ left: `${spot.x + 46}px`, top: `${spot.y - 30}px` })
+          .children(
             tipBody(
               h,
               {
@@ -299,87 +296,88 @@ export const dieTipView = (model: Model, h: H): Html =>
               },
               "tip-body tip-open",
             ),
-          ],
-        );
+          );
       },
     }),
   );
 
 // ------------------------------------------------------------------ the Charms column
 
-export const charmsView = (model: Model, h: H): Html => {
+export const charmsView = (model: Model, h: H): Node => {
   const { charms } = model.state;
   const slots = charmSlotsOf(model.state);
-  return h.section(
-    [h.Class("charms"), h.AriaLabel("Charms")],
-    Array.makeBy(slots, (slot) => {
-      const stack = charms[slot];
-      return stack === undefined
-        ? h.keyed("div")(`${slot}`, [h.Class("charm-slot charm-empty")], [h.span([h.Class("charm-disc")], [])])
-        : (() => {
-            const charm = charmByIdentifier(stack.id);
-            const pops = Array.filter(model.charmPops, (pop) => pop.slot === slot);
-            const triggered = Array.some(pops, (pop) => model.clock - pop.bornAt < CHARM_WIGGLE_MS);
-            return h.keyed("div")(
-              `${slot}`,
-              [h.Class("charm-slot")],
-              [
-                ...Array.map(pops, (pop) => h.keyed("span")(`pop-${pop.id}`, [h.Class(`pop pop-${pop.tone}`)], [pop.text])),
-                withTip(
-                  h,
-                  {
-                    title: `${charm.name}${stack.copies > 1 ? ` ×${stack.copies}` : ""}`,
-                    lines: [
-                      charm.description,
-                      `${charm.rarity}, base price ${charm.price}.`,
-                      ...(stack.copies > 1 ? [`${stack.copies} copies stack in this slot.`] : []),
-                    ],
-                  },
-                  h.span(
-                    [h.Class(`charm-art${triggered ? " charm-trig" : ""}`)],
-                    [
-                      charmRoundel(h, charm.id, charm.rarity, 48, charm.name),
-                      ...(stack.copies > 1 ? [h.span([h.Class("charm-copies")], [`×${stack.copies}`])] : []),
-                    ],
+  return h.section
+    .class("charms")
+    .attr("aria-label", "Charms")
+    .children(
+      ...Array.makeBy(slots, (slot) => {
+        const stack = charms[slot];
+        return stack === undefined
+          ? h.div.key(`${slot}`).class("charm-slot charm-empty").children(h.span.class("charm-disc"))
+          : (() => {
+              const charm = charmByIdentifier(stack.id);
+              const pops = Array.filter(model.charmPops, (pop) => pop.slot === slot);
+              const triggered = Array.some(pops, (pop) => model.clock - pop.bornAt < CHARM_WIGGLE_MS);
+              return h.div
+                .key(`${slot}`)
+                .class("charm-slot")
+                .children(
+                  ...Array.map(pops, (pop) => h.span.key(`pop-${pop.id}`).class(`pop pop-${pop.tone}`).children(pop.text)),
+                  withTip(
+                    h,
+                    {
+                      title: `${charm.name}${stack.copies > 1 ? ` ×${stack.copies}` : ""}`,
+                      lines: [
+                        charm.description,
+                        `${charm.rarity}, base price ${charm.price}.`,
+                        ...(stack.copies > 1 ? [`${stack.copies} copies stack in this slot.`] : []),
+                      ],
+                    },
+                    h.span
+                      .class(`charm-art${triggered ? " charm-trig" : ""}`)
+                      .children(
+                        charmRoundel(h, charm.id, charm.rarity, 48, charm.name),
+                        stack.copies > 1 && h.span.class("charm-copies").children(`×${stack.copies}`),
+                      ),
+                    "",
+                    "right",
                   ),
-                  "",
-                  "right",
-                ),
-              ],
-            );
-          })();
-    }),
-  );
+                );
+            })();
+      }),
+    );
 };
 
 // ------------------------------------------------------------------ rerolls, wards, Tricks and Sleeves
 
-const dots = (filled: number, total: number, h: H, colour: string): Html =>
-  h.span(
-    [h.Class("pips"), h.AriaHidden(true)],
-    Array.makeBy(total, (index) =>
-      h.keyed("span")(`${index}`, [
-        h.Class(index < filled ? "pip pip-on" : "pip"),
-        h.Style({ background: index < filled ? colour : "transparent", borderColor: colour }),
-      ]),
-    ),
-  );
+const dots = (filled: number, total: number, h: H, colour: string): Node =>
+  h.span
+    .class("pips")
+    .attr("aria-hidden", "true")
+    .children(
+      ...Array.makeBy(total, (index) =>
+        h.span
+          .key(`${index}`)
+          .class(index < filled ? "pip pip-on" : "pip")
+          .style({ background: index < filled ? colour : "transparent", borderColor: colour }),
+      ),
+    );
 
 const isArmed = (model: Model, kind: "trick" | "alteration", slot: number): boolean =>
   Option.exists(model.armed, (armed) => armed.kind === kind && armed.slot === slot);
 
-const trickView = (stack: TrickStack | null, slot: number, model: Model, h: H): Html => {
+const trickView = (stack: TrickStack | null, slot: number, model: Model, h: H): Node => {
   if (stack === null) {
-    return h.keyed("div")(`${slot}`, [h.Class("trick trick-empty")], [h.span([], ["Empty Trick slot"])]);
+    return h.div.key(`${slot}`).class("trick trick-empty").children(h.span("Empty Trick slot"));
   }
   const trick = trickCatalogue[stack.id];
   const cost = trickCost(stack);
   const canUse = isIdle(model) && isPerforming(model);
   const armed = isArmed(model, "trick", slot);
-  return h.keyed("div")(
-    `${slot}`,
-    [h.Class(`trick${armed ? " trick-armed" : ""}`)],
-    [
+  return h.div
+    .key(`${slot}`)
+    .class(`trick${armed ? " trick-armed" : ""}`)
+    .children(
       withTip(
         h,
         {
@@ -391,36 +389,33 @@ const trickView = (stack: TrickStack | null, slot: number, model: Model, h: H): 
           ],
           keywords: ["Strain", "Trick"],
         },
-        h.button(
-          [
-            h.Class("trick-button"),
-            h.Disabled(!canUse),
-            h.AriaPressed(armed ? "true" : "false"),
-            h.AriaLabel(`${trick.name}, ${armed ? "armed" : "use it"}`),
-            h.OnClick(Message.ArmedTrick({ slot })),
-          ],
-          [
+        h.button
+          .class("trick-button")
+          .disabled(!canUse)
+          .attrs({ "aria-pressed": armed ? "true" : "false", "aria-label": `${trick.name}, ${armed ? "armed" : "use it"}` })
+          .on("click", Message.ArmedTrick({ slot }))
+          .children(
             iconView(h, stack.id, 34, trick.name),
-            h.span(
-              [h.Class("trick-text")],
-              [
-                h.span([h.Class("trick-name")], [trick.name, stack.copies > 1 ? ` ×${stack.copies}` : ""]),
-                h.span([h.Class("trick-strain")], ["Strain ", dots(stack.strain, 3, h, COLOURS.ink), ` · ${cost === 0 ? "free" : `${cost} bouquets`}`]),
-              ],
-            ),
-          ],
-        ),
+            h.span
+              .class("trick-text")
+              .children(
+                h.span.class("trick-name").children(trick.name, stack.copies > 1 ? ` ×${stack.copies}` : ""),
+                h.span.class("trick-strain").children("Strain ", dots(stack.strain, 3, h, COLOURS.ink), ` · ${cost === 0 ? "free" : `${cost} bouquets`}`),
+              ),
+          ),
         "",
         "left",
       ),
-    ],
-  );
+    );
 };
 
-const sleeveView = (held: SleeveItem | null, sleeve: number, model: Model, h: H): Html => {
+const sleeveView = (held: SleeveItem | null, sleeve: number, model: Model, h: H): Node => {
   const side = sleeve === 0 ? "Left" : sleeve === 1 ? "Right" : `Sleeve ${sleeve + 1}`;
   if (held === null) {
-    return h.keyed("div")(`${sleeve}`, [h.Class("sleeve sleeve-empty")], [h.span([], [`${side} Sleeve, empty`])]);
+    return h.div
+      .key(`${sleeve}`)
+      .class("sleeve sleeve-empty")
+      .children(h.span(`${side} Sleeve, empty`));
   }
   const canUse = isIdle(model) && isPerforming(model);
   const text =
@@ -428,131 +423,109 @@ const sleeveView = (held: SleeveItem | null, sleeve: number, model: Model, h: H)
       ? { name: "Claque", description: "Makes the turn’s request count as fulfilled, whatever the roll. Unusable when Mastery already covers it." }
       : ALTERATION_TEXT[held];
   const armed = isArmed(model, "alteration", sleeve);
-  return h.keyed("div")(
-    `${sleeve}`,
-    [h.Class(`sleeve${armed ? " sleeve-armed" : ""}`)],
-    [
+  return h.div
+    .key(`${sleeve}`)
+    .class(`sleeve${armed ? " sleeve-armed" : ""}`)
+    .children(
       withTip(
         h,
         {
           title: text.name,
           lines: [text.description, held === "claque" ? "Used before committing." : "Used before committing: click it, then the dice to use it on."],
         },
-        h.button(
-          [
-            h.Class("sleeve-button"),
-            h.Disabled(!canUse),
-            h.AriaPressed(armed ? "true" : "false"),
-            h.OnClick(held === "claque" ? Message.ClickedUseClaque({ sleeve }) : Message.ArmedAlteration({ sleeve })),
-          ],
-          [
+        h.button
+          .class("sleeve-button")
+          .disabled(!canUse)
+          .attr("aria-pressed", armed ? "true" : "false")
+          .on("click", held === "claque" ? Message.ClickedUseClaque({ sleeve }) : Message.ArmedAlteration({ sleeve }))
+          .children(
             iconView(h, held, 26, text.name),
-            h.span([h.Class("sleeve-text")], [h.span([h.Class("sleeve-name")], [text.name]), h.span([h.Class("sleeve-side")], [`${side} Sleeve`])]),
-          ],
-        ),
+            h.span.class("sleeve-text").children(h.span.class("sleeve-name").children(text.name), h.span.class("sleeve-side").children(`${side} Sleeve`)),
+          ),
         "",
         "left",
       ),
-    ],
-  );
+    );
 };
 
-export const sideView = (model: Model, h: H): Html => {
+export const sideView = (model: Model, h: H): Node => {
   const { state, shown } = model;
   const total = Math.max(shown.rerolls, state.tuning.rerolls, shown.rerollsLeft);
   const chosen = model.selected.length;
   const canAct = isIdle(model) && isPerforming(model);
-  return h.aside(
-    [h.Class("side")],
-    [
-      withTip(
-        h,
-        { title: "Rerolls", lines: ["Rerolls are shared across the encounter’s turns. Choose dice, then reroll them."] },
-        h.div([h.Class("rerolls")], [dots(shown.rerollsLeft, total, h, COLOURS.red), h.p([h.Class("side-count")], [`${shown.rerollsLeft} of ${total} left`])]),
-        "",
-        "left",
-      ),
-      h.button(
-        [
-          h.Class("reroll-disc"),
-          h.Disabled(!canAct || chosen === 0),
-          h.OnClick(Message.ClickedReroll()),
-          h.AriaLabel(chosen === 0 ? "Reroll" : `Reroll ${chosen} dice`),
-        ],
-        [h.span([], ["Reroll"]), h.span([h.Class("reroll-count")], [chosen === 0 ? "" : `${chosen}`])],
-      ),
-      withTip(
-        h,
-        { title: "Wards", lines: [`You hold ${state.parasols} ${state.parasols === 1 ? "Parasol" : "Parasols"}. Each wards one failed Heckle or Snub.`] },
-        h.p([h.Class("wards")], [parasolGlyph(h, 26), h.span([h.Class("wards-count")], [`${state.parasols}`])]),
-        "",
-        "left",
-      ),
-      h.div(
-        [h.Class("tricks")],
-        Array.map(state.tricks, (stack, slot) => trickView(stack, slot, model, h)),
-      ),
-      h.div(
-        [h.Class("sleeves")],
-        Array.map(state.sleeves, (held, sleeve) => sleeveView(held, sleeve, model, h)),
-      ),
-    ],
+  return h.aside.class("side").children(
+    withTip(
+      h,
+      { title: "Rerolls", lines: ["Rerolls are shared across the encounter’s turns. Choose dice, then reroll them."] },
+      h.div
+        .class("rerolls")
+        .children(dots(shown.rerollsLeft, total, h, COLOURS.red), h.p.class("side-count").children(`${shown.rerollsLeft} of ${total} left`)),
+      "",
+      "left",
+    ),
+    h.button
+      .class("reroll-disc")
+      .disabled(!canAct || chosen === 0)
+      .attr("aria-label", chosen === 0 ? "Reroll" : `Reroll ${chosen} dice`)
+      .on("click", Message.ClickedReroll())
+      .children(h.span("Reroll"), h.span.class("reroll-count").children(chosen === 0 ? "" : `${chosen}`)),
+    withTip(
+      h,
+      { title: "Wards", lines: [`You hold ${state.parasols} ${state.parasols === 1 ? "Parasol" : "Parasols"}. Each wards one failed Heckle or Snub.`] },
+      h.p.class("wards").children(parasolGlyph(h, 26), h.span.class("wards-count").children(`${state.parasols}`)),
+      "",
+      "left",
+    ),
+    h.div.class("tricks").children(...Array.map(state.tricks, (stack, slot) => trickView(stack, slot, model, h))),
+    h.div.class("sleeves").children(...Array.map(state.sleeves, (held, sleeve) => sleeveView(held, sleeve, model, h))),
   );
 };
 
 // ------------------------------------------------------------------ score, programme and Commit
 
-export const scoreView = (model: Model, h: H): Html => {
+export const scoreView = (model: Model, h: H): Node => {
   const shownScore = Math.round(model.scoreCounter);
   const fill = model.shown.goal === 0 ? 0 : Math.min(1, model.scoreCounter / model.shown.goal);
-  return h.section(
-    [h.Class("score")],
-    [
-      h.p([h.Class("score-number")], [`${shownScore.toLocaleString("en-US")}`]),
-      h.p([h.Class("score-label")], ["score"]),
-      h.div(
-        [
-          h.Class("goal-bar"),
-          h.Role("progressbar"),
-          h.AriaLabel("Progress toward the goal"),
-          h.AriaValuemin(0),
-          h.AriaValuemax(model.shown.goal),
-          h.AriaValuenow(shownScore),
-        ],
-        [
-          h.div([h.Class("goal-line")]),
-          h.div([h.Class("goal-fill"), h.Style({ width: `${fill * 100}%` })]),
-          h.span([h.Class("goal-knob"), h.Style({ left: `${fill * 100}%` })]),
-        ],
+  return h.section.class("score").children(
+    h.p.class("score-number").children(`${shownScore.toLocaleString("en-US")}`),
+    h.p.class("score-label").children("score"),
+    h.div
+      .class("goal-bar")
+      .attrs({
+        role: "progressbar",
+        "aria-label": "Progress toward the goal",
+        "aria-valuemin": "0",
+        "aria-valuemax": `${model.shown.goal}`,
+        "aria-valuenow": `${shownScore}`,
+      })
+      .children(
+        h.div.class("goal-line"),
+        h.div.class("goal-fill").style({ width: `${fill * 100}%` }),
+        h.span.class("goal-knob").style({ left: `${fill * 100}%` }),
       ),
-      h.p(
-        [h.Class("goal-text")],
-        [
-          h.span([], ["Goal ", h.strong([h.Class("goal-number")], [`${model.shown.goal.toLocaleString("en-US")}`])]),
-          h.span(
-            [h.Class("goal-turn")],
-            [
-              `Turn `,
-              h.strong([], [`${model.shown.turn}`]),
-              ` of ${model.shown.turns} · Bounty `,
-              bouquetGlyph(h, 15),
-              h.strong([], [`${model.state.encounter.bounty}`]),
-            ],
+    h.p
+      .class("goal-text")
+      .children(
+        h.span("Goal ", h.strong.class("goal-number").children(`${model.shown.goal.toLocaleString("en-US")}`)),
+        h.span
+          .class("goal-turn")
+          .children(
+            "Turn ",
+            h.strong(`${model.shown.turn}`),
+            ` of ${model.shown.turns} · Bounty `,
+            bouquetGlyph(h, 15),
+            h.strong(`${model.state.encounter.bounty}`),
           ),
-        ],
       ),
-    ],
   );
 };
 
-const actRowView = (row: ScoredActRow, index: number, lead: number | undefined, model: Model, h: H): Html =>
-  h.keyed("li")(
-    `${index}`,
-    [
-      h.Class(`act-row${lead === index && lead !== undefined ? " act-lead" : ""}`),
-      h.Style({ borderLeftColor: ACT_COLOURS[index % ACT_COLOURS.length] ?? "#000" }),
-    ],
-    [
+const actRowView = (row: ScoredActRow, index: number, lead: number | undefined, model: Model, h: H): Node =>
+  h.li
+    .key(`${index}`)
+    .class(`act-row${lead === index && lead !== undefined ? " act-lead" : ""}`)
+    .style({ borderLeftColor: ACT_COLOURS[index % ACT_COLOURS.length] ?? "#000" })
+    .children(
       withTip(
         h,
         {
@@ -562,27 +535,26 @@ const actRowView = (row: ScoredActRow, index: number, lead: number | undefined, 
             `Mastery ${masteryStars(model.state, row.act as Parameters<typeof masteryStars>[1])} of 3 stars.`,
           ],
         },
-        h.span(
-          [h.Class("act-line")],
-          [
-            h.span([h.Class("act-name")], [actName(row.act)]),
-            h.span([h.Class("act-dice")], [row.values.join(" ")]),
-            h.span([h.Class("act-numbers")], [h.span([h.Class("applause")], [`${row.applause}`]), " × ", h.span([h.Class("encore")], [`${row.encore}`])]),
-            h.span(
-              [h.Class("act-stars")],
-              Array.makeBy(3, (star) =>
-                h.keyed("span")(`${star}`, [], [starGlyph(h, 10, star < masteryStars(model.state, row.act as Parameters<typeof masteryStars>[1]))]),
+        h.span
+          .class("act-line")
+          .children(
+            h.span.class("act-name").children(actName(row.act)),
+            h.span.class("act-dice").children(row.values.join(" ")),
+            h.span.class("act-numbers").children(h.span.class("applause").children(`${row.applause}`), " × ", h.span.class("encore").children(`${row.encore}`)),
+            h.span
+              .class("act-stars")
+              .children(
+                ...Array.makeBy(3, (star) =>
+                  h.span.key(`${star}`).children(starGlyph(h, 10, star < masteryStars(model.state, row.act as Parameters<typeof masteryStars>[1]))),
+                ),
               ),
-            ),
-          ],
-        ),
+          ),
         "",
         "above",
       ),
-    ],
-  );
+    );
 
-export const programmeView = (model: Model, h: H): Html => {
+export const programmeView = (model: Model, h: H): Node => {
   const preview = showsPreview(model);
   const rows = preview ? previewRows(model) : model.cascade.acts;
   const seen = seenState(model);
@@ -593,46 +565,39 @@ export const programmeView = (model: Model, h: H): Html => {
   const fit = isPerforming(model) && isIdle(model) ? Option.fromNullishOr(seen === undefined ? undefined : previewFit(seen)) : Option.none();
   const lead = lineUp === undefined ? Option.getOrUndefined(model.cascade.lead) : lineUp.lead;
   const request = currentRequest(model.state.encounter);
-  return h.section(
-    [h.Class("programme"), h.AriaLabel("The programme")],
-    [
-      h.div(
-        [h.Class("programme-sums")],
-        [
+  return h.section
+    .class("programme")
+    .attr("aria-label", "The programme")
+    .children(
+      h.div
+        .class("programme-sums")
+        .children(
           withTip(
             h,
             { title: "Ensemble", lines: ["The number of acts in the line-up: the sum of the acts is multiplied by it."] },
-            h.p(
-              [h.Class("sum sum-ensemble")],
-              [h.span([h.Class("sum-sign")], ["×"]), "Ensemble ", h.strong([], [ensemble === undefined ? "–" : `${ensemble}`])],
-            ),
+            h.p.class("sum sum-ensemble").children(h.span.class("sum-sign").children("×"), "Ensemble ", h.strong(ensemble === undefined ? "–" : `${ensemble}`)),
             "",
             "above",
           ),
           withTip(
             h,
             { title: "Éclat", lines: ["The multiplier Charms and traits build over the turn, starting at ×1."] },
-            h.p([h.Class("sum sum-eclat")], [h.span([h.Class("sum-sign")], ["×"]), "Éclat ", h.strong([], [eclat === undefined ? "–" : `${eclat}`])]),
+            h.p.class("sum sum-eclat").children(h.span.class("sum-sign").children("×"), "Éclat ", h.strong(eclat === undefined ? "–" : `${eclat}`)),
             "",
             "above",
           ),
-          h.p(
-            [h.Class("sum sum-total")],
-            [h.span([h.Class("sum-sign")], ["="]), total === undefined ? "" : h.strong([], [`${total.toLocaleString("en-US")}`])],
-          ),
-        ],
-      ),
+          h.p.class("sum sum-total").children(h.span.class("sum-sign").children("="), total === undefined ? "" : h.strong(`${total.toLocaleString("en-US")}`)),
+        ),
       Array.match(rows, {
-        onEmpty: () => h.p([h.Class("muted programme-empty")], [preview ? "No act in these dice." : "The dice are rolling."]),
+        onEmpty: () => h.p.class("muted programme-empty").children(preview ? "No act in these dice." : "The dice are rolling."),
         onNonEmpty: (nonEmpty) =>
-          h.ul(
-            [h.Class(`acts${nonEmpty.length > 4 ? " acts-small" : ""}`)],
-            Array.map(nonEmpty, (row, index) => actRowView(row, index, lead, model, h)),
-          ),
+          h.ul
+            .class(`acts${nonEmpty.length > 4 ? " acts-small" : ""}`)
+            .children(...Array.map(nonEmpty, (row, index) => actRowView(row, index, lead, model, h))),
       }),
-      ...Option.match(fit, {
-        onNone: () => [],
-        onSome: (offer) => [
+      Option.match(fit, {
+        onNone: () => null,
+        onSome: (offer) =>
           withTip(
             h,
             {
@@ -644,20 +609,18 @@ export const programmeView = (model: Model, h: H): Html => {
               ],
               keywords: ["Fit"],
             },
-            h.button(
-              [h.Class("fit"), h.OnClick(Message.ClickedFit({ toRequest: offer.toRequest }))],
-              [offer.toRequest ? `Fit the ${request === undefined ? "request" : REQUEST_NAMES[request.type]}` : "Fit the highest score"],
-            ),
+            h.button
+              .class("fit")
+              .on("click", Message.ClickedFit({ toRequest: offer.toRequest }))
+              .children(offer.toRequest ? `Fit the ${request === undefined ? "request" : REQUEST_NAMES[request.type]}` : "Fit the highest score"),
             "fit-tip",
             "above",
           ),
-        ],
       }),
-    ],
-  );
+    );
 };
 
-export const commitView = (model: Model, h: H): Html => {
+export const commitView = (model: Model, h: H): Node => {
   const canAct = isIdle(model) && isPerforming(model);
   // While the turn is counted the button carries its running total, and says "this turn" under it.
   const told = Option.getOrUndefined(model.cascade.turnScore);
@@ -670,20 +633,22 @@ export const commitView = (model: Model, h: H): Html => {
       lines: ["Scores the line-up shown in the programme, resolves the turn’s request, and ends the turn."],
       keywords: ["Act", "Ensemble", "Éclat"],
     },
-    h.button(
-      [
-        h.Class(`commit${counting ? " commit-counting" : ""}`),
-        h.Disabled(!canAct),
-        h.OnClick(Message.ClickedCommit()),
-        h.AriaLabel(counting ? `${total} this turn` : "Commit the line-up"),
-      ],
-      counting
-        ? [
-            h.span([h.Class("turn-total"), h.Style({ fontSize: `${totalFontSize(total)}px` })], [total.toLocaleString("en-US")]),
-            h.span([h.Class("turn-total-label")], ["this turn"]),
-          ]
-        : ["Commit"],
-    ),
+    h.button
+      .class(`commit${counting ? " commit-counting" : ""}`)
+      .disabled(!canAct)
+      .attr("aria-label", counting ? `${total} this turn` : "Commit the line-up")
+      .on("click", Message.ClickedCommit())
+      .children(
+        ...(counting
+          ? [
+              h.span
+                .class("turn-total")
+                .style({ fontSize: `${totalFontSize(total)}px` })
+                .children(total.toLocaleString("en-US")),
+              h.span.class("turn-total-label").children("this turn"),
+            ]
+          : ["Commit"]),
+      ),
     "commit-tip",
     "left",
   );
@@ -700,11 +665,16 @@ const totalFontSize = (total: number): number => {
 const arrows = (count: number, glyph: string): string => glyph.repeat(count);
 
 // The line across the top of the stage that says what to click, with the buttons the chosen Trick or Alteration still needs.
-const armedHint = (model: Model, armed: Armed, h: H): Option.Option<Html> => {
-  const cancel = h.button([h.Class("mini"), h.OnClick(Message.Disarmed())], ["Cancel"]);
-  const apply = h.button([h.Class("mini mini-go"), h.OnClick(Message.AppliedArmed())], ["Apply"]);
-  const said = (message: string, buttons: ReadonlyArray<Html> = []): Option.Option<Html> =>
-    Option.some(h.div([h.Class("armed-hint"), h.AriaLive("polite")], [h.span([], [message]), ...buttons, cancel]));
+const armedHint = (model: Model, armed: Armed, h: H): Option.Option<Node> => {
+  const cancel = h.button.class("mini").on("click", Message.Disarmed()).children("Cancel");
+  const apply = h.button.class("mini mini-go").on("click", Message.AppliedArmed()).children("Apply");
+  const said = (message: string, buttons: ReadonlyArray<Node> = []): Option.Option<Node> =>
+    Option.some(
+      h.div
+        .class("armed-hint")
+        .attr("aria-live", "polite")
+        .children(h.span(message), ...buttons, cancel),
+    );
   if (armed.kind === "alteration") {
     const held = model.state.sleeves[armed.slot];
     if (held === null || held === undefined || held === "claque") return Option.none();
@@ -735,25 +705,25 @@ const armedHint = (model: Model, armed: Armed, h: H): Option.Option<Html> => {
     case "whistle":
       return said("Whistle: shift the values named by this turn’s request.", [
         ...Array.makeBy(copies, (index) => copies - index).map((steps) =>
-          h.keyed("button")(
-            `down-${steps}`,
-            [h.Class("mini mini-go"), h.OnClick(Message.ChoseArmedDirection({ direction: "down", steps }))],
-            [`▼ ${steps > 1 ? `${steps} down` : "One down"}`],
-          ),
+          h.button
+            .key(`down-${steps}`)
+            .class("mini mini-go")
+            .on("click", Message.ChoseArmedDirection({ direction: "down", steps }))
+            .children(`▼ ${steps > 1 ? `${steps} down` : "One down"}`),
         ),
         ...Array.makeBy(copies, (index) => index + 1).map((steps) =>
-          h.keyed("button")(
-            `up-${steps}`,
-            [h.Class("mini mini-go"), h.OnClick(Message.ChoseArmedDirection({ direction: "up", steps }))],
-            [`▲ ${steps > 1 ? `${steps} up` : "One up"}`],
-          ),
+          h.button
+            .key(`up-${steps}`)
+            .class("mini mini-go")
+            .on("click", Message.ChoseArmedDirection({ direction: "up", steps }))
+            .children(`▲ ${steps > 1 ? `${steps} up` : "One up"}`),
         ),
       ]);
   }
 };
 
 // A Nudge's arrows and a cross just above the die chosen; a stack of copies adds longer steps.
-const nudgeArrows = (model: Model, armed: Armed, h: H): Option.Option<Html> => {
+const nudgeArrows = (model: Model, armed: Armed, h: H): Option.Option<Node> => {
   const stack = armed.kind === "trick" ? model.state.tricks[armed.slot] : undefined;
   const id = armed.picks[0];
   if (stack === null || stack === undefined || stack.id !== "nudge" || id === undefined) return Option.none();
@@ -766,39 +736,44 @@ const nudgeArrows = (model: Model, armed: Armed, h: H): Option.Option<Html> => {
       const current = die.faces[die.showing]?.borrowed ?? die.faces[die.showing]?.value ?? 0;
       const values = Array.filterMap(die.faces, (face) => (face.active ? Result.succeed(face.value) : Result.fail(undefined)));
       const can = (up: boolean): boolean => values.some((value) => (up ? value > current : value < current));
-      const button = (direction: "up" | "down", steps: number): Html =>
-        h.keyed("button")(
-          `${direction}-${steps}`,
-          [
-            h.Class("nudge-button"),
-            h.Disabled(!can(direction === "up")),
-            h.AriaLabel(`${direction === "up" ? "Higher" : "Lower"} by ${steps}`),
-            h.OnClick(Message.ChoseArmedDirection({ direction, steps })),
-          ],
-          [arrows(steps, direction === "up" ? "▲" : "▼")],
-        );
-      return h.div(
-        [h.Class("nudge-arrows"), h.Role("group"), h.AriaLabel("Nudge the die"), h.Style({ left: `${spot.x}px`, top: `${spot.y - NUDGE_RISE}px` })],
-        [
+      const button = (direction: "up" | "down", steps: number): Node =>
+        h.button
+          .key(`${direction}-${steps}`)
+          .class("nudge-button")
+          .disabled(!can(direction === "up"))
+          .attr("aria-label", `${direction === "up" ? "Higher" : "Lower"} by ${steps}`)
+          .on("click", Message.ChoseArmedDirection({ direction, steps }))
+          .children(arrows(steps, direction === "up" ? "▲" : "▼"));
+      return h.div
+        .class("nudge-arrows")
+        .attrs({ role: "group", "aria-label": "Nudge the die" })
+        .style({ left: `${spot.x}px`, top: `${spot.y - NUDGE_RISE}px` })
+        .children(
           ...Array.makeBy(stack.copies, (index) => button("down", stack.copies - index)),
           ...Array.makeBy(stack.copies, (index) => button("up", index + 1)),
-          h.keyed("button")("cancel", [h.Class("nudge-button nudge-cancel"), h.AriaLabel("Cancel"), h.OnClick(Message.Disarmed())], ["✕"]),
-        ],
-      );
+          h.button.key("cancel").class("nudge-button nudge-cancel").attr("aria-label", "Cancel").on("click", Message.Disarmed()).children("✕"),
+        );
     }),
   );
 };
 
-export const armedView = (model: Model, h: H): Html =>
+export const armedView = (model: Model, h: H): Node =>
   pipe(
     model.armed,
     Option.filter(() => isPerforming(model)),
     Option.match({
-      onNone: () => h.empty,
+      onNone: () => null,
       onSome: (armed) =>
-        h.div([h.Class("armed")], [Option.getOrElse(armedHint(model, armed, h), () => h.empty), Option.getOrElse(nudgeArrows(model, armed, h), () => h.empty)]),
+        h.div.class("armed").children(
+          Option.getOrElse(armedHint(model, armed, h), () => null),
+          Option.getOrElse(nudgeArrows(model, armed, h), () => null),
+        ),
     }),
   );
 
 // A line under the stage for what a refused action says; a hovered die explains itself in a tooltip.
-export const hintView = (model: Model, h: H): Html => h.p([h.Class("hint"), h.AriaLive("polite")], [Option.getOrElse(model.rejection, () => "")]);
+export const hintView = (model: Model, h: H): Node =>
+  h.p
+    .class("hint")
+    .attr("aria-live", "polite")
+    .children(Option.getOrElse(model.rejection, () => ""));

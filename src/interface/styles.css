@@ -516,6 +516,24 @@ button:disabled {
   font-weight: 700;
 }
 
+.banner-reward {
+  border-top: 6px solid var(--yellow);
+}
+
+.banner-penalty {
+  border-top: 6px solid var(--red);
+  background: rgba(246, 224, 218, 0.96);
+}
+
+.banner-penalty .banner-title {
+  color: var(--red);
+}
+
+.banner-penalty .pill:hover:not(:disabled) {
+  background: var(--red);
+  color: var(--paper);
+}
+
 .band-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -1955,13 +1973,34 @@ button:disabled {
   white-space: nowrap;
 }
 
-.ghost {
-  z-index: 60;
-  padding: 6px 12px;
-  border: 2px solid var(--ink);
-  background: var(--yellow);
-  font-weight: 700;
+.held-charm[data-moving] {
+  opacity: 0.6;
+  cursor: grabbing;
+}
+
+.held-charm[data-moving] .held-art {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.held-charm[data-drop-position="before"]::before,
+.held-charm[data-drop-position="after"]::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 24px;
+  width: 3px;
+  background: var(--blue);
+  border-radius: 2px;
   pointer-events: none;
+}
+
+.held-charm[data-drop-position="before"]::before {
+  left: -3px;
+}
+
+.held-charm[data-drop-position="after"]::after {
+  right: -3px;
 }
 
 .holdings {

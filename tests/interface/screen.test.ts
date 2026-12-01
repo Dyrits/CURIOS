@@ -1,24 +1,23 @@
 // What the encounter screen puts in front of the player, read from the rendered tree with no DOM: the regions, their words and their tooltips.
+import { HtmlLocator } from "@effect/ui/html/testing";
+import { Locator } from "@effect/ui/testing";
 import { Array, Option } from "effect";
-import { click, expect, given, role, scene, text } from "foldkit/scene";
 import { expect as check, describe, test } from "vitest";
 
 import { Message } from "../../src/interface/message";
 import { arranged, isAnimating, shownDice } from "../../src/interface/playback";
 import { arrange, DISC, SORT_DELAY_MS, SORT_MS, shownAt } from "../../src/interface/stage";
 import { KEYWORDS, needText } from "../../src/interface/text";
-import { update } from "../../src/interface/update";
-import { view } from "../../src/interface/view";
-import { afterFrames, dispatch, offeredWith, opened, openedWith, settled } from "./support";
+import { afterFrames, dispatch, offeredWith, opened, openedWith, runScene, settled } from "./support";
 
 describe("the regions of the encounter screen", () => {
   test("shows the run line, the round, its Jury and the bouquets", () => {
-    scene(
-      { update, view },
-      given(opened()),
-      expect(text("Jury of round 6", { exact: false })).toExist(),
-      expect(role("tooltip", { name: /Bouquets/ })).toExist(),
-    );
+    runScene(opened(), (s) => {
+      s.expect(Locator.text("Jury of round 6", { exact: false }))
+        .toExist()
+        .expect(HtmlLocator.role("tooltip", { name: /Bouquets/ }))
+        .toExist();
+    });
   });
 
   test("shows the six requests of the encounter, the current one with its bonus and penalty", () => {
@@ -26,28 +25,36 @@ describe("the regions of the encounter screen", () => {
     const requests = screen.state.encounter.requests;
 
     check(requests).toHaveLength(6);
-    scene({ update, view }, given(screen), expect(role("img", { name: /Wish|Heckle|Snub|Scandal/ })).toExist());
+    runScene(screen, (s) => {
+      s.expect(HtmlLocator.role("img", { name: /Wish|Heckle|Snub|Scandal/ })).toExist();
+    });
   });
 
   test("offers Commit and Reroll, Reroll only once dice are chosen", () => {
-    scene(
-      { update, view },
-      given(opened()),
-      expect(role("button", { name: "Commit the line-up" })).not.toBeDisabled(),
-      expect(role("button", { name: "Reroll" })).toBeDisabled(),
-    );
+    runScene(opened(), (s) => {
+      s.expect(HtmlLocator.role("button", { name: "Commit the line-up" }))
+        .toBeDisabled(false)
+        .expect(HtmlLocator.role("button", { name: "Reroll" }))
+        .toBeDisabled();
+    });
   });
 
   test("lets Commit be clicked", () => {
-    scene({ update, view }, given(opened()), click(role("button", { name: "Commit the line-up" })));
+    runScene(opened(), (s) => {
+      s.click(HtmlLocator.role("button", { name: "Commit the line-up" }));
+    });
   });
 
   test("shows no Fit button when the engine offers none", () => {
-    scene({ update, view }, given(opened()), expect(text("Fit the", { exact: false })).not.toExist());
+    runScene(opened(), (s) => {
+      s.expect(Locator.text("Fit the", { exact: false })).toBeAbsent();
+    });
   });
 
   test("shows the encounter’s rerolls as pips and words", () => {
-    scene({ update, view }, given(opened()), expect(text("6 of 6 left")).toExist());
+    runScene(opened(), (s) => {
+      s.expect(Locator.text("6 of 6 left")).toExist();
+    });
   });
 });
 
@@ -60,7 +67,9 @@ describe("the tooltips", () => {
   });
 
   test("define the keywords a request names at the bottom of its tooltip", () => {
-    scene({ update, view }, given(opened()), expect(text("A star for every so many scorings", { exact: false })).toExist());
+    runScene(opened(), (s) => {
+      s.expect(Locator.text("A star for every so many scorings", { exact: false })).toExist();
+    });
   });
 
   test("word every kind of request need", () => {
@@ -96,11 +105,15 @@ describe("using a Trick, a Sleeve and Fit from the screen", () => {
   });
 
   test("shows a Trick with its Strain, and an empty slot as empty", () => {
-    scene({ update, view }, given(opened()), expect(text("Nudge")).toExist(), expect(text("Empty Trick slot")).toExist());
+    runScene(opened(), (s) => {
+      s.expect(Locator.text("Nudge")).toExist().expect(Locator.text("Empty Trick slot")).toExist();
+    });
   });
 
   test("shows both Sleeves empty at the start", () => {
-    scene({ update, view }, given(opened()), expect(text("Left Sleeve, empty")).toExist(), expect(text("Right Sleeve, empty")).toExist());
+    runScene(opened(), (s) => {
+      s.expect(Locator.text("Left Sleeve, empty")).toExist().expect(Locator.text("Right Sleeve, empty")).toExist();
+    });
   });
 });
 

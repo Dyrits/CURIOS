@@ -1,6 +1,5 @@
-import { DragAndDrop } from "@foldkit/ui";
+import { UiSchema } from "@effect/ui";
 import { Schema } from "effect";
-import { defineMessageUnion } from "foldkit/message";
 
 export const Placement = Schema.Struct({
   die: Schema.Number,
@@ -12,7 +11,7 @@ export const Placement = Schema.Struct({
   fromAngle: Schema.Number,
 });
 
-export const Message = defineMessageUnion({
+export const Message = UiSchema.TaggedEnum({
   TickedFrame: { deltaTime: Schema.Number },
   ResizedWindow: { width: Schema.Number, height: Schema.Number, pixelRatio: Schema.Number },
   ClickedStage: { x: Schema.Number, y: Schema.Number },
@@ -38,12 +37,9 @@ export const Message = defineMessageUnion({
   ClickedContinue: {},
   ClickedSettings: {},
   ToggledSetting: { setting: Schema.Literals(["sortDice", "flatDice", "muted", "reducedMotion"]) },
-  CompletedSound: {},
-  CompletedSave: {},
   WantedShopChoice: { ware: Schema.Number, need: Schema.Literals(["replaceCharm", "copyDie", "discardDie"]), copy: Schema.optional(Schema.Number) },
   DroppedShopChoice: {},
   ToggledLog: {},
-  GotDragAndDropMessage: { message: DragAndDrop.Message },
   ClickedSell: { slot: Schema.Number },
   ClickedRefresh: {},
   ClickedReserve: { ware: Schema.Number },

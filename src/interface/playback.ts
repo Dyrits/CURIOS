@@ -2,9 +2,8 @@
 // The engine returns a whole turn at once; this module is what turns those events into things the player watches.
 // Every number shown here is read from an event, never recomputed from the rules.
 
+import { type Command, type Component, UiStruct } from "@effect/ui";
 import { Array, Match, Option, Order, pipe } from "effect";
-import type { Update } from "foldkit";
-import { modifyFields } from "foldkit/struct";
 
 import {
   type CharmEffect,
@@ -24,6 +23,12 @@ import { type DieSprite, emptyCascade, initialShown, type Model, type ScoredActR
 import { REDUCED_MOTION_SPEED } from "./settings";
 import { PlaySound, soundOf } from "./sound";
 import { arrange, FLIGHT_MS, SORT_DELAY_MS, SORT_MS, STAGE_HEIGHT, STAGE_WIDTH, shownAt } from "./stage";
+
+// The result of one step of update or replay: the next Model and any Commands to run.
+export interface Transition {
+  readonly model: Model;
+  readonly commands?: ReadonlyArray<Command.Issued<Message | Component.Noop, never, never, "Effect">>;
+}
 
 const MAX_FRAME_MS = 32;
 const ACT_MS = 300;
@@ -105,8 +110,8 @@ const followScore = (counter: number, target: number, deltaTime: number): number
 export const advanceClock = (model: Model, deltaTime: number): Model => {
   const step = Math.min(deltaTime, MAX_FRAME_MS) * (model.settings.reducedMotion ? REDUCED_MOTION_SPEED : 1);
   const clock = model.clock + step;
-  return modifyFields(model, {
-    clock: () => clock,
+  return UiStruct.evolve(model, {
+    clock,
     scoreCounter: (counter) => followScore(counter, model.shown.score, step),
     floaters: Array.filter((floater) => clock - floater.bornAt < FLOATER_LIFE_MS),
     charmPops: Array.filter((pop) => clock - pop.bornAt < CHARM_POP_LIFE_MS),
@@ -135,7 +140,7 @@ export const arranged = (model: Model): Model => {
       Array.map((die) => die.id),
       Array.filter((id) => !Array.contains(inRows, id)),
     );
-    return modifyFields(model, { slots: () => arrange(rows, rest), arrangedAt: () => Option.some(model.clock) });
+    return UiStruct.evolve(model, { slots: arrange(rows, rest), arrangedAt: Option.some(model.clock) });
   }
   if (Array.isReadonlyArrayEmpty(model.slots) && Option.isNone(model.arrangedAt)) return model;
   const baked = Array.map(model.dice, (die) => {
@@ -145,9 +150,9 @@ export const arranged = (model: Model): Model => {
       Array.findFirst(model.slots, (slot) => slot.id === die.id),
       model.arrangedAt,
     );
-    return modifyFields(die, { x: () => at.x, y: () => at.y, angle: () => at.angle, fromAngle: () => at.angle, fromX: () => at.x, fromY: () => at.y });
+    return UiStruct.evolve(die, { x: at.x, y: at.y, angle: at.angle, fromAngle: at.angle, fromX: at.x, fromY: at.y });
   });
-  return modifyFields(model, { dice: () => baked, slots: () => [], arrangedAt: () => Option.none() });
+  return UiStruct.evolve(model, { dice: baked, slots: [], arrangedAt: Option.none() });
 };
 
 const canReplay = (model: Model): boolean => Array.isReadonlyArrayNonEmpty(model.queue) && isSettled(model);
@@ -163,7 +168,7 @@ const insideStage = (value: number, extent: number): number => Math.min(extent -
 const float = (model: Model, x: number, y: number, text: string, tone: Tone): Model => {
   // Counts that land together over one spot stack upwards, so each can be read.
   const crowd = Array.length(Array.filter(model.floaters, (other) => Math.abs(other.x - x) < 40 && model.clock - other.bornAt < FLOAT_STACK_WITHIN_MS));
-  return modifyFields(model, {
+  return UiStruct.evolve(model, {
     floaters: Array.append({
       id: model.nextFloaterIdentifier,
       x: insideStage(x, STAGE_WIDTH),
@@ -178,13 +183,13 @@ const float = (model: Model, x: number, y: number, text: string, tone: Tone): Mo
 
 // A count beside the Charm that made it, in the Charms column.
 const popCharm = (model: Model, slot: number, text: string, tone: Tone): Model =>
-  modifyFields(model, {
+  UiStruct.evolve(model, {
     charmPops: Array.append({ id: model.nextFloaterIdentifier, slot, text, tone, bornAt: model.clock }),
     nextFloaterIdentifier: (id) => id + 1,
   });
 
 // The stage shaking, as a multiplied Éclat makes it.
-const shaken = (model: Model): Model => modifyFields(model, { shakenAt: () => Option.some(model.clock) });
+const shaken = (model: Model): Model => UiStruct.evolve(model, { shakenAt: Option.some(model.clock) });
 
 // A count over a die, where it sits on the stage; nothing when the die is not there.
 const floatOverDie = (model: Model, id: number, text: string, tone: Tone): Model =>
@@ -200,9 +205,9 @@ const counted = (value: number): string => `${Math.round(value * 100) / 100}`;
 const creditRow = (model: Model, index: number | undefined, change: (row: ScoredActRow) => ScoredActRow): Model =>
   index === undefined
     ? model
-    : modifyFields(model, { cascade: (cascade) => ({ ...cascade, acts: Array.map(cascade.acts, (row, at) => (at === index ? change(row) : row)) }) });
+    : UiStruct.evolve(model, { cascade: (cascade) => ({ ...cascade, acts: Array.map(cascade.acts, (row, at) => (at === index ? change(row) : row)) }) });
 
-const holdFor = (model: Model, milliseconds: number): Model => modifyFields(model, { resumeAt: () => model.clock + milliseconds });
+const holdFor = (model: Model, milliseconds: number): Model => UiStruct.evolve(model, { resumeAt: model.clock + milliseconds });
 
 const centroid = (model: Model, ids: ReadonlyArray<number>): { readonly x: number; readonly y: number } => {
   const dice = Array.filter(model.dice, (die) => Array.contains(ids, die.id));
@@ -237,19 +242,19 @@ const spriteFor = (model: Model, id: number, value: number): DieSprite => {
         thrownAt: model.clock,
         lit: false,
       }),
-      onSome: (die): DieSprite => modifyFields(die, { value: () => value, placed: () => false, lit: () => false }),
+      onSome: (die): DieSprite => UiStruct.evolve(die, { value, placed: false, lit: false }),
     }),
   );
 };
 
-const rollDice = (model: Model, rolls: ReadonlyArray<{ readonly die: number; readonly value: number }>): Update.Return<Model, Message> => {
+const rollDice = (model: Model, rolls: ReadonlyArray<{ readonly die: number; readonly value: number }>): Transition => {
   const rolledIds = Array.map(rolls, (roll) => roll.die);
   const rolled = Array.map(rolls, (roll) => spriteFor(model, roll.die, roll.value));
   const kept = Array.filter(model.dice, (die) => !Array.contains(rolledIds, die.id));
-  const nextModel = modifyFields(model, { dice: () => [...kept, ...rolled] });
+  const nextModel = UiStruct.evolve(model, { dice: [...kept, ...rolled] });
   return {
     model: nextModel,
-    commands: [PlaceDice({ dice: rolledIds, kept: Array.map(kept, (die) => ({ x: die.x, y: die.y })) })],
+    commands: [PlaceDice.make({ dice: rolledIds, kept: Array.map(kept, (die) => ({ x: die.x, y: die.y })) })],
   };
 };
 
@@ -259,9 +264,7 @@ const TAU = Math.PI * 2;
 
 // A die whose showing value changed where it lies tumbles once on the spot, and the dice sort again once it has landed.
 const turnedOver = (model: Model, id: number, value: number): Model =>
-  withDie(model, id, (die) =>
-    modifyFields(die, { value: () => value, thrownAt: () => model.clock, fromX: () => die.x, fromY: () => die.y, fromAngle: () => die.angle - TAU }),
-  );
+  withDie(model, id, (die) => UiStruct.evolve(die, { value, thrownAt: model.clock, fromX: die.x, fromY: die.y, fromAngle: die.angle - TAU }));
 
 const showingValueOf = (model: Model, id: number): number =>
   pipe(
@@ -270,9 +273,9 @@ const showingValueOf = (model: Model, id: number): number =>
   );
 
 const withDie = (model: Model, id: number, change: (die: DieSprite) => DieSprite): Model =>
-  modifyFields(model, { dice: Array.map((die) => (die.id === id ? change(die) : die)) });
+  UiStruct.evolve(model, { dice: Array.map((die) => (die.id === id ? change(die) : die)) });
 
-const withoutDie = (model: Model, id: number): Model => modifyFields(model, { dice: Array.filter((die) => die.id !== id) });
+const withoutDie = (model: Model, id: number): Model => UiStruct.evolve(model, { dice: Array.filter((die) => die.id !== id) });
 
 const parasolText = (count: number): string => `+${count} ${count === 1 ? "Parasol" : "Parasols"}`;
 
@@ -322,30 +325,30 @@ const traitTone = (effect: TraitEffectValue): Tone =>
           ? "bouquets"
           : "info";
 
-const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message> =>
+const playEvent = (model: Model, event: GameEvent): Transition =>
   Match.value(event).pipe(
     Match.discriminatorsExhaustive("type")({
       runStarted: () => ({ model }),
       // A new round clears the stage; the offers themselves are read from the engine's state once the replay is done.
       roundOffered: () => ({
-        model: modifyFields(model, { dice: () => [], cascade: () => emptyCascade, selected: () => [], shown: () => initialShown }),
+        model: UiStruct.evolve(model, { dice: [], cascade: emptyCascade, selected: [], shown: initialShown }),
       }),
       encounterStarted: ({ goal, turns, rerolls }) => ({
-        model: modifyFields(model, {
-          shown: () => ({ goal, turns, rerollsLeft: rerolls, rerolls, turn: 1, score: 0 }),
+        model: UiStruct.evolve(model, {
+          shown: { goal, turns, rerollsLeft: rerolls, rerolls, turn: 1, score: 0 },
         }),
       }),
       turnStarted: ({ turn }) => ({
-        model: modifyFields(model, {
+        model: UiStruct.evolve(model, {
           shown: (shown) => ({ ...shown, turn }),
-          cascade: () => emptyCascade,
-          selected: () => [],
-          dice: Array.map((die) => modifyFields(die, { lit: () => false })),
+          cascade: emptyCascade,
+          selected: [],
+          dice: Array.map((die) => UiStruct.evolve(die, { lit: false })),
         }),
       }),
       diceRolled: ({ rolls }) => rollDice(model, rolls),
       rerollSpent: ({ rerollsLeft }) => ({
-        model: modifyFields(model, { shown: (shown) => ({ ...shown, rerollsLeft }) }),
+        model: UiStruct.evolve(model, { shown: (shown) => ({ ...shown, rerollsLeft }) }),
       }),
       fitChosen: () => ({ model }),
       // The requests' outcomes are only noted for now; the counts they change are read from the events.
@@ -373,35 +376,35 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       parasolGained: () => ({ model: note(model, "Parasol gained") }),
       parasolSpent: () => ({ model: note(model, "Parasol spent") }),
       rerollsGained: ({ count, rerollsLeft }) => ({
-        model: note(modifyFields(model, { shown: (shown) => ({ ...shown, rerollsLeft }) }), `+${count} rerolls`),
+        model: note(UiStruct.evolve(model, { shown: (shown) => ({ ...shown, rerollsLeft }) }), `+${count} rerolls`),
       }),
       strainEased: () => ({ model }),
       alterationGained: () => ({ model: note(model, "Alteration gained") }),
       lineUpVoided: () => ({ model: note(model, "Line-up voided") }),
       scandalStruck: () => ({ model: note(model, "Scandal") }),
       rerollsLost: ({ count, rerollsLeft }) => ({
-        model: note(modifyFields(model, { shown: (shown) => ({ ...shown, rerollsLeft }) }), `-${count} rerolls`),
+        model: note(UiStruct.evolve(model, { shown: (shown) => ({ ...shown, rerollsLeft }) }), `-${count} rerolls`),
       }),
       eclatDimmed: () => ({ model }),
       bouquetsLost: ({ bouquets }) => ({ model: note(model, `-${bouquets} bouquets`) }),
-      goalRaised: ({ goal }) => ({ model: modifyFields(model, { shown: (shown) => ({ ...shown, goal }) }) }),
+      goalRaised: ({ goal }) => ({ model: UiStruct.evolve(model, { shown: (shown) => ({ ...shown, goal }) }) }),
       dieHidden: () => ({ model }),
       scandalCarried: () => ({ model }),
       actScored: ({ act, dice, applause, encore }) => {
         const ids = Array.map(dice, (actDie) => actDie.die);
         const middle = centroid(model, ids);
         const row = { act, values: Array.map(dice, (actDie) => actDie.value), applause, encore };
-        const lit = modifyFields(model, {
-          dice: Array.map((die) => (Array.contains(ids, die.id) ? modifyFields(die, { lit: () => true }) : die)),
+        const lit = UiStruct.evolve(model, {
+          dice: Array.map((die) => (Array.contains(ids, die.id) ? UiStruct.evolve(die, { lit: true }) : die)),
           cascade: (cascade) => ({ ...cascade, acts: [...cascade.acts, row] }),
         });
         const withApplause = float(lit, middle.x - 40, middle.y - 58, `+${applause}`, "applause");
         return { model: holdFor(float(withApplause, middle.x + 40, middle.y - 58, `×${encore}`, "encore"), ACT_MS) };
       },
-      leadActFound: ({ lead }) => ({ model: holdFor(modifyFields(model, { cascade: (cascade) => ({ ...cascade, lead: Option.some(lead) }) }), LEAD_MS) }),
+      leadActFound: ({ lead }) => ({ model: holdFor(UiStruct.evolve(model, { cascade: (cascade) => ({ ...cascade, lead: Option.some(lead) }) }), LEAD_MS) }),
       // A multiplier of 1 changes nothing, so it is shown in the programme without a pause or a count.
       ensembleCounted: ({ ensemble }) => {
-        const shown = modifyFields(model, { cascade: (cascade) => ({ ...cascade, ensemble: Option.some(ensemble) }) });
+        const shown = UiStruct.evolve(model, { cascade: (cascade) => ({ ...cascade, ensemble: Option.some(ensemble) }) });
         return {
           model:
             ensemble > 1
@@ -410,7 +413,7 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
         };
       },
       eclatCounted: ({ eclat }) => {
-        const shown = modifyFields(model, { cascade: (cascade) => ({ ...cascade, eclat: Option.some(eclat) }) });
+        const shown = UiStruct.evolve(model, { cascade: (cascade) => ({ ...cascade, eclat: Option.some(eclat) }) });
         return {
           model: eclat !== 1 ? holdFor(float(shown, STAGE_CENTRE.x, STAGE_CENTRE.y - 50, `×${counted(eclat)}`, "eclat"), ECLAT_MS) : holdFor(shown, LEAD_MS),
         };
@@ -418,7 +421,7 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
       turnScored: ({ score, encounterScore }) => ({
         model: holdFor(
           float(
-            modifyFields(model, {
+            UiStruct.evolve(model, {
               cascade: (cascade) => ({ ...cascade, turnScore: Option.some(score), turnScoreAt: Option.some(model.clock) }),
               shown: (shown) => ({ ...shown, score: encounterScore }),
             }),
@@ -431,8 +434,8 @@ const playEvent = (model: Model, event: GameEvent): Update.Return<Model, Message
         ),
       }),
       momentumTriggered: () => ({ model: note(model, "Momentum") }),
-      dieUpgraded: ({ die, to }) => ({ model: withDie(model, die, (sprite) => modifyFields(sprite, { size: () => to })) }),
-      dieDecayed: ({ die, to }) => ({ model: withDie(model, die, (sprite) => modifyFields(sprite, { size: () => to })) }),
+      dieUpgraded: ({ die, to }) => ({ model: withDie(model, die, (sprite) => UiStruct.evolve(sprite, { size: to })) }),
+      dieDecayed: ({ die, to }) => ({ model: withDie(model, die, (sprite) => UiStruct.evolve(sprite, { size: to })) }),
       dieRemoved: ({ die }) => ({ model: withoutDie(model, die) }),
       dieDiscarded: ({ die }) => ({ model: withoutDie(model, die) }),
       // Revived and gained dice reach the stage with the next roll, sized by the pool then.
@@ -517,23 +520,23 @@ const LOG_LIMIT = 300;
 const withLogged = (model: Model, event: GameEvent): Model =>
   Option.match(logLine(event), {
     onNone: () => model,
-    onSome: (line) => modifyFields(model, { log: (log) => Array.takeRight([...log, line], LOG_LIMIT) }),
+    onSome: (line) => UiStruct.evolve(model, { log: (log) => Array.takeRight([...log, line], LOG_LIMIT) }),
   });
 
 // An event that makes a sound adds the command that plays it, unless sound is muted.
-const sounding = (model: Model, event: GameEvent, played: Update.Return<Model, Message>): Update.Return<Model, Message> => {
+const sounding = (model: Model, event: GameEvent, played: Transition): Transition => {
   const kind = soundOf(event);
-  return kind === undefined || model.settings.muted ? played : { ...played, commands: [...(played.commands ?? []), PlaySound({ kind })] };
+  return kind === undefined || model.settings.muted ? played : { ...played, commands: [...(played.commands ?? []), PlaySound.make({ kind })] };
 };
 
 // Replays the next queued event once the previous one has had its time.
-export const replayNext = (model: Model): Update.Return<Model, Message> =>
+export const replayNext = (model: Model): Transition =>
   canReplay(model)
     ? pipe(
         Array.head(model.queue),
         Option.match({
           onNone: () => ({ model }),
-          onSome: (event) => sounding(model, event, playEvent(withLogged(modifyFields(model, { queue: Array.drop(1) }), event), event)),
+          onSome: (event) => sounding(model, event, playEvent(withLogged(UiStruct.evolve(model, { queue: Array.drop(1) }), event), event)),
         }),
       )
     : { model };
