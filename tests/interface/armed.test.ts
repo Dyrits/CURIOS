@@ -1,16 +1,15 @@
 // Using a Trick or an Alteration the way V11 does: pick it up, click the dice, and use it; a Nudge's arrows stand over its die.
+import { HtmlLocator } from "@effect/ui/html/testing";
+import { Locator } from "@effect/ui/testing";
 import { Option } from "effect";
-import { expect, given, role, scene, text } from "foldkit/scene";
 import { expect as check, describe, test } from "vitest";
 
 import type { RunState } from "../../src/engine";
 import { Message } from "../../src/interface/message";
 import { type Model, restoredModel } from "../../src/interface/model";
 import { defaultSettings } from "../../src/interface/settings";
-import { update } from "../../src/interface/update";
-import { view } from "../../src/interface/view";
 import { anEncounter } from "../engine/fixture";
-import { dispatch, settled } from "./support";
+import { dispatch, runScene, settled } from "./support";
 
 const showing = (state: RunState): Model => restoredModel(1, state, [], defaultSettings(false));
 const value = (model: Model, die: number): number | undefined => {
@@ -26,16 +25,22 @@ describe("picking up a Nudge", () => {
 
   test("asks for a die, then offers its arrows over it, and uses it on the arrow chosen", () => {
     const armed = dispatch(nudge(), Message.ArmedTrick({ slot: 0 }));
-    scene({ update, view }, given(armed), expect(text("Nudge: click a die.")).toExist(), expect(role("button", { name: "Cancel" })).toExist());
+    runScene(armed, (s) => {
+      s.expect(Locator.text("Nudge: click a die."))
+        .toExist()
+        .expect(HtmlLocator.role("button", { name: "Cancel" }))
+        .toExist();
+    });
 
     const picked = dispatch(armed, Message.ToggledDie({ die: 1 }));
-    scene(
-      { update, view },
-      given(picked),
-      expect(text("Nudge: click a die.")).not.toExist(),
-      expect(role("button", { name: "Higher by 1" })).toExist(),
-      expect(role("button", { name: "Lower by 1" })).toExist(),
-    );
+    runScene(picked, (s) => {
+      s.expect(Locator.text("Nudge: click a die."))
+        .toBeAbsent()
+        .expect(HtmlLocator.role("button", { name: "Higher by 1" }))
+        .toExist()
+        .expect(HtmlLocator.role("button", { name: "Lower by 1" }))
+        .toExist();
+    });
 
     const used = dispatch(picked, Message.ChoseArmedDirection({ direction: "up", steps: 1 }));
     check(value(used, 1)).toBe(2);
@@ -64,12 +69,12 @@ describe("picking up a Nudge", () => {
   test("disables the arrow that has no face to go to", () => {
     const picked = dispatch(dispatch(nudge(), Message.ArmedTrick({ slot: 0 })), Message.ToggledDie({ die: 2 }));
 
-    scene(
-      { update, view },
-      given(picked),
-      expect(role("button", { name: "Higher by 1" })).toBeDisabled(),
-      expect(role("button", { name: "Lower by 1" })).not.toBeDisabled(),
-    );
+    runScene(picked, (s) => {
+      s.expect(HtmlLocator.role("button", { name: "Higher by 1" }))
+        .toBeDisabled()
+        .expect(HtmlLocator.role("button", { name: "Lower by 1" }))
+        .toBeDisabled(false);
+    });
   });
 
   test("is put down by Cancel, or by picking the same Trick up again", () => {
@@ -90,12 +95,12 @@ describe("picking up a Nudge", () => {
   test("offers a longer step for each copy, and moves the die that far for one use", () => {
     const picked = dispatch(dispatch(nudge(3), Message.ArmedTrick({ slot: 0 })), Message.ToggledDie({ die: 1 }));
 
-    scene(
-      { update, view },
-      given(picked),
-      expect(role("button", { name: "Higher by 3" })).toExist(),
-      expect(role("button", { name: "Higher by 4" })).not.toExist(),
-    );
+    runScene(picked, (s) => {
+      s.expect(HtmlLocator.role("button", { name: "Higher by 3" }))
+        .toExist()
+        .expect(HtmlLocator.role("button", { name: "Higher by 4" }))
+        .toBeAbsent();
+    });
     check(value(dispatch(picked, Message.ChoseArmedDirection({ direction: "up", steps: 3 })), 1)).toBe(4);
   });
 });
@@ -104,7 +109,9 @@ describe("picking up the other Tricks and an Alteration", () => {
   test("an Echo is used as soon as it has its source and its target", () => {
     const model = holding([{ id: "echo", copies: 1, strain: 0 }, null]);
     const armed = dispatch(model, Message.ArmedTrick({ slot: 0 }));
-    scene({ update, view }, given(armed), expect(text("Echo: click the source die.")).toExist());
+    runScene(armed, (s) => {
+      s.expect(Locator.text("Echo: click the source die.")).toExist();
+    });
 
     const half = dispatch(armed, Message.ToggledDie({ die: 2 }));
     check(Option.isSome(half.armed)).toBe(true);
@@ -124,23 +131,30 @@ describe("picking up the other Tricks and an Alteration", () => {
   test("a Whistle asks for a direction at once and has no dice to pick", () => {
     const armed = dispatch(holding([{ id: "whistle", copies: 1, strain: 0 }, null]), Message.ArmedTrick({ slot: 0 }));
 
-    scene({ update, view }, given(armed), expect(role("button", { name: /One up/ })).toExist(), expect(role("button", { name: /One down/ })).toExist());
+    runScene(armed, (s) => {
+      s.expect(HtmlLocator.role("button", { name: /One up/ }))
+        .toExist()
+        .expect(HtmlLocator.role("button", { name: /One down/ }))
+        .toExist();
+    });
   });
 
   test("an Alteration takes up to its dice, and is used on Apply", () => {
     const model = holding([null, null], ["gilder", null]);
     const armed = dispatch(model, Message.ArmedAlteration({ sleeve: 0 }));
-    scene(
-      { update, view },
-      given(armed),
-      expect(text("Gilder: click up to 2 dice. 0 chosen.")).toExist(),
-      expect(role("button", { name: "Apply" })).not.toExist(),
-    );
+    runScene(armed, (s) => {
+      s.expect(Locator.text("Gilder: click up to 2 dice. 0 chosen."))
+        .toExist()
+        .expect(HtmlLocator.role("button", { name: "Apply" }))
+        .toBeAbsent();
+    });
 
     const picked = dispatch(dispatch(armed, Message.ToggledDie({ die: 1 })), Message.ToggledDie({ die: 3 }));
     const refused = dispatch(picked, Message.ToggledDie({ die: 2 }));
     check(Option.isSome(refused.rejection)).toBe(true);
-    scene({ update, view }, given(picked), expect(role("button", { name: "Apply" })).toExist());
+    runScene(picked, (s) => {
+      s.expect(HtmlLocator.role("button", { name: "Apply" })).toExist();
+    });
 
     const used = settled(dispatch(picked, Message.AppliedArmed()));
     check(used.state.sleeves[0]).toBeNull();

@@ -11,7 +11,7 @@ The game vocabulary is defined in `CONTEXT.md`, and the design decisions are in 
 ### Built With
 
 - TypeScript
-- [Effect](https://effect.website/) and [Foldkit](https://foldkit.dev/)
+- [Effect](https://effect.website/) and [Effect UI](https://ui.effect.website/)
 - Vite
 - Vitest
 - Biome

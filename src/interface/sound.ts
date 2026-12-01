@@ -1,11 +1,10 @@
 // Sound: short synthesised tones for rolls, scores and outcomes. Nothing is loaded; an AudioContext makes each one when asked.
 // Browsers start audio only after a first gesture, so the context is made on the first tone and a refused start is ignored.
 
+import { Command, Component } from "@effect/ui";
 import { Effect, Schema } from "effect";
-import { Command } from "foldkit";
 
 import type { GameEvent } from "../engine";
-import { Message } from "./message";
 
 export const SoundKind = Schema.Literals([
   "roll",
@@ -240,12 +239,9 @@ const play = (kind: SoundKind): void => {
   }
 };
 
-export const PlaySound = Command.define("PlaySound", {
-  args: { kind: SoundKind },
-  messages: [Message.CompletedSound],
-  execute: ({ kind }) =>
-    Effect.sync(() => {
-      play(kind);
-      return Message.CompletedSound();
-    }),
-});
+export const PlaySound = Command.make("PlaySound", { args: { kind: SoundKind } }, ({ kind }) =>
+  Effect.sync(() => {
+    play(kind);
+    return Component.noop;
+  }),
+);

@@ -1,8 +1,8 @@
 // The stage as a picture: a pure function from the Model to canvas shapes.
-// Foldkit's canvas is declarative, so an animation is nothing more than the same function at a later clock.
+// Effect UI's canvas is declarative, so an animation is nothing more than the same function at a later clock.
 
+import { Canvas } from "@effect/ui/html";
 import { Array, Option, Order, pipe } from "effect";
-import { Canvas } from "foldkit";
 import { COLOURS, FONT } from "./glyphs";
 import type { DieSprite, Floater, Model, Tone } from "./model";
 import { FLOATER_LIFE_MS } from "./playback";
@@ -26,17 +26,17 @@ const clamp = (value: number, low: number, high: number): number => Math.min(hig
 
 const roundedSquare = (fill: string, stroke: string, lineWidth: number): Canvas.Shape =>
   Canvas.Path({
-    instructions: [
-      Canvas.MoveTo({ x: -HALF + CORNER, y: -HALF }),
-      Canvas.LineTo({ x: HALF - CORNER, y: -HALF }),
-      Canvas.QuadTo({ cpx: HALF, cpy: -HALF, x: HALF, y: -HALF + CORNER }),
-      Canvas.LineTo({ x: HALF, y: HALF - CORNER }),
-      Canvas.QuadTo({ cpx: HALF, cpy: HALF, x: HALF - CORNER, y: HALF }),
-      Canvas.LineTo({ x: -HALF + CORNER, y: HALF }),
-      Canvas.QuadTo({ cpx: -HALF, cpy: HALF, x: -HALF, y: HALF - CORNER }),
-      Canvas.LineTo({ x: -HALF, y: -HALF + CORNER }),
-      Canvas.QuadTo({ cpx: -HALF, cpy: -HALF, x: -HALF + CORNER, y: -HALF }),
-      Canvas.Close(),
+    commands: [
+      Canvas.PathCommand.MoveTo({ x: -HALF + CORNER, y: -HALF }),
+      Canvas.PathCommand.LineTo({ x: HALF - CORNER, y: -HALF }),
+      Canvas.PathCommand.QuadTo({ cpx: HALF, cpy: -HALF, x: HALF, y: -HALF + CORNER }),
+      Canvas.PathCommand.LineTo({ x: HALF, y: HALF - CORNER }),
+      Canvas.PathCommand.QuadTo({ cpx: HALF, cpy: HALF, x: HALF - CORNER, y: HALF }),
+      Canvas.PathCommand.LineTo({ x: -HALF + CORNER, y: HALF }),
+      Canvas.PathCommand.QuadTo({ cpx: -HALF, cpy: HALF, x: -HALF, y: HALF - CORNER }),
+      Canvas.PathCommand.LineTo({ x: -HALF, y: -HALF + CORNER }),
+      Canvas.PathCommand.QuadTo({ cpx: -HALF, cpy: -HALF, x: -HALF + CORNER, y: -HALF }),
+      Canvas.PathCommand.Close(),
     ],
     fill,
     stroke,
@@ -94,7 +94,11 @@ const bodyOf = (silhouette: DieSilhouette, fill: string, stroke: string, lineWid
   return first === undefined
     ? roundedSquare(fill, stroke, lineWidth)
     : Canvas.Path({
-        instructions: [Canvas.MoveTo({ x: first[0], y: first[1] }), ...Array.map(rest, ([x, y]) => Canvas.LineTo({ x, y })), Canvas.Close()],
+        commands: [
+          Canvas.PathCommand.MoveTo({ x: first[0], y: first[1] }),
+          ...Array.map(rest, ([x, y]) => Canvas.PathCommand.LineTo({ x, y })),
+          Canvas.PathCommand.Close(),
+        ],
         fill,
         stroke,
         lineWidth,
@@ -162,8 +166,8 @@ const flatDieShapes = (model: Model, ringOf: (id: number) => Option.Option<strin
             content: hidden ? "?" : `${die.value}`,
             font: `700 ${die.value >= 10 && !hidden ? 36 : 46}px ${FONT}`,
             fill: faceInk,
-            align: "Center",
-            baseline: "Middle",
+            align: "center",
+            baseline: "middle",
           }),
           ...(isMutedValue(model, die.value)
             ? [
@@ -173,14 +177,20 @@ const flatDieShapes = (model: Model, ringOf: (id: number) => Option.Option<strin
                   content: "MUTED",
                   font: `700 11px ${FONT}`,
                   fill: PALETTE.violet,
-                  align: "Center",
-                  baseline: "Middle",
+                  align: "center",
+                  baseline: "middle",
                 }),
               ]
             : []),
           // A 6 and a 9 are underlined, so that the two are told apart.
           ...(!hidden && (die.value === 6 || die.value === 9)
-            ? [Canvas.Path({ instructions: [Canvas.MoveTo({ x: -13, y: 28 }), Canvas.LineTo({ x: 13, y: 28 })], stroke: faceInk, lineWidth: 4 })]
+            ? [
+                Canvas.Path({
+                  commands: [Canvas.PathCommand.MoveTo({ x: -13, y: 28 }), Canvas.PathCommand.LineTo({ x: 13, y: 28 })],
+                  stroke: faceInk,
+                  lineWidth: 4,
+                }),
+              ]
             : []),
           Canvas.Text({
             x: HALF - 9,
@@ -188,8 +198,8 @@ const flatDieShapes = (model: Model, ringOf: (id: number) => Option.Option<strin
             content: `D${die.size}`,
             font: `700 12px ${FONT}`,
             fill: faceInk === PALETTE.ink ? PALETTE.grey : PALETTE.paper,
-            align: "Right",
-            baseline: "Bottom",
+            align: "right",
+            baseline: "bottom",
           }),
         ]
       : [];
@@ -280,8 +290,8 @@ const solidDieShapes = (model: Model, ringOf: (id: number) => Option.Option<stri
                   content: `${pick}`,
                   font: `700 12px ${FONT}`,
                   fill: PALETTE.blue,
-                  align: "Center",
-                  baseline: "Middle",
+                  align: "center",
+                  baseline: "middle",
                 }),
               ]
             : []),
@@ -337,15 +347,22 @@ const BEZIER_ROUND = 0.5523;
 const pillPath = (halfWidth: number, halfHeight: number, fill: string, stroke: string | undefined): Canvas.Shape => {
   const k = halfHeight * BEZIER_ROUND;
   return Canvas.Path({
-    instructions: [
-      Canvas.MoveTo({ x: -halfWidth + halfHeight, y: -halfHeight }),
-      Canvas.LineTo({ x: halfWidth - halfHeight, y: -halfHeight }),
-      Canvas.BezierTo({ cp1x: halfWidth - halfHeight + k, cp1y: -halfHeight, cp2x: halfWidth, cp2y: -k, x: halfWidth, y: 0 }),
-      Canvas.BezierTo({ cp1x: halfWidth, cp1y: k, cp2x: halfWidth - halfHeight + k, cp2y: halfHeight, x: halfWidth - halfHeight, y: halfHeight }),
-      Canvas.LineTo({ x: -halfWidth + halfHeight, y: halfHeight }),
-      Canvas.BezierTo({ cp1x: -halfWidth + halfHeight - k, cp1y: halfHeight, cp2x: -halfWidth, cp2y: k, x: -halfWidth, y: 0 }),
-      Canvas.BezierTo({ cp1x: -halfWidth, cp1y: -k, cp2x: -halfWidth + halfHeight - k, cp2y: -halfHeight, x: -halfWidth + halfHeight, y: -halfHeight }),
-      Canvas.Close(),
+    commands: [
+      Canvas.PathCommand.MoveTo({ x: -halfWidth + halfHeight, y: -halfHeight }),
+      Canvas.PathCommand.LineTo({ x: halfWidth - halfHeight, y: -halfHeight }),
+      Canvas.PathCommand.BezierTo({ cp1x: halfWidth - halfHeight + k, cp1y: -halfHeight, cp2x: halfWidth, cp2y: -k, x: halfWidth, y: 0 }),
+      Canvas.PathCommand.BezierTo({ cp1x: halfWidth, cp1y: k, cp2x: halfWidth - halfHeight + k, cp2y: halfHeight, x: halfWidth - halfHeight, y: halfHeight }),
+      Canvas.PathCommand.LineTo({ x: -halfWidth + halfHeight, y: halfHeight }),
+      Canvas.PathCommand.BezierTo({ cp1x: -halfWidth + halfHeight - k, cp1y: halfHeight, cp2x: -halfWidth, cp2y: k, x: -halfWidth, y: 0 }),
+      Canvas.PathCommand.BezierTo({
+        cp1x: -halfWidth,
+        cp1y: -k,
+        cp2x: -halfWidth + halfHeight - k,
+        cp2y: -halfHeight,
+        x: -halfWidth + halfHeight,
+        y: -halfHeight,
+      }),
+      Canvas.PathCommand.Close(),
     ],
     fill,
     ...(stroke === undefined ? {} : { stroke, lineWidth: 1.5 }),
@@ -357,11 +374,11 @@ const bouquetShapes = (size: number): ReadonlyArray<Canvas.Shape> => {
   const r = size * 0.19;
   return [
     Canvas.Path({
-      instructions: [
-        Canvas.MoveTo({ x: 0, y: size * 0.45 }),
-        Canvas.LineTo({ x: -size * 0.22, y: -size * 0.1 }),
-        Canvas.MoveTo({ x: 0, y: size * 0.45 }),
-        Canvas.LineTo({ x: size * 0.22, y: -size * 0.1 }),
+      commands: [
+        Canvas.PathCommand.MoveTo({ x: 0, y: size * 0.45 }),
+        Canvas.PathCommand.LineTo({ x: -size * 0.22, y: -size * 0.1 }),
+        Canvas.PathCommand.MoveTo({ x: 0, y: size * 0.45 }),
+        Canvas.PathCommand.LineTo({ x: size * 0.22, y: -size * 0.1 }),
       ],
       stroke: PALETTE.ink,
       lineWidth: 1.2,
@@ -394,7 +411,7 @@ const floaterShape = (clock: number, floater: Floater): Canvas.Shape => {
     scale: { x: grown, y: grown },
     shapes: [
       pillPath(width / 2, height / 2, look.fill, look.outlined ? PALETTE.ink : undefined),
-      Canvas.Text({ x: -icon / 2, y: size * 0.04, content: floater.text, font: `700 ${size}px ${FONT}`, fill: look.ink, align: "Center", baseline: "Middle" }),
+      Canvas.Text({ x: -icon / 2, y: size * 0.04, content: floater.text, font: `700 ${size}px ${FONT}`, fill: look.ink, align: "center", baseline: "middle" }),
       ...(icon === 0 ? [] : [Canvas.Group({ translate: { x: width / 2 - icon / 2 - size * 0.25, y: 0 }, shapes: bouquetShapes(size) })]),
     ],
   });

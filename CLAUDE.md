@@ -20,6 +20,14 @@ Keep shared handoff history in `.agents/handoffs/YYYY-MM-DD-HHMM-<short-slug>.md
 
 Before changing agent tooling (CodeGraph, MCP servers, hooks) or recovering a session, read [`documentation/agents/ai-tooling.md`](documentation/agents/ai-tooling.md).
 
+### Effect UI
+
+The interface uses `@effect/ui` and `@effect/ui-kit`. Read `node_modules/@effect/ui/AGENTS.md` before changing interface code.
+
+### Verification proofs
+
+Reproducible verification proofs live in `documentation/verification/YYYY-MM-DD-<slug>.md`. Read the latest proof when checking what was verified and how to rerun it.
+
 ### Prototypes
 
 Runnable throwaway prototypes live in `prototypes/<slug>/` as self-contained HTML files with a `README.md`. Their rules, findings, and playtest notes are refinement material and live in `.refinement/<feature-slug>/`.

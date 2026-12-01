@@ -1,10 +1,9 @@
 // The screen's update: player input becomes engine actions, and the engine's answers become events to replay.
 // The Model holds no rule. A refused action leaves the engine's state as it was and only shows the refusal.
 
-import { DragAndDrop } from "@foldkit/ui";
-import { Array, Match, Option, pipe, Schema } from "effect";
-import { Subscription, Update } from "foldkit";
-import { modifyFields } from "foldkit/struct";
+import { Subscription, UiStruct } from "@effect/ui";
+import { HtmlSubscription } from "@effect/ui/html";
+import { Array, Effect, Match, Option, pipe, Queue, Schema, Stream } from "effect";
 
 import {
   type Action,
@@ -20,7 +19,7 @@ import {
 import { DrawSeed, ForgetKey, SaveText } from "./command";
 import { Message } from "./message";
 import { type DieSprite, type Model, modelForSeed, restoredModel } from "./model";
-import { advanceClock, arranged, hasLanded, isAnimating, isIdle, replayNext, shownDice } from "./playback";
+import { advanceClock, arranged, hasLanded, isAnimating, isIdle, replayNext, shownDice, type Transition } from "./playback";
 import { decodeSave, encodeSave, resume, SAVE_KEY } from "./save";
 import { decodeSettings, encodeSettings, SETTINGS_KEY } from "./settings";
 import { dieAt } from "./stage";
@@ -37,12 +36,13 @@ export const Flags = Schema.Struct({
 export type Flags = typeof Flags.Type;
 
 // The run opens on the title, its curtain down, until the player raises it; a saved run that still replays can be continued from there.
-export const init = (flags: Flags): Update.Return<Model, Message> => {
+export const init = (flags: Flags): Model => {
   const settings = decodeSettings(flags.settings, flags.prefersReducedMotion);
   const replays = Option.isSome(Option.flatMap(decodeSave(flags.saved), resume));
-  return {
-    model: modifyFields(modelForSeed(flags.seed, settings, flags.viewport), { started: () => false, saved: () => (replays ? flags.saved : Option.none()) }),
-  };
+  return UiStruct.evolve(modelForSeed(flags.seed, settings, flags.viewport), {
+    started: false,
+    saved: replays ? flags.saved : Option.none(),
+  });
 };
 
 // What each refusal says; a refusal added to the engine fails to compile here until it is worded.
@@ -91,16 +91,16 @@ const perform = (model: Model, action: Action): Model => {
   return Match.value(step).pipe(
     Match.discriminatorsExhaustive("kind")({
       applied: (applied) =>
-        modifyFields(model, {
-          state: () => applied.state,
+        UiStruct.evolve(model, {
+          state: applied.state,
           queue: (queue) => [...queue, ...applied.events],
-          selected: () => [],
-          armed: () => Option.none(),
-          rejection: () => Option.none(),
+          selected: [],
+          armed: Option.none(),
+          rejection: Option.none(),
           actions: (actions) => [...actions, action],
-          dirty: () => true,
+          dirty: true,
         }),
-      rejected: (rejected) => modifyFields(model, { rejection: () => Option.some(rejectionText(rejected.reason)) }),
+      rejected: (rejected) => UiStruct.evolve(model, { rejection: Option.some(rejectionText(rejected.reason)) }),
     }),
   );
 };
@@ -109,7 +109,7 @@ const perform = (model: Model, action: Action): Model => {
 // The command that keeps the run: its seed and actions, or nothing once it has ended.
 const persist = (model: Model) => {
   const ended = model.state.phase.kind === "defeat" || model.state.phase.kind === "victory";
-  return ended ? ForgetKey({ key: SAVE_KEY }) : SaveText({ key: SAVE_KEY, text: encodeSave(model.state.seed, model.actions, model.state.tuning) });
+  return ended ? ForgetKey.make({ key: SAVE_KEY }) : SaveText.make({ key: SAVE_KEY, text: encodeSave(model.state.seed, model.actions, model.state.tuning) });
 };
 
 const whenIdle = (model: Model, act: () => Model): Model => (isIdle(model) ? act() : model);
@@ -148,8 +148,8 @@ const useArmed = (model: Model, direction: "up" | "down", steps: number | undefi
   const done = (action: Action): Model => {
     const next = perform(model, action);
     return next.actions.length === model.actions.length
-      ? modifyFields(next, {
-          armed: () => Option.some({ ...armed, picks: armed.kind === "trick" && model.state.tricks[armed.slot]?.id === "nudge" ? armed.picks : [] }),
+      ? UiStruct.evolve(next, {
+          armed: Option.some({ ...armed, picks: armed.kind === "trick" && model.state.tricks[armed.slot]?.id === "nudge" ? armed.picks : [] }),
         })
       : next;
   };
@@ -163,11 +163,11 @@ const useArmed = (model: Model, direction: "up" | "down", steps: number | undefi
 const arm = (model: Model, kind: "trick" | "alteration", slot: number): Model => {
   if (!isIdle(model) || model.state.phase.kind !== "encounter") return model;
   const armed = armedOf(model);
-  if (armed !== undefined && armed.kind === kind && armed.slot === slot) return modifyFields(model, { armed: () => Option.none() });
+  if (armed !== undefined && armed.kind === kind && armed.slot === slot) return UiStruct.evolve(model, { armed: Option.none() });
   const stack = kind === "trick" ? model.state.tricks[slot] : undefined;
   if (kind === "trick" && (stack === null || stack === undefined)) return model;
   if (stack !== null && stack !== undefined && model.state.bouquets < trickCost(stack)) {
-    return modifyFields(model, { rejection: () => Option.some(REJECTION_TEXT.trickNeedsBouquets), armed: () => Option.none() });
+    return UiStruct.evolve(model, { rejection: Option.some(REJECTION_TEXT.trickNeedsBouquets), armed: Option.none() });
   }
   const alteration = heldAlteration(model, slot);
   if (kind === "alteration" && Option.isNone(alteration)) return model;
@@ -176,7 +176,7 @@ const arm = (model: Model, kind: "trick" | "alteration", slot: number): Model =>
       ? Option.match(alteration, { onNone: () => undefined, onSome: (held) => alterationDice(held).max })
       : diceTaken(stack);
   const picks = wanted === undefined ? [] : Array.take(model.selected, wanted);
-  const next = modifyFields(model, { armed: () => Option.some({ kind, slot, picks }), selected: () => [], rejection: () => Option.none() });
+  const next = UiStruct.evolve(model, { armed: Option.some({ kind, slot, picks }), selected: [], rejection: Option.none() });
   return stack !== null && stack !== undefined && diceTaken(stack) === picks.length && stack.id !== "nudge" ? useArmed(next, "up", undefined) : next;
 };
 
@@ -189,15 +189,14 @@ const heldAlteration = (model: Model, sleeve: number): Option.Option<AlterationI
 // A die is clicked while a Trick or Alteration is armed: it is picked, or put back.
 const pickDie = (model: Model, armed: Armed, die: number): Model => {
   if (Array.contains(armed.picks, die))
-    return modifyFields(model, { armed: () => Option.some({ ...armed, picks: Array.filter(armed.picks, (other) => other !== die) }) });
-  const withPicks = (picks: ReadonlyArray<number>): Model =>
-    modifyFields(model, { armed: () => Option.some({ ...armed, picks }), rejection: () => Option.none() });
+    return UiStruct.evolve(model, { armed: Option.some({ ...armed, picks: Array.filter(armed.picks, (other) => other !== die) }) });
+  const withPicks = (picks: ReadonlyArray<number>): Model => UiStruct.evolve(model, { armed: Option.some({ ...armed, picks }), rejection: Option.none() });
   if (armed.kind === "alteration") {
     const held = heldAlteration(model, armed.slot);
     if (Option.isNone(held)) return model;
     const most = alterationDice(held.value).max;
     return armed.picks.length >= most
-      ? modifyFields(model, { rejection: () => Option.some(`That Alteration takes at most ${most}.`) })
+      ? UiStruct.evolve(model, { rejection: Option.some(`That Alteration takes at most ${most}.`) })
       : withPicks([...armed.picks, die]);
   }
   const stack = model.state.tricks[armed.slot];
@@ -213,47 +212,21 @@ const toggleDie = (model: Model, die: number): Model => {
   if (!isIdle(model)) return model;
   const armed = armedOf(model);
   if (armed !== undefined) return pickDie(model, armed, die);
-  return modifyFields(model, {
+  return UiStruct.evolve(model, {
     selected: (selected) => (Array.contains(selected, die) ? Array.filter(selected, (other) => other !== die) : [...selected, die]),
-    rejection: () => Option.none(),
+    rejection: Option.none(),
   });
 };
 
-// Dragging a Charm to another place in the shop asks the engine to move it.
-const foldDragAndDropOutMessage = DragAndDrop.OutMessage.match({
-  Reordered:
-    ({ fromIndex, toIndex }: { readonly fromIndex: number; readonly toIndex: number }) =>
-    (model: Model): Update.Return<Model, Message> =>
-      // A drop past the last Charm puts it last; a drop on its own place changes nothing.
-      isIdle(model) && fromIndex !== Math.min(toIndex, model.state.charms.length - 1)
-        ? { model: perform(model, { type: "moveCharm", from: fromIndex, to: Math.min(toIndex, model.state.charms.length - 1) }) }
-        : { model },
-  Cancelled:
-    () =>
-    (model: Model): Update.Return<Model, Message> => ({ model }),
-});
-
-const foldDragAndDrop = Update.foldChild({
-  update: DragAndDrop.update,
-  read: (model: Model) => Option.some(model.dragAndDrop),
-  write: (model: Model, next: Model["dragAndDrop"]) => modifyFields(model, { dragAndDrop: () => next }),
-  toParentMessage: (message: DragAndDrop.Message) => Message.GotDragAndDropMessage({ message }),
-  foldOutMessage: foldDragAndDropOutMessage,
-});
-
-export const update = (model: Model, message: Message): Update.Return<Model, Message> =>
-  Message.match<Update.Return<Model, Message>>(message, {
+export const update = (model: Model, message: Message): Transition =>
+  Message.match(message, {
     TickedFrame: ({ deltaTime }) => {
       const ticked = replayNext(arranged(advanceClock(model, deltaTime)));
       // The run is saved once after each action, the moment its first frame ticks; an ended run is forgotten.
       return model.dirty
-        ? { ...ticked, model: modifyFields(ticked.model, { dirty: () => false }), commands: [...(ticked.commands ?? []), persist(model)] }
+        ? { ...ticked, model: UiStruct.evolve(ticked.model, { dirty: false }), commands: [...(ticked.commands ?? []), persist(model)] }
         : ticked;
     },
-
-    CompletedSound: () => ({ model }),
-
-    CompletedSave: () => ({ model }),
 
     ClickedContinue: () =>
       pipe(
@@ -261,24 +234,24 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
           Option.flatMap(decodeSave(Option.some(text)), (save) => Option.map(resume(save), (resumed) => ({ save, resumed }))),
         ),
         Option.match({
-          onNone: () => ({ model: modifyFields(model, { saved: () => Option.none() }) }),
+          onNone: () => ({ model: UiStruct.evolve(model, { saved: Option.none() }) }),
           onSome: ({ save, resumed }) => ({ model: restoredModel(save.seed, resumed.state, resumed.actions, model.settings, model.viewport) }),
         }),
       ),
 
-    ResizedWindow: ({ width, height, pixelRatio }) => ({ model: modifyFields(model, { viewport: () => ({ width, height, pixelRatio }) }) }),
+    ResizedWindow: ({ width, height, pixelRatio }) => ({ model: UiStruct.evolve(model, { viewport: { width, height, pixelRatio } }) }),
 
-    ClickedSettings: () => ({ model: modifyFields(model, { settingsOpen: (open) => !open }) }),
+    ClickedSettings: () => ({ model: UiStruct.evolve(model, { settingsOpen: (open) => !open }) }),
 
     ToggledSetting: ({ setting }) => {
       const settings = { ...model.settings, [setting]: !model.settings[setting] };
       return {
-        model: modifyFields(model, {
-          settings: () => settings,
+        model: UiStruct.evolve(model, {
+          settings,
           arrangedAt: (arrangedAt) => (setting === "sortDice" ? Option.none() : arrangedAt),
           slots: (slots) => (setting === "sortDice" ? [] : slots),
         }),
-        commands: [SaveText({ key: SETTINGS_KEY, text: encodeSettings(settings) })],
+        commands: [SaveText.make({ key: SETTINGS_KEY, text: encodeSettings(settings) })],
       };
     },
 
@@ -286,10 +259,10 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
       pipe(dieAt(landedDice(model), { x, y }), Option.match({ onNone: () => ({ model }), onSome: (die) => ({ model: toggleDie(model, die) }) })),
 
     MovedPointerOverStage: ({ x, y }) => ({
-      model: modifyFields(model, { hovered: () => dieAt(landedDice(model), { x, y }) }),
+      model: UiStruct.evolve(model, { hovered: dieAt(landedDice(model), { x, y }) }),
     }),
 
-    LeftStage: () => ({ model: modifyFields(model, { hovered: () => Option.none() }) }),
+    LeftStage: () => ({ model: UiStruct.evolve(model, { hovered: Option.none() }) }),
 
     ToggledDie: ({ die }) => ({ model: toggleDie(model, die) }),
 
@@ -315,7 +288,7 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
 
     ClickedBuy: ({ ware, act, replaceCharm, copy, discard }) => ({
       model: whenIdle(model, () =>
-        perform(modifyFields(model, { shopChoice: () => Option.none() }), {
+        perform(UiStruct.evolve(model, { shopChoice: Option.none() }), {
           type: "buy",
           ware,
           ...(act === undefined ? {} : { act: act as ActKind }),
@@ -327,16 +300,14 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
     }),
 
     WantedShopChoice: ({ ware, need, copy }) => ({
-      model: modifyFields(model, { shopChoice: () => Option.some({ ware, need, ...(copy === undefined ? {} : { copy }) }), rejection: () => Option.none() }),
+      model: UiStruct.evolve(model, { shopChoice: Option.some({ ware, need, ...(copy === undefined ? {} : { copy }) }), rejection: Option.none() }),
     }),
 
-    DroppedShopChoice: () => ({ model: modifyFields(model, { shopChoice: () => Option.none() }) }),
+    DroppedShopChoice: () => ({ model: UiStruct.evolve(model, { shopChoice: Option.none() }) }),
 
-    ClickedRaiseCurtain: () => ({ model: modifyFields(model, { started: () => true }) }),
+    ClickedRaiseCurtain: () => ({ model: UiStruct.evolve(model, { started: true }) }),
 
-    ToggledLog: () => ({ model: modifyFields(model, { logOpen: (open) => !open }) }),
-
-    GotDragAndDropMessage: ({ message }) => foldDragAndDrop(model, message),
+    ToggledLog: () => ({ model: UiStruct.evolve(model, { logOpen: (open) => !open }) }),
 
     ClickedSell: ({ slot }) => ({ model: whenIdle(model, () => perform(model, { type: "sell", slot })) }),
 
@@ -423,7 +394,7 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
 
     ArmedAlteration: ({ sleeve }) => ({ model: arm(model, "alteration", sleeve) }),
 
-    Disarmed: () => ({ model: modifyFields(model, { armed: () => Option.none() }) }),
+    Disarmed: () => ({ model: UiStruct.evolve(model, { armed: Option.none() }) }),
 
     ChoseArmedDirection: ({ direction, steps }) => ({ model: whenIdle(model, () => useArmed(model, direction, steps)) }),
 
@@ -440,12 +411,12 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
       model: whenIdle(model, () => perform(model, { type: "answer", choice: { kind: "fullSleeves", letGo: true } })),
     }),
 
-    ClickedNewRun: () => ({ model, commands: [DrawSeed()] }),
+    ClickedNewRun: () => ({ model, commands: [DrawSeed.make()] }),
 
-    CompletedDrawSeed: ({ seed }) => ({ model: modifyFields(modelForSeed(seed, model.settings, model.viewport), { dirty: () => true }) }),
+    CompletedDrawSeed: ({ seed }) => ({ model: UiStruct.evolve(modelForSeed(seed, model.settings, model.viewport), { dirty: true }) }),
 
     CompletedPlaceDice: ({ placements }) => ({
-      model: modifyFields(model, {
+      model: UiStruct.evolve(model, {
         dice: Array.map((die) =>
           pipe(
             Array.findFirst(placements, (placement) => placement.die === die.id),
@@ -469,28 +440,25 @@ export const update = (model: Model, message: Message): Update.Return<Model, Mes
     }),
   });
 
-const ownSubscriptions = Subscription.make<Model, Message>()((entry) => ({
-  frame: Subscription.animationFrame({
-    isActive: isAnimating,
-    toMessage: (deltaTime) => Message.TickedFrame({ deltaTime }),
-  }),
-  resize: entry(
-    { watching: Schema.Boolean },
-    {
-      modelToDependencies: () => ({ watching: true }),
-      dependenciesToStream: () =>
-        Subscription.fromEvent({
-          target: window,
-          type: "resize",
-          mapEvent: () => Message.ResizedWindow({ width: window.innerWidth, height: window.innerHeight, pixelRatio: window.devicePixelRatio }),
+const resizeSubscription = (): Subscription.Subscription<Message> =>
+  Subscription.make(
+    "resize",
+    Stream.callback<Message>((queue) =>
+      Effect.acquireRelease(
+        Effect.sync(() => {
+          if (typeof window === "undefined") return () => {};
+          const onResize = () => {
+            Queue.offerUnsafe(queue, Message.ResizedWindow({ width: window.innerWidth, height: window.innerHeight, pixelRatio: window.devicePixelRatio }));
+          };
+          window.addEventListener("resize", onResize);
+          return () => window.removeEventListener("resize", onResize);
         }),
-    },
-  ),
-}));
+        (remove) => Effect.sync(remove),
+      ),
+    ),
+  );
 
-const dragAndDropSubscriptions = Subscription.lift(DragAndDrop.subscriptions)<Model, Message>({
-  toChildModel: (model: Model) => model.dragAndDrop,
-  toParentMessage: (message: DragAndDrop.Message) => Message.GotDragAndDropMessage({ message }),
-});
-
-export const subscriptions = Subscription.aggregate(ownSubscriptions, dragAndDropSubscriptions);
+export const subscriptions = ({ model }: { readonly model: Model }): ReadonlyArray<Subscription.Subscription<Message> | false> => [
+  isAnimating(model) && HtmlSubscription.onAnimationFrame((deltaTime) => Message.TickedFrame({ deltaTime })),
+  resizeSubscription(),
+];

@@ -1,9 +1,10 @@
 // The encounter screen against the real engine: input becomes engine actions, and the screen shows what the engine's events say.
 // Every test runs the screen's update with no DOM and no canvas.
-// The first two use Foldkit's story steps, which make the opening's Commands explicit; the rest run the Commands for real, as the runtime would, and let frames pass.
+// The first two use Effect UI's Story steps, which make the opening's Commands explicit; the rest run the Commands for real, as the runtime would, and let frames pass.
 
-import { Array, Option } from "effect";
-import { Command, given, message, model, story } from "foldkit/story";
+import { Component } from "@effect/ui";
+import { Story } from "@effect/ui/testing";
+import { Array, Effect, Option } from "effect";
 import { describe, expect, test } from "vitest";
 
 import { PlaceDice, SaveText } from "../../src/interface/command";
@@ -11,9 +12,9 @@ import { Message } from "../../src/interface/message";
 import { type Model, modelForSeed } from "../../src/interface/model";
 import { isIdle, shownDice } from "../../src/interface/playback";
 import { scatter } from "../../src/interface/stage";
-import { update } from "../../src/interface/update";
+import { App } from "../../src/interface/view";
 
-import { afterFrames, dispatch, FRAME_MS, offeredWith, opened, openedWith, phaseOf, playedOut, SEED, settled } from "./support";
+import { afterFrames, defaultFlags, dispatch, FRAME_MS, offeredWith, opened, openedWith, phaseOf, playedOut, SEED, settled } from "./support";
 
 const spotOf = (screen: Model, die: number) => {
   const sprite = Array.findFirst(screen.dice, (candidate) => candidate.id === die);
@@ -22,44 +23,41 @@ const spotOf = (screen: Model, die: number) => {
 
 describe("opening a run", () => {
   test("replays the engine opening and offers the round to the player", () => {
-    story(
-      update,
-      given(modelForSeed(SEED)),
+    Effect.gen(function* () {
+      const s = yield* Story.make(App, defaultFlags);
+      s.given(modelForSeed(SEED));
       // runStarted, juryDrawn, roundOffered
-      ...Array.makeBy(3, () => message(Message.TickedFrame({ deltaTime: FRAME_MS }))),
-      model((screen) => {
-        expect(isIdle(screen)).toBe(true);
-        expect(phaseOf(screen)).toBe("roundChoice");
-        expect(screen.dice).toHaveLength(0);
-      }),
-    );
+      for (let i = 0; i < 3; i++) s.send(Message.TickedFrame({ deltaTime: FRAME_MS }));
+      expect(isIdle(s.model)).toBe(true);
+      expect(phaseOf(s.model)).toBe("roundChoice");
+      expect(s.model.dice).toHaveLength(0);
+    }).pipe(Effect.scoped, Effect.runSync);
   });
 
   test("sends the chosen encounter to the engine, rolls the four dice and lands them before the player may act", () => {
     const uniforms = Array.makeBy(800, (index) => ((index * 37) % 101) / 101);
-    story(
-      update,
+    Effect.gen(function* () {
+      const s = yield* Story.make(App, defaultFlags);
       // Sound is muted here, so that the only Commands are the ones this test is about.
-      given({ ...offeredWith(SEED), settings: { ...offeredWith(SEED).settings, muted: true }, dirty: false }),
-      message(Message.ClickedOffer({ index: 0 })),
-      // The first frame after an action saves the run.
-      message(Message.TickedFrame({ deltaTime: FRAME_MS })),
-      Command.expectHas(SaveText),
-      Command.resolve(SaveText, Message.CompletedSave()),
+      s.given({ ...offeredWith(SEED), settings: { ...offeredWith(SEED).settings, muted: true }, dirty: false })
+        .send(Message.ClickedOffer({ index: 0 }))
+        // The first frame after an action saves the run.
+        .send(Message.TickedFrame({ deltaTime: FRAME_MS }))
+        .expectHas(SaveText)
+        .resolve(SaveText, Component.noop);
       // turnStarted, diceRolled (encounterStarted was replayed by the first frame)
-      ...Array.makeBy(2, () => message(Message.TickedFrame({ deltaTime: FRAME_MS }))),
-      Command.expectHas(PlaceDice),
-      Command.resolve(PlaceDice, Message.CompletedPlaceDice({ placements: scatter([1, 2, 3, 4], [], uniforms) })),
+      s.send(Message.TickedFrame({ deltaTime: FRAME_MS }))
+        .send(Message.TickedFrame({ deltaTime: FRAME_MS }))
+        .expectHas(PlaceDice)
+        .resolve(PlaceDice, Message.CompletedPlaceDice({ placements: scatter([1, 2, 3, 4], [], uniforms) }));
       // A throw takes 700 ms to land.
-      ...Array.makeBy(24, () => message(Message.TickedFrame({ deltaTime: FRAME_MS }))),
-      model((screen) => {
-        expect(isIdle(screen)).toBe(true);
-        expect(phaseOf(screen)).toBe("encounter");
-        expect(screen.dice).toHaveLength(4);
-        expect(screen.shown.goal).toBe(screen.state.encounter.goal);
-        expect(screen.shown.rerollsLeft).toBe(screen.state.encounter.rerollsLeft);
-      }),
-    );
+      for (let i = 0; i < 24; i++) s.send(Message.TickedFrame({ deltaTime: FRAME_MS }));
+      expect(isIdle(s.model)).toBe(true);
+      expect(phaseOf(s.model)).toBe("encounter");
+      expect(s.model.dice).toHaveLength(4);
+      expect(s.model.shown.goal).toBe(s.model.state.encounter.goal);
+      expect(s.model.shown.rerollsLeft).toBe(s.model.state.encounter.rerollsLeft);
+    }).pipe(Effect.scoped, Effect.runSync);
   });
 
   test("shows each die with the value the engine rolled, never one of its own", () => {

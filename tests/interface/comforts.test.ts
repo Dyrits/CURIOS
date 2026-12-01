@@ -1,6 +1,8 @@
 // Settings, sound and saving: the comforts around play.
+import { Component } from "@effect/ui";
+import { HtmlLocator } from "@effect/ui/html/testing";
+import { Locator } from "@effect/ui/testing";
 import { Array, Effect, Option } from "effect";
-import { click, expect, given, role, scene, text } from "foldkit/scene";
 import { expect as check, describe, test } from "vitest";
 
 import { type Action, defaultTuning, startRun } from "../../src/engine";
@@ -13,9 +15,8 @@ import { decodeSettings, defaultSettings, encodeSettings, SETTINGS_KEY } from ".
 import { type SoundKind, soundOf, TONES } from "../../src/interface/sound";
 import { cornersOf, silhouetteOf } from "../../src/interface/stage-shapes";
 import { init, update } from "../../src/interface/update";
-import { view } from "../../src/interface/view";
 import { designViewport } from "../../src/interface/viewport";
-import { dispatch, opened, openedWith, playedOut, settled } from "./support";
+import { dispatch, opened, openedWith, playedOut, runScene, settled } from "./support";
 
 const flags = (saved: string | undefined = undefined, settings: string | undefined = undefined, prefersReducedMotion = false) => ({
   seed: 7,
@@ -29,7 +30,7 @@ describe("the settings", () => {
   test("start with sorting on, solid dice, sound on and motion as the system asks", () => {
     check(defaultSettings(false)).toEqual({ sortDice: true, flatDice: false, muted: false, reducedMotion: false });
     check(defaultSettings(true).reducedMotion).toBe(true);
-    check(init(flags(undefined, undefined, true)).model.settings.reducedMotion).toBe(true);
+    check(init(flags(undefined, undefined, true)).settings.reducedMotion).toBe(true);
   });
 
   test("are kept as written, each one read back on its own, a missing or wrong one taking its default", () => {
@@ -48,21 +49,23 @@ describe("the settings", () => {
   });
 
   test("are read from the storage when the page opens", () => {
-    const model = init(flags(undefined, encodeSettings({ sortDice: true, flatDice: true, muted: false, reducedMotion: false }))).model;
+    const model = init(flags(undefined, encodeSettings({ sortDice: true, flatDice: true, muted: false, reducedMotion: false })));
 
     check(model.settings.flatDice).toBe(true);
   });
 
   test("open from the gear, each toggled in turn and written to the storage", () => {
-    scene(
-      { update, view },
-      given(opened()),
-      click(role("button", { name: "Settings" })),
-      expect(text("Sort the dice")).toExist(),
-      expect(text("Dice as")).toExist(),
-      expect(text("Sound")).toExist(),
-      expect(text("Motion")).toExist(),
-    );
+    runScene(opened(), (s) => {
+      s.click(HtmlLocator.role("button", { name: "Settings" }))
+        .expect(Locator.text("Sort the dice"))
+        .toExist()
+        .expect(Locator.text("Dice as"))
+        .toExist()
+        .expect(Locator.text("Sound"))
+        .toExist()
+        .expect(Locator.text("Motion"))
+        .toExist();
+    });
 
     const toggled = update(opened(), Message.ToggledSetting({ setting: "muted" }));
     check(toggled.model.settings.muted).toBe(true);
@@ -185,7 +188,10 @@ describe("the sounds", () => {
       for (let frame = 0; frame < 40; frame++) {
         const result = update(current, Message.TickedFrame({ deltaTime: 32 }));
         names.push(...(result.commands ?? []).map((command) => command.name));
-        current = Array.reduce(result.commands ?? [], result.model, (next, command) => dispatch(next, Effect.runSync(command.effect) as Message));
+        current = Array.reduce(result.commands ?? [], result.model, (next, command) => {
+          const produced = Effect.runSync(command.effect);
+          return Component.isNoop(produced) ? next : dispatch(next, produced);
+        });
       }
       return names;
     };
@@ -223,7 +229,7 @@ describe("saving the run", () => {
 
     check(Option.isNone(Option.flatMap(decodeSave(Option.some(corrupt)), resume))).toBe(true);
     check(Option.isNone(Option.flatMap(decodeSave(Option.some(broken)), resume))).toBe(true);
-    check(Option.isNone(init(flags(corrupt)).model.saved)).toBe(true);
+    check(Option.isNone(init(flags(corrupt)).saved)).toBe(true);
   });
 
   test("records each action the engine applied, and none it refused", () => {
@@ -269,22 +275,24 @@ describe("saving the run", () => {
     const good = encodeSave(6, [{ type: "chooseEncounter", index: 0 }]);
     const bad = encodeSave(6, [{ type: "commit" }]);
 
-    check(Option.isSome(init(flags(good)).model.saved)).toBe(true);
-    check(Option.isNone(init(flags(bad)).model.saved)).toBe(true);
-    check(Option.isNone(init(flags()).model.saved)).toBe(true);
-    scene(
-      { update, view },
-      given(init(flags(good)).model),
-      expect(role("button", { name: "Continue the run" })).toExist(),
-      expect(role("button", { name: "Start a new run" })).toExist(),
-    );
-    scene({ update, view }, given(init(flags()).model), expect(role("button", { name: "Raise the curtain" })).toExist());
+    check(Option.isSome(init(flags(good)).saved)).toBe(true);
+    check(Option.isNone(init(flags(bad)).saved)).toBe(true);
+    check(Option.isNone(init(flags()).saved)).toBe(true);
+    runScene(init(flags(good)), (s) => {
+      s.expect(HtmlLocator.role("button", { name: "Continue the run" }))
+        .toExist()
+        .expect(HtmlLocator.role("button", { name: "Start a new run" }))
+        .toExist();
+    });
+    runScene(init(flags()), (s) => {
+      s.expect(HtmlLocator.role("button", { name: "Raise the curtain" })).toExist();
+    });
   });
 
   test("resumes exactly where it was left: the same state, the dice back on the stage", () => {
     const before = settled(dispatch(settled(modelForSeed(6)), Message.ClickedOffer({ index: 0 })));
     const saved = encodeSave(before.state.seed, before.actions);
-    const { model } = init(flags(saved));
+    const model = init(flags(saved));
 
     const resumed = settled(dispatch(model, Message.ClickedContinue()));
 
@@ -300,7 +308,7 @@ describe("saving the run", () => {
   test("resumes a run at the round choice, in the shop or mid-turn alike, then plays on", () => {
     const cleared = playedOut(dispatch(settled(modelForSeed(10)), Message.ClickedOffer({ index: 0 })));
     const saved = encodeSave(cleared.state.seed, cleared.actions);
-    const resumed = settled(dispatch(init(flags(saved)).model, Message.ClickedContinue()));
+    const resumed = settled(dispatch(init(flags(saved)), Message.ClickedContinue()));
 
     check(resumed.state.phase.kind).toBe(cleared.state.phase.kind);
     const next = settled(dispatch(resumed, resumed.state.phase.kind === "cleared" ? Message.ClickedSkipShop() : Message.ClickedOffer({ index: 0 })));
@@ -309,7 +317,7 @@ describe("saving the run", () => {
 
   test("starts a new run over a saved one when asked", () => {
     const good = encodeSave(6, [{ type: "chooseEncounter", index: 0 }]);
-    const started = dispatch(init(flags(good)).model, Message.ClickedRaiseCurtain());
+    const started = dispatch(init(flags(good)), Message.ClickedRaiseCurtain());
 
     check(started.started).toBe(true);
     check(started.actions).toHaveLength(0);

@@ -1,8 +1,8 @@
 // A die drawn as a solid: each visible facet is a face of the die with its own numeral and traits, lit from the upper left, and the die tumbles to rest as a pure function of the clock.
 // Canvas groups can only turn, scale and move, so a facet seen at a slant is drawn inside two nested groups that together make any 2 × 2 transform.
 
+import { Canvas } from "@effect/ui/html";
 import { Array, Option } from "effect";
-import { Canvas } from "foldkit";
 
 import type { Curio, FaceTraitIdentifier } from "../engine";
 import { COLOURS, FONT } from "./glyphs";
@@ -126,8 +126,14 @@ export const facesOnFacets = (die: DieSprite, curio: Option.Option<Curio>, landi
 const path = (points: ReadonlyArray<Vec2>, style: { readonly fill?: string; readonly stroke?: string; readonly lineWidth?: number }): Canvas.Shape => {
   const [first, ...rest] = points;
   return Canvas.Path({
-    instructions:
-      first === undefined ? [] : [Canvas.MoveTo({ x: first[0], y: first[1] }), ...Array.map(rest, ([x, y]) => Canvas.LineTo({ x, y })), Canvas.Close()],
+    commands:
+      first === undefined
+        ? []
+        : [
+            Canvas.PathCommand.MoveTo({ x: first[0], y: first[1] }),
+            ...Array.map(rest, ([x, y]) => Canvas.PathCommand.LineTo({ x, y })),
+            Canvas.PathCommand.Close(),
+          ],
     ...style,
   });
 };
@@ -135,17 +141,17 @@ const path = (points: ReadonlyArray<Vec2>, style: { readonly fill?: string; read
 // A square with rounded corners, as the faces of a D6 are.
 const roundedBox = (half: number, corner: number, fill: string): Canvas.Shape =>
   Canvas.Path({
-    instructions: [
-      Canvas.MoveTo({ x: -half + corner, y: -half }),
-      Canvas.LineTo({ x: half - corner, y: -half }),
-      Canvas.QuadTo({ cpx: half, cpy: -half, x: half, y: -half + corner }),
-      Canvas.LineTo({ x: half, y: half - corner }),
-      Canvas.QuadTo({ cpx: half, cpy: half, x: half - corner, y: half }),
-      Canvas.LineTo({ x: -half + corner, y: half }),
-      Canvas.QuadTo({ cpx: -half, cpy: half, x: -half, y: half - corner }),
-      Canvas.LineTo({ x: -half, y: -half + corner }),
-      Canvas.QuadTo({ cpx: -half, cpy: -half, x: -half + corner, y: -half }),
-      Canvas.Close(),
+    commands: [
+      Canvas.PathCommand.MoveTo({ x: -half + corner, y: -half }),
+      Canvas.PathCommand.LineTo({ x: half - corner, y: -half }),
+      Canvas.PathCommand.QuadTo({ cpx: half, cpy: -half, x: half, y: -half + corner }),
+      Canvas.PathCommand.LineTo({ x: half, y: half - corner }),
+      Canvas.PathCommand.QuadTo({ cpx: half, cpy: half, x: half - corner, y: half }),
+      Canvas.PathCommand.LineTo({ x: -half + corner, y: half }),
+      Canvas.PathCommand.QuadTo({ cpx: -half, cpy: half, x: -half, y: half - corner }),
+      Canvas.PathCommand.LineTo({ x: -half, y: -half + corner }),
+      Canvas.PathCommand.QuadTo({ cpx: -half, cpy: -half, x: -half + corner, y: -half }),
+      Canvas.PathCommand.Close(),
     ],
     fill,
   });
@@ -190,7 +196,7 @@ const faceShapes = (facet: Facet, look: FaceLook, context: FaceContext): Readonl
   const unit = (shapes: ReadonlyArray<Canvas.Shape>): Canvas.Shape => Canvas.Group({ scale: { x: facet.inradius * 0.9, y: facet.inradius * 0.9 }, shapes });
   const glyph = (shapes: ReadonlyArray<Canvas.Shape>): Canvas.Shape => unit([Canvas.Group({ scale: { x: 0.02, y: 0.02 }, shapes })]);
   const numeral: ReadonlyArray<Canvas.Shape> = context.hidden
-    ? [glyph([Canvas.Text({ x: 0, y: 6, content: "?", font: `700 80px ${FONT}`, fill: COLOURS.paper, align: "Center", baseline: "Middle" })])]
+    ? [glyph([Canvas.Text({ x: 0, y: 6, content: "?", font: `700 80px ${FONT}`, fill: COLOURS.paper, align: "center", baseline: "middle" })])]
     : [
         glyph([
           Canvas.Text({
@@ -199,8 +205,8 @@ const faceShapes = (facet: Facet, look: FaceLook, context: FaceContext): Readonl
             content: `${look.value}`,
             font: `700 ${look.value >= 10 ? 64 : 84}px ${FONT}`,
             fill: look.value === 1 && (context.size === 4 || context.size === 6) ? COLOURS.red : wild ? COLOURS.paper : material.ink,
-            align: "Center",
-            baseline: "Middle",
+            align: "center",
+            baseline: "middle",
           }),
           // A 6 and a 9 are underlined, so that the two are told apart.
           ...(look.value === 6 || look.value === 9 ? [Canvas.Rect({ x: -17, y: 40, width: 34, height: 6, fill: wild ? COLOURS.paper : material.ink })] : []),
@@ -232,15 +238,15 @@ const faceShapes = (facet: Facet, look: FaceLook, context: FaceContext): Readonl
         inner(context.size, facet, 1, "rgba(0,0,0,0.5)"),
         unit([
           Canvas.Path({
-            instructions: [
-              Canvas.MoveTo({ x: -0.55, y: -0.55 }),
-              Canvas.LineTo({ x: 0.55, y: 0.55 }),
-              Canvas.MoveTo({ x: 0.55, y: -0.55 }),
-              Canvas.LineTo({ x: -0.55, y: 0.55 }),
+            commands: [
+              Canvas.PathCommand.MoveTo({ x: -0.55, y: -0.55 }),
+              Canvas.PathCommand.LineTo({ x: 0.55, y: 0.55 }),
+              Canvas.PathCommand.MoveTo({ x: 0.55, y: -0.55 }),
+              Canvas.PathCommand.LineTo({ x: -0.55, y: 0.55 }),
             ],
             stroke: COLOURS.red,
             lineWidth: 0.13,
-            lineCap: "Round",
+            lineCap: "round",
           }),
         ]),
       ]
