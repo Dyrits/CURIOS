@@ -114,6 +114,11 @@ const persist = (model: Model) => {
 
 const whenIdle = (model: Model, act: () => Model): Model => (isIdle(model) ? act() : model);
 
+const whenShopReady = (model: Model, act: () => Model): Model => whenIdle(model, () => (Option.isSome(model.shopChoice) ? model : act()));
+
+const whenShopAllowsWare = (model: Model, ware: number, act: () => Model): Model =>
+  whenIdle(model, () => (Option.isSome(model.shopChoice) && model.shopChoice.value.ware !== ware ? model : act()));
+
 // The dice at rest, where the stage draws them, so a click meets a die where the player sees it.
 const landedDice = (model: Model): ReadonlyArray<{ readonly id: number; readonly x: number; readonly y: number }> => {
   const landed = Array.filter(model.dice, (die) => hasLanded(model, die)).map((die) => die.id);
@@ -287,7 +292,7 @@ export const update = (model: Model, message: Message): Transition =>
     ClickedToShop: () => ({ model: whenIdle(model, () => perform(model, { type: "toShop" })) }),
 
     ClickedBuy: ({ ware, act, replaceCharm, copy, discard }) => ({
-      model: whenIdle(model, () =>
+      model: whenShopAllowsWare(model, ware, () =>
         perform(UiStruct.evolve(model, { shopChoice: Option.none() }), {
           type: "buy",
           ware,
@@ -300,7 +305,9 @@ export const update = (model: Model, message: Message): Transition =>
     }),
 
     WantedShopChoice: ({ ware, need, copy }) => ({
-      model: UiStruct.evolve(model, { shopChoice: Option.some({ ware, need, ...(copy === undefined ? {} : { copy }) }), rejection: Option.none() }),
+      model: whenShopAllowsWare(model, ware, () =>
+        UiStruct.evolve(model, { shopChoice: Option.some({ ware, need, ...(copy === undefined ? {} : { copy }) }), rejection: Option.none() }),
+      ),
     }),
 
     DroppedShopChoice: () => ({ model: UiStruct.evolve(model, { shopChoice: Option.none() }) }),
@@ -309,13 +316,13 @@ export const update = (model: Model, message: Message): Transition =>
 
     ToggledLog: () => ({ model: UiStruct.evolve(model, { logOpen: (open) => !open }) }),
 
-    ClickedSell: ({ slot }) => ({ model: whenIdle(model, () => perform(model, { type: "sell", slot })) }),
+    ClickedSell: ({ slot }) => ({ model: whenShopReady(model, () => perform(model, { type: "sell", slot })) }),
 
-    ClickedRefresh: () => ({ model: whenIdle(model, () => perform(model, { type: "refresh" })) }),
+    ClickedRefresh: () => ({ model: whenShopReady(model, () => perform(model, { type: "refresh" })) }),
 
-    ClickedReserve: ({ ware }) => ({ model: whenIdle(model, () => perform(model, { type: "reserve", ware })) }),
+    ClickedReserve: ({ ware }) => ({ model: whenShopReady(model, () => perform(model, { type: "reserve", ware })) }),
 
-    ClickedLeaveShop: () => ({ model: whenIdle(model, () => perform(model, { type: "leaveShop" })) }),
+    ClickedLeaveShop: () => ({ model: whenShopReady(model, () => perform(model, { type: "leaveShop" })) }),
 
     ClickedBow: () => ({ model: whenIdle(model, () => perform(model, { type: "bow" })) }),
 
@@ -388,7 +395,7 @@ export const update = (model: Model, message: Message): Transition =>
 
     ClickedFit: ({ toRequest }) => ({ model: whenIdle(model, () => perform(model, { type: "fit", toRequest })) }),
 
-    MovedCharm: ({ from, to }) => ({ model: whenIdle(model, () => perform(model, { type: "moveCharm", from, to })) }),
+    MovedCharm: ({ from, to }) => ({ model: whenShopReady(model, () => perform(model, { type: "moveCharm", from, to })) }),
 
     ArmedTrick: ({ slot }) => ({ model: arm(model, "trick", slot) }),
 

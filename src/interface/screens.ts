@@ -274,9 +274,12 @@ const wareText = (ware: Ware): WareText => {
   }
 };
 
+const isShopBusy = (model: Model): boolean => !isIdle(model) || Option.isSome(model.shopChoice);
+
 const buyButtons = (model: Model, shop: Shop, ware: Ware, index: number, price: number, h: H): ReadonlyArray<Node> => {
   const { state } = model;
-  const affordable = state.bouquets >= price && isIdle(model);
+  const busy = isShopBusy(model);
+  const affordable = state.bouquets >= price && !busy;
   if (ware.kind === "level") {
     return Array.map(ware.options ?? [], (act) =>
       h.button
@@ -306,6 +309,7 @@ const buyButtons = (model: Model, shop: Shop, ware: Ware, index: number, price: 
         : [
             h.button
               .class("reserve")
+              .disabled(busy)
               .on("click", Message.ClickedReserve({ ware: index }))
               .children(shop.reserved === index ? "Unreserve" : "Reserve"),
           ]
@@ -471,7 +475,7 @@ const heldCharms = (model: Model, h: H): Node => {
       SortableList(h, {
         props: {
           items: Array.map(state.charms, (stack) => stack.id),
-          disabled: !isIdle(model),
+          disabled: isShopBusy(model),
           orientation: "horizontal",
         },
         onEmit: SortableListEvents.match({
@@ -523,7 +527,7 @@ const heldCharms = (model: Model, h: H): Node => {
                           ),
                           h.button
                             .class("sell")
-                            .disabled(!isIdle(model))
+                            .disabled(isShopBusy(model))
                             .on("click", Message.ClickedSell({ slot }))
                             .children(`Sell ${sellValue(state, stack.id, stack.copies)}`),
                         ),
@@ -623,7 +627,7 @@ export const shopView = (model: Model, h: H): Node => {
         h.button
           .class("disc disc-red")
           .attr("aria-label", cost === 0 ? "Refresh, free" : `Refresh ${cost}`)
-          .disabled(!isIdle(model) || model.state.bouquets < cost)
+          .disabled(isShopBusy(model) || model.state.bouquets < cost)
           .on("click", Message.ClickedRefresh())
           .children(h.span("Refresh"), h.small(cost === 0 ? "free" : `${cost} bouquets`)),
         "refresh-tip",
@@ -636,7 +640,7 @@ export const shopView = (model: Model, h: H): Node => {
     h.button
       .class("disc disc-black disc-leave")
       .attr("aria-label", "Leave the shop")
-      .disabled(!isIdle(model))
+      .disabled(isShopBusy(model))
       .on("click", Message.ClickedLeaveShop())
       .children(h.span("Leave the shop"), h.small(next % CYCLE_LENGTH === 0 ? (next === ROUNDS ? "the Academy" : "the Jury sits") : `for round ${next}`)),
   );

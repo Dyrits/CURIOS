@@ -1,6 +1,6 @@
 // The Jury rules and the Academy: how each cycle's Jury is drawn, what each rule changes, and the Tricks a Jury gives.
 import { describe, expect, it } from "vitest";
-import { type Action, apply, defaultTuning, RULES, type RuleIdentifier, type RunState, startRun } from "../../src/engine";
+import { type Action, apply, defaultTuning, previewLineUp, RULES, type RuleIdentifier, type RunState, startRun } from "../../src/engine";
 import { aClearedEncounter, applied, aRunAtRound, enteringAnEncounter, rerollDiceAt } from "./fixture";
 import { aRoll } from "./line-up-fixture";
 import { withTraitsOn } from "./trait-fixture";
@@ -124,6 +124,24 @@ describe("The Crook", () => {
 
     expect(acts.find((act) => act.act === "pair" && act.dice.some((die) => die.value === 3))).toMatchObject({ applause: 12 });
     expect(acts.find((act) => act.act === "pair" && act.dice.some((die) => die.value === 4))).toMatchObject({ applause: 20 });
+  });
+
+  it("silences die Charms and retriggers on muted odd dice while leaving even dice active", () => {
+    const state = juryEncounter("crook", [1, 1, 4, 4], {
+      charms: [
+        { id: "oddFellow", copies: 1 },
+        { id: "snakeEyes", copies: 1 },
+        { id: "evenKeel", copies: 1 },
+        { id: "smallWonders", copies: 1 },
+      ],
+    });
+    const lineUp = previewLineUp(state);
+    const oddPair = lineUp.acts.find((act) => act.act === "pair" && act.dice.some((die) => die.value === 1));
+    const evenPair = lineUp.acts.find((act) => act.act === "pair" && act.dice.some((die) => die.value === 4));
+
+    expect(oddPair).toMatchObject({ applause: 12, encore: 2 });
+    expect(evenPair).toMatchObject({ applause: 20, encore: 8 });
+    expect(lineUp.charmEvents.filter((event) => event.type === "charmTriggered").map((event) => event.charm)).toEqual(["evenKeel", "evenKeel"]);
   });
 });
 

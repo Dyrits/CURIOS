@@ -229,10 +229,15 @@ describe("the shop", () => {
     check(Option.isSome(next.rejection)).toBe(true);
   });
 
-  test("asks which Charm to replace when every slot is full, before buying", () => {
-    const state = { ...inShop(), charms: ["loadedDie", "boxcars", "twinFlame", "pipCounter", "bis", "mirror"].map((id) => ({ id, copies: 1 })) };
+  const fullCharmsAskingReplacement = (bouquets = 100) => {
+    const state = { ...inShop(bouquets), charms: ["loadedDie", "boxcars", "twinFlame", "pipCounter", "nestEgg", "mirror"].map((id) => ({ id, copies: 1 })) };
     const index = shopOf(state).wares.findIndex((ware) => ware.kind === "charm" && !state.charms.some((stack) => stack.id === ware.id));
     const asked = dispatch(settled(showing(state)), Message.WantedShopChoice({ ware: index, need: "replaceCharm" }));
+    return { state, index, asked };
+  };
+
+  test("asks which Charm to replace when every slot is full, before buying", () => {
+    const { index, asked } = fullCharmsAskingReplacement();
 
     check(Option.isSome(asked.shopChoice)).toBe(true);
     runScene(asked, (s) => {
@@ -243,6 +248,48 @@ describe("the shop", () => {
     check(bought.state.charms).toHaveLength(6);
     check(bought.state.charms[2]?.id).not.toBe("twinFlame");
     check(Option.isNone(bought.shopChoice)).toBe(true);
+  });
+
+  test("does not charge bouquets for other shop actions while a shop choice modal is open", () => {
+    const { state, index, asked } = fullCharmsAskingReplacement(20);
+    const other = shopOf(state).wares.findIndex((ware, at) => at !== index && ware.kind === "alteration");
+    check(other).toBeGreaterThanOrEqual(0);
+
+    const afterRefresh = dispatch(asked, Message.ClickedRefresh());
+    check(afterRefresh.state.bouquets).toBe(20);
+    check(shopOf(afterRefresh.state).refreshes).toBe(0);
+    check(Option.isSome(afterRefresh.shopChoice)).toBe(true);
+
+    const afterOtherBuy = dispatch(asked, Message.ClickedBuy({ ware: other }));
+    check(afterOtherBuy.state.bouquets).toBe(20);
+    check(shopOf(afterOtherBuy.state).wares[other]?.sold).toBe(false);
+
+    const afterSell = dispatch(asked, Message.ClickedSell({ slot: 0 }));
+    check(afterSell.state.bouquets).toBe(20);
+    check(afterSell.state.charms).toHaveLength(6);
+
+    const afterReserve = dispatch(asked, Message.ClickedReserve({ ware: 0 }));
+    check(shopOf(afterReserve.state).reserved).toBeNull();
+
+    const afterMove = dispatch(asked, Message.MovedCharm({ from: 0, to: 1 }));
+    check(afterMove.state.charms.map((stack) => stack.id)).toEqual(state.charms.map((stack) => stack.id));
+
+    const afterLeave = dispatch(asked, Message.ClickedLeaveShop());
+    check(afterLeave.state.phase.kind).toBe("shop");
+
+    runScene(asked, (s) => {
+      s.expect(HtmlLocator.role("button", { name: /Refresh/ })).toBeDisabled();
+      s.expect(HtmlLocator.role("button", { name: "Leave the shop" })).toBeDisabled();
+      s.expect(Locator.inside(Locator.className("shop-row-alteration"), HtmlLocator.role("button", { name: "Buy" }))).toBeDisabled();
+      s.expect(Locator.inside(Locator.className("shop-row-alteration"), HtmlLocator.role("button", { name: "Reserve" }))).toBeDisabled();
+      s.expect(HtmlLocator.role("button", { name: "Sell 3" })).toBeDisabled();
+    });
+
+    const cancelled = dispatch(asked, Message.DroppedShopChoice());
+    check(Option.isNone(cancelled.shopChoice)).toBe(true);
+    const refreshedAfterCancel = dispatch(cancelled, Message.ClickedRefresh());
+    check(shopOf(refreshedAfterCancel.state).refreshes).toBe(1);
+    check(refreshedAfterCancel.state.bouquets).toBeLessThan(20);
   });
 
   test("sells a Charm stack for half a copy’s price", () => {

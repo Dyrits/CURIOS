@@ -166,6 +166,10 @@ export function scoreLineUp(state: RunState, acts: readonly Act[]): ScoredLineUp
   let position = 0;
   staged.forEach((act, index) => {
     for (const { counted, told } of act.dice) {
+      if (act.muted.includes(told.die)) {
+        position++;
+        continue;
+      }
       const context: DieContext = { lineUp, act: act.info, die: told, position };
       const triggerDie = (): void => {
         for (const { slot, charm, copies, memory } of triggers) credit(index, slot, charm.id, charm.die?.(context, copies, memory), told.die);
